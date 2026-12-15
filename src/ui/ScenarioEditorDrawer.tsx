@@ -6,6 +6,17 @@ export const ScenarioEditorDrawer = () => {
   const editor = inject(ScenarioEditorService)
   const scenarios = inject(ScenarioService)
 
+  const formatTimestamp = (ts: number | null): string => {
+    if (!ts) return 'никогда'
+    return new Date(ts).toLocaleString('ru-RU', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })
+  }
+
   return (
     <Show when={editor.isOpen}>
       <aside class="editor-drawer">
@@ -19,6 +30,40 @@ export const ScenarioEditorDrawer = () => {
           <button type="button" class="hud-btn secondary" onClick={editor.toggleOpen}>
             ✕ Закрыть
           </button>
+        </div>
+
+        {/* Статус текущего шаблона/черновика + кнопка возврата к оригиналу */}
+        <div
+          style={{
+            padding: '8px 16px',
+            background: '#0d1117',
+            borderBottom: '1px solid #30363d',
+            fontSize: '12px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <span style={{ color: () => (editor.isDraftModified.value ? '#fbbf24' : '#34d399') }}>
+            {() =>
+              editor.isDraftModified.value
+                ? `● Черновик изменён (${formatTimestamp(editor.draftUpdatedAt.value)})`
+                : '✔ Чистый встроенный шаблон'
+            }
+          </span>
+
+          <Show when={editor.isDraftModified}>
+            <button
+              type="button"
+              class="hud-btn secondary"
+              style={{ padding: '3px 8px', fontSize: '11.5px' }}
+              title="Отменить локальные правки и вернуть исходную версию миссии из кода"
+              onClick={editor.resetCurrentToBuiltIn}
+            >
+              ↺ Вернуть оригинал
+            </button>
+          </Show>
         </div>
 
         {/* Переключатель Визуальный / JSON / Библиотека */}
@@ -294,33 +339,37 @@ export const ScenarioEditorDrawer = () => {
               }
             >
               <div class="items-list">
-                <For each={editor.savedScenarios} keyFn={(sc) => sc.id}>
-                  {(sc) => (
+                <For each={editor.savedScenarios} keyFn={(entry) => entry.scenario.id}>
+                  {(entry) => (
                     <div class="editor-card-item">
                       <div class="item-row-top">
-                        <strong>{sc.title}</strong>
+                        <strong>{entry.scenario.title}</strong>
                         <button
                           type="button"
                           class="btn-del"
-                          onClick={() => editor.deleteFromLibrary(sc.id)}
+                          onClick={() => editor.deleteFromLibrary(entry.scenario.id)}
                         >
                           ✕
                         </button>
                       </div>
                       <div class="rule-summary">
-                        Сущностей: {sc.entities.length} • Триггеров: {sc.rules.length}
+                        Записан: {formatTimestamp(entry.savedAt)}
+                      </div>
+                      <div class="rule-summary">
+                        Сущностей: {entry.scenario.entities.length} • Триггеров: {entry.scenario.rules.length}
                       </div>
                       <button
                         type="button"
                         class="hud-btn"
                         style={{ marginTop: '4px' }}
-                        onClick={() => editor.loadAndRunFromLibrary(sc.id)}
+                        onClick={() => editor.loadAndRunFromLibrary(entry.scenario.id)}
                       >
                         ▶ Загрузить и запустить
                       </button>
                     </div>
                   )}
                 </For>
+
               </div>
             </Show>
           </div>

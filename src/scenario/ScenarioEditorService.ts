@@ -10,6 +10,7 @@ import {
 import { DEMO_MISSION } from '../scenarios/demo-mission'
 import { MISSION_2 } from '../scenarios/mission-2'
 import { MISSION_3 } from '../scenarios/mission-3'
+import { MISSION_4 } from '../scenarios/mission-4'
 
 const STORAGE_SCENARIOS_KEY = 're_3d_custom_scenarios_v1'
 const STORAGE_ACTIVE_DRAFT_KEY = 're_3d_active_draft_v1'
@@ -18,86 +19,19 @@ export const BUILT_IN_MISSIONS: ScenarioDefinition[] = [
   DEMO_MISSION,
   MISSION_2,
   MISSION_3,
+  MISSION_4,
 ]
 
+export interface SavedScenarioEntry {
+  savedAt: number
+  scenario: ScenarioDefinition
+}
 
-// const DEFAULT_EDITABLE_MISSION: ScenarioDefinition = {
-//   id: 'custom-mission-1',
-//   title: 'Сектор 7: Прорыв периметра',
-//   initialObjective: 'Подойдите к турели (WASD) и нейтрализуйте её (клавиша E)',
-//   entities: [
-//     { id: 'player', kind: 'player', position: { x: 0, y: 0, z: 6 }, hp: 100, color: 0x38bdf8 },
-//     {
-//       id: 'turret-alpha',
-//       kind: 'enemy',
-//       position: { x: 0, y: 0, z: 0 },
-//       hp: 60,
-//       size: { x: 1.4, y: 1.6, z: 1.4 },
-//       color: 0xf43f5e,
-//     },
-//     {
-//       id: 'sector-gate',
-//       kind: 'door',
-//       position: { x: 0, y: 0, z: -5 },
-//       size: { x: 4.5, y: 2.8, z: 0.6 },
-//       color: 0xf59e0b,
-//     },
-//     {
-//       id: 'core-zone',
-//       kind: 'trigger',
-//       position: { x: 0, y: 0, z: -10 },
-//       size: { x: 5, y: 0.2, z: 5 },
-//       color: 0x10b981,
-//       meta: { zoneName: 'reactor-core' },
-//     },
-//   ],
-//   rules: [
-//     {
-//       id: 'rule-open-gate',
-//       name: 'Открыть шлюз после уничтожения турели',
-//       once: true,
-//       logic: 'AND',
-//       conditions: [
-//         { id: 'c1', source: 'entity.isAlive', targetId: 'turret-alpha', operator: 'eq', value: false },
-//       ],
-//       actions: [
-//         { id: 'a1', type: 'showDialog', speaker: 'Командный центр', text: 'Турель подавлена! Открываем шлюз...' },
-//         { id: 'a2', type: 'wait', ms: 1000 },
-//         { id: 'a3', type: 'setEntityState', targetId: 'sector-gate', state: 'open' },
-//         { id: 'a4', type: 'setObjective', text: 'Пройдите в зелёную зону реактора' },
-//         { id: 'a5', type: 'wait', ms: 2000 },
-//         { id: 'a6', type: 'clearDialog' },
-//       ],
-//     },
-//     {
-//       id: 'rule-win',
-//       name: 'Победа при входе в реактор',
-//       once: true,
-//       logic: 'AND',
-//       conditions: [
-//         { id: 'c2', source: 'entity.state', targetId: 'sector-gate', operator: 'eq', value: 'open' },
-//         { id: 'c3', source: 'playerZone', operator: 'eq', value: 'reactor-core' },
-//       ],
-//       actions: [
-//         { id: 'a7', type: 'setObjective', text: 'Миссия выполнена! Сектор зачищен.' },
-//         { id: 'a8', type: 'showDialog', speaker: 'Командный центр', text: 'Отличная работа!' },
-//       ],
-//     },
-//     {
-//       id: 'player-defeated',
-//       name: 'Поражение при гибели игрока',
-//       once: true,
-//       logic: 'AND',
-//       conditions: [
-//         { id: 'cond-player-dead', source: 'entity.isAlive', targetId: 'player', operator: 'eq', value: false },
-//       ],
-//       actions: [
-//         { id: 'act-fail-obj', type: 'setObjective', text: 'Миссия провалена: оперативник погиб' },
-//         { id: 'act-fail-dlg', type: 'showDialog', speaker: 'Система', text: 'Критическое повреждение скафандра. Нажмите «Рестарт» для повторной попытки.' },
-//       ],
-//     },
-//   ],
-// }
+interface StoredDraftEntry {
+  updatedAt: number
+  isModified: boolean
+  scenario: ScenarioDefinition
+}
 
 export class ScenarioEditorService extends BaseREServiceEnhanced {
   private readonly scenarios = this.engine.inject(ScenarioService)
@@ -105,37 +39,72 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
   public readonly isOpen = this.engine.signal(false)
   public readonly activeTab = this.engine.signal<'visual' | 'json' | 'library'>('visual')
 
-  public readonly savedScenarios = this.engine.signal<ScenarioDefinition[]>(
+  public readonly savedScenarios = this.engine.signal<SavedScenarioEntry[]>(
     this.loadSavedList()
   )
   public readonly draft = this.engine.signal<ScenarioDefinition>(
-    this.loadInitialDraft()
+    this.loadInitialDraft().scenario
   )
+  /** Изменён ли текущий сценарий относительно встроенного шаблона */
+  public readonly isDraftModified = this.engine.signal<boolean>(
+    this.loadInitialDraft().isModified
+  )
+  /** Timestamp последнего сохранения черновика в localStorage (null = чистый шаблон из кода) */
+  public readonly draftUpdatedAt = this.engine.signal<number | null>(
+    this.loadInitialDraft().updatedAt
+  )
+  
   public readonly jsonText = this.engine.signal(
     JSON.stringify(this.draft.value, null, 2)
   )
   public readonly jsonError = this.engine.signal<string | null>(null)
   public readonly saveNotice = this.engine.signal<string | null>(null)
 
+  
+
   public selectMissionById = (id: string): void => {
     const builtIn = BUILT_IN_MISSIONS.find((m) => m.id === id)
     if (builtIn) {
-      this.syncJsonFromDraft(structuredClone(builtIn))
+      this.isDraftModified.value = false
+      this.draftUpdatedAt.value = null
+      this.syncJsonFromDraft(structuredClone(builtIn), false)
       return
     }
-    const saved = this.savedScenarios.value.find((m) => m.id === id)
+    const saved = this.savedScenarios.value.find((entry) => entry.scenario.id === id)
     if (saved) {
-      this.syncJsonFromDraft(structuredClone(saved))
+      this.isDraftModified.value = true
+      this.draftUpdatedAt.value = saved.savedAt
+      this.syncJsonFromDraft(structuredClone(saved.scenario), false)
     }
   }
 
+  /** Сбрасывает локальные правки текущей миссии к исходному встроенному шаблону */
+  public resetCurrentToBuiltIn = (): void => {
+    const currentId = this.draft.value.id
+    const sourceTemplate = BUILT_IN_MISSIONS.find((m) => m.id === currentId) ?? DEMO_MISSION
+
+    localStorage.removeItem(STORAGE_ACTIVE_DRAFT_KEY)
+    this.isDraftModified.value = false
+    this.draftUpdatedAt.value = null
+    this.syncJsonFromDraft(structuredClone(sourceTemplate), false)
+
+    this.saveNotice.value = `Восстановлен исходный шаблон «${sourceTemplate.title}»`
+    setTimeout(() => {
+      this.saveNotice.value = null
+    }, 2500)
+  }
+
   public onInit(): void {
-    // Автосохранение текущего черновика и библиотеки в localStorage
     this.engine.effect(() => {
       try {
-        localStorage.setItem(STORAGE_ACTIVE_DRAFT_KEY, JSON.stringify(this.draft.value))
+        const payload: StoredDraftEntry = {
+          updatedAt: this.draftUpdatedAt.value ?? Date.now(),
+          isModified: this.isDraftModified.value,
+          scenario: this.draft.value,
+        }
+        localStorage.setItem(STORAGE_ACTIVE_DRAFT_KEY, JSON.stringify(payload))
       } catch {
-        // Игнорируем переполнение квоты storage
+        // Игнорируем ошибку квоты
       }
     })
 
@@ -143,32 +112,46 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
       try {
         localStorage.setItem(STORAGE_SCENARIOS_KEY, JSON.stringify(this.savedScenarios.value))
       } catch {
-        // Игнорируем переполнение квоты storage
+        // Игнорируем ошибку квоты
       }
     })
   }
 
-  private loadInitialDraft(): ScenarioDefinition {
+  private loadInitialDraft(): { scenario: ScenarioDefinition; isModified: boolean; updatedAt: number | null } {
     try {
       const raw = localStorage.getItem(STORAGE_ACTIVE_DRAFT_KEY)
       if (raw) {
-        const parsed = JSON.parse(raw) as ScenarioDefinition
-        if (parsed && typeof parsed.id === 'string' && Array.isArray(parsed.entities) && Array.isArray(parsed.rules)) {
-          return parsed
+        const parsed = JSON.parse(raw)
+        // Поддержка нового формата с метаданными
+        if (parsed && parsed.scenario && Array.isArray(parsed.scenario.entities)) {
+          return {
+            scenario: parsed.scenario,
+            isModified: Boolean(parsed.isModified),
+            updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : null,
+          }
+        }
+        // Обратная совместимость со старым форматом
+        if (parsed && Array.isArray(parsed.entities) && Array.isArray(parsed.rules)) {
+          return { scenario: parsed, isModified: true, updatedAt: Date.now() }
         }
       }
     } catch {
-      // Игнорируем повреждённый JSON
+      // Fallback
     }
-    return structuredClone(DEMO_MISSION)
+    return { scenario: structuredClone(DEMO_MISSION), isModified: false, updatedAt: null }
   }
 
-  private loadSavedList(): ScenarioDefinition[] {
+  private loadSavedList(): SavedScenarioEntry[] {
     try {
       const raw = localStorage.getItem(STORAGE_SCENARIOS_KEY)
       if (!raw) return []
       const parsed = JSON.parse(raw)
-      return Array.isArray(parsed) ? parsed : []
+      if (!Array.isArray(parsed)) return []
+      return parsed.map((item) =>
+        item && item.scenario
+          ? item
+          : { savedAt: Date.now(), scenario: item as ScenarioDefinition }
+      )
     } catch {
       return []
     }
@@ -178,10 +161,14 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
     this.isOpen.value = !this.isOpen.value
   }
 
-  private syncJsonFromDraft(next: ScenarioDefinition): void {
+  private syncJsonFromDraft(next: ScenarioDefinition, markModified = true): void {
     this.draft.value = next
     this.jsonText.value = JSON.stringify(next, null, 2)
     this.jsonError.value = null
+    if (markModified) {
+      this.isDraftModified.value = true
+      this.draftUpdatedAt.value = Date.now()
+    }
   }
 
   public updateTitle = (title: string): void => {
@@ -279,36 +266,44 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
   public saveCurrentToLibrary = (): void => {
     if (this.jsonError.value) return
     const current = structuredClone(this.draft.value)
-    if (!current.id || current.id === 'custom-mission-1') {
-      current.id = `mission-${Date.now()}`
+    const now = Date.now()
+
+    // Если редактировали встроенную миссию, при сохранении в библиотеку даём ей уникальный ID копии
+    if (BUILT_IN_MISSIONS.some((m) => m.id === current.id)) {
+      current.id = `${current.id}-custom-${now}`
     }
 
-    const existingIdx = this.savedScenarios.value.findIndex((s) => s.id === current.id)
+    const entry: SavedScenarioEntry = { savedAt: now, scenario: current }
+    const existingIdx = this.savedScenarios.value.findIndex((s) => s.scenario.id === current.id)
+
     if (existingIdx >= 0) {
       const updated = [...this.savedScenarios.value]
-      updated[existingIdx] = current
+      updated[existingIdx] = entry
       this.savedScenarios.value = updated
     } else {
-      this.savedScenarios.value = [current, ...this.savedScenarios.value]
+      this.savedScenarios.value = [entry, ...this.savedScenarios.value]
     }
 
-    this.syncJsonFromDraft(current)
-    this.saveNotice.value = `Сценарий «${current.title}» сохранён`
+    this.draftUpdatedAt.value = now
+    this.syncJsonFromDraft(current, false)
+    this.saveNotice.value = `Сохранено в библиотеку (${new Date(now).toLocaleTimeString()})`
     setTimeout(() => {
       this.saveNotice.value = null
-    }, 2200)
+    }, 2500)
   }
 
   /** Загрузить сценарий из библиотеки и сразу запустить в 3D */
   public loadAndRunFromLibrary = (id: string): void => {
-    const found = this.savedScenarios.value.find((s) => s.id === id)
+    const found = this.savedScenarios.value.find((s) => s.scenario.id === id)
     if (!found) return
-    this.syncJsonFromDraft(structuredClone(found))
+    this.isDraftModified.value = true
+    this.draftUpdatedAt.value = found.savedAt
+    this.syncJsonFromDraft(structuredClone(found.scenario), false)
     this.applyAndRun()
   }
 
   public deleteFromLibrary = (id: string): void => {
-    this.savedScenarios.value = this.savedScenarios.value.filter((s) => s.id !== id)
+    this.savedScenarios.value = this.savedScenarios.value.filter((s) => s.scenario.id !== id)
   }
 
   public resetToDefault = (): void => {
@@ -321,17 +316,6 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
     this.scenarios.loadScenario(structuredClone(this.draft.value))
     this.isOpen.value = false
   }
-
-  // public toggleEntitySolid = (id: string): void => {
-  //   this.syncJsonFromDraft({
-  //     ...this.draft.value,
-  //     entities: this.draft.value.entities.map((e) => {
-  //       if (e.id !== id) return e
-  //       const currentSolid = e.solid ?? (e.kind === 'door' || e.kind === 'enemy')
-  //       return { ...e, solid: !currentSolid }
-  //     }),
-  //   })
-  // }
 
   public updateEntityCollision = (
     id: string,

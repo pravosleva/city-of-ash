@@ -2,6 +2,7 @@ import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
 import { InputService } from './InputService'
 import { LoopService } from './LoopService'
 import { WorldService } from './WorldService'
+import { SoundService } from './SoundService'
 
 export interface Projectile {
   id: string
@@ -19,6 +20,7 @@ export class CombatService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
   private readonly loop = this.engine.inject(LoopService)
   private readonly input = this.engine.inject(InputService)
+  private readonly sound = this.engine.inject(SoundService)
 
   private readonly projectiles: Projectile[] = []
   private lastAim = { x: 0, z: -1 }
@@ -49,6 +51,7 @@ export class CombatService extends BaseREServiceEnhanced {
             x: player.pos.x - entity.pos.x,
             z: player.pos.z - entity.pos.z,
           })
+          this.sound.playHit(true)
         } else {
           this.auraCooldowns.set(entity.id, cd)
         }
@@ -87,6 +90,7 @@ export class CombatService extends BaseREServiceEnhanced {
     if (!player || !player.isAlive.value) return
 
     this.playerCooldown = 0.28
+    this.sound.playShoot()
     this.spawnBullet(
       'player',
       player.pos.x,
@@ -123,9 +127,12 @@ export class CombatService extends BaseREServiceEnhanced {
       const dist = Math.hypot(dx, dz)
 
       if (11 >= dist && dist > 0.1) {
+        if (entity.meta.noShoot) continue
+
         const cd = (this.enemyCooldowns.get(entity.id) ?? 1.2) - dt
         if (0 >= cd) {
           this.enemyCooldowns.set(entity.id, 1.4)
+          this.sound.playEnemyShoot()
           this.spawnBullet(
             entity.id,
             entity.pos.x,
@@ -194,6 +201,11 @@ export class CombatService extends BaseREServiceEnhanced {
         if (hitRadius >= Math.hypot(target.pos.x - p.x, target.pos.z - p.z)) {
           if (target.kind !== 'door') {
             this.world.damage(target.id, p.damage, { x: p.vx, z: p.vz })
+            if (!target.isAlive.value) {
+              this.sound.playExplosion()
+            } else {
+              this.sound.playHit(target.id === 'player')
+            }
           }
           hit = true
           break

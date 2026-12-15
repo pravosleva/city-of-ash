@@ -1,10 +1,12 @@
 import { For, Show, inject } from '@pravosleva/reactive-engine/dom'
 import { MenuService } from '../core/MenuService'
 import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEditorService'
+import { SoundService } from '../core/SoundService'
 
 export const MainMenuOverlay = () => {
   const menu = inject(MenuService)
   const editor = inject(ScenarioEditorService)
+  const sound = inject(SoundService)
 
   return (
     <Show when={() => menu.screenMode.value === 'menu'}>
@@ -15,6 +17,18 @@ export const MainMenuOverlay = () => {
             {() => menu.config.value.title}
           </h1>
           <p class="menu-subtitle">{() => menu.config.value.subtitle}</p>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div class="menu-badge">REACTIVE 3D ENGINE v3.1</div>
+            <button
+              type="button"
+              class="hud-btn secondary"
+              style={{ padding: '4px 10px', fontSize: '12px' }}
+              onClick={sound.toggleMute}
+            >
+              {() => (sound.isMuted.value ? '🔇' : '🔊')}
+            </button>
+          </div>
 
           {/* Селектор миссии перед стартом */}
           <label class="menu-mission-select-box">
@@ -39,8 +53,20 @@ export const MainMenuOverlay = () => {
 
               <Show when={() => editor.savedScenarios.value.length > 0}>
                 <optgroup label="Мои сценарии (LocalStorage)">
-                  <For each={editor.savedScenarios} keyFn={(m) => m.id}>
-                    {(m) => <option value={m.id}>{m.title}</option>}
+                  <For each={editor.savedScenarios} keyFn={(entry) => entry.scenario.id}>
+                    {(entry) => (
+                      <option
+                        value={entry.scenario.id}
+                        selected={editor.draft.value.id === entry.scenario.id}
+                      >
+                        {entry.scenario.title} (
+                        {new Date(entry.savedAt).toLocaleTimeString('ru-RU', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                        )
+                      </option>
+                    )}
                   </For>
                 </optgroup>
               </Show>

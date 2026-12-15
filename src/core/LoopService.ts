@@ -1,12 +1,14 @@
 import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
 import { InputService } from './InputService'
 import { WorldService } from './WorldService'
+import { ScenarioService } from '../scenario/ScenarioService'
 
 export type FrameHook = (dt: number, elapsed: number) => void
 
 export class LoopService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
   private readonly input = this.engine.inject(InputService)
+  private readonly scenarios = this.engine.inject(ScenarioService)
 
   public readonly isPaused = this.engine.signal(false)
   public readonly fps = this.engine.signal(60)
@@ -44,6 +46,25 @@ export class LoopService extends BaseREServiceEnhanced {
 
       if (this.isPaused.value) return
       this.elapsed += dt
+
+      if (this.isPaused.value) return
+      this.elapsed += dt
+
+      // 0. Обратный отсчёт времени на уровень
+      const timeLeft = this.scenarios.remainingTimeSec.value
+      if (timeLeft !== null && !this.scenarios.isMissionCompleted.value) {
+        const nextTime = Math.max(0, timeLeft - dt)
+        this.scenarios.remainingTimeSec.value = nextTime
+        if (nextTime === 0 && !this.scenarios.isTimeExpired.value) {
+          this.scenarios.isTimeExpired.value = true
+          this.scenarios.activeDefeatScreen.value = {
+            title: '⏰ Время вышло!',
+            message: 'Защитный контур реактора заблокировал сектор до завершения взлома.',
+            ...(this.scenarios.activeDefeatScreen.value ?? {}),
+          }
+          this.isPaused.value = true
+        }
+      }
 
       // 1. Движение игрока
       const player = this.world.getEntity('player')
@@ -130,8 +151,13 @@ export class LoopService extends BaseREServiceEnhanced {
             }
           }
 
-          // Поиск ближайшего интерактивного объекта (турель, дверь)
-          if (entity.kind !== 'trigger' && entity.isAlive.value) {
+          // Поиск ближайшего интерактивного объекта (только двери, враги или помеченные interactable)
+          const isInteractable =
+            entity.kind === 'door' ||
+            entity.kind === 'enemy' ||
+            entity.meta.interactable === true
+
+          if (isInteractable && entity.isAlive.value) {
             if (nearestDist >= dist) {
               nearestDist = dist
               nearestInteractId = entity.id

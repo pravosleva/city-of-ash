@@ -64,13 +64,22 @@ export interface MissionVictoryConfig {
   continueLabel?: string
 }
 
+export interface MissionDefeatConfig {
+  title?: string
+  message?: string
+  retryLabel?: string
+}
+
 export interface ScenarioDefinition {
   id: string
   title: string
   initialObjective: string
   nextMissionId?: string
-  /** Настраиваемый контент промежуточного экрана успеха */
+  /** Лимит времени на уровень в секундах (опционально) */
+  timeLimitSec?: number
   victoryScreen?: MissionVictoryConfig
+  /** Настраиваемый экран проигрыша (при гибели или истечении таймера) */
+  defeatScreen?: MissionDefeatConfig
   bounds?: ArenaBounds
   entities: EntitySpec[]
   rules: ScenarioRule[]
@@ -177,20 +186,20 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
 
 export class ScenarioService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
-
   public readonly activeScenario = this.engine.signal<ScenarioDefinition | null>(null)
   public readonly activeScenarioTitle = this.engine.signal<string>('')
   public readonly currentObjective = this.engine.signal<string>('')
   public readonly dialog = this.engine.signal<{ speaker: string; text: string } | null>(null)
   public readonly triggeredRuleIds = this.engine.signal<string[]>([])
-
   private ruleDisposers: CleanupFn[] = []
   private abortController: AbortController | null = null
-
   public readonly isMissionCompleted = this.engine.signal<boolean>(false)
   public readonly nextMissionId = this.engine.signal<string | null>(null)
-
   public readonly activeVictoryScreen = this.engine.signal<MissionVictoryConfig | null>(null)
+
+  public readonly remainingTimeSec = this.engine.signal<number | null>(null)
+  public readonly isTimeExpired = this.engine.signal<boolean>(false)
+  public readonly activeDefeatScreen = this.engine.signal<MissionDefeatConfig | null>(null)
 
   public loadScenario(def: ScenarioDefinition): void {
     this.stopScenario()
@@ -208,7 +217,9 @@ export class ScenarioService extends BaseREServiceEnhanced {
       this.isMissionCompleted.value = false
       this.nextMissionId.value = def.nextMissionId ?? null
       this.activeVictoryScreen.value = def.victoryScreen ? { ...def.victoryScreen } : null
-
+      this.remainingTimeSec.value = typeof def.timeLimitSec === 'number' ? def.timeLimitSec : null
+      this.isTimeExpired.value = false
+      this.activeDefeatScreen.value = def.defeatScreen ? { ...def.defeatScreen } : null
     })
 
     for (const spec of def.entities) {

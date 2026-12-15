@@ -10,6 +10,7 @@ import { buildHazardBotPrefab } from './prefabs/hazardBotPrefab'
 import { buildPlayerPrefab } from './prefabs/playerPrefab'
 import { CombatService } from '../core/CombatService'
 import { createEntityHpBar } from './prefabs/createHpBar'
+import { attachHitFeedback } from './prefabs/attachHitFeedback'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -88,11 +89,23 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       },
     ]
 
+    // if (entity.kind === 'door') {
+    //   disposeBindings.push(
+    //     this.engine.effect(() => {
+    //       const isOpen = entity.state.value === 'open'
+    //       mesh.position.y = isOpen ? entity.size.y * 1.45 : entity.size.y / 2
+    //     })
+    //   )
+    // }
+
     if (entity.kind === 'door') {
       disposeBindings.push(
         this.engine.effect(() => {
           const isOpen = entity.state.value === 'open'
-          mesh.position.y = isOpen ? entity.size.y * 1.45 : entity.size.y / 2
+          mesh.position.y = isOpen ? entity.size.y * 1.65 : entity.size.y / 2
+          if (entity.id === 'center-shield') {
+            mesh.visible = !isOpen
+          }
         })
       )
     }
@@ -275,6 +288,16 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
             })
             visual.root.add(hpBar.group)
             visual.disposeBindings.push(hpBar.dispose)
+          }
+
+          if (entity.kind === 'enemy') {
+            const hitFx = attachHitFeedback(visual.root, entity, this.engine)
+            const baseOnFrame = visual.onFrame
+            visual.onFrame = (dt, elapsed) => {
+              baseOnFrame?.(dt, elapsed)
+              hitFx.onFrame(dt)
+            }
+            visual.disposeBindings.push(hitFx.dispose)
           }
 
           scene.add(visual.root)

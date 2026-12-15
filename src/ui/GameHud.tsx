@@ -8,6 +8,7 @@ import { ScenarioEditorDrawer } from './ScenarioEditorDrawer'
 import { DebugOverlay } from './DebugOverlay'
 import { MenuService } from '../core/MenuService'
 import { MainMenuOverlay } from './MainMenuOverlay'
+import { SoundService } from '../core/SoundService'
 
 
 export const GameHud = () => {
@@ -20,6 +21,7 @@ export const GameHud = () => {
   const editor = inject(ScenarioEditorService)
   const isPlayerDead = () => world.getEntity('player')?.isAlive.value === false
   const menu = inject(MenuService)
+  const sound = inject(SoundService)
 
   const isDamagedFlash = engine.signal(false)
   let lastPlayerHp = 100
@@ -53,6 +55,11 @@ export const GameHud = () => {
         </div>
 
         <div class="hud-panel hud-stats">
+          <Show when={() => scenarios.remainingTimeSec.value !== null}>
+            <span style={{ color: () => ((scenarios.remainingTimeSec.value ?? 99) <= 10 ? '#f87171' : '#fbbf24') }}>
+              ⏱ <strong>{() => Math.ceil(scenarios.remainingTimeSec.value ?? 0)}с</strong>
+            </span>
+          </Show>
           <span>HP: <strong>{playerHp}</strong></span>
           <span>ZONE: <strong>{world.playerZone}</strong></span>
           <span>FPS: <strong>{loop.fps}</strong></span>
@@ -64,6 +71,14 @@ export const GameHud = () => {
             }}
           >
             {() => (loop.isPaused.value ? '▶ Продолжить' : '⏸ Пауза')}
+          </button>
+          <button
+            type="button"
+            class="hud-btn secondary"
+            title="Включить / выключить звук"
+            onClick={sound.toggleMute}
+          >
+            {() => (sound.isMuted.value ? '🔇 Звук выкл' : '🔊 Звук вкл')}
           </button>
           <button type="button" class="hud-btn" onClick={editor.toggleOpen}>
             🛠 Сценарий
@@ -192,8 +207,15 @@ export const GameHud = () => {
       {/* Экран поражения с выбором стрелками ↑ / ↓ и Enter */}
       <Show when={menu.isPlayerDead}>
         <div class="pause-modal" style={{ background: 'rgba(69, 10, 10, 0.86)' }}>
-          <h2 style={{ color: '#f87171', fontSize: '28px' }}>💀 Миссия провалена</h2>
-          <p style={{ color: '#fecaca' }}>Оперативник нейтрализован. Выберите действие:</p>
+          <h2 style={{ color: '#f87171', fontSize: '28px' }}>
+            {() => scenarios.activeDefeatScreen.value?.title ?? '💀 Миссия провалена'}
+          </h2>
+          <p style={{ color: '#fecaca' }}>
+            {() =>
+              scenarios.activeDefeatScreen.value?.message ??
+              'Оперативник нейтрализован. Выберите действие:'
+            }
+          </p>
 
           <div class="menu-actions" style={{ width: '280px' }}>
             <button

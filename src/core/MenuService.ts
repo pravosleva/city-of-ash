@@ -3,6 +3,7 @@ import { LoopService } from './LoopService'
 import { WorldService } from './WorldService'
 import { ScenarioService } from '../scenario/ScenarioService'
 import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEditorService'
+import { SoundService } from './SoundService'
 
 export type ScreenMode = 'menu' | 'playing'
 
@@ -25,6 +26,7 @@ export class MenuService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
   private readonly scenarios = this.engine.inject(ScenarioService)
   private readonly editor = this.engine.inject(ScenarioEditorService)
+  private readonly sound = this.engine.inject(SoundService)
 
   public readonly screenMode = this.engine.signal<ScreenMode>('menu')
   public readonly config = this.engine.signal<MainMenuConfig>(this.loadConfig())
@@ -40,7 +42,8 @@ export class MenuService extends BaseREServiceEnhanced {
   public readonly isPlayerDead = this.engine.computed(() => {
     void this.world.entityIds.value
     const player = this.world.getEntity('player')
-    return player ? !player.isAlive.value : false
+    const dead = player ? !player.isAlive.value : false
+    return dead || this.scenarios.isTimeExpired.value
   })
 
   public readonly isCampaignFinished = this.engine.signal(false)
@@ -67,7 +70,10 @@ export class MenuService extends BaseREServiceEnhanced {
     })
 
     this.engine.effect(() => {
-      if (!this.scenarios.isMissionCompleted.value || this.screenMode.value !== 'playing') return
+      if (!this.scenarios.isMissionCompleted.value || this.screenMode.value !== 'playing') {
+        this.sound.playSuccess()
+        return
+      }
 
       const explicitNextId = this.scenarios.nextMissionId.value
       const currentId = this.editor.draft.value.id
@@ -132,7 +138,7 @@ export class MenuService extends BaseREServiceEnhanced {
   }
   /** Обработка навигации стрелками Up/Down и подтверждения по Enter */
   public handleKeyDown = (e: KeyboardEvent): void => {
-        // 0. Закрытие открытых панелей редактора по Escape
+    // 0. Закрытие открытых панелей редактора по Escape
     if (e.code === 'Escape') {
       if (this.editor.isOpen.value) {
         e.preventDefault()
