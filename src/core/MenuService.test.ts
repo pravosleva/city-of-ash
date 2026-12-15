@@ -1,0 +1,119 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { ReactiveEngine } from '@pravosleva/reactive-engine'
+import { LoopService } from './LoopService'
+import { MenuService } from './MenuService'
+import { WorldService } from './WorldService'
+import { ScenarioService } from '../scenario/ScenarioService'
+import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEditorService'
+
+describe('MenuService & Campaign Flow', () => {
+  let engine: ReactiveEngine
+  let world: WorldService
+  let loop: LoopService
+  let scenarios: ScenarioService
+  let editor: ScenarioEditorService
+  let menu: MenuService
+
+  beforeEach(async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1))
+    vi.stubGlobal('cancelAnimationFrame', vi.fn())
+
+    engine = new ReactiveEngine()
+    world = engine.inject(WorldService)
+    loop = engine.inject(LoopService)
+    scenarios = engine.inject(ScenarioService)
+    editor = engine.inject(ScenarioEditorService)
+    menu = engine.inject(MenuService)
+
+    // Дожидаемся выполнения onInit() сервисов
+    await vi.advanceTimersByTimeAsync(0)
+  })
+
+  afterEach(() => {
+    loop.stop()
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
+
+  const pressKey = (code: string) => {
+    menu.handleKeyDown({ code, preventDefault: vi.fn() } as unknown as KeyboardEvent)
+  }
+
+  it('должен стартовать в главном меню на паузе и запускать миссию по нажатию Enter', () => {
+    expect(menu.screenMode.value).toBe('menu')
+    expect(loop.isPaused.value).toBe(true)
+
+    pressKey('Enter')
+
+    expect(menu.screenMode.value).toBe('playing')
+    expect(loop.isPaused.value).toBe(false)
+    expect(world.getEntity('player')).toBeDefined()
+  })
+
+  it('должен ставить игру на паузу по Escape и позволять выйти в главное меню стрелками', () => {
+    menu.startGame()
+    expect(loop.isPaused.value).toBe(false)
+
+    // Нажимаем Escape -> включается пауза, курсор на 0 («Вернуться в игру»)
+    pressKey('Escape')
+    expect(loop.isPaused.value).toBe(true)
+    expect(menu.pauseCursor.value).toBe(0)
+
+    // Листаем стрелкой вниз дважды: 0 -> 1 («Рестарт») -> 2 («Выйти в главное меню»)
+    pressKey('ArrowDown')
+    expect(menu.pauseCursor.value).toBe(1)
+    pressKey('ArrowDown')
+    expect(menu.pauseCursor.value).toBe(2)
+
+    // Подтверждаем выход в главное меню
+    pressKey('Enter')
+    expect(menu.screenMode.value).toBe('menu')
+    expect(loop.isPaused.value).toBe(true)
+  })
+
+  it('должен открывать промежуточный экран успеха после победы и переходить к следующей миссии по Enter', () => {
+    const firstMission = BUILT_IN_MISSIONS[0]
+    const secondMission = BUILT_IN_MISSIONS[1]
+
+    editor.selectMissionById(firstMission.id)
+    menu.startGame()
+    expect(scenarios.activeScenario.value?.id).toBe(firstMission.id)
+
+    // Имитируем завершение первой миссии
+    scenarios.nextMissionId.value = secondMission.id
+    scenarios.isMissionCompleted.value = true
+
+    // Игра встаёт на паузу и выставляет ID следующей миссии для экрана успеха
+    expect(loop.isPaused.value).toBe(true)
+    expect(menu.pendingNextMissionId.value).toBe(secondMission.id)
+    expect(scenarios.activeScenario.value?.id).toBe(firstMission.id)
+
+    // Нажатие Escape не должно сбрасывать паузу при активном экране победы
+    pressKey('Escape')
+    expect(loop.isPaused.value).toBe(true)
+
+    // Подтверждаем переход клавишей Enter -> запускается вторая миссия
+    pressKey('Enter')
+    expect(menu.pendingNextMissionId.value).toBeNull()
+    expect(scenarios.activeScenario.value?.id).toBe(secondMission.id)
+    expect(scenarios.isMissionCompleted.value).toBe(false)
+    expect(loop.isPaused.value).toBe(false)
+    expect(menu.screenMode.value).toBe('playing')
+  })
+
+  it('должен показывать экран завершения кампании после прохождения последней миссии', async () => {
+    const lastMission = BUILT_IN_MISSIONS[BUILT_IN_MISSIONS.length - 1]
+    editor.selectMissionById(lastMission.id)
+    menu.startGame()
+
+    // Завершаем последнюю миссию без nextMissionId
+    scenarios.nextMissionId.value = null
+    scenarios.isMissionCompleted.value = true
+
+    await vi.advanceTimersByTimeAsync(2600)
+
+    expect(menu.isCampaignFinished.value).toBe(true)
+    expect(loop.isPaused.value).toBe(true)
+  })
+})

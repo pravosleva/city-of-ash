@@ -1,0 +1,312 @@
+import { BaseREServiceEnhanced, type CleanupFn } from '@pravosleva/reactive-engine'
+import { ArenaBounds, WorldService, type EntitySpec } from '../core/WorldService'
+
+export type ConditionOperator = 'eq' | 'neq' | 'gt' | 'lt' | 'gte' | 'lte'
+
+export interface ScenarioCondition {
+  id: string
+  source: 'entity.hp' | 'entity.isAlive' | 'entity.state' | 'flag' | 'playerZone'
+  targetId?: string
+  operator: ConditionOperator
+  value: string | number | boolean
+}
+
+export type ScenarioAction =
+  | { id: string; type: 'setObjective'; text: string }
+  | { id: string; type: 'showDialog'; speaker: string; text: string }
+  | { id: string; type: 'clearDialog' }
+  | { id: string; type: 'wait'; ms: number }
+  | { id: string; type: 'setEntityState'; targetId: string; state: string }
+
+  | { id: string; type: 'setFlag'; key: string; value: string | number | boolean }
+  | { id: string; type: 'spawnEntity'; spec: EntitySpec }
+  | { id: string; type: 'despawnEntity'; targetId: string }
+  | {
+      id: string
+      type: 'completeMission'
+      nextMissionId?: string
+      victoryScreen?: MissionVictoryConfig
+    }
+
+export interface ScenarioContext {
+  world: WorldService
+  signal: AbortSignal
+  setObjective: (text: string) => void
+  showDialog: (speaker: string, text: string) => void
+  clearDialog: () => void
+  wait: (ms: number) => Promise<void>
+  completeMission: (nextMissionId?: string, victoryScreen?: MissionVictoryConfig) => void
+}
+
+export interface ScenarioRule {
+  id: string
+  name?: string
+  once?: boolean
+  /** Программное условие (для кода) */
+  when?: (world: WorldService) => boolean
+  /** Программный обработчик (для кода) */
+  run?: (ctx: ScenarioContext) => Promise<void> | void
+  /** Декларативные условия (для визуального редактора и JSON) */
+  logic?: 'AND' | 'OR'
+  conditions?: ScenarioCondition[]
+  /** Декларативная цепочка действий (для визуального редактора и JSON) */
+  actions?: ScenarioAction[]
+}
+
+export interface MissionVictoryConfig {
+  /** Заголовок экрана успеха (например: «Сектор зачищен!») */
+  title?: string
+  /** Сопроводительный текст или итоги брифинга */
+  message?: string
+  /** Опциональный URL изображения для баннера */
+  bannerUrl?: string
+  /** Текст на кнопке перехода дальше (по умолчанию «Продолжить →») */
+  continueLabel?: string
+}
+
+export interface ScenarioDefinition {
+  id: string
+  title: string
+  initialObjective: string
+  nextMissionId?: string
+  /** Настраиваемый контент промежуточного экрана успеха */
+  victoryScreen?: MissionVictoryConfig
+  bounds?: ArenaBounds
+  entities: EntitySpec[]
+  rules: ScenarioRule[]
+}
+
+function compareValues(
+  actual: unknown,
+  operator: ConditionOperator,
+  expected: string | number | boolean
+): boolean {
+  switch (operator) {
+    case 'eq':
+      return actual === expected
+    case 'neq':
+      return actual !== expected
+    case 'gt':
+      return Number(actual) > Number(expected)
+    case 'lt':
+      return Number(actual) < Number(expected)
+    case 'gte':
+      return Number(actual) >= Number(expected)
+    case 'lte':
+      return Number(actual) <= Number(expected)
+    default:
+      return false
+  }
+}
+
+export function evaluateConditions(
+  world: WorldService,
+  conditions: ScenarioCondition[],
+  logic: 'AND' | 'OR' = 'AND'
+): boolean {
+  if (conditions.length === 0) return false
+
+  const checkSingle = (cond: ScenarioCondition): boolean => {
+    switch (cond.source) {
+      case 'playerZone':
+        return compareValues(world.playerZone.value, cond.operator, cond.value)
+      case 'flag': {
+        if (!cond.targetId) return false
+        return compareValues(world.flag(cond.targetId, false).value, cond.operator, cond.value)
+      }
+      case 'entity.hp': {
+        if (!cond.targetId) return false
+        const entity = world.getEntity(cond.targetId)
+        return entity ? compareValues(entity.hp.value, cond.operator, cond.value) : false
+      }
+      case 'entity.isAlive': {
+        if (!cond.targetId) return false
+        const entity = world.getEntity(cond.targetId)
+        return entity ? compareValues(entity.isAlive.value, cond.operator, cond.value) : false
+      }
+      case 'entity.state': {
+        if (!cond.targetId) return false
+        const entity = world.getEntity(cond.targetId)
+        return entity ? compareValues(entity.state.value, cond.operator, cond.value) : false
+      }
+      default:
+        return false
+    }
+  }
+
+  return logic === 'AND' ? conditions.every(checkSingle) : conditions.some(checkSingle)
+}
+
+async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): Promise<void> {
+  for (const action of actions) {
+    if (ctx.signal.aborted) return
+
+    switch (action.type) {
+      case 'setObjective':
+        ctx.setObjective(action.text)
+        break
+      case 'showDialog':
+        ctx.showDialog(action.speaker, action.text)
+        break
+      case 'clearDialog':
+        ctx.clearDialog()
+        break
+      case 'wait':
+        await ctx.wait(action.ms)
+        break
+      case 'setEntityState': {
+        const entity = ctx.world.getEntity(action.targetId)
+        if (entity) entity.state.value = action.state
+        break
+      }
+      case 'setFlag':
+        ctx.world.flag(action.key, action.value).value = action.value
+        break
+      case 'spawnEntity':
+        ctx.world.spawn(action.spec)
+        break
+      case 'despawnEntity':
+        ctx.world.despawn(action.targetId)
+        break
+      case 'completeMission':
+        ctx.completeMission(action.nextMissionId, action.victoryScreen)
+        break
+    }
+  }
+}
+
+export class ScenarioService extends BaseREServiceEnhanced {
+  private readonly world = this.engine.inject(WorldService)
+
+  public readonly activeScenario = this.engine.signal<ScenarioDefinition | null>(null)
+  public readonly activeScenarioTitle = this.engine.signal<string>('')
+  public readonly currentObjective = this.engine.signal<string>('')
+  public readonly dialog = this.engine.signal<{ speaker: string; text: string } | null>(null)
+  public readonly triggeredRuleIds = this.engine.signal<string[]>([])
+
+  private ruleDisposers: CleanupFn[] = []
+  private abortController: AbortController | null = null
+
+  public readonly isMissionCompleted = this.engine.signal<boolean>(false)
+  public readonly nextMissionId = this.engine.signal<string | null>(null)
+
+  public readonly activeVictoryScreen = this.engine.signal<MissionVictoryConfig | null>(null)
+
+  public loadScenario(def: ScenarioDefinition): void {
+    this.stopScenario()
+
+    const controller = new AbortController()
+    this.abortController = controller
+
+    this.world.clearWorld()
+    this.engine.batch(() => {
+      this.activeScenario.value = def
+      this.activeScenarioTitle.value = def.title
+      this.currentObjective.value = def.initialObjective
+      this.dialog.value = null
+      this.triggeredRuleIds.value = []
+      this.isMissionCompleted.value = false
+      this.nextMissionId.value = def.nextMissionId ?? null
+      this.activeVictoryScreen.value = def.victoryScreen ? { ...def.victoryScreen } : null
+
+    })
+
+    for (const spec of def.entities) {
+      this.world.spawn(spec)
+    }
+
+    const ctx: ScenarioContext = {
+      world: this.world,
+      signal: controller.signal,
+      setObjective: (text) => {
+        if (!controller.signal.aborted) this.currentObjective.value = text
+      },
+      showDialog: (speaker, text) => {
+        if (!controller.signal.aborted) this.dialog.value = { speaker, text }
+      },
+      clearDialog: () => {
+        if (!controller.signal.aborted) this.dialog.value = null
+      },
+      wait: (ms) =>
+        new Promise<void>((resolve, reject) => {
+          if (controller.signal.aborted) {
+            reject(new DOMException('Scenario aborted', 'AbortError'))
+            return
+          }
+          const timer = setTimeout(() => {
+            controller.signal.removeEventListener('abort', onAbort)
+            resolve()
+          }, ms)
+          const onAbort = () => {
+            clearTimeout(timer)
+            reject(new DOMException('Scenario aborted', 'AbortError'))
+          }
+          controller.signal.addEventListener('abort', onAbort, { once: true })
+        }),
+      completeMission: (nextId?: string, overrideScreen?: MissionVictoryConfig) => {
+        if (controller.signal.aborted) return
+        if (nextId) this.nextMissionId.value = nextId
+        if (overrideScreen) {
+          this.activeVictoryScreen.value = {
+            ...(this.activeVictoryScreen.value ?? {}),
+            ...overrideScreen,
+          }
+        }
+        this.isMissionCompleted.value = true
+      },
+    }
+
+    this.world.setBounds({
+      width: def.bounds?.width ?? 24,
+      depth: def.bounds?.depth ?? 28,
+      walkableZones: def.bounds?.walkableZones,
+      showBorder: def.bounds?.showBorder ?? true,
+      borderColor: def.bounds?.borderColor ?? 0x38bdf8,
+    })
+
+    for (const rule of def.rules) {
+      const once = rule.once ?? true
+      let hasFired = false
+
+      const dispose = this.engine.effect(() => {
+        if (controller.signal.aborted) return
+        if (once && hasFired) return
+
+        const matched = rule.when
+          ? rule.when(this.world)
+          : evaluateConditions(this.world, rule.conditions ?? [], rule.logic ?? 'AND')
+
+        if (!matched) return
+
+        hasFired = true
+        this.triggeredRuleIds.value = [...this.triggeredRuleIds.value, rule.id]
+
+        const task = rule.run
+          ? Promise.resolve(rule.run(ctx))
+          : executeActions(rule.actions ?? [], ctx)
+
+        task.catch((err: unknown) => {
+          if ((err as { name?: string })?.name !== 'AbortError') {
+            console.error(`[ScenarioRule:${rule.id}]`, err)
+          }
+        })
+      })
+
+      this.ruleDisposers.push(dispose)
+    }
+  }
+
+  public stopScenario(): void {
+    this.abortController?.abort()
+    this.abortController = null
+
+    for (const dispose of this.ruleDisposers) {
+      dispose()
+    }
+    this.ruleDisposers = []
+  }
+
+  public destroy(): void {
+    this.stopScenario()
+  }
+}

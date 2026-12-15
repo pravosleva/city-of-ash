@@ -1,0 +1,238 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { ReactiveEngine } from '@pravosleva/reactive-engine'
+import { CombatService } from './CombatService'
+import { InputService } from './InputService'
+import { LoopService } from './LoopService'
+import { WorldService } from './WorldService'
+
+describe('CombatService', () => {
+  let engine: ReactiveEngine
+  let world: WorldService
+  let input: InputService
+  let loop: LoopService
+  let rafCallback: FrameRequestCallback | null = null
+  let combat: CombatService
+
+  beforeEach(async () => {
+    vi.useFakeTimers()
+    rafCallback = null
+
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      rafCallback = cb
+      return 1
+    })
+    vi.stubGlobal('cancelAnimationFrame', vi.fn())
+
+    engine = new ReactiveEngine()
+    world = engine.inject(WorldService)
+    input = engine.inject(InputService)
+    loop = engine.inject(LoopService)
+    combat = engine.inject(CombatService)
+
+    await vi.advanceTimersByTimeAsync(0)
+  })
+
+  afterEach(() => {
+    loop.stop()
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
+
+  const stepFrame = (nowMs: number) => {
+    if (!rafCallback) throw new Error('requestAnimationFrame не запланирован')
+    const cb = rafCallback
+    rafCallback = null
+    cb(nowMs)
+  }
+
+  it('должен создавать снаряд по нажатию Space, поражать врага и удалять пулю при попадании', () => {
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 4 },
+      hp: 100,
+    })
+
+    const turret = world.spawn({
+      id: 'turret-1',
+      kind: 'enemy',
+      position: { x: 0, y: 0, z: 0 },
+      size: { x: 1.4, y: 1.6, z: 1.4 },
+      hp: 60,
+    })
+
+    // Игрок смотрит строго вперёд (z = -1) и зажимает Space
+    const moveSpy = vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: -1 })
+    const isPressedSpy = vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+    loop.start()
+
+    // Кадр 1: спавн пули (bullet-1)
+    stepFrame(1020)
+    expect(combat.getProjectiles()).toHaveLength(1)
+    expect(combat.getProjectiles()[0].id).toBe('bullet-1')
+
+    // Останавливаем игрока и отпускаем Space
+    moveSpy.mockReturnValue({ x: 0, z: 0 })
+    isPressedSpy.mockReturnValue(false)
+
+    // Прокручиваем 5 кадров по 40 мс -> попадание в турель на z = 0
+    stepFrame(1060)
+    stepFrame(1100)
+    stepFrame(1140)
+    stepFrame(1180)
+    stepFrame(1220)
+
+    expect(turret.hp.value).toBe(40)
+    expect(combat.getProjectiles()).toHaveLength(0)
+  })
+
+  it('должен блокировать выстрелы закрытой дверью и пропускать через открытую', () => {
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 4 },
+      hp: 100,
+    })
+
+    const gate = world.spawn({
+      id: 'gate-1',
+      kind: 'door',
+      position: { x: 0, y: 0, z: 2 },
+      size: { x: 4, y: 2.5, z: 0.6 },
+    })
+
+    const turret = world.spawn({
+      id: 'turret-1',
+      kind: 'enemy',
+      position: { x: 0, y: 0, z: 0 },
+      size: { x: 1.4, y: 1.6, z: 1.4 },
+      hp: 60,
+    })
+
+    const moveSpy = vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: -1 })
+    const isPressedSpy = vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+    loop.start()
+
+    // 1. Стреляем при закрытой двери (прицел зафиксирован на z = -1)
+    stepFrame(1020)
+    moveSpy.mockReturnValue({ x: 0, z: 0 })
+    isPressedSpy.mockReturnValue(false)
+    stepFrame(1060)
+    stepFrame(1100)
+
+    // Пуля уничтожена о закрытую дверь, турель не получила урон
+    expect(turret.hp.value).toBe(60)
+    expect(combat.getProjectiles()).toHaveLength(0)
+
+    // 2. Открываем дверь и прокручиваем 320 мс кадрами по 40 мс (с учётом ограничения dt <= 0.05s)
+    gate.state.value = 'open'
+    for (let t = 1140; 1460 >= t; t += 40) {
+      stepFrame(t)
+    }
+
+    isPressedSpy.mockImplementation((code) => code === 'Space')
+    stepFrame(1480)
+    isPressedSpy.mockReturnValue(false)
+
+    // Пуля пролетает сквозь открытый шлюз и попадает в турель
+    for (let t = 1520; 1760 >= t; t += 40) {
+      stepFrame(t)
+    }
+
+    expect(turret.hp.value).toBe(40)
+  })
+
+  it('должен заставлять вражескую турель стрелять по игроку в радиусе 11 единиц', () => {
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 5 },
+      hp: 100,
+    })
+
+    world.spawn({
+      id: 'turret-1',
+      kind: 'enemy',
+      position: { x: 0, y: 0, z: 0 },
+      size: { x: 1.4, y: 1.6, z: 1.4 },
+      hp: 60,
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+    loop.start()
+
+    // Проматываем 1.3 секунды (начальный cooldown турели 1.2s) -> турель делает выстрел
+    for (let t = 1040; 2400 >= t; t += 40) {
+      stepFrame(t)
+    }
+
+    // Снаряд турели долетел до игрока и нанёс 10 урона
+    expect(player.hp.value).toBe(90)
+  })
+
+  it('должен наносить периодический урон игроку внутри красной зоны auraRadius и отключать поле после гибели врага', () => {
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 6 },
+      hp: 100,
+    })
+
+    const hazardBot = world.spawn({
+      id: 'tesla-1',
+      kind: 'enemy',
+      position: { x: 0, y: 0, z: 0 },
+      size: { x: 1.3, y: 2.0, z: 1.3 },
+      hp: 60,
+      meta: {
+        auraRadius: 3.8,
+        auraDamage: 25,
+        auraInterval: 0.6,
+        noShoot: true,
+      },
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+    loop.start()
+
+    // 1. Игрок за пределами радиуса 3.8 (dist = 6) -> урон не наносится
+    stepFrame(1040)
+    expect(player.hp.value).toBe(100)
+
+    // 2. Игрок входит в красную зону (dist = 3.0 <= 3.8) -> мгновенный первый тик урона (-25 HP)
+    player.pos.z = 3.0
+    stepFrame(1080)
+    expect(player.hp.value).toBe(75)
+
+    // 3. До истечения интервала 0.6s повторного урона нет (прокручиваем 400 мс)
+    for (let t = 1120; 1480 >= t; t += 40) {
+      stepFrame(t)
+    }
+    expect(player.hp.value).toBe(75)
+
+    // 4. После 0.6s срабатывает второй тик урона (-25 HP)
+    for (let t = 1520; 1760 >= t; t += 40) {
+      stepFrame(t)
+    }
+    expect(player.hp.value).toBe(50)
+
+    // 5. Уничтожаем генератор -> красное поле отключается, урон больше не проходит
+    world.damage('tesla-1', 60)
+    for (let t = 1800; 2600 >= t; t += 40) {
+      stepFrame(t)
+    }
+    expect(hazardBot.isAlive.value).toBe(false)
+    expect(player.hp.value).toBe(50)
+  })
+
+})

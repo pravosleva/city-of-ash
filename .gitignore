@@ -1,0 +1,29 @@
+# Зависимости и кэш Yarn
+node_modules/
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+
+# Артефакты сборки
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+
+# Окружение и логи
+.env
+.env.*
+!.env.example
+logs/
+*.log
+
+# Редакторы и ОС
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

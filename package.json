@@ -1,0 +1,18 @@
+{
+  "name": "reactive-3d-engine",
+  "packageManager": "yarn@4.9.2",
+  "scripts": {
+    "dev": "vite --host",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pravosleva/reactive-engine": "^3.1.1",
+    "three": "^0.185.1"
+  },
+  "devDependencies": {
+    "@types/three": "^0.185.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.4"
+  }
+}

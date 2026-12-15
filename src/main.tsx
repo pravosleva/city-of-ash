@@ -1,0 +1,63 @@
+import './styles.css'
+import { ReactiveEngine } from '@pravosleva/reactive-engine'
+import { mount } from '@pravosleva/reactive-engine/dom'
+import { InputService } from './core/InputService'
+import { LoopService } from './core/LoopService'
+import { WorldService } from './core/WorldService'
+import { ThreeRenderService } from './render/ThreeRenderService'
+import { ScenarioEditorService } from './scenario/ScenarioEditorService'
+import { ScenarioService } from './scenario/ScenarioService'
+import { GameHud } from './ui/GameHud'
+import { CombatService } from './core/CombatService'
+import { MenuService } from './core/MenuService'
+
+const engine = new ReactiveEngine()
+
+const input = engine.inject(InputService)
+const world = engine.inject(WorldService)
+const loop = engine.inject(LoopService)
+const render = engine.inject(ThreeRenderService)
+const scenarios = engine.inject(ScenarioService)
+const editor = engine.inject(ScenarioEditorService)
+engine.inject(CombatService)
+const menu = engine.inject(MenuService)
+
+window.addEventListener('keydown', menu.handleKeyDown)
+
+engine.effect(() => {
+  const key = input.lastActionKey.value
+  const targetId = world.interactTargetId.value
+  if (key === 'KeyE' && targetId && !loop.isPaused.value) {
+    world.damage(targetId, 20)
+  }
+})
+
+const ensureRoot = (id: string): HTMLElement => {
+  let el = document.getElementById(id)
+  if (!el) {
+    el = document.createElement('div')
+    el.id = id
+    document.body.appendChild(el)
+  }
+  return el
+}
+
+const canvasRoot = ensureRoot('canvas-root')
+const hudRoot = ensureRoot('hud-root')
+
+input.attach()
+console.log('BEFORE LOOP')
+loop.start()
+console.log('AFTER LOOP')
+render.mountCanvas(canvasRoot)
+scenarios.loadScenario(structuredClone(editor.draft.value))
+mount(hudRoot, GameHud, engine)
+
+;(window as unknown as Record<string, unknown>).__GAME__ = {
+  engine,
+  input,
+  world,
+  loop,
+  render,
+  scenarios,
+}

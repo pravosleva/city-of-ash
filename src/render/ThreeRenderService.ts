@@ -1,0 +1,353 @@
+import * as THREE from 'three'
+import { BaseREServiceEnhanced, type CleanupFn } from '@pravosleva/reactive-engine'
+import { LoopService } from '../core/LoopService'
+import { WorldService, type ReactiveEntity } from '../core/WorldService'
+import { buildGltfPrefab } from './prefabs/gltfPrefab'
+import { buildTurretPrefab } from './prefabs/turretPrefab'
+import type { BuiltVisual, PrefabBuilder } from './prefabs/types'
+import { buildGuardPrefab } from './prefabs/guardPrefab'
+import { buildHazardBotPrefab } from './prefabs/hazardBotPrefab'
+import { buildPlayerPrefab } from './prefabs/playerPrefab'
+import { CombatService } from '../core/CombatService'
+import { createEntityHpBar } from './prefabs/createHpBar'
+
+export class ThreeRenderService extends BaseREServiceEnhanced {
+  private readonly world = this.engine.inject(WorldService)
+  private readonly loop = this.engine.inject(LoopService)
+
+  public readonly debugStatus = this.engine.signal<string>('Не инициализирован')
+  private readonly combat = this.engine.inject(CombatService)
+
+  private scene: THREE.Scene | null = null
+  private camera: THREE.PerspectiveCamera | null = null
+  private renderer: THREE.WebGLRenderer | null = null
+  private container: HTMLElement | null = null
+
+  private readonly visuals = new Map<string, BuiltVisual>()
+  private readonly prefabRegistry = new Map<string, PrefabBuilder>()
+  private syncEntitiesDispose: CleanupFn | null = null
+  private disposeBorderEffect: CleanupFn | null = null
+  private unhookFrame: CleanupFn | null = null
+
+  private bulletGeo: THREE.BufferGeometry | null = null
+  private bulletMat: THREE.Material | null = null
+
+  public onInit(): void {
+    this.registerPrefab('turret', buildTurretPrefab)
+    this.registerPrefab('guard', buildGuardPrefab)
+    this.registerPrefab('hazard-bot', buildHazardBotPrefab)
+  }
+
+  public registerPrefab(name: string, builder: PrefabBuilder): void {
+    this.prefabRegistry.set(name, builder)
+  }
+
+  private createVisualForEntity(entity: ReactiveEntity): BuiltVisual {
+    // 1. Загрузка GLTF/GLB по префиксу "gltf:./models/bot.glb"
+    if (entity.prefab?.startsWith('gltf:')) {
+      const url = entity.prefab.slice('gltf:'.length)
+      return buildGltfPrefab(entity, this.engine, {
+        url,
+        scale: Number(entity.meta.scale ?? 1),
+        yOffset: Number(entity.meta.yOffset ?? 0),
+        clipMap: entity.meta.clipMap as Record<string, string> | undefined,
+      })
+    }
+
+    // 2. Поиск именованного префаба в реестре
+    if (entity.prefab && this.prefabRegistry.has(entity.prefab)) {
+      return this.prefabRegistry.get(entity.prefab)!(entity, this.engine)
+    }
+
+    // 3. Детализированный префаб игрока с прогресс-баром HP и вспышкой попаданий
+    if (entity.kind === 'player') {
+      return buildPlayerPrefab(entity, this.engine)
+    }
+
+    // 4. Фолбэк на базовые примитивы (двери, триггеры, снаряды)
+    const root = new THREE.Group()
+    const geometry = new THREE.BoxGeometry(entity.size.x, entity.size.y, entity.size.z)
+
+    const material = new THREE.MeshLambertMaterial({
+      color: entity.color,
+      transparent: entity.kind === 'trigger',
+      opacity: entity.kind === 'trigger' ? 0.35 : 1,
+    })
+
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.position.y = entity.size.y / 2
+    root.add(mesh)
+
+    const disposeBindings: CleanupFn[] = [
+      this.engine.effect(() => {
+        root.visible = entity.isAlive.value && entity.isActive.value
+      }),
+      () => {
+        geometry.dispose()
+        material.dispose()
+      },
+    ]
+
+    if (entity.kind === 'door') {
+      disposeBindings.push(
+        this.engine.effect(() => {
+          const isOpen = entity.state.value === 'open'
+          mesh.position.y = isOpen ? entity.size.y * 1.45 : entity.size.y / 2
+        })
+      )
+    }
+
+    return {
+      root,
+      disposeBindings,
+      onFrame:
+        entity.kind === 'enemy'
+          ? (dt) => {
+              mesh.rotation.y += dt * 1.4
+            }
+          : undefined,
+    }
+  }
+
+  public mountCanvas(container: HTMLElement): void {
+    this.container = container
+
+    const scene = new THREE.Scene()
+    scene.background = new THREE.Color(0x0b0f17)
+    this.scene = scene
+
+    const width = container.clientWidth || window.innerWidth
+    const height = container.clientHeight || window.innerHeight
+    const camera = new THREE.PerspectiveCamera(55, width / height, 0.1, 200)
+    camera.position.set(0, 14, 16)
+    camera.lookAt(0, 0, 0)
+    this.camera = camera
+
+    this.bulletGeo = new THREE.SphereGeometry(0.16, 8, 8)
+    this.bulletMat = new THREE.MeshBasicMaterial({ color: 0xffffff })
+    // const bulletInstanced = new THREE.InstancedMesh(this.bulletGeo, this.bulletMat, MAX_BULLETS)
+
+    try {
+      const renderer = new THREE.WebGLRenderer({ antialias: true })
+      renderer.setSize(width, height)
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+      container.innerHTML = ''
+      container.appendChild(renderer.domElement)
+      this.renderer = renderer
+    } catch (err) {
+      this.debugStatus.value = `ERROR: ${(err as Error).message}`
+      return
+    }
+
+    // Освещение и фоновая сетка пустоты
+    scene.add(new THREE.AmbientLight(0xffffff, 1.4))
+    const dirLight = new THREE.DirectionalLight(0xffffff, 2.0)
+    dirLight.position.set(10, 20, 12)
+    scene.add(dirLight)
+
+    const grid = new THREE.GridHelper(60, 30, 0x1e293b, 0x111827)
+    grid.position.y = -0.09
+    scene.add(grid)
+
+    // 0. Высокопроизводительный рендер всех снарядов за 1 draw call (InstancedMesh)
+    const MAX_BULLETS = 256
+    const bulletGeo = new THREE.SphereGeometry(0.16, 8, 8)
+    const bulletMat = new THREE.MeshBasicMaterial({ color: 0xffffff })
+    const bulletInstanced = new THREE.InstancedMesh(bulletGeo, bulletMat, MAX_BULLETS)
+    bulletInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+    bulletInstanced.count = 0
+    bulletInstanced.frustumCulled = false
+    scene.add(bulletInstanced)
+
+    const dummyMatrix = new THREE.Matrix4()
+    const tempColor = new THREE.Color()
+
+    // 1. Реактивная отрисовка многозонного ландшафта и его внешнего периметра
+    const borderGroup = new THREE.Group()
+    scene.add(borderGroup)
+
+    this.disposeBorderEffect = this.engine.effect(() => {
+      const b = this.world.bounds.value
+      const showBorder = b.showBorder ?? true
+      const borderColor = b.borderColor ?? 0x38bdf8
+
+      while (borderGroup.children.length > 0) {
+        const child = borderGroup.children[0] as THREE.Mesh
+        borderGroup.remove(child)
+        child.geometry?.dispose()
+        ;(child.material as THREE.Material)?.dispose()
+      }
+
+      const zones =
+        b.walkableZones && b.walkableZones.length > 0
+          ? b.walkableZones
+          : [{ id: 'main', x: 0, z: 0, width: b.width, depth: b.depth }]
+
+      const pointInZones = (px: number, pz: number): boolean => {
+        for (const z of zones) {
+          if (z.width * 0.5 >= Math.abs(px - z.x) && z.depth * 0.5 >= Math.abs(pz - z.z)) {
+            return true
+          }
+        }
+        return false
+      }
+
+      const wallH = 0.45
+      const thickness = 0.14
+      const step = 0.5
+      const barMat = new THREE.MeshBasicMaterial({
+        color: borderColor,
+        transparent: true,
+        opacity: 0.5,
+      })
+
+      for (const z of zones) {
+        const plateGeo = new THREE.BoxGeometry(z.width, 0.08, z.depth)
+        const plateMat = new THREE.MeshLambertMaterial({ color: z.color ?? 0x131c2e })
+        const plate = new THREE.Mesh(plateGeo, plateMat)
+        plate.position.set(z.x, -0.04, z.z)
+        borderGroup.add(plate)
+
+        if (!showBorder) continue
+
+        const minX = z.x - z.width * 0.5
+        const maxX = z.x + z.width * 0.5
+        const minZ = z.z - z.depth * 0.5
+        const maxZ = z.z + z.depth * 0.5
+
+        for (let sx = minX + step * 0.5; maxX > sx; sx += step) {
+          if (!pointInZones(sx, minZ - 0.15)) {
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(step, wallH, thickness), barMat)
+            seg.position.set(sx, wallH * 0.5, minZ)
+            borderGroup.add(seg)
+          }
+          if (!pointInZones(sx, maxZ + 0.15)) {
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(step, wallH, thickness), barMat)
+            seg.position.set(sx, wallH * 0.5, maxZ)
+            borderGroup.add(seg)
+          }
+        }
+
+        for (let sz = minZ + step * 0.5; maxZ > sz; sz += step) {
+          if (!pointInZones(minX - 0.15, sz)) {
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(thickness, wallH, step), barMat)
+            seg.position.set(minX, wallH * 0.5, sz)
+            borderGroup.add(seg)
+          }
+          if (!pointInZones(maxX + 0.15, sz)) {
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(thickness, wallH, step), barMat)
+            seg.position.set(maxX, wallH * 0.5, sz)
+            borderGroup.add(seg)
+          }
+        }
+      }
+
+      this.renderer?.render(scene, camera)
+    })
+
+    // 2. Автоматическая синхронизация 3D-объектов с сущностями мира
+    this.syncEntitiesDispose = this.engine.effect(() => {
+      const activeIds = new Set(this.world.entityIds.value)
+
+      for (const [id, visual] of this.visuals.entries()) {
+        if (!activeIds.has(id)) {
+          visual.disposeBindings.forEach((fn) => fn())
+          scene.remove(visual.root)
+          this.visuals.delete(id)
+        }
+      }
+
+      this.engine.untrack(() => {
+        for (const id of activeIds) {
+          if (this.visuals.has(id)) continue
+          const entity = this.world.getEntity(id)
+          if (!entity) continue
+
+          const visual = this.createVisualForEntity(entity)
+          visual.root.position.set(entity.pos.x, entity.pos.y, entity.pos.z)
+
+          // Добавляем компактный прогресс-бар в белой рамке над игроком и каждым врагом
+          if (entity.kind === 'player' || entity.kind === 'enemy') {
+            const hpBar = createEntityHpBar(entity, this.engine, {
+              width: entity.kind === 'player' ? 0.8 : 0.9,
+              height: 0.11,
+              yOffset: entity.kind === 'player' ? 1.85 : entity.size.y + 0.45,
+            })
+            visual.root.add(hpBar.group)
+            visual.disposeBindings.push(hpBar.dispose)
+          }
+
+          scene.add(visual.root)
+          this.visuals.set(id, visual)
+        }
+      })
+
+      this.debugStatus.value = `OK (${width}×${height}px) | Visuals: ${this.visuals.size}`
+      this.renderer?.render(scene, camera)
+    })
+
+    // 3. Покадровое обновление координат, анимаций и камеры (60–120 FPS)
+    this.unhookFrame = this.loop.onFrame((dt, elapsed) => {
+      for (const [id, visual] of this.visuals.entries()) {
+        const entity = this.world.getEntity(id)
+        if (!entity) continue
+        visual.root.position.x = entity.pos.x
+        visual.root.position.z = entity.pos.z
+        visual.onFrame?.(dt, elapsed)
+      }
+
+      const activeBullets = this.combat.getProjectiles()
+      const visibleCount = Math.min(activeBullets.length, MAX_BULLETS)
+      bulletInstanced.count = visibleCount
+
+      for (let i = 0; visibleCount > i; i++) {
+        const b = activeBullets[i]
+        dummyMatrix.makeTranslation(b.x, 0.55, b.z)
+        bulletInstanced.setMatrixAt(i, dummyMatrix)
+        tempColor.setHex(b.color)
+        bulletInstanced.setColorAt(i, tempColor)
+      }
+
+      bulletInstanced.instanceMatrix.needsUpdate = true
+      if (bulletInstanced.instanceColor) {
+        bulletInstanced.instanceColor.needsUpdate = true
+      }
+
+      const player = this.world.getEntity('player')
+      if (player) {
+        camera.position.x += (player.pos.x - camera.position.x) * 0.1
+        camera.position.z += (player.pos.z + 12 - camera.position.z) * 0.1
+        camera.lookAt(player.pos.x, 0.5, player.pos.z)
+      }
+
+      this.renderer?.render(scene, camera)
+    })
+
+    window.addEventListener('resize', this.onResize)
+  }
+
+  private readonly onResize = (): void => {
+    if (!this.container || !this.camera || !this.renderer) return
+    const w = this.container.clientWidth || window.innerWidth
+    const h = this.container.clientHeight || window.innerHeight
+    this.camera.aspect = w / h
+    this.camera.updateProjectionMatrix()
+    this.renderer.setSize(w, h)
+  }
+
+  public destroy(): void {
+    window.removeEventListener('resize', this.onResize)
+    this.disposeBorderEffect?.()
+    this.syncEntitiesDispose?.()
+    this.unhookFrame?.()
+    for (const visual of this.visuals.values()) {
+      visual.disposeBindings.forEach((fn) => fn())
+    }
+    this.visuals.clear()
+    this.renderer?.dispose()
+    this.bulletGeo?.dispose()
+    this.bulletMat?.dispose()
+    this.bulletGeo = null
+    this.bulletMat = null
+  }
+}

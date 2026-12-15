@@ -1,0 +1,83 @@
+import { describe, it, expect, beforeEach } from 'vitest'
+import { ReactiveEngine } from '@pravosleva/reactive-engine'
+import { WorldService } from './WorldService'
+
+describe('WorldService', () => {
+  let engine: ReactiveEngine
+  let world: WorldService
+
+  beforeEach(() => {
+    engine = new ReactiveEngine()
+    world = engine.inject(WorldService)
+  })
+
+  it('должен спавнить и удалять сущности с обновлением реактивного списка entityIds', () => {
+    expect(world.entityIds.value).toEqual([])
+
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 1, z: 0 },
+      hp: 100,
+    })
+
+    expect(world.entityIds.value).toEqual(['player'])
+    expect(world.getEntity('player')).toBe(player)
+    expect(player.isAlive.value).toBe(true)
+
+    world.despawn('player')
+    expect(world.entityIds.value).toEqual([])
+    expect(world.getEntity('player')).toBeUndefined()
+  })
+
+  it('должен атомарно обновлять hp, isAlive и state при получении смертельного урона', () => {
+    const drone = world.spawn({
+      id: 'drone-1',
+      kind: 'enemy',
+      position: { x: 5, y: 2, z: -3 },
+      hp: 50,
+    })
+
+    const snapshots: Array<{ hp: number; alive: boolean; state: string }> = []
+    engine.effect(() => {
+      snapshots.push({
+        hp: drone.hp.value,
+        alive: drone.isAlive.value,
+        state: drone.state.value,
+      })
+    })
+
+    // Наносим 20 урона — объект ещё жив
+    world.damage('drone-1', 20)
+    expect(drone.hp.value).toBe(30)
+    expect(drone.isAlive.value).toBe(true)
+
+    // Наносим 40 урона (сверх остатка) — hp не уходит в минус, срабатывает один батч смерти
+    world.damage('drone-1', 40)
+    expect(drone.hp.value).toBe(0)
+    expect(drone.isAlive.value).toBe(false)
+    expect(drone.state.value).toBe('dead')
+
+    // Проверяем, что не было промежуточных «глитчей» (hp: 0 при isAlive: true)
+    expect(snapshots).toEqual([
+      { hp: 50, alive: true, state: 'idle' },
+      { hp: 30, alive: true, state: 'idle' },
+      { hp: 0, alive: false, state: 'dead' },
+    ])
+
+    // Повторный урон по мёртвой сущности игнорируется
+    world.damage('drone-1', 10)
+    expect(snapshots).toHaveLength(3)
+  })
+
+  it('должен лениво создавать и переиспользовать типизированные флаги сценария', () => {
+    const alarmA = world.flag('alarmRaised', false)
+    const alarmB = world.flag('alarmRaised', true)
+
+    expect(alarmA).toBe(alarmB)
+    expect(alarmA.value).toBe(false)
+
+    alarmA.value = true
+    expect(alarmB.value).toBe(true)
+  })
+})

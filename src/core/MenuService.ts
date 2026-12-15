@@ -1,0 +1,229 @@
+import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
+import { LoopService } from './LoopService'
+import { WorldService } from './WorldService'
+import { ScenarioService } from '../scenario/ScenarioService'
+import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEditorService'
+
+export type ScreenMode = 'menu' | 'playing'
+
+export interface MainMenuConfig {
+  title: string
+  subtitle: string
+  accentColor: string
+}
+
+const STORAGE_MENU_KEY = 're_3d_menu_config_v1'
+
+const DEFAULT_MENU_CONFIG: MainMenuConfig = {
+  title: 'SECTOR-7: REACTIVE 3D',
+  subtitle: 'Движок игр с настраиваемыми сценариями на сигналах',
+  accentColor: '#38bdf8',
+}
+
+export class MenuService extends BaseREServiceEnhanced {
+  private readonly loop = this.engine.inject(LoopService)
+  private readonly world = this.engine.inject(WorldService)
+  private readonly scenarios = this.engine.inject(ScenarioService)
+  private readonly editor = this.engine.inject(ScenarioEditorService)
+
+  public readonly screenMode = this.engine.signal<ScreenMode>('menu')
+  public readonly config = this.engine.signal<MainMenuConfig>(this.loadConfig())
+  public readonly isCustomizingMenu = this.engine.signal(false)
+
+  /** Индекс выбранного пункта в главном меню (0 = Играть, 1 = Конструктор) */
+  public readonly menuCursor = this.engine.signal(0)
+
+  /** Индекс выбранного пункта на экране поражения (0 = Попробовать, 1 = Выйти в меню) */
+  public readonly gameOverCursor = this.engine.signal(0)
+
+  /** Реактивная проверка смерти игрока с подпиской на пересоздание мира */
+  public readonly isPlayerDead = this.engine.computed(() => {
+    void this.world.entityIds.value
+    const player = this.world.getEntity('player')
+    return player ? !player.isAlive.value : false
+  })
+
+  public readonly isCampaignFinished = this.engine.signal(false)
+
+  /** ID следующей миссии, ожидающей нажатия кнопки «Продолжить» (null = последняя миссия) */
+  public readonly pendingNextMissionId = this.engine.signal<string | null>(null)
+
+  public onInit(): void {
+    this.loop.isPaused.value = true
+
+    this.engine.effect(() => {
+      try {
+        localStorage.setItem(STORAGE_MENU_KEY, JSON.stringify(this.config.value))
+      } catch {
+        // Игнорируем ошибку storage
+      }
+    })
+
+    // Сбрасываем курсор поражения на первый пункт при смерти игрока
+    this.engine.effect(() => {
+      if (this.isPlayerDead.value) {
+        this.gameOverCursor.value = 0
+      }
+    })
+
+    this.engine.effect(() => {
+      if (!this.scenarios.isMissionCompleted.value || this.screenMode.value !== 'playing') return
+
+      const explicitNextId = this.scenarios.nextMissionId.value
+      const currentId = this.editor.draft.value.id
+      const currentIdx = BUILT_IN_MISSIONS.findIndex((m) => m.id === currentId)
+
+      const targetNextId =
+        explicitNextId ??
+        (currentIdx >= 0 && BUILT_IN_MISSIONS.length > currentIdx + 1
+          ? BUILT_IN_MISSIONS[currentIdx + 1].id
+          : null)
+
+      this.loop.isPaused.value = true
+      if (targetNextId) {
+        this.pendingNextMissionId.value = targetNextId
+      } else {
+        this.isCampaignFinished.value = true
+      }
+    })
+
+  }
+
+  public proceedToNextMission = (): void => {
+    const nextId = this.pendingNextMissionId.value
+    if (!nextId) return
+    this.editor.selectMissionById(nextId)
+    this.startGame()
+  }
+
+  private loadConfig(): MainMenuConfig {
+    try {
+      const raw = localStorage.getItem(STORAGE_MENU_KEY)
+      return raw ? { ...DEFAULT_MENU_CONFIG, ...JSON.parse(raw) } : { ...DEFAULT_MENU_CONFIG }
+    } catch {
+      return { ...DEFAULT_MENU_CONFIG }
+    }
+  }
+
+  public updateConfig(patch: Partial<MainMenuConfig>): void {
+    this.config.value = { ...this.config.value, ...patch }
+  }
+
+  public startGame = (): void => {
+    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur()
+    }
+    this.isCampaignFinished.value = false
+    this.pendingNextMissionId.value = null
+    this.scenarios.loadScenario(structuredClone(this.editor.draft.value))
+    this.loop.isPaused.value = false
+    this.screenMode.value = 'playing'
+    this.gameOverCursor.value = 0
+  }
+
+  public exitToMenu = (): void => {
+    this.scenarios.stopScenario()
+    this.scenarios.isMissionCompleted.value = false
+    this.pendingNextMissionId.value = null
+    this.isCampaignFinished.value = false
+    this.loop.isPaused.value = true
+    this.menuCursor.value = 0
+    this.screenMode.value = 'menu'
+  }
+  /** Обработка навигации стрелками Up/Down и подтверждения по Enter */
+  public handleKeyDown = (e: KeyboardEvent): void => {
+        // 0. Закрытие открытых панелей редактора по Escape
+    if (e.code === 'Escape') {
+      if (this.editor.isOpen.value) {
+        e.preventDefault()
+        this.editor.toggleOpen()
+        return
+      }
+      if (this.isCustomizingMenu.value) {
+        e.preventDefault()
+        this.isCustomizingMenu.value = false
+        return
+      }
+      if (
+        this.screenMode.value === 'playing' &&
+        !this.isPlayerDead.value &&
+        !this.pendingNextMissionId.value &&
+        !this.isCampaignFinished.value
+      ) {
+        e.preventDefault()
+        this.togglePause()
+        return
+      }
+    }
+
+    if (this.editor.isOpen.value || this.isCustomizingMenu.value) return
+
+    // Подтверждение перехода на промежуточном экране успеха миссии
+    if (this.screenMode.value === 'playing' && this.pendingNextMissionId.value) {
+      if (e.code === 'Enter' || e.code === 'Space') {
+        e.preventDefault()
+        this.proceedToNextMission()
+      }
+      return
+    }
+
+    const isUp = e.code === 'ArrowUp' || e.code === 'KeyW'
+    const isDown = e.code === 'ArrowDown' || e.code === 'KeyS'
+    const isConfirm = e.code === 'Enter' || e.code === 'Space'
+
+    // 1. Навигация в Главном меню
+    if (this.screenMode.value === 'menu') {
+      if (isUp || isDown) {
+        e.preventDefault()
+        this.menuCursor.value = this.menuCursor.value === 0 ? 1 : 0
+      } else if (isConfirm) {
+        e.preventDefault()
+        if (this.menuCursor.value === 0) this.startGame()
+        else this.editor.toggleOpen()
+      }
+      return
+    }
+
+    // 2. Навигация на экране поражения
+    if (this.screenMode.value === 'playing' && this.isPlayerDead.value) {
+      if (isUp || isDown) {
+        e.preventDefault()
+        this.gameOverCursor.value = this.gameOverCursor.value === 0 ? 1 : 0
+      } else if (isConfirm) {
+        e.preventDefault()
+        if (this.gameOverCursor.value === 0) this.startGame()
+        else this.exitToMenu()
+      }
+      return
+    }
+
+    // 3. Навигация в меню паузы (3 пункта: 0, 1, 2)
+    if (this.screenMode.value === 'playing' && this.loop.isPaused.value) {
+      if (isUp) {
+        e.preventDefault()
+        this.pauseCursor.value = (this.pauseCursor.value + 2) % 3
+      } else if (isDown) {
+        e.preventDefault()
+        this.pauseCursor.value = (this.pauseCursor.value + 1) % 3
+      } else if (isConfirm) {
+        e.preventDefault()
+        if (this.pauseCursor.value === 0) this.loop.isPaused.value = false
+        else if (this.pauseCursor.value === 1) this.startGame()
+        else this.exitToMenu()
+      }
+    }
+  }
+
+  /** Индекс выбранного пункта в меню паузы (0 = Продолжить, 1 = Рестарт, 2 = Выйти в меню) */
+  public readonly pauseCursor = this.engine.signal(0)
+
+  public togglePause = (): void => {
+    if (this.screenMode.value !== 'playing' || this.isPlayerDead.value) return
+    const nextPaused = !this.loop.isPaused.value
+    this.loop.isPaused.value = nextPaused
+    if (nextPaused) {
+      this.pauseCursor.value = 0
+    }
+  }
+
+}

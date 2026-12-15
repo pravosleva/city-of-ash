@@ -1,0 +1,181 @@
+import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
+import { InputService } from './InputService'
+import { WorldService } from './WorldService'
+
+export type FrameHook = (dt: number, elapsed: number) => void
+
+export class LoopService extends BaseREServiceEnhanced {
+  private readonly world = this.engine.inject(WorldService)
+  private readonly input = this.engine.inject(InputService)
+
+  public readonly isPaused = this.engine.signal(false)
+  public readonly fps = this.engine.signal(60)
+
+  private rafId: number | null = null
+  private lastTime = 0
+  private elapsed = 0
+  private framesSinceFpsUpdate = 0
+  private lastFpsTime = 0
+  private readonly frameHooks = new Set<FrameHook>()
+
+  public onFrame(hook: FrameHook): () => void {
+    this.frameHooks.add(hook)
+    return () => this.frameHooks.delete(hook)
+  }
+
+  public start(): void {
+    if (this.rafId != null) return
+    this.lastTime = performance.now()
+    this.lastFpsTime = this.lastTime
+
+    const tick = (now: number) => {
+      this.rafId = requestAnimationFrame(tick)
+
+      const rawDt = (now - this.lastTime) / 1000
+      this.lastTime = now
+      const dt = Math.min(rawDt, 0.05)
+
+      this.framesSinceFpsUpdate++
+      if (now - this.lastFpsTime >= 500) {
+        this.fps.value = Math.round((this.framesSinceFpsUpdate * 1000) / (now - this.lastFpsTime))
+        this.framesSinceFpsUpdate = 0
+        this.lastFpsTime = now
+      }
+
+      if (this.isPaused.value) return
+      this.elapsed += dt
+
+      // 1. Движение игрока
+      const player = this.world.getEntity('player')
+      if (player && player.isAlive.value) {
+        const move = this.input.getMoveAxis()
+        const isMoving = move.x !== 0 || move.z !== 0
+        const nextState = isMoving ? 'run' : 'idle'
+        if (player.state.value !== nextState) {
+          player.state.value = nextState
+        }
+
+        const playerRadius = 0.45
+
+        // 1. Вычисляем замедление, если игрок пересекает зону 'slow'
+        let speedMultiplier = 1
+        for (const other of this.world.getAllEntities()) {
+          if (other.id === 'player' || !other.isActive.value || !other.isAlive.value) continue
+          if (other.collisionMode.value !== 'slow') continue
+
+          const halfX = other.size.x * 0.5 + playerRadius
+          const halfZ = other.size.z * 0.5 + playerRadius
+          if (
+            halfX > Math.abs(player.pos.x - other.pos.x) &&
+            halfZ > Math.abs(player.pos.z - other.pos.z)
+          ) {
+            speedMultiplier = Math.min(speedMultiplier, other.slowFactor.value)
+          }
+        }
+
+        const speed = 7.5 * speedMultiplier
+        player.pos.x += move.x * speed * dt
+        player.pos.z += move.z * speed * dt
+
+        // 2. Жёсткое выталкивание из всех объектов в режиме 'solid' (MTV)
+        for (const other of this.world.getAllEntities()) {
+          if (other.id === 'player' || !other.isActive.value || !other.isAlive.value) continue
+          if (other.collisionMode.value !== 'solid') continue
+          if (other.kind === 'door' && other.state.value === 'open') continue
+
+          const halfX = other.size.x * 0.5 + playerRadius
+          const halfZ = other.size.z * 0.5 + playerRadius
+          const dx = player.pos.x - other.pos.x
+          const dz = player.pos.z - other.pos.z
+
+          const overlapX = halfX - Math.abs(dx)
+          const overlapZ = halfZ - Math.abs(dz)
+
+          if (overlapX > 0 && overlapZ > 0) {
+            if (overlapZ >= overlapX) {
+              player.pos.x += dx >= 0 ? overlapX : -overlapX
+            } else {
+              player.pos.z += dz >= 0 ? overlapZ : -overlapZ
+            }
+          }
+        }
+
+        // 3. Ограничение движения границами допустимого ландшафта (ArenaBounds)
+        const { width, depth } = this.world.bounds.value
+        const maxX = Math.max(0.5, width * 0.5 - playerRadius)
+        const maxZ = Math.max(0.5, depth * 0.5 - playerRadius)
+
+        if (player.pos.x > maxX) player.pos.x = maxX
+        if (-maxX > player.pos.x) player.pos.x = -maxX
+        if (player.pos.z > maxZ) player.pos.z = maxZ
+        if (-maxZ > player.pos.z) player.pos.z = -maxZ
+
+      }
+
+      // 2. Проверка триггер-зон и ближайших интерактивных объектов
+      let nearestInteractId: string | null = null
+      let nearestDist = 2.6
+      let detectedZone = 'spawn'
+
+      if (player) {
+        for (const entity of this.world.getAllEntities()) {
+          if (entity.id === 'player' || !entity.isActive.value) continue
+          const dist = Math.hypot(entity.pos.x - player.pos.x, entity.pos.z - player.pos.z)
+
+          // Проверка входа в триггер-зону
+          if (entity.kind === 'trigger') {
+            const triggerRadius = Math.max(entity.size.x, entity.size.z) * 0.6
+            if (triggerRadius >= dist) {
+              detectedZone = String(entity.meta.zoneName ?? entity.id)
+            }
+          }
+
+          // Поиск ближайшего интерактивного объекта (турель, дверь)
+          if (entity.kind !== 'trigger' && entity.isAlive.value) {
+            if (nearestDist >= dist) {
+              nearestDist = dist
+              nearestInteractId = entity.id
+            }
+          }
+
+          if ((entity.kind === 'door' || entity.kind === 'enemy') && entity.isAlive.value) {
+            if (nearestDist >= dist) {
+              nearestDist = dist
+              nearestInteractId = entity.id
+            }
+          }
+        }
+
+        // 3. Атомарное обновление сигналов мира
+        if (
+          this.world.playerZone.value !== detectedZone ||
+          this.world.interactTargetId.value !== nearestInteractId
+        ) {
+          this.engine.batch(() => {
+            this.world.playerZone.value = detectedZone
+            this.world.interactTargetId.value = nearestInteractId
+          })
+        }
+      }
+
+      // 4. Вызов хуков рендера (Three.js)
+      for (const hook of this.frameHooks) {
+        hook(dt, this.elapsed)
+      }
+    }
+
+    // Первый запуск цикла за пределами tick!
+    this.rafId = requestAnimationFrame(tick)
+  }
+
+  public stop(): void {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId)
+      this.rafId = null
+    }
+  }
+
+  public destroy(): void {
+    this.stop()
+  }
+}
