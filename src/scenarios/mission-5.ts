@@ -3,12 +3,13 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_5: ScenarioDefinition = {
   id: 'core-meltdown',
   title: 'Миссия 5: Критическая перегрузка',
+  nextMissionId: 'omega-sector',
   initialObjective: 'Отразите первую волну защиты и соберите модуль перегрузки',
   timeLimitSec: 90,
   victoryScreen: {
     title: 'Реактор стабилизирован!',
     message: 'Все волны перехватчиков отбиты, система охлаждения перезапущена.',
-    continueLabel: 'Завершить кампанию 🏆',
+    continueLabel: 'К Миссии 6 →',
     victorySoundUrl: 'https://pravosleva.pro',
   },
   bounds: {
