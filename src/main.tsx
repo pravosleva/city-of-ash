@@ -28,62 +28,26 @@ const sound = engine.inject(SoundService)
 
 window.addEventListener('keydown', menu.handleKeyDown)
 
+// 1. Взаимодействие по клавише [E] (взлом терминалов и ближняя атака)
 engine.effect(() => {
   const key = input.lastActionKey.value
   if (key !== 'KeyE') return
-
-  let prevObjective = ''
-  engine.effect(() => {
-    const obj = scenarios.currentObjective.value
-    if (obj && prevObjective && obj !== prevObjective) {
-      sound.playObjectiveUpdate()
-    }
-    prevObjective = obj
-  })
-
-  engine.effect(() => {
-    if (scenarios.isMissionCompleted.value) {
-      sound.playVictory()
-    }
-  })
-
-  engine.effect(() => {
-    if (menu.isPlayerDead.value) {
-      sound.playDefeat()
-    }
-  })
-
-  engine.effect(() => {
-    if (scenarios.isMissionCompleted.value) {
-      const victoryUrl = scenarios.activeVictoryScreen.value?.victorySoundUrl
-      sound.playVictory(victoryUrl)
-    }
-  })
-
-  // Пауза / возобновление фоновой музыки миссии при нажатии Esc
-  engine.effect(() => {
-    const paused =
-      loop.isPaused.value ||
-      menu.screenMode.value !== 'playing' ||
-      scenarios.isMissionCompleted.value ||
-      menu.isPlayerDead.value
-    sound.setMusicPaused(paused)
-  })
-
-  // При поражении останавливаем фоновый трек и играем звук провала
-  engine.effect(() => {
-    if (menu.isPlayerDead.value) {
-      sound.stopMusic()
-      sound.playDefeat()
-    }
-  })
 
   engine.untrack(() => {
     const targetId = world.interactTargetId.value
     if (!targetId || loop.isPaused.value) return
 
     const target = world.getEntity(targetId)
-    if (!target || !target.isAlive.value || target.meta.unbreakable) return
+    if (!target || !target.isAlive.value) return
+
+    if (target.meta.unbreakable) {
+      sound.playAccessDenied()
+      scenarios.dialog.value = {
+        speaker: 'Система безопасности',
+        text: 'Доступ запрещён! Сначала взломайте фланговые терминалы.',
+      }
+      return
+    }
 
     if (target.meta.hackable) {
       if (target.state.value !== 'hacked') {
@@ -95,6 +59,47 @@ engine.effect(() => {
 
     world.damage(targetId, 20)
   })
+})
+
+// 2. Звук обновления задачи миссии
+let prevObjective = ''
+engine.effect(() => {
+  const obj = scenarios.currentObjective.value
+  if (obj && prevObjective && obj !== prevObjective) {
+    sound.playObjectiveUpdate()
+  }
+  prevObjective = obj
+})
+
+// 3. Победный трек или синтезированный аккорд при завершении миссии
+engine.effect(() => {
+  if (scenarios.isMissionCompleted.value) {
+    const victoryUrl = scenarios.activeVictoryScreen.value?.victorySoundUrl
+    sound.playVictory(victoryUrl)
+  }
+})
+
+// 4. Пауза / возобновление фоновой музыки миссии при нажатии Esc
+engine.effect(() => {
+  const paused =
+    loop.isPaused.value ||
+    menu.screenMode.value !== 'playing' ||
+    scenarios.isMissionCompleted.value ||
+    menu.isPlayerDead.value
+  sound.setMusicPaused(paused)
+})
+
+// 5. Звук провала при гибели игрока или истечении таймера
+engine.effect(() => {
+  if (menu.isPlayerDead.value || scenarios.isTimeExpired.value) {
+    sound.stopMusic()
+    sound.playDefeat()
+  }
+})
+
+engine.effect(() => {
+  const key = input.lastActionKey.value
+  if (key !== 'KeyE') return
 })
 
 const ensureRoot = (id: string): HTMLElement => {

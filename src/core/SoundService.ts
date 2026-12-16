@@ -325,7 +325,7 @@ export class SoundService extends BaseREServiceEnhanced {
     })
   }
 
-  /** Массивный звук открытия/деактивации шлюза (поддерживает кастомный URL или тяжёлый синтез) */
+  /** Звук «Доступ разрешён» (Access Granted) в стиле терминалов Half-Life */
   public playDoorOpen(customUrl?: string): void {
     this.playAudioUrl(customUrl, () => {
       const ctx = this.getAudioContext()
@@ -333,45 +333,106 @@ export class SoundService extends BaseREServiceEnhanced {
 
       const now = ctx.currentTime
 
-      // 1. Тяжёлый саб-бас удар при разблокировке замков (130 Гц -> 38 Гц)
+      // Вспомогательный генератор чёткого электронного импульса считывателя
+      const playTone = (freq: number, startTime: number, duration: number, volume: number) => {
+        const osc = ctx.createOscillator()
+        const subOsc = ctx.createOscillator()
+        const gain = ctx.createGain()
+
+        // Основной тон + лёгкий гармоник на октаву выше для характерного тембра считывателя Black Mesa
+        osc.type = 'triangle'
+        osc.frequency.setValueAtTime(freq, startTime)
+
+        subOsc.type = 'sine'
+        subOsc.frequency.setValueAtTime(freq * 2, startTime)
+
+        const subGain = ctx.createGain()
+        subGain.gain.setValueAtTime(0.18, startTime)
+
+        gain.gain.setValueAtTime(0.001, startTime)
+        gain.gain.linearRampToValueAtTime(volume, startTime + 0.006)
+        gain.gain.setValueAtTime(volume * 0.85, startTime + duration * 0.75)
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration)
+
+        osc.connect(gain)
+        subOsc.connect(subGain)
+        subGain.connect(gain)
+        gain.connect(ctx.destination)
+
+        osc.start(startTime)
+        subOsc.start(startTime)
+        osc.stop(startTime + duration + 0.01)
+        subOsc.stop(startTime + duration + 0.01)
+      }
+
+      // 1. Первый короткий писк считывателя (A5 = 880 Гц)
+      playTone(880, now, 0.075, 0.12)
+
+      // 2. Второй подтверждающий писк (D6 = 1174.66 Гц)
+      playTone(1174.66, now + 0.105, 0.17, 0.14)
+
+      // 3. Сухой щелчок электромагнитного замка после подтверждения доступа
+      const latchOsc = ctx.createOscillator()
+      const latchGain = ctx.createGain()
+      const latchStart = now + 0.25
+
+      latchOsc.type = 'square'
+      latchOsc.frequency.setValueAtTime(190, latchStart)
+      latchOsc.frequency.exponentialRampToValueAtTime(52, latchStart + 0.045)
+
+      latchGain.gain.setValueAtTime(0.001, latchStart)
+      latchGain.gain.linearRampToValueAtTime(0.16, latchStart + 0.004)
+      latchGain.gain.exponentialRampToValueAtTime(0.001, latchStart + 0.05)
+
+      latchOsc.connect(latchGain)
+      latchGain.connect(ctx.destination)
+      latchOsc.start(latchStart)
+      latchOsc.stop(latchStart + 0.055)
+    })
+  }
+
+  /** Двойной низкий сигнал отказа в доступе (Access Denied в стиле Half-Life) */
+  public playAccessDenied(): void {
+    const ctx = this.getAudioContext()
+    if (!ctx) return
+
+    const now = ctx.currentTime
+
+    const playBuzz = (startTime: number, duration: number) => {
+      const osc = ctx.createOscillator()
       const subOsc = ctx.createOscillator()
-      const subGain = ctx.createGain()
-      subOsc.type = 'sine'
-      subOsc.frequency.setValueAtTime(130, now)
-      subOsc.frequency.exponentialRampToValueAtTime(38, now + 0.5)
-
-      subGain.gain.setValueAtTime(0.001, now)
-      subGain.gain.linearRampToValueAtTime(0.32, now + 0.03)
-      subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65)
-
-      subOsc.connect(subGain)
-      subGain.connect(ctx.destination)
-      subOsc.start(now)
-      subOsc.stop(now + 0.68)
-
-      // 2. Низкочастотный рокот массивного механизма (95 Гц -> 52 Гц)
-      const mechOsc = ctx.createOscillator()
-      const mechGain = ctx.createGain()
       const filter = ctx.createBiquadFilter()
+      const gain = ctx.createGain()
 
-      mechOsc.type = 'sawtooth'
-      mechOsc.frequency.setValueAtTime(95, now + 0.06)
-      mechOsc.frequency.linearRampToValueAtTime(52, now + 0.85)
+      // Низкий резкий зуммер (146.83 Гц = D3 + октава ниже 73.42 Гц)
+      osc.type = 'sawtooth'
+      osc.frequency.setValueAtTime(146.83, startTime)
+
+      subOsc.type = 'square'
+      subOsc.frequency.setValueAtTime(73.42, startTime)
 
       filter.type = 'lowpass'
-      filter.frequency.setValueAtTime(260, now)
-      filter.frequency.exponentialRampToValueAtTime(140, now + 0.85)
+      filter.frequency.setValueAtTime(520, startTime)
 
-      mechGain.gain.setValueAtTime(0.001, now)
-      mechGain.gain.linearRampToValueAtTime(0.22, now + 0.12)
-      mechGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9)
+      gain.gain.setValueAtTime(0.001, startTime)
+      gain.gain.linearRampToValueAtTime(0.22, startTime + 0.008)
+      gain.gain.setValueAtTime(0.2, startTime + duration * 0.8)
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration)
 
-      mechOsc.connect(filter)
-      filter.connect(mechGain)
-      mechGain.connect(ctx.destination)
-      mechOsc.start(now + 0.05)
-      mechOsc.stop(now + 0.92)
-    })
+      osc.connect(filter)
+      subOsc.connect(filter)
+      filter.connect(gain)
+      gain.connect(ctx.destination)
+
+      osc.start(startTime)
+      subOsc.start(startTime)
+      osc.stop(startTime + duration + 0.01)
+      subOsc.stop(startTime + duration + 0.01)
+    }
+
+    // Два резких низких импульса с короткой паузой
+    playBuzz(now, 0.11)
+    playBuzz(now + 0.155, 0.14)
   }
 
   /** Предзагружает список внешних аудиофайлов в кэш до начала игры */

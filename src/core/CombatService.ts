@@ -116,19 +116,6 @@ export class CombatService extends BaseREServiceEnhanced {
     const player = this.world.getEntity('player')
     if (!player || !player.isAlive.value) return
 
-    if (player && player.isAlive.value) {
-      const move = this.input.getMoveAxis()
-      const isMoving = move.x !== 0 || move.z !== 0
-      const nextState = isMoving ? 'run' : 'idle'
-      if (player.state.value !== nextState) {
-        player.state.value = nextState
-      }
-
-      const speed = 7.5
-      player.pos.x += move.x * speed * dt
-      player.pos.z += move.z * speed * dt
-    }
-
     for (const entity of this.world.getAllEntities()) {
       if (entity.kind !== 'enemy' || !entity.isAlive.value || !entity.isActive.value) continue
 

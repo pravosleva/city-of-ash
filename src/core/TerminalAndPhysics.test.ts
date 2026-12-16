@@ -45,6 +45,7 @@ describe('Terminal hacking, zone seams & FPS movement', () => {
     vi.spyOn(sound, 'playExplosion').mockImplementation(() => {})
     vi.spyOn(sound, 'playDoorOpen').mockImplementation(() => {})
     vi.spyOn(sound, 'playTerminalHack').mockImplementation(() => {})
+    vi.spyOn(sound, 'playAccessDenied').mockImplementation(() => {})
     combat = engine.inject(CombatService)
   })
 
@@ -105,7 +106,7 @@ describe('Terminal hacking, zone seams & FPS movement', () => {
     expect(Math.abs(player.pos.z)).toBeLessThan(1e-5)
   })
 
-  it('исключает unbreakable-щит и взломанные терминалы (state === hacked) из interactTargetId', () => {
+  it('переключает interactTargetId с взломанного терминала на закрытый шлюз и убирает его после открытия шлюза', () => {
     world.spawn({
       id: 'player',
       kind: 'player',
@@ -114,10 +115,10 @@ describe('Terminal hacking, zone seams & FPS movement', () => {
       color: 0x38bdf8,
     })
 
-    world.spawn({
+    const shield = world.spawn({
       id: 'center-shield',
       kind: 'door',
-      position: { x: 0, y: 0, z: -1 },
+      position: { x: 0, y: 0, z: -1.5 },
       hp: 99999,
       color: 0xa855f7,
       meta: { unbreakable: true },
@@ -136,11 +137,17 @@ describe('Terminal hacking, zone seams & FPS movement', () => {
     loop.start()
     raf.step(16)
 
+    // 1. Ближайший объект (dist = 1.0) — невзломанный терминал
     expect(world.interactTargetId.value).toBe('terminal-left')
 
+    // 2. После взлома терминал исключается -> следующим становится закрытый шлюз для проверки доступа [E]
     terminal.state.value = 'hacked'
     raf.step(16)
+    expect(world.interactTargetId.value).toBe('center-shield')
 
+    // 3. После открытия шлюза подсказка взаимодействия полностью исчезает
+    shield.state.value = 'open'
+    raf.step(16)
     expect(world.interactTargetId.value).toBeNull()
   })
 
@@ -176,6 +183,28 @@ describe('Terminal hacking, zone seams & FPS movement', () => {
     expect(terminal.isAlive.value).toBe(true)
     expect(terminal.hp.value).toBe(20)
     expect(combat.getProjectiles().length).toBe(0)
+  })
+
+  it('в FPS-режиме при развороте на 180° (yaw = π) клавиша W двигает строго вдоль +Z и не обнуляется CombatService', () => {
+    world.setBounds({ width: 40, depth: 40 })
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 0 },
+      hp: 100,
+      color: 0x38bdf8,
+    })
+
+    input.cameraMode.value = 'fps'
+    input.yaw = Math.PI // Разворот на 180° (смотрим назад, вдоль +Z)
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: -1 }) // Нажата W
+
+    const raf = setupFakeRaf()
+    loop.start()
+    raf.step(40) // dt = 0.04s -> ожидаемое смещение ~ +0.3 по Z
+
+    expect(player.pos.z).toBeGreaterThan(0.25)
+    expect(Math.abs(player.pos.x)).toBeLessThan(1e-5)
   })
 
 })

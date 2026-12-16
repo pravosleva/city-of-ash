@@ -81,8 +81,14 @@ export class InputService extends BaseREServiceEnhanced {
   private readonly onMouseMove = (e: MouseEvent): void => {
     if (this.cameraMode.value !== 'fps' || !this.isPointerLocked.value) return
     const sensitivity = 0.0022
-    this.yaw -= e.movementX * sensitivity
-    this.pitch -= e.movementY * sensitivity
+    const dx = Math.max(-120, Math.min(120, e.movementX))
+    const dy = Math.max(-120, Math.min(120, e.movementY))
+
+    this.yaw -= dx * sensitivity
+    while (this.yaw > Math.PI) this.yaw -= Math.PI * 2
+    while (this.yaw < -Math.PI) this.yaw += Math.PI * 2
+
+    this.pitch -= dy * sensitivity
     const maxPitch = Math.PI * 0.42
     this.pitch = Math.max(-maxPitch, Math.min(maxPitch, this.pitch))
   }
@@ -133,7 +139,7 @@ export class InputService extends BaseREServiceEnhanced {
     return { x, z }
   }
 
-  /** Вектор направления взгляда в плоскости XZ для FPS-режима */
+  /** Единичный вектор направления взгляда в горизонтальной плоскости XZ для FPS-режима */
   public getLookDirXZ(): { x: number; z: number } {
     return {
       x: -Math.sin(this.yaw),

@@ -96,7 +96,7 @@ export class LoopService extends BaseREServiceEnhanced {
 
         if (this.input.cameraMode.value === 'fps' && isMoving) {
           const forward = this.input.getLookDirXZ()
-          // Вектор вправо в XZ (где +X вправо, +Z назад): поворот forward на +90° по часовой стрелке
+          // Вектор строго вправо относительно взгляда в XZ (+X вправо, +Z назад)
           const rightX = -forward.z
           const rightZ = forward.x
 
@@ -106,7 +106,6 @@ export class LoopService extends BaseREServiceEnhanced {
           moveX = forward.x * forwardAmount + rightX * rightAmount
           moveZ = forward.z * forwardAmount + rightZ * rightAmount
 
-          // Нормализуем итоговый вектор на случай погрешностей
           const len = Math.hypot(moveX, moveZ)
           if (len > 0) {
             moveX /= len
@@ -203,8 +202,8 @@ export class LoopService extends BaseREServiceEnhanced {
 
           // Поиск ближайшего интерактивного объекта (только двери, враги или помеченные interactable)
           const isInteractable =
-            !entity.meta.unbreakable &&
             entity.state.value !== 'hacked' &&
+            !(entity.kind === 'door' && entity.state.value === 'open') &&
             (entity.kind === 'door' ||
               entity.kind === 'enemy' ||
               entity.meta.interactable === true)

@@ -44,6 +44,9 @@ export const GameHud = () => {
     if (entity.kind === 'enemy') {
       return 'ближней атаки'
     }
+    if (entity.meta.unbreakable) {
+      return 'проверки доступа к шлюзу'
+    }
     return `взаимодействия с ${String(entity.meta.label ?? id)}`
   }
 
