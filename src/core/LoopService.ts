@@ -138,16 +138,46 @@ export class LoopService extends BaseREServiceEnhanced {
           }
         }
 
-        // 3. Ограничение движения границами допустимого ландшафта (ArenaBounds)
-        const { width, depth } = this.world.bounds.value
-        const maxX = Math.max(0.5, width * 0.5 - playerRadius)
-        const maxZ = Math.max(0.5, depth * 0.5 - playerRadius)
+        // 3. Удержание игрока внутри объединения зон сложного ландшафта
+        const b = this.world.bounds.value
+        const zones =
+          b.walkableZones && b.walkableZones.length > 0
+            ? b.walkableZones
+            : [{ id: 'main', x: 0, z: 0, width: b.width, depth: b.depth }]
 
-        if (player.pos.x > maxX) player.pos.x = maxX
-        if (-maxX > player.pos.x) player.pos.x = -maxX
-        if (player.pos.z > maxZ) player.pos.z = maxZ
-        if (-maxZ > player.pos.z) player.pos.z = -maxZ
+        const isInsideAnyZone = (px: number, pz: number): boolean => {
+          for (const z of zones) {
+            const halfW = Math.max(0.2, z.width * 0.5 - playerRadius)
+            const halfD = Math.max(0.2, z.depth * 0.5 - playerRadius)
+            if (halfW >= Math.abs(px - z.x) && halfD >= Math.abs(pz - z.z)) {
+              return true
+            }
+          }
+          return false
+        }
 
+        if (!isInsideAnyZone(player.pos.x, player.pos.z)) {
+          let bestX = player.pos.x
+          let bestZ = player.pos.z
+          let bestDistSq = Infinity
+
+          for (const z of zones) {
+            const halfW = Math.max(0.2, z.width * 0.5 - playerRadius)
+            const halfD = Math.max(0.2, z.depth * 0.5 - playerRadius)
+            const clampedX = Math.max(z.x - halfW, Math.min(z.x + halfW, player.pos.x))
+            const clampedZ = Math.max(z.z - halfD, Math.min(z.z + halfD, player.pos.z))
+            const dSq = (player.pos.x - clampedX) ** 2 + (player.pos.z - clampedZ) ** 2
+
+            if (bestDistSq > dSq) {
+              bestDistSq = dSq
+              bestX = clampedX
+              bestZ = clampedZ
+            }
+          }
+
+          player.pos.x = bestX
+          player.pos.z = bestZ
+        }
       }
 
       // 2. Проверка триггер-зон и ближайших интерактивных объектов
