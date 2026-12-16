@@ -63,7 +63,7 @@ export class CombatService extends BaseREServiceEnhanced {
     for (const entity of this.world.getAllEntities()) {
       if (entity.kind !== 'enemy' || !entity.isAlive.value || !entity.isActive.value) continue
 
-      // Преследование игрока быстрыми врагами (например, сторожевой собакой)
+            // Преследование игрока быстрыми врагами (например, сторожевой собакой)
       const chaseSpeed = Number(entity.meta.chaseSpeed ?? 0)
       const aggroRange = Number(entity.meta.aggroRange ?? 14)
       if (chaseSpeed > 0) {
@@ -72,34 +72,33 @@ export class CombatService extends BaseREServiceEnhanced {
         const distToPlayer = Math.hypot(dx, dz)
 
         if (aggroRange >= distToPlayer && distToPlayer > 0.9) {
-          const strafe = Math.sin(performance.now() * 0.006) * 0.4
+          const strafe = Math.sin(performance.now() * 0.006) * 0.35
           const nx = dx / distToPlayer
           const nz = dz / distToPlayer
 
-          const nextX = entity.pos.x + (nx - nz * strafe) * chaseSpeed * dt
-          const nextZ = entity.pos.z + (nz + nx * strafe) * chaseSpeed * dt
+          const stepX = (nx - nz * strafe) * chaseSpeed * dt
+          const stepZ = (nz + nx * strafe) * chaseSpeed * dt
 
           const b = this.world.bounds.value
           const zones = b.walkableZones
-          const insideZone =
+          const isInsideZones = (px: number, pz: number) =>
             !zones ||
             zones.length === 0 ||
             zones.some(
               (z) =>
-                z.width * 0.5 >= Math.abs(nextX - z.x) &&
-                z.depth * 0.5 >= Math.abs(nextZ - z.z)
+                z.width * 0.5 >= Math.abs(px - z.x) &&
+                z.depth * 0.5 >= Math.abs(pz - z.z)
             )
 
-          if (insideZone && !this.isBlockedByClosedDoor(nextX, nextZ)) {
-            entity.pos.x = nextX
-            entity.pos.z = nextZ
-          } else {
-            const directX = entity.pos.x + nx * chaseSpeed * dt
-            const directZ = entity.pos.z + nz * chaseSpeed * dt
-            if (!this.isBlockedByClosedDoor(directX, directZ)) {
-              entity.pos.x = directX
-              entity.pos.z = directZ
-            }
+          // Пробуем шаг с раздельным скольжением по осям X и Z вдоль стен
+          const candX = entity.pos.x + stepX
+          if (isInsideZones(candX, entity.pos.z) && !this.isBlockedByObstacle(candX, entity.pos.z)) {
+            entity.pos.x = candX
+          }
+
+          const candZ = entity.pos.z + stepZ
+          if (isInsideZones(entity.pos.x, candZ) && !this.isBlockedByObstacle(entity.pos.x, candZ)) {
+            entity.pos.z = candZ
           }
         }
       }
@@ -514,6 +513,26 @@ export class CombatService extends BaseREServiceEnhanced {
       if (ent.kind !== 'door' || !ent.isActive.value || ent.state.value === 'open') continue
       // Терминалы (prefab === 'terminal') не являются сплошными стенами-воротами
       if (ent.prefab === 'terminal') continue
+
+      const halfX = (ent.size.x || 1) * 0.5 + radius
+      const halfZ = (ent.size.z || 1) * 0.5 + radius
+      if (Math.abs(x - ent.pos.x) <= halfX && Math.abs(z - ent.pos.z) <= halfZ) {
+        return true
+      }
+    }
+    return false
+  }
+
+  private isBlockedByObstacle(x: number, z: number, radius = 0.45): boolean {
+    for (const ent of this.world.getAllEntities()) {
+      if (!ent.isActive.value) continue
+      if (ent.kind === 'door') {
+        if (ent.state.value === 'open' || ent.prefab === 'terminal') continue
+      } else if (ent.kind === 'prop') {
+        if (ent.collisionMode.value !== 'solid') continue
+      } else {
+        continue
+      }
 
       const halfX = (ent.size.x || 1) * 0.5 + radius
       const halfZ = (ent.size.z || 1) * 0.5 + radius

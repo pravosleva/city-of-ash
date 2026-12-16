@@ -215,50 +215,6 @@ export const MISSION_9: ScenarioDefinition = {
 
     // === ЗАДНИЙ ДВОР: МИНИ-БОСС ШЕРИФ И ЗЛАЯ СОБАКА (С ОПЦИОНАЛЬНЫМИ АВАТАРАМИ) ===
     {
-      id: 'boss-sheriff',
-      kind: 'enemy',
-      prefab: 'juggernaut',
-      position: { x: -2, y: 0, z: -17.5 },
-      hp: 340,
-      maxHp: 340,
-      size: { x: 1.8, y: 2.3, z: 1.8 },
-      color: 0xb45309,
-      collisionMode: 'solid',
-      meta: {
-        isBoss: true,
-        bossTitle: 'ШЕРИФ-РЕНЕГАТ БЛЭКВУД',
-        // Опциональный URL аватара над боссом и в Boss Bar:
-        // avatarUrl: 'https://example.com',
-        auraRadius: 3.0,
-        auraDamage: 18,
-        auraInterval: 0.85,
-      },
-    },
-    {
-      id: 'sheriff-guard-dog',
-      kind: 'enemy',
-      prefab: 'attack-dog',
-      position: { x: 1.2, y: 0, z: -16 },
-      hp: 100,
-      maxHp: 100,
-      size: { x: 0.8, y: 0.9, z: 0.9 },
-      color: 0x78350f,
-      collisionMode: 'passable',
-      meta: {
-        noShoot: true,
-        chaseSpeed: 6.5,
-        aggroRange: 17,
-        auraRadius: 1.35,
-        auraDamage: 14,
-        auraInterval: 0.65,
-        // Опциональный URL аватара над злым псом:
-        // avatarUrl: 'https://example.com',
-        avatarYOffset: 1.65,
-        avatarScale: 0.8,
-        avatarBorderColor: '#ef4444',
-      },
-    },
-    {
       id: 'backyard-overdrive',
       kind: 'trigger',
       prefab: 'pickup',
@@ -454,7 +410,6 @@ export const MISSION_9: ScenarioDefinition = {
           type: 'setEntityState',
           targetId: 'backyard-saloon-door',
           state: 'open',
-          soundUrl: 'https://pravosleva.pro',
         },
         {
           id: 'a-yard-obj',
@@ -467,14 +422,14 @@ export const MISSION_9: ScenarioDefinition = {
           speaker: 'Бармен Джо',
           text: 'Отличная работа! Я открыл засов на задний двор. Осторожнее — с Блэквудом его бешеный пёс!',
         },
-        { id: 'a-yard-wait', type: 'wait', ms: 2600 },
-        { id: 'a-yard-clear', type: 'clearDialog' },
         {
           id: 'a-boss-music',
           type: 'changeMusic',
           musicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_got_the_life.mp3',
           volume: 0.38,
         },
+        { id: 'a-yard-wait', type: 'wait', ms: 2600 },
+        { id: 'a-yard-clear', type: 'clearDialog' },
       ],
     },
 
