@@ -352,4 +352,48 @@ describe('ScenarioService', () => {
     expect(sound.playAudioUrl).toHaveBeenCalledWith('https://example.com')
   })
 
+    it('должен предзагружать треки из changeMusic и переключать фоновую музыку по триггеру', () => {
+    scenarios.loadScenario({
+      id: 'test-change-music',
+      title: 'Тест смены музыки',
+      initialObjective: 'Старт',
+      ambientMusicUrl: 'https://example.com',
+      ambientMusicVolume: 0.25,
+      entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 }],
+      rules: [
+        {
+          id: 'switch-to-boss-track',
+          once: true,
+          logic: 'AND',
+          conditions: [{ id: 'c1', source: 'playerZone', operator: 'eq', value: 'boss-arena' }],
+          actions: [
+            {
+              id: 'a1',
+              type: 'changeMusic',
+              musicUrl: 'https://example.com',
+              volume: 0.4,
+            },
+          ],
+        },
+        {
+          id: 'mute-music-after',
+          once: true,
+          logic: 'AND',
+          conditions: [{ id: 'c2', source: 'playerZone', operator: 'eq', value: 'quiet-zone' }],
+          actions: [{ id: 'a2', type: 'changeMusic', musicUrl: '' }],
+        },
+      ],
+    })
+
+    expect(sound.preloadAudio).toHaveBeenCalledWith(
+      expect.arrayContaining(['https://example.com', 'https://example.com'])
+    )
+
+    world.playerZone.value = 'boss-arena'
+    expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.4)
+
+    world.playerZone.value = 'quiet-zone'
+    expect(sound.stopMusic).toHaveBeenCalled()
+  })
+
 })

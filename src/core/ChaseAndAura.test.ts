@@ -1,0 +1,171 @@
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
+import { ReactiveEngine } from '@pravosleva/reactive-engine'
+import { WorldService } from './WorldService'
+import { LoopService } from './LoopService'
+import { CombatService } from './CombatService'
+import { SoundService } from './SoundService'
+import { InputService } from './InputService'
+
+function setupFakeRaf() {
+  let currentTime = 1000
+  let tickCallback: FrameRequestCallback | null = null
+
+  vi.spyOn(performance, 'now').mockImplementation(() => currentTime)
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+    tickCallback = cb
+    return 1
+  })
+  vi.stubGlobal('cancelAnimationFrame', () => {
+    tickCallback = null
+  })
+
+  return {
+    step(dtMs: number) {
+      currentTime += dtMs
+      tickCallback?.(currentTime)
+    },
+  }
+}
+
+describe('CombatService — преследование игрока (chaseSpeed) и урон аурой', () => {
+  let engine: ReactiveEngine
+  let world: WorldService
+  let loop: LoopService
+  let sound: SoundService
+  let input: InputService
+
+  beforeEach(() => {
+    engine = new ReactiveEngine()
+    world = engine.inject(WorldService)
+    loop = engine.inject(LoopService)
+    sound = engine.inject(SoundService)
+    input = engine.inject(InputService)
+
+    vi.spyOn(sound, 'playHit').mockImplementation(() => {})
+    engine.inject(CombatService)
+  })
+
+  afterEach(() => {
+    loop.stop()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('враг с chaseSpeed преследует игрока внутри aggroRange и наносит урон при входе в auraRadius', () => {
+    world.setBounds({
+      width: 30,
+      depth: 30,
+      walkableZones: [{ id: 'yard', x: 0, z: 0, width: 20, depth: 20 }],
+    })
+
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 5 },
+      hp: 100,
+    })
+
+    const dog = world.spawn({
+      id: 'guard-dog',
+      kind: 'enemy',
+      prefab: 'attack-dog',
+      position: { x: 0, y: 0, z: -2 }, // Дистанция = 7.0
+      hp: 80,
+      collisionMode: 'passable',
+      meta: {
+        noShoot: true,
+        chaseSpeed: 6,
+        aggroRange: 12,
+        auraRadius: 1.4,
+        auraDamage: 15,
+        auraInterval: 0.5,
+      },
+    })
+
+    const raf = setupFakeRaf()
+    loop.start()
+
+    // За 25 кадров по 40 мс (1.0 сек) пёс должен приблизиться к игроку и укусить его
+    for (let i = 0; 25 > i; i++) {
+      raf.step(40)
+    }
+
+    const finalDist = Math.hypot(player.pos.x - dog.pos.x, player.pos.z - dog.pos.z)
+    expect(finalDist).toBeLessThan(1.5)
+    expect(player.hp.value).toBeLessThan(100)
+    expect(sound.playHit).toHaveBeenCalledWith(true)
+  })
+
+  it('не начинает преследование, если игрок находится дальше aggroRange', () => {
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 10 },
+      hp: 100,
+    })
+
+    const dog = world.spawn({
+      id: 'far-dog',
+      kind: 'enemy',
+      position: { x: 0, y: 0, z: -10 }, // Дистанция = 20 > aggroRange (10)
+      hp: 80,
+      meta: {
+        noShoot: true,
+        chaseSpeed: 6,
+        aggroRange: 10,
+      },
+    })
+
+    const raf = setupFakeRaf()
+    loop.start()
+    for (let i = 0; 10 > i; i++) {
+      raf.step(40)
+    }
+
+    expect(dog.pos.z).toBe(-10)
+  })
+
+    it('регрессия: пули игрока наносят урон псу, даже когда он подбежал вплотную (dist < 1.0)', () => {
+    world.setBounds({ width: 40, depth: 40 })
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 0 },
+      hp: 100,
+    })
+
+    // Пёс подбежал впритык на дистанцию укуса (0.85 ед. впереди по -Z)
+    const dog = world.spawn({
+      id: 'sheriff-guard-dog',
+      kind: 'enemy',
+      prefab: 'attack-dog',
+      position: { x: 0, y: 0, z: -0.85 },
+      hp: 100,
+      size: { x: 0.8, y: 0.9, z: 0.9 },
+      collisionMode: 'passable',
+      meta: {
+        noShoot: true,
+        chaseSpeed: 6.5,
+        aggroRange: 17,
+        auraRadius: 1.35,
+        auraDamage: 14,
+      },
+    })
+
+    vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+
+    const raf = setupFakeRaf()
+    loop.start()
+
+    // Делаем выстрел и проматываем 5 кадров полёта пули
+    raf.step(20)
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    for (let i = 0; 5 > i; i++) {
+      raf.step(20)
+    }
+
+    // Проверяем, что пёс получил урон (hp стало меньше 100)
+    expect(dog.hp.value).toBeLessThan(100)
+  })
+
+})

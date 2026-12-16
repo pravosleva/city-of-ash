@@ -29,6 +29,12 @@ export type ScenarioAction =
       nextMissionId?: string
       victoryScreen?: MissionVictoryConfig
     }
+  | {
+      id: string
+      type: 'changeMusic'
+      musicUrl: string
+      volume?: number
+    }
 
 export interface ScenarioContext {
   world: WorldService
@@ -36,11 +42,11 @@ export interface ScenarioContext {
   setObjective: (text: string) => void
   showDialog: (speaker: string, text: string) => void
   clearDialog: () => void
-  wait: (ms: number) => Promise<void>
   playSound?: (url: string) => void
+  changeMusic?: (url: string, volume?: number) => void
+  wait: (ms: number) => Promise<void>
   completeMission: (nextMissionId?: string, victoryScreen?: MissionVictoryConfig) => void
 }
-
 export interface ScenarioRule {
   id: string
   name?: string
@@ -198,12 +204,13 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
       case 'spawnEntity':
         ctx.world.spawn(action.spec)
         break
-      case 'despawnEntity':
-        ctx.world.despawn(action.targetId)
-        break
       case 'completeMission':
         ctx.completeMission(action.nextMissionId, action.victoryScreen)
         break
+      case 'changeMusic': {
+        ctx.changeMusic?.(action.musicUrl, action.volume)
+        break
+      }
     }
   }
 }
@@ -308,6 +315,13 @@ export class ScenarioService extends BaseREServiceEnhanced {
       playSound: (url) => {
         if (!controller.signal.aborted) this.sound.playAudioUrl(url)
       },
+      changeMusic: (url, volume) => {
+        if (url) {
+          this.sound.playAmbientMusic(url, volume ?? 0.35)
+        } else {
+          this.sound.stopMusic()
+        }
+      },
       wait: (ms) =>
         new Promise<void>((resolve, reject) => {
           if (controller.signal.aborted) {
@@ -324,6 +338,21 @@ export class ScenarioService extends BaseREServiceEnhanced {
           }
           controller.signal.addEventListener('abort', onAbort, { once: true })
         }),
+      // completeMission: (overrideNextId, overrideVictoryScreen) => {
+      //   if (this.isMissionCompleted.value) return
+      //   this.engine.batch(() => {
+      //     if (overrideNextId !== undefined) {
+      //       this.nextMissionId.value = overrideNextId
+      //     }
+      //     if (overrideVictoryScreen) {
+      //       this.activeVictoryScreen.value = {
+      //         ...(this.activeVictoryScreen.value ?? {}),
+      //         ...overrideVictoryScreen,
+      //       }
+      //     }
+      //     this.isMissionCompleted.value = true
+      //   })
+      // },
       completeMission: (nextId?: string, overrideScreen?: MissionVictoryConfig) => {
         if (controller.signal.aborted) return
         if (nextId) this.nextMissionId.value = nextId

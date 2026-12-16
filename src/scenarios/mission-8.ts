@@ -11,7 +11,7 @@ export const MISSION_8: ScenarioDefinition = {
   victoryScreen: {
     title: 'Квартал под контролем!',
     message: 'Городские ретрансляторы перехвачены, эвакуационный транспорт прибыл на центральную площадь.',
-    continueLabel: 'Завершить кампанию 🏆',
+    continueLabel: 'К Миссии 9 →',
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
   },
   defeatScreen: {

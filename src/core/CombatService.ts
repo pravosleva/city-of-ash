@@ -79,7 +79,6 @@ export class CombatService extends BaseREServiceEnhanced {
           const nextX = entity.pos.x + (nx - nz * strafe) * chaseSpeed * dt
           const nextZ = entity.pos.z + (nz + nx * strafe) * chaseSpeed * dt
 
-          // Проверяем, что новая позиция остаётся внутри walkableZones
           const b = this.world.bounds.value
           const zones = b.walkableZones
           const insideZone =
@@ -91,13 +90,16 @@ export class CombatService extends BaseREServiceEnhanced {
                 z.depth * 0.5 >= Math.abs(nextZ - z.z)
             )
 
-          if (insideZone) {
+          if (insideZone && !this.isBlockedByClosedDoor(nextX, nextZ)) {
             entity.pos.x = nextX
             entity.pos.z = nextZ
           } else {
-            // Если по диагонали упёрлись в край платформы — бежим напрямую к игроку
-            entity.pos.x += nx * chaseSpeed * dt
-            entity.pos.z += nz * chaseSpeed * dt
+            const directX = entity.pos.x + nx * chaseSpeed * dt
+            const directZ = entity.pos.z + nz * chaseSpeed * dt
+            if (!this.isBlockedByClosedDoor(directX, directZ)) {
+              entity.pos.x = directX
+              entity.pos.z = directZ
+            }
           }
         }
       }
@@ -316,13 +318,13 @@ export class CombatService extends BaseREServiceEnhanced {
     this.projectiles.push({
       id,
       ownerId,
-      x: startX + dirX * 0.8,
-      z: startZ + dirZ * 0.8,
+      x: startX + dirX * 0.35,
+      z: startZ + dirZ * 0.35,
       vx: dirX * speed,
       vz: dirZ * speed,
       damage,
       color,
-      ttl: 1.5,
+      ttl,
     })
   }
 
@@ -338,7 +340,7 @@ export class CombatService extends BaseREServiceEnhanced {
       p.z += p.vz * dt
 
       const outOfBounds = Math.abs(p.x) > maxX || Math.abs(p.z) > maxZ
-      if (p.ttl <= 0 || outOfBounds) {
+      if (0 >= p.ttl || outOfBounds) {
         this.projectiles.splice(i, 1)
         continue
       }
@@ -349,8 +351,10 @@ export class CombatService extends BaseREServiceEnhanced {
         if (target.kind === 'trigger' || target.kind === 'prop' || !target.isAlive.value) continue
         if (target.kind === 'door' && target.state.value === 'open') continue
 
-        const hitRadius = Math.max(target.size.x, target.size.z) * 0.65
-        if (Math.hypot(target.pos.x - p.x, target.pos.z - p.z) <= hitRadius) {
+        const baseRadius = Math.max(target.size.x, target.size.z) * 0.7
+        const hitRadius = target.kind === 'enemy' ? Math.max(0.68, baseRadius) : baseRadius
+
+        if (hitRadius >= Math.hypot(target.pos.x - p.x, target.pos.z - p.z)) {
           if (target.kind !== 'door' && !target.meta.noBulletDamage) {
             const wasAlive = target.isAlive.value
             this.world.damage(target.id, p.damage, { x: p.vx, z: p.vz })
@@ -503,6 +507,21 @@ export class CombatService extends BaseREServiceEnhanced {
       })
       this.sound.playReloadFinish()
     }
+  }
+
+  private isBlockedByClosedDoor(x: number, z: number, radius = 0.45): boolean {
+    for (const ent of this.world.getAllEntities()) {
+      if (ent.kind !== 'door' || !ent.isActive.value || ent.state.value === 'open') continue
+      // Терминалы (prefab === 'terminal') не являются сплошными стенами-воротами
+      if (ent.prefab === 'terminal') continue
+
+      const halfX = (ent.size.x || 1) * 0.5 + radius
+      const halfZ = (ent.size.z || 1) * 0.5 + radius
+      if (Math.abs(x - ent.pos.x) <= halfX && Math.abs(z - ent.pos.z) <= halfZ) {
+        return true
+      }
+    }
+    return false
   }
 
 }

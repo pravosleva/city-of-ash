@@ -7,11 +7,12 @@ export const MISSION_9: ScenarioDefinition = {
   topDownCameraHeight: 17,
   initialObjective: 'Зайдите в салун «Пыльный каньон» и поговорите с барменом у стойки ([E])',
   timeLimitSec: 210,
+  ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/vestern/audio/sound-5-epic-melody.mp3',
   victoryScreen: {
     title: 'Каньон освобождён!',
     message: 'Банда Красной Кепки и Шериф-ренегат Блэквуд повержены. В таверне снова царит мир!',
     continueLabel: 'Завершить кампанию 🏆',
-    victorySoundUrl: 'https://pravosleva.pro',
+    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
   },
   defeatScreen: {
     title: '🤠 Дуэль проиграна',
@@ -179,12 +180,21 @@ export const MISSION_9: ScenarioDefinition = {
       meta: { pickupType: 'medkit', healAmount: 45 },
     },
 
-    // === ШЛЮЗ НА ЗАДНИЙ ДВОР САЛУНА ===
+    // === ШЛЮЗ И ГЛУХИЕ СТЕНЫ НА ЗАДНИЙ ДВОР САЛУНА ===
+    {
+      id: 'saloon-back-wall-left',
+      kind: 'prop',
+      position: { x: -8.25, y: 0, z: -7.8 },
+      size: { x: 7.5, y: 3.0, z: 0.6 },
+      color: 0x451a03,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true },
+    },
     {
       id: 'backyard-saloon-door',
       kind: 'door',
       position: { x: -2, y: 0, z: -7.8 },
-      size: { x: 5.5, y: 2.8, z: 0.5 },
+      size: { x: 5.0, y: 2.8, z: 0.5 },
       hp: 99999,
       color: 0xd97706,
       collisionMode: 'solid',
@@ -192,6 +202,15 @@ export const MISSION_9: ScenarioDefinition = {
         unbreakable: true,
         deniedMessage: 'Дверь на задний двор заперта! Выполните поручение бармена Джо.',
       },
+    },
+    {
+      id: 'saloon-back-wall-right',
+      kind: 'prop',
+      position: { x: 4.25, y: 0, z: -7.8 },
+      size: { x: 7.5, y: 3.0, z: 0.6 },
+      color: 0x451a03,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true },
     },
 
     // === ЗАДНИЙ ДВОР: МИНИ-БОСС ШЕРИФ И ЗЛАЯ СОБАКА (С ОПЦИОНАЛЬНЫМИ АВАТАРАМИ) ===
@@ -450,6 +469,12 @@ export const MISSION_9: ScenarioDefinition = {
         },
         { id: 'a-yard-wait', type: 'wait', ms: 2600 },
         { id: 'a-yard-clear', type: 'clearDialog' },
+        {
+          id: 'a-boss-music',
+          type: 'changeMusic',
+          musicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_got_the_life.mp3',
+          volume: 0.38,
+        },
       ],
     },
 
