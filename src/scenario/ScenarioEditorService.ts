@@ -194,7 +194,7 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
     }
     this.syncJsonFromDraft({
       ...this.draft.value,
-      entities: [...this.draft.value.entities, newEntity],
+      entities: [newEntity, ...this.draft.value.entities],
     })
   }
 
@@ -240,7 +240,7 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
     }
     this.syncJsonFromDraft({
       ...this.draft.value,
-      rules: [...this.draft.value.rules, newRule],
+      rules: [newRule, ...this.draft.value.rules],
     })
   }
 
@@ -384,7 +384,7 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
     }
     this.syncJsonFromDraft({
       ...this.draft.value,
-      entities: [...this.draft.value.entities, newTerminal],
+      entities: [newTerminal, ...this.draft.value.entities],
     })
   }
 

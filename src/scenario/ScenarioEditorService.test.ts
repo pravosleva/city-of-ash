@@ -39,7 +39,7 @@ describe('ScenarioEditorService — префабы и конструктор т�
     editor.addTerminal()
 
     expect(editor.draft.value.entities.length).toBe(beforeCount + 1)
-    const created = editor.draft.value.entities.at(-1)!
+    const created = editor.draft.value.entities[0]!
     expect(created.kind).toBe('door')
     expect(created.prefab).toBe('terminal')
     expect(created.meta?.hackable).toBe(true)
@@ -49,7 +49,7 @@ describe('ScenarioEditorService — префабы и конструктор т�
 
   it('updateEntityPrefab при выборе "terminal" автоматически настраивает метаданные взлома', () => {
     editor.addEntity()
-    const target = editor.draft.value.entities.at(-1)!
+    const target = editor.draft.value.entities[0]!
 
     editor.updateEntityPrefab(target.id, 'terminal')
 
@@ -61,10 +61,10 @@ describe('ScenarioEditorService — префабы и конструктор т�
 
   it('позволяет добавлять, изменять и удалять условия (conditions) и действия (actions) в правиле', () => {
     editor.addTerminal()
-    const terminal = editor.draft.value.entities.at(-1)!
+    const terminal = editor.draft.value.entities[0]!
 
     editor.addRule()
-    const rule = editor.draft.value.rules.at(-1)!
+    const rule = editor.draft.value.rules[0]
     const initialCondId = rule.conditions![0].id
 
     // Меняем условие на проверку взлома терминала
