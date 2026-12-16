@@ -18,10 +18,15 @@ import { createViewmodelWeapon, type ViewmodelWeaponHandle } from './prefabs/vie
 import { buildPickupPrefab } from './prefabs/pickupPrefab'
 import { buildJuggernautPrefab } from './prefabs/juggernautPrefab'
 import { createBossAvatarSprite } from './prefabs/createBossBadge'
+import { buildSkyscraperPrefab } from './prefabs/skyscraperPrefab'
+import { buildStreetlightPrefab } from './prefabs/streetlightPrefab'
+import { buildHovercarPrefab } from './prefabs/hovercarPrefab'
+import { ScenarioService } from '../scenario/ScenarioService'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
   private readonly loop = this.engine.inject(LoopService)
+  private readonly scenarios = this.engine.inject(ScenarioService)
 
   public readonly debugStatus = this.engine.signal<string>('Не инициализирован')
   private readonly combat = this.engine.inject(CombatService)
@@ -51,6 +56,9 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.registerPrefab('terminal', buildTerminalPrefab)
     this.registerPrefab('pickup', buildPickupPrefab)
     this.registerPrefab('juggernaut', buildJuggernautPrefab)
+    this.registerPrefab('skyscraper', buildSkyscraperPrefab)
+    this.registerPrefab('streetlight', buildStreetlightPrefab)
+    this.registerPrefab('hovercar', buildHovercarPrefab)
   }
 
   public registerPrefab(name: string, builder: PrefabBuilder): void {
@@ -358,7 +366,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       this.renderer?.render(scene, camera)
     })
 
-    // 3. Покадровое обновление координат, анимаций и камеры (60–120 FPS)
+        // 3. Покадровое обновление координат, анимаций и камеры (60–120 FPS)
     this.unhookFrame = this.loop.onFrame((dt, elapsed) => {
       for (const [id, visual] of this.visuals.entries()) {
         const entity = this.world.getEntity(id)
@@ -401,15 +409,20 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
           camera.rotation.y = this.input.yaw
           camera.rotation.x = this.input.pitch
           camera.rotation.z = 0
-        } else if (player) {
+        } else {
           if (this.viewmodel) this.viewmodel.root.visible = false
           if (playerVisual) {
             playerVisual.root.visible = player.isAlive.value && player.isActive.value
           }
+
+          const rawCamHeight = this.scenarios.activeScenario.value?.topDownCameraHeight ?? 14
+          const camHeight = Math.max(8, Math.min(24, rawCamHeight))
+          const camZOffset = camHeight * 0.85
+
           camera.rotation.order = 'XYZ'
           camera.position.x += (player.pos.x - camera.position.x) * 0.1
-          camera.position.y += (14 - camera.position.y) * 0.12
-          camera.position.z += (player.pos.z + 12 - camera.position.z) * 0.1
+          camera.position.y += (camHeight - camera.position.y) * 0.12
+          camera.position.z += (player.pos.z + camZOffset - camera.position.z) * 0.1
           camera.lookAt(player.pos.x, 0.5, player.pos.z)
         }
       }

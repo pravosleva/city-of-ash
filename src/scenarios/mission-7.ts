@@ -3,13 +3,14 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_7: ScenarioDefinition = {
   id: 'titan-protocol',
   title: 'Миссия 7: Протокол «Титан»',
+  nextMissionId: 'neon-skyscrapers',
   unlockPlasma: true,
   initialObjective: 'Прорвитесь через аванпост и отключите оба терминала блокировки ([E])',
   timeLimitSec: 180,
   victoryScreen: {
     title: 'Титан повержен!',
     message: 'Тяжёлый экзо-страж «Титан-01» уничтожен, главный реактор комплекса полностью под контролем.',
-    continueLabel: 'Завершить кампанию 🏆',
+    continueLabel: 'К Миссии 8 →',
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
   },
   defeatScreen: {

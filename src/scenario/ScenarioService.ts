@@ -93,6 +93,8 @@ export interface ScenarioDefinition {
   rules: ScenarioRule[]
   /** Доступен ли плазмоган со старта миссии (по умолчанию false) */
   unlockPlasma?: boolean
+  /** Высота камеры в режиме вида сверху (по умолчанию 14, ограничивается диапазоном 8..24) */
+  topDownCameraHeight?: number
 }
 
 function compareValues(

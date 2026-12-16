@@ -14,6 +14,7 @@ import { MISSION_4 } from '../scenarios/mission-4'
 import { MISSION_5 } from '~/scenarios/mission-5'
 import { MISSION_6 } from '~/scenarios/mission-6'
 import { MISSION_7 } from '~/scenarios/mission-7'
+import { MISSION_8 } from '~/scenarios/mission-8'
 
 const STORAGE_SCENARIOS_KEY = 're_3d_custom_scenarios_v1'
 const STORAGE_ACTIVE_DRAFT_KEY = 're_3d_active_draft_v1'
@@ -26,6 +27,7 @@ export const BUILT_IN_MISSIONS: ScenarioDefinition[] = [
   MISSION_5,
   MISSION_6,
   MISSION_7,
+  MISSION_8,
 ]
 
 export interface SavedScenarioEntry {
@@ -443,6 +445,19 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
             },
           }
         }
+        if (normalizedPrefab === 'skyscraper') {
+          return {
+            ...e,
+            kind: 'prop',
+            prefab: 'skyscraper',
+            size: { x: 6, y: 15, z: 6 },
+            collisionMode: 'solid',
+            meta: {
+              ...e.meta,
+              noBulletDamage: true,
+            },
+          }
+        }
         return {
           ...e,
           prefab: normalizedPrefab,
@@ -599,6 +614,35 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
     this.syncJsonFromDraft({
       ...this.draft.value,
       showRadar,
+    })
+  }
+
+  public addSkyscraper = (): void => {
+    const idx = this.draft.value.entities.length + 1
+    const player = this.draft.value.entities.find((e) => e.id === 'player')
+    const baseX = player ? player.position.x + 6 : 6
+    const baseZ = player ? player.position.z - 4 : 0
+    const id = `tower-${idx}`
+
+    const neonPalette = [0x38bdf8, 0xf43f5e, 0xa855f7, 0xfbbf24, 0x10b981]
+    const color = neonPalette[idx % neonPalette.length]
+    const height = 12 + (idx % 4) * 3 // 12, 15, 18 или 21 единица высоты
+
+    const newTower: EntitySpec = {
+      id,
+      kind: 'prop',
+      prefab: 'skyscraper',
+      position: { x: baseX, y: 0, z: baseZ },
+      size: { x: 6, y: height, z: 6 },
+      color,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true },
+    }
+
+    this.selectedEntityId.value = id
+    this.syncJsonFromDraft({
+      ...this.draft.value,
+      entities: [newTower, ...this.draft.value.entities],
     })
   }
 

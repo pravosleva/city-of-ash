@@ -129,6 +129,7 @@ export const ScenarioEditorDrawer = () => {
     if (ent.kind === 'enemy') return '#f43f5e'
     if (ent.kind === 'door') return '#a855f7'
     if (ent.kind === 'trigger') return '#10b981'
+    if (ent.prefab === 'skyscraper') return '#64748b'
     return '#94a3b8'
   }
 
@@ -578,6 +579,14 @@ export const ScenarioEditorDrawer = () => {
                   >
                     + Враг
                   </button>
+                  <button
+                    type="button"
+                    class="hud-btn secondary"
+                    style={{ padding: '4px 7px', fontSize: '11px' }}
+                    onClick={editor.addSkyscraper}
+                  >
+                    + Небоскрёб
+                  </button>
                 </div>
               </div>
 
@@ -658,6 +667,7 @@ export const ScenarioEditorDrawer = () => {
                               <option value="hazard-bot">☢ Генератор AoE (hazard-bot)</option>
                               <option value="terminal">💻 Терминал (terminal)</option>
                               <option value="pickup">💊 Бонус (pickup)</option>
+                              <option value="skyscraper">🏙 Небоскрёб (skyscraper)</option>
                             </select>
                           </Show>
 
