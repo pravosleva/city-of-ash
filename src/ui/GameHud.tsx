@@ -9,6 +9,7 @@ import { DebugOverlay } from './DebugOverlay'
 import { MenuService } from '../core/MenuService'
 import { MainMenuOverlay } from './MainMenuOverlay'
 import { SoundService } from '../core/SoundService'
+import { InputService } from '~/core/InputService'
 
 
 export const GameHud = () => {
@@ -22,6 +23,7 @@ export const GameHud = () => {
   const isPlayerDead = () => world.getEntity('player')?.isAlive.value === false
   const menu = inject(MenuService)
   const sound = inject(SoundService)
+  const input = inject(InputService)
 
   const isDamagedFlash = engine.signal(false)
   let lastPlayerHp = 100
@@ -172,6 +174,7 @@ export const GameHud = () => {
               }}
               onClick={() => {
                 loop.isPaused.value = false
+                input.requestPointerLock()
               }}
             >
               {() => (menu.pauseCursor.value === 0 ? '▶ ' : '')}Вернуться в игру
@@ -261,6 +264,36 @@ export const GameHud = () => {
             🚪 Вернуться в главное меню
           </button>
         </div>
+      </Show>
+
+      <Show when={() => input.cameraMode.value === 'fps' && menu.screenMode.value === 'playing' && !loop.isPaused.value}>
+        {/* Перекрестие прицела в стиле CS */}
+        <div
+          style={{
+            position: 'fixed',
+            left: '50%',
+            top: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: '18px',
+            height: '18px',
+            pointerEvents: 'none',
+          }}
+        >
+          <div style={{ position: 'absolute', left: '8px', top: '0', width: '2px', height: '6px', background: '#4ade80' }} />
+          <div style={{ position: 'absolute', left: '8px', bottom: '0', width: '2px', height: '6px', background: '#4ade80' }} />
+          <div style={{ position: 'absolute', top: '8px', left: '0', width: '6px', height: '2px', background: '#4ade80' }} />
+          <div style={{ position: 'absolute', top: '8px', right: '0', width: '6px', height: '2px', background: '#4ade80' }} />
+        </div>
+
+        <Show when={() => !input.isPointerLocked.value}>
+          <div
+            class="dialog-box"
+            style={{ bottom: '80px', cursor: 'pointer', pointerEvents: 'auto' }}
+            onClick={() => input.requestPointerLock()}
+          >
+            🖱 Кликните по экрану, чтобы захватить мышь (ЛКМ — огонь, WASD — движение)
+          </div>
+        </Show>
       </Show>
 
       <MainMenuOverlay />

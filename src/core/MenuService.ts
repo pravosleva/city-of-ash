@@ -5,6 +5,7 @@ import { ScenarioService } from '../scenario/ScenarioService'
 import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEditorService'
 import { SoundService } from './SoundService'
 import { ProgressService } from './ProgressService'
+import { InputService } from './InputService'
 
 export type ScreenMode = 'menu' | 'playing'
 
@@ -28,6 +29,7 @@ export class MenuService extends BaseREServiceEnhanced {
   private readonly scenarios = this.engine.inject(ScenarioService)
   private readonly editor = this.engine.inject(ScenarioEditorService)
   private readonly sound = this.engine.inject(SoundService)
+  private readonly input = this.engine.inject(InputService)
 
   public readonly screenMode = this.engine.signal<ScreenMode>('menu')
   public readonly config = this.engine.signal<MainMenuConfig>(this.loadConfig())
@@ -66,14 +68,18 @@ export class MenuService extends BaseREServiceEnhanced {
     })
 
     // Сбрасываем курсор поражения на первый пункт при смерти игрока
+    // При гибели игрока или истечении времени
     this.engine.effect(() => {
       if (this.isPlayerDead.value) {
         this.gameOverCursor.value = 0
+        this.input.exitPointerLock() // <-- освобождаем мышь на экране поражения
       }
     })
 
     this.engine.effect(() => {
       if (!this.scenarios.isMissionCompleted.value || this.screenMode.value !== 'playing') return
+
+      this.input.exitPointerLock() // <-- освобождаем мышь на экране победы
 
       const currentId = this.editor.draft.value.id
       const explicitNextId = this.scenarios.nextMissionId.value
@@ -93,6 +99,19 @@ export class MenuService extends BaseREServiceEnhanced {
         this.pendingNextMissionId.value = targetNextId
       } else {
         this.isCampaignFinished.value = true
+      }
+    })
+
+    this.engine.effect(() => {
+      if (
+        this.input.cameraMode.value === 'fps' &&
+        !this.input.isPointerLocked.value &&
+        this.screenMode.value === 'playing' &&
+        !this.isPlayerDead.value &&
+        !this.pendingNextMissionId.value &&
+        !this.isCampaignFinished.value
+      ) {
+        this.loop.isPaused.value = true
       }
     })
   }
@@ -135,11 +154,13 @@ export class MenuService extends BaseREServiceEnhanced {
     this.pendingNextMissionId.value = null
     this.scenarios.loadScenario(structuredClone(this.editor.draft.value))
     this.loop.isPaused.value = false
+    this.input.resetLook()
     this.screenMode.value = 'playing'
     this.gameOverCursor.value = 0
   }
 
   public exitToMenu = (): void => {
+    this.input.exitPointerLock() // <-- освобождаем мышь при выходе в меню
     this.scenarios.stopScenario()
     this.scenarios.isMissionCompleted.value = false
     this.pendingNextMissionId.value = null
@@ -241,6 +262,9 @@ export class MenuService extends BaseREServiceEnhanced {
     this.loop.isPaused.value = nextPaused
     if (nextPaused) {
       this.pauseCursor.value = 0
+      this.input.exitPointerLock() // <-- освобождаем мышь при паузе
+    } else {
+      this.input.requestPointerLock()
     }
   }
 

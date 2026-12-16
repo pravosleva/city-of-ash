@@ -76,6 +76,10 @@ export class CombatService extends BaseREServiceEnhanced {
   }
 
   private updateAim(): void {
+    if (this.input.cameraMode.value === 'fps') {
+      this.lastAim = this.input.getLookDirXZ()
+      return
+    }
     const move = this.input.getMoveAxis()
     if (move.x !== 0 || move.z !== 0) {
       this.lastAim = { x: move.x, z: move.z }
@@ -84,7 +88,13 @@ export class CombatService extends BaseREServiceEnhanced {
 
   private handlePlayerShooting(dt: number): void {
     if (this.playerCooldown > 0) this.playerCooldown -= dt
-    if (!this.input.isPressed('Space') || this.playerCooldown > 0) return
+
+    const isFps = this.input.cameraMode.value === 'fps'
+    const wantsShoot = isFps
+      ? this.input.isMouseDown || this.input.isPressed('Space')
+      : this.input.isPressed('Space')
+
+    if (!wantsShoot || this.playerCooldown > 0) return
 
     const player = this.world.getEntity('player')
     if (!player || !player.isAlive.value) return

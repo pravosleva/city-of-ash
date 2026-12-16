@@ -47,9 +47,6 @@ export class LoopService extends BaseREServiceEnhanced {
       if (this.isPaused.value) return
       this.elapsed += dt
 
-      if (this.isPaused.value) return
-      this.elapsed += dt
-
       // 0. Обратный отсчёт времени на уровень
       const timeLeft = this.scenarios.remainingTimeSec.value
       if (timeLeft !== null && !this.scenarios.isMissionCompleted.value) {
@@ -94,9 +91,29 @@ export class LoopService extends BaseREServiceEnhanced {
           }
         }
 
+        const rawMove = this.input.getMoveAxis()
+        let moveX = rawMove.x
+        let moveZ = rawMove.z
+
+        if (this.input.cameraMode.value === 'fps' && (moveX !== 0 || moveZ !== 0)) {
+          // 1. Вектор "вперёд" — ровно туда, куда смотрит прицел и летят пули
+          const forward = this.input.getLookDirXZ()
+
+          // 2. Вектор "вправо" — поворот forward на 90° по часовой стрелке в плоскости XZ: (fx, fz) -> (-fz, fx)
+          const rightX = -forward.z
+          const rightZ = forward.x
+
+          // W -> forwardAmount = +1, S -> -1; D -> rightAmount = +1, A -> -1
+          const forwardAmount = -rawMove.z
+          const rightAmount = rawMove.x
+
+          moveX = forward.x * forwardAmount + rightX * rightAmount
+          moveZ = forward.z * forwardAmount + rightZ * rightAmount
+        }
+
         const speed = 7.5 * speedMultiplier
-        player.pos.x += move.x * speed * dt
-        player.pos.z += move.z * speed * dt
+        player.pos.x += moveX * speed * dt
+        player.pos.z += moveZ * speed * dt
 
         // 2. Жёсткое выталкивание из всех объектов в режиме 'solid' (MTV)
         for (const other of this.world.getAllEntities()) {
@@ -158,13 +175,6 @@ export class LoopService extends BaseREServiceEnhanced {
             entity.meta.interactable === true
 
           if (isInteractable && entity.isAlive.value) {
-            if (nearestDist >= dist) {
-              nearestDist = dist
-              nearestInteractId = entity.id
-            }
-          }
-
-          if ((entity.kind === 'door' || entity.kind === 'enemy') && entity.isAlive.value) {
             if (nearestDist >= dist) {
               nearestDist = dist
               nearestInteractId = entity.id

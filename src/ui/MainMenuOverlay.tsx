@@ -3,12 +3,14 @@ import { MenuService } from '../core/MenuService'
 import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEditorService'
 import { SoundService } from '../core/SoundService'
 import { ProgressService } from '../core/ProgressService'
+import { InputService } from '~/core/InputService'
 
 export const MainMenuOverlay = () => {
   const menu = inject(MenuService)
   const editor = inject(ScenarioEditorService)
   const sound = inject(SoundService)
   const progress = inject(ProgressService)
+  const input = inject(InputService)
 
   return (
     <Show when={() => menu.screenMode.value === 'menu'}>
@@ -65,6 +67,26 @@ export const MainMenuOverlay = () => {
               </button>
             </Show>
           </div>
+
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button
+              type="button"
+              class={() => `hud-btn ${input.cameraMode.value === 'top-down' ? '' : 'secondary'}`}
+              style={{ flex: 1 }}
+              onClick={() => { input.cameraMode.value = 'top-down' }}
+            >
+              🎥 Вид сверху
+            </button>
+            <button
+              type="button"
+              class={() => `hud-btn ${input.cameraMode.value === 'fps' ? '' : 'secondary'}`}
+              style={{ flex: 1 }}
+              onClick={() => { input.cameraMode.value = 'fps' }}
+            >
+              🔫 Шутер (1-е лицо)
+            </button>
+          </div>
+
 
           {/* Селектор миссии перед стартом */}
           <label class="menu-mission-select-box">

@@ -11,6 +11,7 @@ import { buildPlayerPrefab } from './prefabs/playerPrefab'
 import { CombatService } from '../core/CombatService'
 import { createEntityHpBar } from './prefabs/createHpBar'
 import { attachHitFeedback } from './prefabs/attachHitFeedback'
+import { InputService } from '~/core/InputService'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -32,6 +33,8 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
 
   private bulletGeo: THREE.BufferGeometry | null = null
   private bulletMat: THREE.Material | null = null
+
+  private input = this.engine.inject(InputService)
 
   public onInit(): void {
     this.registerPrefab('turret', buildTurretPrefab)
@@ -146,6 +149,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
       container.innerHTML = ''
       container.appendChild(renderer.domElement)
+      this.input.setPointerTarget(renderer.domElement)
       this.renderer = renderer
     } catch (err) {
       this.debugStatus.value = `ERROR: ${(err as Error).message}`
@@ -337,10 +341,27 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       }
 
       const player = this.world.getEntity('player')
+      const playerVisual = this.visuals.get('player')
+      const isFps = this.input.cameraMode.value === 'fps'
+
       if (player) {
-        camera.position.x += (player.pos.x - camera.position.x) * 0.1
-        camera.position.z += (player.pos.z + 12 - camera.position.z) * 0.1
-        camera.lookAt(player.pos.x, 0.5, player.pos.z)
+        if (isFps) {
+          if (playerVisual) playerVisual.root.visible = false
+          camera.position.set(player.pos.x, 1.45, player.pos.z)
+          camera.rotation.order = 'YXZ'
+          camera.rotation.y = this.input.yaw
+          camera.rotation.x = this.input.pitch
+          camera.rotation.z = 0
+        } else if (player) {
+          if (playerVisual) {
+            playerVisual.root.visible = player.isAlive.value && player.isActive.value
+          }
+          camera.rotation.order = 'XYZ'
+          camera.position.x += (player.pos.x - camera.position.x) * 0.1
+          camera.position.y += (14 - camera.position.y) * 0.12
+          camera.position.z += (player.pos.z + 12 - camera.position.z) * 0.1
+          camera.lookAt(player.pos.x, 0.5, player.pos.z)
+        }
       }
 
       this.renderer?.render(scene, camera)

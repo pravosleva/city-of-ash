@@ -1,8 +1,44 @@
 import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
 
+export type CameraMode = 'top-down' | 'fps'
+
 export class InputService extends BaseREServiceEnhanced {
   private readonly pressedKeys = new Set<string>()
   public readonly lastActionKey = this.engine.signal<string | null>(null)
+
+  /** Режим камеры: вид сверху или шутер от 1-го лица */
+  public readonly cameraMode = this.engine.signal<CameraMode>('top-down')
+  public readonly isPointerLocked = this.engine.signal<boolean>(false)
+
+  /** Горизонтальный (yaw) и вертикальный (pitch) углы взгляда в радианах */
+  public yaw = 0
+  public pitch = 0
+  public isMouseDown = false
+
+  private pointerTarget: HTMLElement | null = null
+
+  public setPointerTarget(el: HTMLElement | null): void {
+    this.pointerTarget = el
+  }
+
+  public requestPointerLock(): void {
+    if (this.cameraMode.value !== 'fps' || !this.pointerTarget) return
+    if (document.pointerLockElement !== this.pointerTarget) {
+      this.pointerTarget.requestPointerLock?.()
+    }
+  }
+
+  public exitPointerLock(): void {
+    if (typeof document !== 'undefined' && document.pointerLockElement) {
+      document.exitPointerLock?.()
+    }
+  }
+
+  public resetLook(): void {
+    this.yaw = 0
+    this.pitch = 0
+    this.isMouseDown = false
+  }
 
   private readonly onKeyDown = (e: KeyboardEvent): void => {
     const tag = (e.target as HTMLElement | null)?.tagName
@@ -25,16 +61,55 @@ export class InputService extends BaseREServiceEnhanced {
     }
   }
 
+  private readonly onMouseDown = (e: MouseEvent): void => {
+    if (e.button !== 0 || this.cameraMode.value !== 'fps') return
+    if (this.pointerTarget && e.target === this.pointerTarget) {
+      if (!this.isPointerLocked.value) {
+        this.requestPointerLock()
+      } else {
+        this.isMouseDown = true
+      }
+    }
+  }
+
+  private readonly onMouseUp = (e: MouseEvent): void => {
+    if (e.button === 0) {
+      this.isMouseDown = false
+    }
+  }
+
+  private readonly onMouseMove = (e: MouseEvent): void => {
+    if (this.cameraMode.value !== 'fps' || !this.isPointerLocked.value) return
+    const sensitivity = 0.0022
+    this.yaw -= e.movementX * sensitivity
+    this.pitch -= e.movementY * sensitivity
+    const maxPitch = Math.PI * 0.42
+    this.pitch = Math.max(-maxPitch, Math.min(maxPitch, this.pitch))
+  }
+
+  private readonly onPointerLockChange = (): void => {
+    const locked = Boolean(this.pointerTarget && document.pointerLockElement === this.pointerTarget)
+    this.isPointerLocked.value = locked
+    if (!locked) {
+      this.isMouseDown = false
+    }
+  }
+
   private readonly onBlur = (): void => {
     this.pressedKeys.clear()
     this.lastActionKey.value = null
+    this.isMouseDown = false
   }
 
   public attach(): void {
     if (typeof window === 'undefined') return
     window.addEventListener('keydown', this.onKeyDown)
     window.addEventListener('keyup', this.onKeyUp)
+    window.addEventListener('mousedown', this.onMouseDown)
+    window.addEventListener('mouseup', this.onMouseUp)
+    window.addEventListener('mousemove', this.onMouseMove)
     window.addEventListener('blur', this.onBlur)
+    document.addEventListener('pointerlockchange', this.onPointerLockChange)
   }
 
   public isPressed(code: string): boolean {
@@ -57,10 +132,22 @@ export class InputService extends BaseREServiceEnhanced {
     return { x, z }
   }
 
+  /** Вектор направления взгляда в плоскости XZ для FPS-режима */
+  public getLookDirXZ(): { x: number; z: number } {
+    return {
+      x: -Math.sin(this.yaw),
+      z: -Math.cos(this.yaw),
+    }
+  }
+
   public destroy(): void {
     if (typeof window === 'undefined') return
     window.removeEventListener('keydown', this.onKeyDown)
     window.removeEventListener('keyup', this.onKeyUp)
+    window.removeEventListener('mousedown', this.onMouseDown)
+    window.removeEventListener('mouseup', this.onMouseUp)
+    window.removeEventListener('mousemove', this.onMouseMove)
     window.removeEventListener('blur', this.onBlur)
+    document.removeEventListener('pointerlockchange', this.onPointerLockChange)
   }
 }

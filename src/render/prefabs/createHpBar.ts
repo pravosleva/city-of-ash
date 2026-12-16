@@ -84,13 +84,21 @@ export function createEntityHpBar(
     fillMesh.scale.x = Math.max(0.001, ratio)
     fillMesh.position.x = -(innerW * (1 - ratio)) * 0.5
 
-    if (ratio > 0.5) {
-      fillMat.color.setHex(entity.kind === 'player' ? 0x22c55e : 0xef4444)
-    } else if (ratio > 0.25) {
-      fillMat.color.setHex(0xf59e0b)
-    } else {
-      fillMat.color.setHex(0xdc2626)
-    }
+    // if (ratio > 0.5) {
+    //   fillMat.color.setHex(entity.kind === 'player' ? 0x22c55e : 0xef4444)
+    // } else if (ratio > 0.25) {
+    //   fillMat.color.setHex(0xf59e0b)
+    // } else {
+    //   fillMat.color.setHex(0xdc2626)
+    // }
+    if (entity.kind === 'enemy')
+      fillMat.color.setHex(ratio > 0.25 ? 0xef4444 : 0xb91c1c)
+    else if (ratio > 0.5)
+      fillMat.color.setHex(0x22c55e) // зелёный для игрока
+    else if (ratio > 0.25)
+      fillMat.color.setHex(0xf59e0b) // жёлтый при среднем HP
+    else
+      fillMat.color.setHex(0xdc2626) // красный при критическом HP
   })
 
   return {
