@@ -1,17 +1,32 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { ReactiveEngine } from '@pravosleva/reactive-engine'
 import { WorldService } from '../core/WorldService'
+import { SoundService } from '../core/SoundService'
 import { ScenarioService, type ScenarioDefinition } from './ScenarioService'
 
 describe('ScenarioService', () => {
   let engine: ReactiveEngine
   let world: WorldService
   let scenarios: ScenarioService
+  let sound: SoundService
 
   beforeEach(() => {
     engine = new ReactiveEngine()
     world = engine.inject(WorldService)
+    sound = engine.inject(SoundService)
+
+    vi.spyOn(sound, 'stopMusic').mockImplementation(() => {})
+    vi.spyOn(sound, 'preloadAudio').mockImplementation(() => {})
+    vi.spyOn(sound, 'playAmbientMusic').mockImplementation(() => {})
+    vi.spyOn(sound, 'playAudioUrl').mockImplementation(() => {})
+
     scenarios = engine.inject(ScenarioService)
+  })
+
+  afterEach(() => {
+    scenarios.stopScenario()
+    vi.useRealTimers()
+    vi.restoreAllMocks()
   })
 
   it('должен загружать сценарий, спавнить сущности и выполнять цепочку действий при срабатывании триггера', async () => {
@@ -179,6 +194,162 @@ describe('ScenarioService', () => {
       bannerUrl: './banners/stealth.png',
       continueLabel: 'Далее',
     })
+  })
+
+  it('должен отслеживать динамически заспавненный терминал (spawnEntity) и открывать шлюз после его взлома (state === hacked)', () => {
+    const def: ScenarioDefinition = {
+      id: 'test-dynamic-spawn',
+      title: 'Тест динамического спавна',
+      initialObjective: 'Уничтожьте стража',
+      entities: [
+        { id: 'player', kind: 'player', position: { x: 0, y: 0, z: 5 }, hp: 100 },
+        { id: 'guard-1', kind: 'enemy', position: { x: 0, y: 0, z: 0 }, hp: 50 },
+        {
+          id: 'main-gate',
+          kind: 'door',
+          position: { x: 0, y: 0, z: -5 },
+          meta: { unbreakable: true },
+        },
+      ],
+      rules: [
+        {
+          id: 'spawn-terminal-after-guard',
+          once: true,
+          logic: 'AND',
+          conditions: [
+            { id: 'c1', source: 'entity.isAlive', targetId: 'guard-1', operator: 'eq', value: false },
+          ],
+          actions: [
+            { id: 'a1', type: 'setObjective', text: 'Взломайте появившийся терминал' },
+            {
+              id: 'a2',
+              type: 'spawnEntity',
+              spec: {
+                id: 'dynamic-terminal',
+                kind: 'door',
+                prefab: 'terminal',
+                position: { x: 2, y: 0, z: -2 },
+                meta: { interactable: true, hackable: true },
+              },
+            },
+          ],
+        },
+        {
+          id: 'open-gate-on-hack',
+          once: true,
+          logic: 'AND',
+          conditions: [
+            { id: 'c2', source: 'entity.state', targetId: 'dynamic-terminal', operator: 'eq', value: 'hacked' },
+          ],
+          actions: [
+            {
+              id: 'a3',
+              type: 'setEntityState',
+              targetId: 'main-gate',
+              state: 'open',
+              soundUrl: 'https://example.com',
+            },
+            { id: 'a4', type: 'setObjective', text: 'Шлюз открыт!' },
+          ],
+        },
+      ],
+    }
+
+    scenarios.loadScenario(def)
+
+    expect(world.getEntity('dynamic-terminal')).toBeUndefined()
+    expect(world.getEntity('main-gate')?.state.value).toBe('idle')
+
+    // 1. Убиваем стража -> спавнится терминал
+    world.damage('guard-1', 50)
+    expect(scenarios.currentObjective.value).toBe('Взломайте появившийся терминал')
+    const terminal = world.getEntity('dynamic-terminal')
+    expect(terminal).toBeDefined()
+
+    // 2. Взламываем динамический терминал -> открывается шлюз
+    terminal!.state.value = 'hacked'
+    const gate = world.getEntity('main-gate')!
+    expect(gate.state.value).toBe('open')
+    expect(gate.meta.openSoundUrl).toBe('https://example.com')
+    expect(scenarios.currentObjective.value).toBe('Шлюз открыт!')
+    expect(scenarios.triggeredRuleIds.value).toEqual([
+      'spawn-terminal-after-guard',
+      'open-gate-on-hack',
+    ])
+  })
+
+  it('должен поддерживать декларативную логику OR и установку флагов (setFlag)', () => {
+    scenarios.loadScenario({
+      id: 'test-or-flags',
+      title: 'Тест OR и флагов',
+      initialObjective: 'Активируйте любой контур',
+      entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 }],
+      rules: [
+        {
+          id: 'rule-or',
+          once: true,
+          logic: 'OR',
+          conditions: [
+            { id: 'c-flag', source: 'flag', targetId: 'overrideActive', operator: 'eq', value: true },
+            { id: 'c-zone', source: 'playerZone', operator: 'eq', value: 'extraction' },
+          ],
+          actions: [
+            { id: 'a-flag', type: 'setFlag', key: 'missionCleared', value: true },
+            { id: 'a-obj', type: 'setObjective', text: 'Контур активирован по OR' },
+          ],
+        },
+      ],
+    })
+
+    // Активируем только одно условие из двух (OR)
+    world.flag('overrideActive', false).value = true
+
+    expect(world.flag('missionCleared', false).value).toBe(true)
+    expect(scenarios.currentObjective.value).toBe('Контур активирован по OR')
+  })
+
+  it('должен предзагружать аудиофайлы сценария, запускать фоновую музыку и проигрывать playSound', () => {
+    scenarios.loadScenario({
+      id: 'test-audio-preload',
+      title: 'Тест аудио в сценарии',
+      initialObjective: 'Старт',
+      ambientMusicUrl: 'https://example.com',
+      ambientMusicVolume: 0.25,
+      victoryScreen: {
+        victorySoundUrl: 'https://example.com',
+      },
+      entities: [
+        { id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 },
+        {
+          id: 'gate',
+          kind: 'door',
+          position: { x: 0, y: 0, z: -4 },
+          meta: { openSoundUrl: 'https://example.com' },
+        },
+      ],
+      rules: [
+        {
+          id: 'play-custom-sfx',
+          once: true,
+          logic: 'AND',
+          conditions: [{ id: 'c1', source: 'playerZone', operator: 'eq', value: 'alarm-zone' }],
+          actions: [{ id: 'a1', type: 'playSound', soundUrl: 'https://example.com' }],
+        },
+      ],
+    })
+
+    expect(sound.preloadAudio).toHaveBeenCalledWith(
+      expect.arrayContaining([
+        'https://example.com',
+        'https://example.com',
+        'https://example.com',
+        'https://example.com',
+      ])
+    )
+    expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.25)
+
+    world.playerZone.value = 'alarm-zone'
+    expect(sound.playAudioUrl).toHaveBeenCalledWith('https://example.com')
   })
 
 })
