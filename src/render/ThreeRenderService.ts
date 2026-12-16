@@ -15,6 +15,7 @@ import { InputService } from '~/core/InputService'
 import { buildTerminalPrefab } from './prefabs/terminalPrefab'
 import { SoundService } from '~/core/SoundService'
 import { createViewmodelWeapon, type ViewmodelWeaponHandle } from './prefabs/viewmodelWeapon'
+import { buildPickupPrefab } from './prefabs/pickupPrefab'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -46,6 +47,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.registerPrefab('guard', buildGuardPrefab)
     this.registerPrefab('hazard-bot', buildHazardBotPrefab)
     this.registerPrefab('terminal', buildTerminalPrefab)
+    this.registerPrefab('pickup', buildPickupPrefab)
   }
 
   public registerPrefab(name: string, builder: PrefabBuilder): void {
