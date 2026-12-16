@@ -58,7 +58,7 @@ export const ScenarioEditorDrawer = () => {
     }
   }
 
-    const getMapMetrics = () => {
+  const getMapMetrics = () => {
     const b = editor.draft.value.bounds
     const zones =
       b?.walkableZones && b.walkableZones.length > 0
@@ -120,10 +120,10 @@ export const ScenarioEditorDrawer = () => {
     return '#94a3b8'
   }
 
-    let mapContainerEl: HTMLElement | null = null
+  let mapContainerEl: HTMLElement | null = null
   let draggingEntityId: string | null = null
 
-  const applyPointerPositionToEntity = (entityId: string, clientX: number, clientY: number) => {
+  const applyClientPositionToEntity = (entityId: string, clientX: number, clientY: number) => {
     if (!mapContainerEl) return
     const rect = mapContainerEl.getBoundingClientRect()
     if (!rect.width || !rect.height) return
@@ -139,30 +139,56 @@ export const ScenarioEditorDrawer = () => {
     editor.updateEntityCoord(entityId, 'z', worldZ)
   }
 
-  const handleMapPointerDown = (e: PointerEvent) => {
-    if (e.button !== 0) return
-    const selectedId = editor.selectedEntityId.value
-    if (!selectedId) return
-
-    const container = e.currentTarget as HTMLElement
-    mapContainerEl = container
-    draggingEntityId = selectedId
-    container.setPointerCapture(e.pointerId)
-    applyPointerPositionToEntity(selectedId, e.clientX, e.clientY)
-  }
-
-  const handleMapPointerMove = (e: PointerEvent) => {
+  const onWindowMouseMove = (e: MouseEvent) => {
     if (!draggingEntityId) return
-    applyPointerPositionToEntity(draggingEntityId, e.clientX, e.clientY)
+    e.preventDefault()
+    applyClientPositionToEntity(draggingEntityId, e.clientX, e.clientY)
   }
 
-  const handleMapPointerUp = (e: PointerEvent) => {
+  const stopDragging = () => {
     if (!draggingEntityId) return
     draggingEntityId = null
-    const container = e.currentTarget as HTMLElement
-    if (container.hasPointerCapture?.(e.pointerId)) {
-      container.releasePointerCapture(e.pointerId)
+    window.removeEventListener('mousemove', onWindowMouseMove)
+    window.removeEventListener('mouseup', stopDragging)
+  }
+
+  const startDragging = (entityId: string, container: HTMLElement | null, clientX: number, clientY: number) => {
+    if (!container) return
+    editor.selectedEntityId.value = entityId
+    mapContainerEl = container
+    draggingEntityId = entityId
+    applyClientPositionToEntity(entityId, clientX, clientY)
+
+    window.addEventListener('mousemove', onWindowMouseMove)
+    window.addEventListener('mouseup', stopDragging)
+  }
+
+  const findNearestEntityAtClientPos = (
+    container: HTMLElement,
+    clientX: number,
+    clientY: number
+  ): string | null => {
+    const rect = container.getBoundingClientRect()
+    if (!rect.width || !rect.height) return null
+
+    const { minX, minZ, spanX, spanZ } = getMapMetrics()
+    const relX = (clientX - rect.left) / rect.width
+    const relZ = (clientY - rect.top) / rect.height
+    const worldX = minX + relX * spanX
+    const worldZ = minZ + relZ * spanZ
+
+    let nearestId: string | null = null
+    let bestDist = 2.2 // радиус захвата в мировых единицах
+
+    for (const ent of editor.draft.value.entities) {
+      const dist = Math.hypot(ent.position.x - worldX, ent.position.z - worldZ)
+      if (bestDist > dist) {
+        bestDist = dist
+        nearestId = ent.id
+      }
     }
+
+    return nearestId
   }
 
   return (
@@ -248,9 +274,10 @@ export const ScenarioEditorDrawer = () => {
         {/* Вкладка 1: Визуальный редактор */}
         <Show when={() => editor.activeTab.value === 'visual'}>
           <div class="editor-body">
-                        {/* Интерактивная 2D-схема арены (вид сверху) */}
+            {/* Интерактивная 2D-схема арены (вид сверху) */}
             <div
               style={{
+                flexShrink: '0',
                 background: '#0d1117',
                 border: '1px solid #30363d',
                 borderRadius: '8px',
@@ -270,8 +297,30 @@ export const ScenarioEditorDrawer = () => {
                 </span>
               </div>
 
-              {/* Контейнер 2D-схемы на HTML div с поддержкой drag-and-drop */}
+              {/* Контейнер 2D-схемы */}
               <div
+                ref={(el: HTMLElement) => {
+                  if (!el || el.dataset.dndBound) return
+                  el.dataset.dndBound = '1'
+                  mapContainerEl = el
+
+                  el.addEventListener('mousedown', (e: MouseEvent) => {
+                    if (e.button !== 0) return
+
+                    const targetEl = (e.target as HTMLElement)?.closest('[data-entity-id]') as HTMLElement | null
+                    const clickedId =
+                      targetEl?.dataset.entityId ??
+                      findNearestEntityAtClientPos(el, e.clientX, e.clientY)
+
+                    // Если кликнули по объекту (или рядом с ним) — выбираем его, иначе двигаем уже выбранный
+                    const targetEntityId = clickedId ?? editor.selectedEntityId.value
+                    if (!targetEntityId) return
+
+                    e.preventDefault()
+                    e.stopPropagation()
+                    startDragging(targetEntityId, el, e.clientX, e.clientY)
+                  })
+                }}
                 style={{
                   position: 'relative',
                   width: '100%',
@@ -281,13 +330,8 @@ export const ScenarioEditorDrawer = () => {
                   border: '1px solid #21262d',
                   overflow: 'hidden',
                   userSelect: 'none',
-                  touchAction: 'none',
                   cursor: () => (editor.selectedEntityId.value ? 'grab' : 'default'),
                 }}
-                onPointerDown={handleMapPointerDown}
-                onPointerMove={handleMapPointerMove}
-                onPointerUp={handleMapPointerUp}
-                onPointerCancel={handleMapPointerUp}
               >
                 {/* Платформы и мосты (walkableZones) */}
                 <For each={() => getMapMetrics().zones} keyFn={(z) => z.id}>
@@ -316,9 +360,13 @@ export const ScenarioEditorDrawer = () => {
                 {/* Все сущности сценария */}
                 <For each={() => editor.draft.value.entities} keyFn={(ent) => ent.id}>
                   {(ent) => {
+                    const id = ent.id
                     const color = getEntityDotColor(ent)
                     const w = ent.size?.x ?? 1
                     const d = ent.size?.z ?? 1
+
+                    const getLiveEntity = () =>
+                      editor.draft.value.entities.find((item) => item.id === id) ?? ent
 
                     return (
                       <div
@@ -326,41 +374,32 @@ export const ScenarioEditorDrawer = () => {
                           position: 'absolute',
                           left: () => {
                             const { minX, spanX } = getMapMetrics()
-                            return `${((ent.position.x - minX) / spanX) * 100}%`
+                            return `${((getLiveEntity().position.x - minX) / spanX) * 100}%`
                           },
                           top: () => {
                             const { minZ, spanZ } = getMapMetrics()
-                            return `${((ent.position.z - minZ) / spanZ) * 100}%`
+                            return `${((getLiveEntity().position.z - minZ) / spanZ) * 100}%`
                           },
-                          width: () => `${Math.max(3, (w / getMapMetrics().spanX) * 100)}%`,
-                          height: () => `${Math.max(3, (d / getMapMetrics().spanZ) * 100)}%`,
+                          width: () => `${Math.max(4, (w / getMapMetrics().spanX) * 100)}%`,
+                          height: () => `${Math.max(4, (d / getMapMetrics().spanZ) * 100)}%`,
                           transform: 'translate(-50%, -50%)',
                           background: color,
                           opacity: ent.kind === 'trigger' ? '0.45' : '0.95',
                           borderRadius: '3px',
                           border: () =>
-                            editor.selectedEntityId.value === ent.id
+                            editor.selectedEntityId.value === id
                               ? '2px solid #fbbf24'
                               : '1px solid #ffffff',
                           boxShadow: () =>
-                            editor.selectedEntityId.value === ent.id
+                            editor.selectedEntityId.value === id
                               ? '0 0 0 3px rgba(251, 191, 36, 0.35)'
                               : 'none',
-                          zIndex: () => (editor.selectedEntityId.value === ent.id ? '5' : '2'),
+                          zIndex: () => (editor.selectedEntityId.value === id ? '5' : '2'),
                           cursor: 'grab',
                         }}
-                        title={`${ent.id} (${ent.position.x}, ${ent.position.z})`}
-                        onPointerDown={(ev: PointerEvent) => {
-                          if (ev.button !== 0) return
-                          ev.stopPropagation()
-                          editor.selectedEntityId.value = ent.id
-
-                          const container = (ev.currentTarget as HTMLElement).parentElement
-                          if (container) {
-                            mapContainerEl = container
-                            draggingEntityId = ent.id
-                            container.setPointerCapture(ev.pointerId)
-                          }
+                        title={() => {
+                          const live = getLiveEntity()
+                          return `${id} (${live.position.x}, ${live.position.z})`
                         }}
                       >
                         <span
@@ -468,118 +507,123 @@ export const ScenarioEditorDrawer = () => {
 
               <div class="items-list">
                 <For each={() => editor.draft.value.entities} keyFn={(ent) => ent.id}>
-                  {(ent) => (
-                    <div
-                      class="editor-card-item"
-                      style={{
-                        borderColor: () =>
-                          editor.selectedEntityId.value === ent.id ? '#fbbf24' : '#30363d',
-                      }}
-                      onClick={() => {
-                        editor.selectedEntityId.value = ent.id
-                      }}
-                    >
-                      <div class="item-row-top">
-                        <code>{ent.id}</code>
-                        <span class="badge-kind">{ent.kind}</span>
-                        <Show when={() => ent.id !== 'player'}>
-                          <button
-                            type="button"
-                            class="btn-del"
-                            onClick={() => editor.removeEntity(ent.id)}
-                          >
-                            ✕
-                          </button>
-                        </Show>
-                      </div>
-                      <div class="coords-row">
-                        <label>
-                          X:{' '}
-                          <input
-                            type="number"
-                            step="1"
-                            value={ent.position.x}
-                            onInput={(e: Event) =>
-                              editor.updateEntityCoord(
-                                ent.id,
-                                'x',
-                                Number((e.target as HTMLInputElement).value)
-                              )
-                            }
-                          />
-                        </label>
-                        <label>
-                          Z:{' '}
-                          <input
-                            type="number"
-                            step="1"
-                            value={ent.position.z}
-                            onInput={(e: Event) =>
-                              editor.updateEntityCoord(
-                                ent.id,
-                                'z',
-                                Number((e.target as HTMLInputElement).value)
-                              )
-                            }
-                          />
-                        </label>
-                      </div>
-                      <div class="coords-row" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'start', marginTop: '4px' }}>
-                        <Show when={() => ent.id !== 'player'}>
-                          <select
-                            style={{ background: '#161b22', color: '#f0f6fc', border: '1px solid #30363d', borderRadius: '6px', padding: '4px 6px', fontSize: '12px' }}
-                            value={ent.prefab ?? ''}
-                            onChange={(e: Event) =>
-                              editor.updateEntityPrefab(ent.id, (e.target as HTMLSelectElement).value)
-                            }
-                          >
-                            <option value="">📦 Стандартный блок</option>
-                            <option value="turret">🔫 Турель (turret)</option>
-                            <option value="guard">🛡 Охранник (guard)</option>
-                            <option value="hazard-bot">☢ Генератор AoE (hazard-bot)</option>
-                            <option value="terminal">💻 Терминал (terminal)</option>
-                          </select>
-                        </Show>
+                  {(ent) => {
+                    const getLiveEntity = () =>
+                      editor.draft.value.entities.find((item) => item.id === ent.id) ?? ent
 
-                        <select
-                          style={{ background: '#161b22', color: '#f0f6fc', border: '1px solid #30363d', borderRadius: '6px', padding: '4px 6px', fontSize: '12px' }}
-                          value={ent.collisionMode ?? (ent.kind === 'door' || ent.kind === 'enemy' ? 'solid' : 'passable')}
-                          onChange={(e: Event) =>
-                            editor.updateEntityCollision(
-                              ent.id,
-                              (e.target as HTMLSelectElement).value as 'solid' | 'slow' | 'passable'
-                            )
-                          }
-                        >
-                          <option value="solid">🧱 Непроходимый (solid)</option>
-                          <option value="slow">🕸 Замедляет (slow)</option>
-                          <option value="passable">👻 Проходимый (passable)</option>
-                        </select>
-
-                        <Show when={() => ent.collisionMode === 'slow'}>
+                    return (
+                      <div
+                        class="editor-card-item"
+                        style={{
+                          borderColor: () =>
+                            editor.selectedEntityId.value === ent.id ? '#fbbf24' : '#30363d',
+                        }}
+                        onClick={() => {
+                          editor.selectedEntityId.value = ent.id
+                        }}
+                      >
+                        <div class="item-row-top">
+                          <code>{ent.id}</code>
+                          <span class="badge-kind">{ent.kind}</span>
+                          <Show when={() => ent.id !== 'player'}>
+                            <button
+                              type="button"
+                              class="btn-del"
+                              onClick={() => editor.removeEntity(ent.id)}
+                            >
+                              ✕
+                            </button>
+                          </Show>
+                        </div>
+                        <div class="coords-row">
                           <label>
-                            Скорость:{' '}
+                            X:{' '}
                             <input
                               type="number"
-                              step="0.05"
-                              min="0.1"
-                              max="1"
-                              style={{ width: '56px' }}
-                              value={ent.slowFactor ?? 0.35}
+                              step="0.5"
+                              value={() => getLiveEntity().position.x}
                               onInput={(e: Event) =>
-                                editor.updateEntityCollision(
+                                editor.updateEntityCoord(
                                   ent.id,
-                                  'slow',
+                                  'x',
                                   Number((e.target as HTMLInputElement).value)
                                 )
                               }
                             />
                           </label>
-                        </Show>
-                      </div>
+                          <label>
+                            Z:{' '}
+                            <input
+                              type="number"
+                              step="0.5"
+                              value={() => getLiveEntity().position.z}
+                              onInput={(e: Event) =>
+                                editor.updateEntityCoord(
+                                  ent.id,
+                                  'z',
+                                  Number((e.target as HTMLInputElement).value)
+                                )
+                              }
+                            />
+                          </label>
+                        </div>
+                        <div class="coords-row" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'start', marginTop: '4px' }}>
+                          <Show when={() => ent.id !== 'player'}>
+                            <select
+                              style={{ background: '#161b22', color: '#f0f6fc', border: '1px solid #30363d', borderRadius: '6px', padding: '4px 6px', fontSize: '12px' }}
+                              value={ent.prefab ?? ''}
+                              onChange={(e: Event) =>
+                                editor.updateEntityPrefab(ent.id, (e.target as HTMLSelectElement).value)
+                              }
+                            >
+                              <option value="">📦 Стандартный блок</option>
+                              <option value="turret">🔫 Турель (turret)</option>
+                              <option value="guard">🛡 Охранник (guard)</option>
+                              <option value="hazard-bot">☢ Генератор AoE (hazard-bot)</option>
+                              <option value="terminal">💻 Терминал (terminal)</option>
+                            </select>
+                          </Show>
 
-                    </div>
-                  )}
+                          <select
+                            style={{ background: '#161b22', color: '#f0f6fc', border: '1px solid #30363d', borderRadius: '6px', padding: '4px 6px', fontSize: '12px' }}
+                            value={ent.collisionMode ?? (ent.kind === 'door' || ent.kind === 'enemy' ? 'solid' : 'passable')}
+                            onChange={(e: Event) =>
+                              editor.updateEntityCollision(
+                                ent.id,
+                                (e.target as HTMLSelectElement).value as 'solid' | 'slow' | 'passable'
+                              )
+                            }
+                          >
+                            <option value="solid">🧱 Непроходимый (solid)</option>
+                            <option value="slow">🕸 Замедляет (slow)</option>
+                            <option value="passable">👻 Проходимый (passable)</option>
+                          </select>
+
+                          <Show when={() => ent.collisionMode === 'slow'}>
+                            <label>
+                              Скорость:{' '}
+                              <input
+                                type="number"
+                                step="0.05"
+                                min="0.1"
+                                max="1"
+                                style={{ width: '56px' }}
+                                value={ent.slowFactor ?? 0.35}
+                                onInput={(e: Event) =>
+                                  editor.updateEntityCollision(
+                                    ent.id,
+                                    'slow',
+                                    Number((e.target as HTMLInputElement).value)
+                                  )
+                                }
+                              />
+                            </label>
+                          </Show>
+                        </div>
+
+                      </div>
+                    )}
+                  }
                 </For>
               </div>
             </div>

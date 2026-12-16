@@ -199,4 +199,164 @@ export class SoundService extends BaseREServiceEnhanced {
     this.ctx?.close().catch(() => {})
     this.ctx = null
   }
+
+  public playDoorOpen(): void {
+    if (this.isMuted.value) return
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    if (!AudioCtx) return
+
+    const ctx = (this as unknown as { ctx?: AudioContext }).ctx ?? new AudioCtx()
+    ;(this as unknown as { ctx?: AudioContext }).ctx = ctx
+    if (ctx.state === 'suspended') {
+      void ctx.resume()
+    }
+
+    const now = ctx.currentTime
+
+    // 1. Низкий гул гидравлики / силового поля (110 Гц -> 260 Гц)
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'sawtooth'
+    osc.frequency.setValueAtTime(110, now)
+    osc.frequency.exponentialRampToValueAtTime(260, now + 0.55)
+
+    // Фильтр низких частот, чтобы звук был мягким и глубоким
+    const filter = ctx.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.frequency.setValueAtTime(480, now)
+    filter.frequency.exponentialRampToValueAtTime(1200, now + 0.55)
+
+    gain.gain.setValueAtTime(0.001, now)
+    gain.gain.linearRampToValueAtTime(0.18, now + 0.08)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65)
+
+    osc.connect(filter)
+    filter.connect(gain)
+    gain.connect(ctx.destination)
+
+    osc.start(now)
+    osc.stop(now + 0.68)
+  }
+
+    private getAudioContext(): AudioContext | null {
+    if (this.isMuted.value) return null
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    if (!AudioCtx) return null
+
+    const holder = this as unknown as { ctx?: AudioContext }
+    if (!holder.ctx) {
+      holder.ctx = new AudioCtx()
+    }
+    if (holder.ctx.state === 'suspended') {
+      void holder.ctx.resume()
+    }
+    return holder.ctx
+  }
+
+  /** Двухтональный цифровой сигнал успешного взлома терминала */
+  public playTerminalHack(): void {
+    const ctx = this.getAudioContext()
+    if (!ctx) return
+
+    const now = ctx.currentTime
+    const notes = [523.25, 783.99, 1046.5] // C5 -> G5 -> C6
+
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const start = now + idx * 0.075
+
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(freq, start)
+
+      gain.gain.setValueAtTime(0.001, start)
+      gain.gain.linearRampToValueAtTime(0.14, start + 0.015)
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14)
+
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(start)
+      osc.stop(start + 0.15)
+    })
+  }
+
+  /** Короткий радио-сигнал при обновлении задачи / диалога */
+  public playObjectiveUpdate(): void {
+    const ctx = this.getAudioContext()
+    if (!ctx) return
+
+    const now = ctx.currentTime
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+
+    osc.type = 'triangle'
+    osc.frequency.setValueAtTime(660, now)
+    osc.frequency.setValueAtTime(880, now + 0.06)
+
+    gain.gain.setValueAtTime(0.001, now)
+    gain.gain.linearRampToValueAtTime(0.1, now + 0.01)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14)
+
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start(now)
+    osc.stop(now + 0.15)
+  }
+
+  /** Победный восходящий аккорд */
+  public playVictory(): void {
+    const ctx = this.getAudioContext()
+    if (!ctx) return
+
+    const now = ctx.currentTime
+    const chord = [523.25, 659.25, 783.99, 1046.5] // C5, E5, G5, C6
+
+    chord.forEach((freq, idx) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const start = now + idx * 0.09
+
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(freq, start)
+
+      gain.gain.setValueAtTime(0.001, start)
+      gain.gain.linearRampToValueAtTime(0.15, start + 0.02)
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45)
+
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(start)
+      osc.stop(start + 0.48)
+    })
+  }
+
+  /** Звук провала миссии / гибели оперативника */
+  public playDefeat(): void {
+    const ctx = this.getAudioContext()
+    if (!ctx) return
+
+    const now = ctx.currentTime
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+
+    osc.type = 'sawtooth'
+    osc.frequency.setValueAtTime(220, now)
+    osc.frequency.exponentialRampToValueAtTime(65, now + 0.65)
+
+    const filter = ctx.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.frequency.setValueAtTime(550, now)
+
+    gain.gain.setValueAtTime(0.16, now)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.68)
+
+    osc.connect(filter)
+    filter.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start(now)
+    osc.stop(now + 0.7)
+  }
+
 }

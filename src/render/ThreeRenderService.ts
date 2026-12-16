@@ -13,6 +13,7 @@ import { createEntityHpBar } from './prefabs/createHpBar'
 import { attachHitFeedback } from './prefabs/attachHitFeedback'
 import { InputService } from '~/core/InputService'
 import { buildTerminalPrefab } from './prefabs/terminalPrefab'
+import { SoundService } from '~/core/SoundService'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -20,6 +21,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
 
   public readonly debugStatus = this.engine.signal<string>('Не инициализирован')
   private readonly combat = this.engine.inject(CombatService)
+  private readonly sound = this.engine.inject(SoundService)
 
   private scene: THREE.Scene | null = null
   private camera: THREE.PerspectiveCamera | null = null
@@ -70,13 +72,14 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       return buildPlayerPrefab(entity, this.engine)
     }
 
-    // 4. Фолбэк на базовые примитивы (двери, триггеры, снаряды)
+        // 4. Фолбэк на базовые примитивы (двери, триггеры, снаряды)
     const root = new THREE.Group()
     const geometry = new THREE.BoxGeometry(entity.size.x, entity.size.y, entity.size.z)
 
+    const isDoor = entity.kind === 'door'
     const material = new THREE.MeshLambertMaterial({
       color: entity.color,
-      transparent: entity.kind === 'trigger',
+      transparent: entity.kind === 'trigger' || isDoor,
       opacity: entity.kind === 'trigger' ? 0.35 : 1,
     })
 
@@ -85,44 +88,52 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     root.add(mesh)
 
     const disposeBindings: CleanupFn[] = [
-      this.engine.effect(() => {
-        root.visible = entity.isAlive.value && entity.isActive.value
-      }),
       () => {
         geometry.dispose()
         material.dispose()
       },
     ]
 
-    // if (entity.kind === 'door') {
-    //   disposeBindings.push(
-    //     this.engine.effect(() => {
-    //       const isOpen = entity.state.value === 'open'
-    //       mesh.position.y = isOpen ? entity.size.y * 1.45 : entity.size.y / 2
-    //     })
-    //   )
-    // }
+    if (isDoor) {
+      let wasOpen = entity.state.value === 'open'
+      let openProgress = wasOpen ? 1 : 0
+      mesh.position.y = entity.size.y / 2 + openProgress * (entity.size.y * 1.15)
+      material.opacity = 1 - openProgress
+      root.visible = entity.isAlive.value && entity.isActive.value && openProgress < 0.99
 
-    if (entity.kind === 'door') {
-      disposeBindings.push(
-        this.engine.effect(() => {
-          const state = entity.state.value
-          const isOpen = state === 'open'
-          const isHacked = state === 'hacked'
-
-          if (entity.id === 'center-shield') {
-            mesh.visible = !isOpen
-          } else if (entity.meta.hackable) {
-            mesh.position.y = entity.size.y / 2
-            material.color.setHex(isHacked ? 0x10b981 : entity.color)
-            material.emissive.setHex(isHacked ? 0x059669 : 0x000000)
-            material.emissiveIntensity = isHacked ? 0.55 : 0
-          } else {
-            mesh.position.y = isOpen ? entity.size.y * 1.65 : entity.size.y / 2
+      return {
+        root,
+        disposeBindings,
+        onFrame: (dt) => {
+          const isOpenNow = entity.state.value === 'open'
+          if (isOpenNow && !wasOpen) {
+            this.sound.playDoorOpen()
           }
-        })
-      )
+          wasOpen = isOpenNow
+
+          const target = isOpenNow ? 1 : 0
+          if (Math.abs(openProgress - target) > 0.001) {
+            const speed = 1.4 // ~0.7 сек на полное открытие
+            openProgress +=
+              Math.sign(target - openProgress) *
+              Math.min(Math.abs(target - openProgress), dt * speed)
+
+            mesh.position.y = entity.size.y / 2 + openProgress * (entity.size.y * 1.15)
+            material.opacity = Math.max(0, 1 - openProgress)
+            material.emissive.setHex(entity.color)
+            material.emissiveIntensity = Math.sin(openProgress * Math.PI) * 1.2
+          }
+
+          root.visible = entity.isAlive.value && entity.isActive.value && openProgress < 0.99
+        },
+      }
     }
+
+    disposeBindings.push(
+      this.engine.effect(() => {
+        root.visible = entity.isAlive.value && entity.isActive.value
+      })
+    )
 
     return {
       root,

@@ -43,6 +43,8 @@ describe('Terminal hacking, zone seams & FPS movement', () => {
     vi.spyOn(sound, 'playShoot').mockImplementation(() => {})
     vi.spyOn(sound, 'playHit').mockImplementation(() => {})
     vi.spyOn(sound, 'playExplosion').mockImplementation(() => {})
+    vi.spyOn(sound, 'playDoorOpen').mockImplementation(() => {})
+    vi.spyOn(sound, 'playTerminalHack').mockImplementation(() => {})
     combat = engine.inject(CombatService)
   })
 

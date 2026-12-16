@@ -32,6 +32,27 @@ engine.effect(() => {
   const key = input.lastActionKey.value
   if (key !== 'KeyE') return
 
+  let prevObjective = ''
+  engine.effect(() => {
+    const obj = scenarios.currentObjective.value
+    if (obj && prevObjective && obj !== prevObjective) {
+      sound.playObjectiveUpdate()
+    }
+    prevObjective = obj
+  })
+
+  engine.effect(() => {
+    if (scenarios.isMissionCompleted.value) {
+      sound.playVictory()
+    }
+  })
+
+  engine.effect(() => {
+    if (menu.isPlayerDead.value) {
+      sound.playDefeat()
+    }
+  })
+
   engine.untrack(() => {
     const targetId = world.interactTargetId.value
     if (!targetId || loop.isPaused.value) return
@@ -42,7 +63,7 @@ engine.effect(() => {
     if (target.meta.hackable) {
       if (target.state.value !== 'hacked') {
         target.state.value = 'hacked'
-        sound.playHit(false)
+        sound.playTerminalHack()
       }
       return
     }
