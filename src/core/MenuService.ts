@@ -4,6 +4,7 @@ import { WorldService } from './WorldService'
 import { ScenarioService } from '../scenario/ScenarioService'
 import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEditorService'
 import { SoundService } from './SoundService'
+import { ProgressService } from './ProgressService'
 
 export type ScreenMode = 'menu' | 'playing'
 
@@ -51,6 +52,8 @@ export class MenuService extends BaseREServiceEnhanced {
   /** ID следующей миссии, ожидающей нажатия кнопки «Продолжить» (null = последняя миссия) */
   public readonly pendingNextMissionId = this.engine.signal<string | null>(null)
 
+  private readonly progress = this.engine.inject(ProgressService)
+
   public onInit(): void {
     this.loop.isPaused.value = true
 
@@ -70,13 +73,10 @@ export class MenuService extends BaseREServiceEnhanced {
     })
 
     this.engine.effect(() => {
-      if (!this.scenarios.isMissionCompleted.value || this.screenMode.value !== 'playing') {
-        this.sound.playSuccess()
-        return
-      }
+      if (!this.scenarios.isMissionCompleted.value || this.screenMode.value !== 'playing') return
 
-      const explicitNextId = this.scenarios.nextMissionId.value
       const currentId = this.editor.draft.value.id
+      const explicitNextId = this.scenarios.nextMissionId.value
       const currentIdx = BUILT_IN_MISSIONS.findIndex((m) => m.id === currentId)
 
       const targetNextId =
@@ -85,6 +85,9 @@ export class MenuService extends BaseREServiceEnhanced {
           ? BUILT_IN_MISSIONS[currentIdx + 1].id
           : null)
 
+      // Сохраняем победу и открываем следующую миссию в localStorage
+      this.progress.markMissionCompleted(currentId, targetNextId)
+
       this.loop.isPaused.value = true
       if (targetNextId) {
         this.pendingNextMissionId.value = targetNextId
@@ -92,7 +95,12 @@ export class MenuService extends BaseREServiceEnhanced {
         this.isCampaignFinished.value = true
       }
     })
+  }
 
+  public continueCampaign = (): void => {
+    const targetId = this.progress.state.value.lastMissionId
+    this.editor.selectMissionById(targetId)
+    this.startGame()
   }
 
   public proceedToNextMission = (): void => {
@@ -116,9 +124,13 @@ export class MenuService extends BaseREServiceEnhanced {
   }
 
   public startGame = (): void => {
+    const targetId = this.editor.draft.value.id
+    if (!this.progress.isUnlocked(targetId)) return
+
     if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
       document.activeElement.blur()
     }
+    this.progress.setLastMission(targetId)
     this.isCampaignFinished.value = false
     this.pendingNextMissionId.value = null
     this.scenarios.loadScenario(structuredClone(this.editor.draft.value))

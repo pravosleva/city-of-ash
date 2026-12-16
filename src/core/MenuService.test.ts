@@ -5,6 +5,7 @@ import { MenuService } from './MenuService'
 import { WorldService } from './WorldService'
 import { ScenarioService } from '../scenario/ScenarioService'
 import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEditorService'
+import { ProgressService } from './ProgressService'
 
 describe('MenuService & Campaign Flow', () => {
   let engine: ReactiveEngine
@@ -13,9 +14,22 @@ describe('MenuService & Campaign Flow', () => {
   let scenarios: ScenarioService
   let editor: ScenarioEditorService
   let menu: MenuService
+  let storageMap: Map<string, string>
 
   beforeEach(async () => {
     vi.useFakeTimers()
+    storageMap = new Map<string, string>()
+
+    vi.stubGlobal('localStorage', {
+      getItem: vi.fn((key: string) => storageMap.get(key) ?? null),
+      setItem: vi.fn((key: string, value: string) => {
+        storageMap.set(key, value)
+      }),
+      removeItem: vi.fn((key: string) => {
+        storageMap.delete(key)
+      }),
+    })
+
     vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1))
     vi.stubGlobal('cancelAnimationFrame', vi.fn())
 
@@ -102,8 +116,16 @@ describe('MenuService & Campaign Flow', () => {
     expect(menu.screenMode.value).toBe('playing')
   })
 
-  it('должен показывать экран завершения кампании после прохождения последней миссии', async () => {
+  it('должен показывать экран завершения кампании после прохождения последней миссии', () => {
+    const progress = engine.inject(ProgressService)
     const lastMission = BUILT_IN_MISSIONS[BUILT_IN_MISSIONS.length - 1]
+
+    // Разблокируем последнюю миссию перед её запуском
+    progress.state.value = {
+      ...progress.state.value,
+      unlockedIds: [...progress.state.value.unlockedIds, lastMission.id],
+    }
+
     editor.selectMissionById(lastMission.id)
     menu.startGame()
 
@@ -111,8 +133,7 @@ describe('MenuService & Campaign Flow', () => {
     scenarios.nextMissionId.value = null
     scenarios.isMissionCompleted.value = true
 
-    await vi.advanceTimersByTimeAsync(2600)
-
+    expect(menu.pendingNextMissionId.value).toBeNull()
     expect(menu.isCampaignFinished.value).toBe(true)
     expect(loop.isPaused.value).toBe(true)
   })

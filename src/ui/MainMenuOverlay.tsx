@@ -2,11 +2,13 @@ import { For, Show, inject } from '@pravosleva/reactive-engine/dom'
 import { MenuService } from '../core/MenuService'
 import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEditorService'
 import { SoundService } from '../core/SoundService'
+import { ProgressService } from '../core/ProgressService'
 
 export const MainMenuOverlay = () => {
   const menu = inject(MenuService)
   const editor = inject(ScenarioEditorService)
   const sound = inject(SoundService)
+  const progress = inject(ProgressService)
 
   return (
     <Show when={() => menu.screenMode.value === 'menu'}>
@@ -30,6 +32,40 @@ export const MainMenuOverlay = () => {
             </button>
           </div>
 
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              background: '#0d1117',
+              border: '1px solid #30363d',
+              borderRadius: '8px',
+              padding: '8px 12px',
+              fontSize: '12.5px',
+            }}
+          >
+            <span style={{ color: '#c9d1d9' }}>
+              Прогресс кампании:{' '}
+              <strong style={{ color: '#34d399' }}>
+                {() => `${progress.completedCount.value} / ${BUILT_IN_MISSIONS.length}`}
+              </strong>
+            </span>
+
+            <Show when={() => progress.completedCount.value > 0}>
+              <button
+                type="button"
+                class="hud-btn secondary"
+                style={{ padding: '3px 8px', fontSize: '11.5px' }}
+                onClick={() => {
+                  progress.resetProgress()
+                  editor.selectMissionById(BUILT_IN_MISSIONS[0].id)
+                }}
+              >
+                ↺ Сбросить прогресс
+              </button>
+            </Show>
+          </div>
+
           {/* Селектор миссии перед стартом */}
           <label class="menu-mission-select-box">
             <span>Выберите миссию:</span>
@@ -43,11 +79,19 @@ export const MainMenuOverlay = () => {
             >
               <optgroup label="Встроенные миссии">
                 <For each={BUILT_IN_MISSIONS} keyFn={(m) => m.id}>
-                  {(m) => (
-                    <option value={m.id} selected={editor.draft.value.id === m.id}>
-                      {m.title}
-                    </option>
-                  )}
+                  {(m) => {
+                    const unlocked = () => progress.isUnlocked(m.id)
+                    const done = () => progress.isCompleted(m.id)
+                    return (
+                      <option
+                        value={m.id}
+                        disabled={() => !unlocked()}
+                        selected={editor.draft.value.id === m.id}
+                      >
+                        {() => `${done() ? '✅ ' : unlocked() ? '▶ ' : '🔒 '}${m.title}`}
+                      </option>
+                    )
+                  }}
                 </For>
               </optgroup>
 

@@ -10,6 +10,7 @@ import { ScenarioService } from './scenario/ScenarioService'
 import { GameHud } from './ui/GameHud'
 import { CombatService } from './core/CombatService'
 import { MenuService } from './core/MenuService'
+import { ProgressService } from './core/ProgressService'
 
 const engine = new ReactiveEngine()
 
@@ -21,6 +22,7 @@ const scenarios = engine.inject(ScenarioService)
 const editor = engine.inject(ScenarioEditorService)
 engine.inject(CombatService)
 const menu = engine.inject(MenuService)
+const progress = engine.inject(ProgressService)
 
 window.addEventListener('keydown', menu.handleKeyDown)
 
@@ -51,6 +53,8 @@ loop.start()
 console.log('AFTER LOOP')
 render.mountCanvas(canvasRoot)
 scenarios.loadScenario(structuredClone(editor.draft.value))
+editor.selectMissionById(progress.state.value.lastMissionId)
+
 mount(hudRoot, GameHud, engine)
 
 ;(window as unknown as Record<string, unknown>).__GAME__ = {
