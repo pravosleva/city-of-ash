@@ -261,14 +261,6 @@ export const ScenarioEditorDrawer = () => {
                           />
                         </label>
                       </div>
-                      {/* <label style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
-                        <input
-                          type="checkbox"
-                          checked={ent.solid ?? (ent.kind === 'door' || ent.kind === 'enemy')}
-                          onChange={() => editor.toggleEntitySolid(ent.id)}
-                        />
-                        <span>Твёрдый</span>
-                      </label> */}
                       <div class="coords-row" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'start', marginTop: '4px' }}>
                         <Show when={() => ent.id !== 'player'}>
                           <select

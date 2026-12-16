@@ -60,7 +60,10 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
   public readonly jsonError = this.engine.signal<string | null>(null)
   public readonly saveNotice = this.engine.signal<string | null>(null)
 
-  
+  private uidSeq = 0
+  private nextId(prefix: string): string {
+    return `${prefix}-${Date.now()}-${++this.uidSeq}`
+  }
 
   public selectMissionById = (id: string): void => {
     const builtIn = BUILT_IN_MISSIONS.find((m) => m.id === id)
@@ -216,19 +219,19 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
   public addRule = (): void => {
     const idx = this.draft.value.rules.length + 1
     const newCondition: ScenarioCondition = {
-      id: `cond-${Date.now()}`,
+      id: this.nextId('cond'),
       source: 'playerZone',
       operator: 'eq',
       value: 'reactor-core',
     }
     const newAction: ScenarioAction = {
-      id: `act-${Date.now()}`,
+      id: this.nextId('act'),
       type: 'showDialog',
       speaker: 'Система',
       text: `Сработало правило #${idx}`,
     }
     const newRule: ScenarioRule = {
-      id: `rule-${Date.now()}`,
+      id: this.nextId('rule'),
       name: `Новое правило #${idx}`,
       once: true,
       logic: 'AND',
@@ -430,14 +433,14 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
     const firstNonPlayer = this.draft.value.entities.find((e) => e.id !== 'player')
     const newCond: ScenarioCondition = firstNonPlayer
       ? {
-          id: `cond-${Date.now()}`,
+          id: this.nextId('cond'),
           source: firstNonPlayer.meta?.hackable ? 'entity.state' : 'entity.isAlive',
           targetId: firstNonPlayer.id,
           operator: 'eq',
           value: firstNonPlayer.meta?.hackable ? 'hacked' : false,
         }
       : {
-          id: `cond-${Date.now()}`,
+          id: this.nextId('cond'),
           source: 'playerZone',
           operator: 'eq',
           value: 'reactor-core',
@@ -481,7 +484,7 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
 
   public addActionToRule = (ruleId: string): void => {
     const newAction: ScenarioAction = {
-      id: `act-${Date.now()}`,
+      id: this.nextId('act'),
       type: 'showDialog',
       speaker: 'Система',
       text: 'Событие активировано!',
