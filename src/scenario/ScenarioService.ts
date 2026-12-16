@@ -1,5 +1,6 @@
 import { BaseREServiceEnhanced, type CleanupFn } from '@pravosleva/reactive-engine'
 import { ArenaBounds, WorldService, type EntitySpec } from '../core/WorldService'
+import { SoundService } from '~/core/SoundService'
 
 export type ConditionOperator = 'eq' | 'neq' | 'gt' | 'lt' | 'gte' | 'lte'
 
@@ -12,11 +13,12 @@ export interface ScenarioCondition {
 }
 
 export type ScenarioAction =
-  | { id: string; type: 'setObjective'; text: string }
-  | { id: string; type: 'showDialog'; speaker: string; text: string }
+  | { id: string; type: 'setObjective'; text: string; soundUrl?: string }
+  | { id: string; type: 'showDialog'; speaker: string; text: string; soundUrl?: string }
   | { id: string; type: 'clearDialog' }
   | { id: string; type: 'wait'; ms: number }
-  | { id: string; type: 'setEntityState'; targetId: string; state: string }
+  | { id: string; type: 'setEntityState'; targetId: string; state: string; soundUrl?: string }
+  | { id: string; type: 'playSound'; soundUrl: string }
 
   | { id: string; type: 'setFlag'; key: string; value: string | number | boolean }
   | { id: string; type: 'spawnEntity'; spec: EntitySpec }
@@ -35,6 +37,7 @@ export interface ScenarioContext {
   showDialog: (speaker: string, text: string) => void
   clearDialog: () => void
   wait: (ms: number) => Promise<void>
+  playSound?: (url: string) => void
   completeMission: (nextMissionId?: string, victoryScreen?: MissionVictoryConfig) => void
 }
 
@@ -62,6 +65,7 @@ export interface MissionVictoryConfig {
   bannerUrl?: string
   /** Текст на кнопке перехода дальше (по умолчанию «Продолжить →») */
   continueLabel?: string
+  victorySoundUrl?: string
 }
 
 export interface MissionDefeatConfig {
@@ -74,6 +78,8 @@ export interface ScenarioDefinition {
   id: string
   title: string
   initialObjective: string
+  ambientMusicUrl?: string
+  ambientMusicVolume?: number
   nextMissionId?: string
   /** Лимит времени на уровень в секундах (опционально) */
   timeLimitSec?: number
@@ -165,7 +171,16 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         break
       case 'setEntityState': {
         const entity = ctx.world.getEntity(action.targetId)
-        if (entity) entity.state.value = action.state
+        if (entity) {
+          if (action.soundUrl) {
+            entity.meta.openSoundUrl = action.soundUrl
+          }
+          entity.state.value = action.state
+        }
+        break
+      }
+      case 'playSound': {
+        ctx.playSound?.(action.soundUrl)
         break
       }
       case 'setFlag':
@@ -186,6 +201,7 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
 
 export class ScenarioService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
+  private readonly sound = this.engine.inject(SoundService)
   public readonly activeScenario = this.engine.signal<ScenarioDefinition | null>(null)
   public readonly activeScenarioTitle = this.engine.signal<string>('')
   public readonly currentObjective = this.engine.signal<string>('')
@@ -222,6 +238,45 @@ export class ScenarioService extends BaseREServiceEnhanced {
       this.activeDefeatScreen.value = def.defeatScreen ? { ...def.defeatScreen } : null
     })
 
+    // -- Sounds preloading
+    this.sound.stopMusic()
+
+    const soundUrls = new Set<string>()
+    if (def.ambientMusicUrl) {
+      soundUrls.add(def.ambientMusicUrl)
+    }
+    if (def.victoryScreen?.victorySoundUrl) {
+      soundUrls.add(def.victoryScreen.victorySoundUrl)
+    }
+
+    for (const spec of def.entities) {
+      if (typeof spec.meta?.openSoundUrl === 'string' && spec.meta.openSoundUrl) {
+        soundUrls.add(spec.meta.openSoundUrl)
+      }
+    }
+
+    for (const rule of def.rules) {
+      for (const action of rule.actions ?? []) {
+        if ('soundUrl' in action && typeof action.soundUrl === 'string' && action.soundUrl) {
+          soundUrls.add(action.soundUrl)
+        }
+        if (action.type === 'completeMission' && action.victoryScreen?.victorySoundUrl) {
+          soundUrls.add(action.victoryScreen.victorySoundUrl)
+        }
+      }
+    }
+
+    if (soundUrls.size > 0) {
+      this.sound.preloadAudio(Array.from(soundUrls))
+    }
+
+    if (def.ambientMusicUrl) {
+      this.sound.playAmbientMusic(def.ambientMusicUrl, def.ambientMusicVolume ?? 0.32)
+    } else {
+      this.sound.stopMusic()
+    }
+    // --
+
     for (const spec of def.entities) {
       this.world.spawn(spec)
     }
@@ -237,6 +292,9 @@ export class ScenarioService extends BaseREServiceEnhanced {
       },
       clearDialog: () => {
         if (!controller.signal.aborted) this.dialog.value = null
+      },
+      playSound: (url) => {
+        if (!controller.signal.aborted) this.sound.playAudioUrl(url)
       },
       wait: (ms) =>
         new Promise<void>((resolve, reject) => {

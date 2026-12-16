@@ -53,6 +53,31 @@ engine.effect(() => {
     }
   })
 
+  engine.effect(() => {
+    if (scenarios.isMissionCompleted.value) {
+      const victoryUrl = scenarios.activeVictoryScreen.value?.victorySoundUrl
+      sound.playVictory(victoryUrl)
+    }
+  })
+
+  // Пауза / возобновление фоновой музыки миссии при нажатии Esc
+  engine.effect(() => {
+    const paused =
+      loop.isPaused.value ||
+      menu.screenMode.value !== 'playing' ||
+      scenarios.isMissionCompleted.value ||
+      menu.isPlayerDead.value
+    sound.setMusicPaused(paused)
+  })
+
+  // При поражении останавливаем фоновый трек и играем звук провала
+  engine.effect(() => {
+    if (menu.isPlayerDead.value) {
+      sound.stopMusic()
+      sound.playDefeat()
+    }
+  })
+
   engine.untrack(() => {
     const targetId = world.interactTargetId.value
     if (!targetId || loop.isPaused.value) return

@@ -37,7 +37,14 @@ export class SoundService extends BaseREServiceEnhanced {
   }
 
   public toggleMute = (): void => {
-    this.isMuted.value = !this.isMuted.value
+    const nextMuted = !this.isMuted.value
+    this.isMuted.value = nextMuted
+
+    if (nextMuted) {
+      this.activeMusic?.pause()
+    } else if (this.activeMusic && this.isAmbientLoop) {
+      this.activeMusic.play().catch(() => {})
+    }
   }
 
   /** Звук выстрела игрока (лазерный импульс) */
@@ -200,45 +207,7 @@ export class SoundService extends BaseREServiceEnhanced {
     this.ctx = null
   }
 
-  public playDoorOpen(): void {
-    if (this.isMuted.value) return
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-    if (!AudioCtx) return
-
-    const ctx = (this as unknown as { ctx?: AudioContext }).ctx ?? new AudioCtx()
-    ;(this as unknown as { ctx?: AudioContext }).ctx = ctx
-    if (ctx.state === 'suspended') {
-      void ctx.resume()
-    }
-
-    const now = ctx.currentTime
-
-    // 1. Низкий гул гидравлики / силового поля (110 Гц -> 260 Гц)
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.type = 'sawtooth'
-    osc.frequency.setValueAtTime(110, now)
-    osc.frequency.exponentialRampToValueAtTime(260, now + 0.55)
-
-    // Фильтр низких частот, чтобы звук был мягким и глубоким
-    const filter = ctx.createBiquadFilter()
-    filter.type = 'lowpass'
-    filter.frequency.setValueAtTime(480, now)
-    filter.frequency.exponentialRampToValueAtTime(1200, now + 0.55)
-
-    gain.gain.setValueAtTime(0.001, now)
-    gain.gain.linearRampToValueAtTime(0.18, now + 0.08)
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65)
-
-    osc.connect(filter)
-    filter.connect(gain)
-    gain.connect(ctx.destination)
-
-    osc.start(now)
-    osc.stop(now + 0.68)
-  }
-
-    private getAudioContext(): AudioContext | null {
+  private getAudioContext(): AudioContext | null {
     if (this.isMuted.value) return null
     const AudioCtx =
       window.AudioContext ||
@@ -305,33 +274,6 @@ export class SoundService extends BaseREServiceEnhanced {
     osc.stop(now + 0.15)
   }
 
-  /** Победный восходящий аккорд */
-  public playVictory(): void {
-    const ctx = this.getAudioContext()
-    if (!ctx) return
-
-    const now = ctx.currentTime
-    const chord = [523.25, 659.25, 783.99, 1046.5] // C5, E5, G5, C6
-
-    chord.forEach((freq, idx) => {
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      const start = now + idx * 0.09
-
-      osc.type = 'triangle'
-      osc.frequency.setValueAtTime(freq, start)
-
-      gain.gain.setValueAtTime(0.001, start)
-      gain.gain.linearRampToValueAtTime(0.15, start + 0.02)
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45)
-
-      osc.connect(gain)
-      gain.connect(ctx.destination)
-      osc.start(start)
-      osc.stop(start + 0.48)
-    })
-  }
-
   /** Звук провала миссии / гибели оперативника */
   public playDefeat(): void {
     const ctx = this.getAudioContext()
@@ -357,6 +299,191 @@ export class SoundService extends BaseREServiceEnhanced {
     gain.connect(ctx.destination)
     osc.start(now)
     osc.stop(now + 0.7)
+  }
+    private readonly audioCache = new Map<string, HTMLAudioElement>()
+
+  /** Проигрывает внешний аудиофайл по URL с кэшированием и фолбэком на процедурный синтез */
+  public playAudioUrl(url?: string, fallback?: () => void): void {
+    if (this.isMuted.value) return
+    if (!url) {
+      fallback?.()
+      return
+    }
+
+    let audio = this.audioCache.get(url)
+    if (!audio) {
+      audio = new Audio(url)
+      audio.preload = 'auto'
+      this.audioCache.set(url, audio)
+    }
+
+    const clone = audio.cloneNode(true) as HTMLAudioElement
+    clone.volume = 0.75
+    clone.play().catch(() => {
+      // Если браузер заблокировал автовоспроизведение или файл недоступен — играем синтезированный звук
+      fallback?.()
+    })
+  }
+
+  /** Массивный звук открытия/деактивации шлюза (поддерживает кастомный URL или тяжёлый синтез) */
+  public playDoorOpen(customUrl?: string): void {
+    this.playAudioUrl(customUrl, () => {
+      const ctx = this.getAudioContext()
+      if (!ctx) return
+
+      const now = ctx.currentTime
+
+      // 1. Тяжёлый саб-бас удар при разблокировке замков (130 Гц -> 38 Гц)
+      const subOsc = ctx.createOscillator()
+      const subGain = ctx.createGain()
+      subOsc.type = 'sine'
+      subOsc.frequency.setValueAtTime(130, now)
+      subOsc.frequency.exponentialRampToValueAtTime(38, now + 0.5)
+
+      subGain.gain.setValueAtTime(0.001, now)
+      subGain.gain.linearRampToValueAtTime(0.32, now + 0.03)
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65)
+
+      subOsc.connect(subGain)
+      subGain.connect(ctx.destination)
+      subOsc.start(now)
+      subOsc.stop(now + 0.68)
+
+      // 2. Низкочастотный рокот массивного механизма (95 Гц -> 52 Гц)
+      const mechOsc = ctx.createOscillator()
+      const mechGain = ctx.createGain()
+      const filter = ctx.createBiquadFilter()
+
+      mechOsc.type = 'sawtooth'
+      mechOsc.frequency.setValueAtTime(95, now + 0.06)
+      mechOsc.frequency.linearRampToValueAtTime(52, now + 0.85)
+
+      filter.type = 'lowpass'
+      filter.frequency.setValueAtTime(260, now)
+      filter.frequency.exponentialRampToValueAtTime(140, now + 0.85)
+
+      mechGain.gain.setValueAtTime(0.001, now)
+      mechGain.gain.linearRampToValueAtTime(0.22, now + 0.12)
+      mechGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9)
+
+      mechOsc.connect(filter)
+      filter.connect(mechGain)
+      mechGain.connect(ctx.destination)
+      mechOsc.start(now + 0.05)
+      mechOsc.stop(now + 0.92)
+    })
+  }
+
+  /** Предзагружает список внешних аудиофайлов в кэш до начала игры */
+  public preloadAudio(urls: readonly string[]): void {
+    if (typeof Audio === 'undefined') return
+
+    for (const url of urls) {
+      if (!url || this.audioCache.has(url)) continue
+      const audio = new Audio(url)
+      audio.preload = 'auto'
+      audio.load()
+      this.audioCache.set(url, audio)
+    }
+  }
+
+  /** Победный трек (внешний файл по URL или процедурный аккорд) */
+  public playVictory(customUrl?: string): void {
+    this.stopMusic()
+    if (this.isMuted.value) return
+
+    if (customUrl && typeof Audio !== 'undefined') {
+      let baseAudio = this.audioCache.get(customUrl)
+      if (!baseAudio) {
+        baseAudio = new Audio(customUrl)
+        baseAudio.preload = 'auto'
+        this.audioCache.set(customUrl, baseAudio)
+      }
+
+      const track = baseAudio.cloneNode(true) as HTMLAudioElement
+      track.volume = 0.7
+      this.activeMusic = track
+      track.play().catch(() => {
+        this.activeMusic = null
+        this.playVictorySynth()
+      })
+      return
+    }
+
+    this.playVictorySynth()
+  }
+
+  private playVictorySynth(): void {
+    const ctx = this.getAudioContext()
+    if (!ctx) return
+
+    const now = ctx.currentTime
+    const chord = [523.25, 659.25, 783.99, 1046.5] // C5, E5, G5, C6
+
+    chord.forEach((freq, idx) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const start = now + idx * 0.09
+
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(freq, start)
+
+      gain.gain.setValueAtTime(0.001, start)
+      gain.gain.linearRampToValueAtTime(0.15, start + 0.02)
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45)
+
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(start)
+      osc.stop(start + 0.48)
+    })
+  }
+
+  private activeMusic: HTMLAudioElement | null = null
+  private isAmbientLoop = false
+
+  /** Останавливает текущую фоновую музыку или трек конца миссии */
+  public stopMusic(): void {
+    if (!this.activeMusic) return
+    this.activeMusic.pause()
+    this.activeMusic.currentTime = 0
+    this.activeMusic = null
+    this.isAmbientLoop = false
+  }
+
+  /** Ставит фоновый трек миссии на паузу или возобновляет его */
+  public setMusicPaused(paused: boolean): void {
+    if (!this.activeMusic || !this.isAmbientLoop) return
+    if (paused) {
+      this.activeMusic.pause()
+    } else if (!this.isMuted.value) {
+      this.activeMusic.play().catch(() => {})
+    }
+  }
+
+  /** Запускает зацикленную фоновую музыку миссии */
+  public playAmbientMusic(url?: string, volume = 0.32): void {
+    this.stopMusic()
+    if (!url || typeof Audio === 'undefined') return
+
+    let baseAudio = this.audioCache.get(url)
+    if (!baseAudio) {
+      baseAudio = new Audio(url)
+      baseAudio.preload = 'auto'
+      this.audioCache.set(url, baseAudio)
+    }
+
+    const track = baseAudio.cloneNode(true) as HTMLAudioElement
+    track.loop = true
+    track.volume = volume
+    this.activeMusic = track
+    this.isAmbientLoop = true
+
+    if (!this.isMuted.value) {
+      track.play().catch(() => {
+        // Если браузер ещё ждёт первого клика пользователя, запуск произойдёт при первом взаимодействии
+      })
+    }
   }
 
 }

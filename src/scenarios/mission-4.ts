@@ -3,11 +3,14 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_4: ScenarioDefinition = {
   id: 'sector-7-flank',
   title: 'Миссия 4: Фланговый манёвр',
+  // ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/welcome-to-black-mesa.mp3',
+  ambientMusicVolume: 0.3,
   initialObjective: 'Центральный щит заблокирован! Обойдите по флангам и взломайте оба терминала ([E])',
   victoryScreen: {
     title: 'Центральный реактор захвачен!',
     message: 'Оба фланговых терминала взломаны, защитный барьер снят, а главный узел обороны подавлен.',
     continueLabel: 'Завершить кампанию 🏆',
+    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
   },
   timeLimitSec: 75,
   defeatScreen: {
@@ -181,7 +184,13 @@ export const MISSION_4: ScenarioDefinition = {
         { id: 'c-both-2', source: 'entity.state', targetId: 'terminal-right', operator: 'eq', value: 'hacked' },
       ],
       actions: [
-        { id: 'a-open-1', type: 'setEntityState', targetId: 'center-shield', state: 'open' },
+        {
+          id: 'a-open-1',
+          type: 'setEntityState',
+          targetId: 'center-shield',
+          state: 'open',
+          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-3-energy-off.mp3',
+        },
         { id: 'a-open-2', type: 'setObjective', text: 'Центральный щит снят! Уничтожьте турель-босса и займите ядро' },
         { id: 'a-open-3', type: 'showDialog', speaker: 'Командный центр', text: 'Оба контура взломаны! Центральный барьер деактивирован.' },
         { id: 'a-open-4', type: 'wait', ms: 2200 },

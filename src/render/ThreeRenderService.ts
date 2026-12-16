@@ -107,7 +107,9 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         onFrame: (dt) => {
           const isOpenNow = entity.state.value === 'open'
           if (isOpenNow && !wasOpen) {
-            this.sound.playDoorOpen()
+            const customUrl =
+              typeof entity.meta.openSoundUrl === 'string' ? entity.meta.openSoundUrl : undefined
+            this.sound.playDoorOpen(customUrl)
           }
           wasOpen = isOpenNow
 
