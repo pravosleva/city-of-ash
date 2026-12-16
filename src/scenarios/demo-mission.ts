@@ -13,7 +13,7 @@ export const DEMO_MISSION: ScenarioDefinition = {
     {
       id: 'player',
       kind: 'player',
-      prefab: 'gltf:./models/ShaderBall.glb',
+      // prefab: 'gltf:./models/ShaderBall.glb',
       position: { x: 0, y: 0, z: 6 },
       hp: 100,
       meta: {
@@ -48,7 +48,7 @@ export const DEMO_MISSION: ScenarioDefinition = {
     {
       id: 'heavy-mech-1',
       kind: 'enemy',
-      prefab: 'gltf:./models/bot.glb',
+      // prefab: 'gltf:./models/bot.glb',
       position: { x: 4, y: 0, z: -2 },
       hp: 120,
       size: { x: 1.5, y: 2.2, z: 1.5 },
