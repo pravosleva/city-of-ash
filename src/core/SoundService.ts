@@ -547,4 +547,88 @@ export class SoundService extends BaseREServiceEnhanced {
     }
   }
 
+    /** Тяжёлый залп плазменного дробовика */
+  public playPlasmaShoot(): void {
+    const ctx = this.ensureContext()
+    if (!ctx) return
+    const now = ctx.currentTime
+
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'sawtooth'
+    osc.frequency.setValueAtTime(240, now)
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.24)
+
+    gain.gain.setValueAtTime(0.24, now)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25)
+
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start(now)
+    osc.stop(now + 0.26)
+  }
+
+  /** Извлечение обоймы при начале перезарядки */
+  public playReloadStart(): void {
+    const ctx = this.ensureContext()
+    if (!ctx) return
+    const now = ctx.currentTime
+
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'triangle'
+    osc.frequency.setValueAtTime(480, now)
+    osc.frequency.exponentialRampToValueAtTime(210, now + 0.09)
+
+    gain.gain.setValueAtTime(0.14, now)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1)
+
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start(now)
+    osc.stop(now + 0.11)
+  }
+
+  /** Щелчок затвора при завершении перезарядки / подборе патронов */
+  public playReloadFinish(): void {
+    const ctx = this.ensureContext()
+    if (!ctx) return
+    const now = ctx.currentTime
+
+    const playClick = (freq: number, offset: number) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'square'
+      osc.frequency.setValueAtTime(freq, now + offset)
+      gain.gain.setValueAtTime(0.12, now + offset)
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.06)
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(now + offset)
+      osc.stop(now + offset + 0.065)
+    }
+
+    playClick(360, 0)
+    playClick(620, 0.07)
+  }
+
+  /** Сухой щелчок пустого магазина */
+  public playEmptyClick(): void {
+    const ctx = this.ensureContext()
+    if (!ctx) return
+    const now = ctx.currentTime
+
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'square'
+    osc.frequency.setValueAtTime(920, now)
+    gain.gain.setValueAtTime(0.09, now)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03)
+
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start(now)
+    osc.stop(now + 0.035)
+  }
+
 }

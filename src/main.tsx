@@ -33,6 +33,34 @@ const sound = engine.inject(SoundService)
 
 window.addEventListener('keydown', menu.handleKeyDown)
 
+const combat = engine.inject(CombatService)
+
+engine.effect(() => {
+  const key = input.lastActionKey.value
+  if (!key || loop.isPaused.value || menu.screenMode.value !== 'playing') return
+
+  engine.untrack(() => {
+    if (key === 'KeyR') combat.startReload()
+    else if (key === 'Digit1') combat.switchWeapon('blaster')
+    else if (key === 'Digit2') combat.switchWeapon('plasma')
+    else if (key === 'KeyQ') combat.toggleWeapon()
+  })
+})
+
+engine.effect(() => {
+  const def = scenarios.activeScenario.value
+  if (def?.unlockPlasma) {
+    combat.hasPlasmaWeapon.value = true
+  }
+})
+
+window.addEventListener('wheel', (e) => {
+  if (loop.isPaused.value || menu.screenMode.value !== 'playing') return
+  if (Math.abs(e.deltaY) > 4) {
+    combat.toggleWeapon()
+  }
+})
+
 // 1. Взаимодействие по клавише [E] (взлом терминалов и ближняя атака)
 engine.effect(() => {
   const key = input.lastActionKey.value

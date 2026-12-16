@@ -553,12 +553,28 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
     })
   }
 
-  public addPickup = (pickupType: 'medkit' | 'overdrive' = 'medkit'): void => {
+  public addPickup = (
+    pickupType: 'medkit' | 'overdrive' | 'ammo-blaster' | 'ammo-plasma' = 'medkit'
+  ): void => {
     const idx = this.draft.value.entities.length + 1
     const player = this.draft.value.entities.find((e) => e.id === 'player')
     const baseX = player ? player.position.x : 0
     const baseZ = player ? player.position.z - 2 : 0
     const id = `pickup-${pickupType}-${idx}`
+
+    const colorMap: Record<typeof pickupType, number> = {
+      medkit: 0x10b981,
+      overdrive: 0xfbbf24,
+      'ammo-blaster': 0x38bdf8,
+      'ammo-plasma': 0xa855f7,
+    }
+
+    const metaMap: Record<typeof pickupType, Record<string, unknown>> = {
+      medkit: { pickupType: 'medkit', healAmount: 40 },
+      overdrive: { pickupType: 'overdrive', durationSec: 10 },
+      'ammo-blaster': { pickupType: 'ammo-blaster', ammoAmount: 24 },
+      'ammo-plasma': { pickupType: 'ammo-plasma', ammoAmount: 8 },
+    }
 
     const newPickup: EntitySpec = {
       id,
@@ -566,12 +582,10 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
       prefab: 'pickup',
       position: { x: baseX + ((idx % 3) - 1) * 1.5, y: 0, z: baseZ },
       size: { x: 1, y: 1, z: 1 },
-      color: pickupType === 'medkit' ? 0x10b981 : 0xfbbf24,
-      meta:
-        pickupType === 'medkit'
-          ? { pickupType: 'medkit', healAmount: 40 }
-          : { pickupType: 'overdrive', durationSec: 10 },
+      color: colorMap[pickupType],
+      meta: metaMap[pickupType],
     }
+
     this.selectedEntityId.value = id
     this.syncJsonFromDraft({
       ...this.draft.value,

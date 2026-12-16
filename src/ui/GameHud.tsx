@@ -259,6 +259,19 @@ export const GameHud = () => {
         ctx.beginPath()
         ctx.arc(ex, ey, 2.8, 0, Math.PI * 2)
         ctx.fill()
+      } else if (ent.kind === 'trigger' && ent.meta.pickupType) {
+        const pt = String(ent.meta.pickupType)
+        ctx.fillStyle =
+          pt === 'medkit'
+            ? '#10b981'
+            : pt === 'ammo-blaster'
+              ? '#38bdf8'
+              : pt === 'ammo-plasma'
+                ? '#a855f7'
+                : '#fbbf24'
+        ctx.beginPath()
+        ctx.arc(ex, ey, 2.8, 0, Math.PI * 2)
+        ctx.fill()
       }
     }
 
@@ -699,6 +712,99 @@ export const GameHud = () => {
             </div>
           </Show>
         </div>
+      </Show>
+
+      {/* Виджет арсенала, патронов и перезарядки [R] рядом с HP */}
+      <Show when={() => menu.screenMode.value === 'playing'}>
+        {() => {
+          const getWeaponHudState = () => {
+            const w = combat.currentWeapon.value
+            const isPlasma = w === 'plasma'
+            const clip = isPlasma ? combat.plasmaClip.value : combat.blasterClip.value
+            const reserve = isPlasma ? combat.plasmaReserve.value : combat.blasterReserve.value
+            const clipSize = combat.WEAPON_SPECS[w].clipSize
+            const reloading = combat.isReloading.value
+            const progressPct = Math.round(combat.reloadProgress.value * 100)
+            const accent = isPlasma ? '#a855f7' : '#38bdf8'
+            const isLow = !reloading && clip <= Math.ceil(clipSize * 0.25)
+
+            return {
+              w,
+              isPlasma,
+              label: combat.WEAPON_SPECS[w].label,
+              clip,
+              reserve,
+              clipSize,
+              reloading,
+              progressPct,
+              accent,
+              isLow,
+            }
+          }
+
+          return (
+            <div class="hud-weapon-corner">
+              <div class="hud-weapon-slots">
+                <span
+                  class={() =>
+                    `weapon-slot-pill${combat.currentWeapon.value === 'blaster' ? ' active blaster' : ''}`
+                  }
+                >
+                  [1] Карабин
+                </span>
+                <Show when={() => combat.hasPlasmaWeapon.value}>
+                  <span
+                    class={() =>
+                      `weapon-slot-pill${combat.currentWeapon.value === 'plasma' ? ' active plasma' : ''}`
+                    }
+                  >
+                    [2] Плазма
+                  </span>
+                </Show>
+              </div>
+
+              <div class="hud-weapon-main">
+                <span
+                  class="hud-weapon-title"
+                  style={{ color: () => getWeaponHudState().accent }}
+                >
+                  {() => getWeaponHudState().label.toUpperCase()}
+                </span>
+                <span
+                  class="hud-ammo-counter"
+                  style={{
+                    color: () => (getWeaponHudState().isLow ? '#f59e0b' : '#f0f6fc'),
+                  }}
+                >
+                  {() => `${getWeaponHudState().clip} / ${getWeaponHudState().reserve}`}
+                </span>
+              </div>
+
+              <Show when={() => combat.isReloading.value}>
+                <div class="hud-reload-wrap">
+                  <div class="hud-reload-label">ПЕРЕЗАРЯДКА...</div>
+                  <div class="hud-hp-bar-track">
+                    <div
+                      class="hud-hp-bar-fill"
+                      style={{
+                        width: () => `${getWeaponHudState().progressPct}%`,
+                        background: () => getWeaponHudState().accent,
+                      }}
+                    />
+                  </div>
+                </div>
+              </Show>
+
+              <Show when={() => !combat.isReloading.value && getWeaponHudState().isLow && getWeaponHudState().reserve > 0}>
+                <div class="hud-reload-hint">Нажмите [R] для перезарядки</div>
+              </Show>
+
+              <Show when={() => !combat.isReloading.value && getWeaponHudState().clip === 0 && getWeaponHudState().reserve === 0}>
+                <div class="hud-reload-hint empty">НЕТ ПАТРОНОВ (смените оружие [Q])</div>
+              </Show>
+            </div>
+          )
+        }}
       </Show>
 
     </div>

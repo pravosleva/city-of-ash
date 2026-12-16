@@ -91,6 +91,8 @@ export interface ScenarioDefinition {
   bounds?: ArenaBounds
   entities: EntitySpec[]
   rules: ScenarioRule[]
+  /** Доступен ли плазмоган со старта миссии (по умолчанию false) */
+  unlockPlasma?: boolean
 }
 
 function compareValues(

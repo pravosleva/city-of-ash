@@ -1,6 +1,6 @@
 {
   "name": "reactive-3d-engine",
-  "version": "0.0.0-alpha.2",
+  "version": "0.0.0-alpha.3",
   "packageManager": "yarn@4.9.2",
   "scripts": {
     "dev": "vite --host",

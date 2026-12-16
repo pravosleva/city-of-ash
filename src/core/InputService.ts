@@ -49,7 +49,14 @@ export class InputService extends BaseREServiceEnhanced {
     }
 
     this.pressedKeys.add(e.code)
-    if (e.code === 'KeyE' || e.code === 'Space') {
+    if (
+      e.code === 'KeyE' ||
+      e.code === 'Space' ||
+      e.code === 'KeyR' ||
+      e.code === 'Digit1' ||
+      e.code === 'Digit2' ||
+      e.code === 'KeyQ'
+    ) {
       this.lastActionKey.value = e.code
     }
   }

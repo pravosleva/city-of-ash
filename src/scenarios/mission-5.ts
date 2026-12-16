@@ -6,6 +6,7 @@ export const MISSION_5: ScenarioDefinition = {
   nextMissionId: 'omega-sector',
   initialObjective: 'Отразите первую волну защиты и соберите модуль перегрузки',
   timeLimitSec: 90,
+  unlockPlasma: true,
   victoryScreen: {
     title: 'Реактор стабилизирован!',
     message: 'Все волны перехватчиков отбиты, система охлаждения перезапущена.',
@@ -102,6 +103,24 @@ export const MISSION_5: ScenarioDefinition = {
       size: { x: 6, y: 0.2, z: 2.5 },
       color: 0x10b981,
       meta: { zoneName: 'north-evac' },
+    },
+    {
+      id: 'ammo-blaster-sw',
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: -7, y: 0, z: 6.5 },
+      size: { x: 1, y: 1, z: 1 },
+      color: 0x38bdf8,
+      meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
+    },
+    {
+      id: 'ammo-plasma-se',
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: 7, y: 0, z: 6.5 },
+      size: { x: 1, y: 1, z: 1 },
+      color: 0xa855f7,
+      meta: { pickupType: 'ammo-plasma', ammoAmount: 8 },
     },
   ],
   rules: [

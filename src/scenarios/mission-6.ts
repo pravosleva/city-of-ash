@@ -236,6 +236,36 @@ export const MISSION_6: ScenarioDefinition = {
         actionLabel: 'загрузки данных ядра Омега',
       },
     },
+    // В Восточном крыле (арсенал)
+    {
+      id: 'east-ammo-plasma',
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: 18.5, y: 0, z: 2.5 },
+      size: { x: 1, y: 1, z: 1 },
+      color: 0xa855f7,
+      meta: { pickupType: 'ammo-plasma', ammoAmount: 12 },
+    },
+    // В Западном крыле (реактор)
+    {
+      id: 'west-ammo-blaster',
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: -18.5, y: 0, z: 2.5 },
+      size: { x: 1, y: 1, z: 1 },
+      color: 0x38bdf8,
+      meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
+    },
+    // В Цитадели Омега перед турелями
+    {
+      id: 'citadel-ammo-plasma',
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: 7.5, y: 0, z: -19 },
+      size: { x: 1, y: 1, z: 1 },
+      color: 0xa855f7,
+      meta: { pickupType: 'ammo-plasma', ammoAmount: 8 },
+    },
   ],
   rules: [
     // 1. Вход в атриум -> сюжетная подсказка

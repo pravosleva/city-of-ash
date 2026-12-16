@@ -142,6 +142,25 @@ export const MISSION_4: ScenarioDefinition = {
       color: 0x10b981,
       meta: { zoneName: 'reactor-core' },
     },
+
+    {
+      id: 'ammo-blaster-center',
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: -1.8, y: 0, z: 7.5 },
+      size: { x: 1, y: 1, z: 1 },
+      color: 0x38bdf8,
+      meta: { pickupType: 'ammo-blaster', ammoAmount: 24 },
+    },
+    {
+      id: 'ammo-plasma-center',
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: 1.8, y: 0, z: 7.5 },
+      size: { x: 1, y: 1, z: 1 },
+      color: 0xa855f7,
+      meta: { pickupType: 'ammo-plasma', ammoAmount: 8 },
+    },
   ],
   rules: [
     // Подсказка при взломе левого терминала (клавиша [E] наносит 20 урона двери -> isAlive = false)

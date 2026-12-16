@@ -111,9 +111,21 @@ export const ScenarioEditorDrawer = () => {
     editor.updateEntityCoord(selectedId, 'z', worldZ)
   }
 
-  const getEntityDotColor = (ent: { kind: string; prefab?: string; id: string }): string => {
+  const getEntityDotColor = (ent: {
+    kind: string
+    prefab?: string
+    id: string
+    meta?: Record<string, unknown>
+  }): string => {
     if (ent.id === 'player' || ent.kind === 'player') return '#38bdf8'
     if (ent.prefab === 'terminal') return '#06b6d4'
+    if (ent.prefab === 'pickup') {
+      const pt = String(ent.meta?.pickupType ?? '')
+      if (pt === 'ammo-blaster') return '#38bdf8'
+      if (pt === 'ammo-plasma') return '#a855f7'
+      if (pt === 'overdrive') return '#fbbf24'
+      return '#10b981'
+    }
     if (ent.kind === 'enemy') return '#f43f5e'
     if (ent.kind === 'door') return '#a855f7'
     if (ent.kind === 'trigger') return '#10b981'
@@ -515,13 +527,13 @@ export const ScenarioEditorDrawer = () => {
 
             {/* Сущности на карте */}
             <div class="section-block">
-              <div class="section-head" style={{ flexWrap: 'wrap', gap: '6px' }}>
+                            <div class="section-head" style={{ flexWrap: 'wrap', gap: '6px' }}>
                 <strong>Сущности ({() => editor.draft.value.entities.length})</strong>
                 <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
                   <button
                     type="button"
                     class="hud-btn secondary"
-                    style={{ padding: '4px 8px', fontSize: '11.5px' }}
+                    style={{ padding: '4px 7px', fontSize: '11px' }}
                     onClick={() => editor.addPickup('medkit')}
                   >
                     + Аптечка
@@ -529,7 +541,7 @@ export const ScenarioEditorDrawer = () => {
                   <button
                     type="button"
                     class="hud-btn secondary"
-                    style={{ padding: '4px 8px', fontSize: '11.5px' }}
+                    style={{ padding: '4px 7px', fontSize: '11px' }}
                     onClick={() => editor.addPickup('overdrive')}
                   >
                     + Буст
@@ -537,7 +549,23 @@ export const ScenarioEditorDrawer = () => {
                   <button
                     type="button"
                     class="hud-btn secondary"
-                    style={{ padding: '4px 8px', fontSize: '11.5px' }}
+                    style={{ padding: '4px 7px', fontSize: '11px' }}
+                    onClick={() => editor.addPickup('ammo-blaster')}
+                  >
+                    + Патроны
+                  </button>
+                  <button
+                    type="button"
+                    class="hud-btn secondary"
+                    style={{ padding: '4px 7px', fontSize: '11px' }}
+                    onClick={() => editor.addPickup('ammo-plasma')}
+                  >
+                    + Плазма
+                  </button>
+                  <button
+                    type="button"
+                    class="hud-btn secondary"
+                    style={{ padding: '4px 7px', fontSize: '11px' }}
                     onClick={editor.addTerminal}
                   >
                     + Терминал
@@ -545,7 +573,7 @@ export const ScenarioEditorDrawer = () => {
                   <button
                     type="button"
                     class="hud-btn"
-                    style={{ padding: '4px 8px', fontSize: '11.5px' }}
+                    style={{ padding: '4px 7px', fontSize: '11px' }}
                     onClick={editor.addEntity}
                   >
                     + Враг

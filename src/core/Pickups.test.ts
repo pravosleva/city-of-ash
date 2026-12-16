@@ -154,7 +154,7 @@ describe('CombatService — подбираемые бонусы (medkit & overdr
 
     const bullets = combat.getProjectiles()
     expect(bullets.length).toBe(1)
-    expect(bullets[0].damage).toBe(25)
+    expect(bullets[0].damage).toBe(26)
     expect(bullets[0].color).toBe(0xfbbf24)
 
     // Через 0.16 сек (обычный кулдаун 0.28 ещё не прошёл, но OVERDRIVE 0.14 уже готов) -> второй выстрел
@@ -163,13 +163,15 @@ describe('CombatService — подбираемые бонусы (medkit & overdr
     }
     expect(combat.getProjectiles().length).toBe(2)
 
-    // Спустя ещё 2 секунды бонус заканчивается
+    // Спустя ещё 2 секунды бонус заканчивается (отпускаем курок на время ожидания, чтобы не расстрелять весь запас)
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
     for (let i = 0; i < 50; i++) {
       raf.step(40) // +2000 мс
     }
     expect(combat.overdriveRemainingSec.value).toBe(0)
 
-    // Делаем ещё один шаг, чтобы выпустить свежий стандартный снаряд
+    // Нажимаем огонь снова и проверяем, что свежий снаряд вернулся к стандарту (20 урона, 0x38bdf8)
+    vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
     raf.step(40)
     const latestBullet = combat.getProjectiles().at(-1)!
     expect(latestBullet.damage).toBe(20)

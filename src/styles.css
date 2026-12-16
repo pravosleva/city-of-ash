@@ -290,3 +290,89 @@ textarea {
   border-radius: 999px;
   border: 1px solid #21262d;
 }
+
+/* Виджет оружия и патронов в нижней панели */
+.hud-weapon-corner {
+  position: fixed;
+  left: 226px;
+  bottom: 20px;
+  z-index: 15;
+  pointer-events: none;
+  min-width: 215px;
+  background: rgba(13, 17, 23, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: grid;
+  gap: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.hud-weapon-slots {
+  display: flex;
+  gap: 6px;
+}
+
+.weapon-slot-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #161b22;
+  color: #6e7681;
+  border: 1px solid #21262d;
+}
+
+.weapon-slot-pill.active.blaster {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.weapon-slot-pill.active.plasma {
+  color: #c084fc;
+  border-color: rgba(168, 85, 247, 0.55);
+  background: rgba(168, 85, 247, 0.16);
+}
+
+.hud-weapon-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.hud-weapon-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.hud-ammo-counter {
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-reload-wrap {
+  display: grid;
+  gap: 4px;
+}
+
+.hud-reload-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #8b949e;
+  letter-spacing: 0.06em;
+}
+
+.hud-reload-hint {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #fbbf24;
+}
+
+.hud-reload-hint.empty {
+  color: #f87171;
+}

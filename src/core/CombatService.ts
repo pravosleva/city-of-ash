@@ -4,6 +4,8 @@ import { LoopService } from './LoopService'
 import { WorldService } from './WorldService'
 import { SoundService } from './SoundService'
 
+export type WeaponType = 'blaster' | 'plasma'
+
 export interface Projectile {
   id: string
   ownerId: string
@@ -14,9 +16,25 @@ export interface Projectile {
   damage: number
   color: number
   ttl: number
+  radius?: number
+  splashRadius?: number
 }
 
 export class CombatService extends BaseREServiceEnhanced {
+  // Сигналы арсенала, обойм и перезарядки
+  public readonly currentWeapon = this.engine.signal<WeaponType>('blaster')
+  public readonly blasterClip = this.engine.signal<number>(12)
+  public readonly blasterReserve = this.engine.signal<number>(48)
+  public readonly plasmaClip = this.engine.signal<number>(4)
+  public readonly plasmaReserve = this.engine.signal<number>(12)
+  public readonly hasPlasmaWeapon = this.engine.signal<boolean>(false)
+
+  public readonly isReloading = this.engine.signal<boolean>(false)
+  public readonly reloadProgress = this.engine.signal<number>(0) // 0..1
+
+  private reloadTimer = 0
+  private reloadDuration = 1.1
+
   private readonly world = this.engine.inject(WorldService)
   private readonly loop = this.engine.inject(LoopService)
   private readonly input = this.engine.inject(InputService)
@@ -81,7 +99,14 @@ export class CombatService extends BaseREServiceEnhanced {
 
     this.engine.effect(() => {
       if (this.world.entityIds.value.length === 0) {
+        this.hasPlasmaWeapon.value = false
         this.overdriveRemainingSec.value = 0
+        this.currentWeapon.value = 'blaster'
+        this.blasterClip.value = 12
+        this.blasterReserve.value = 48
+        this.plasmaClip.value = 4
+        this.plasmaReserve.value = 12
+        this.cancelReload()
         this.projectiles.length = 0
         this.playerCooldown = 0
         this.enemyCooldowns.clear()
@@ -90,6 +115,7 @@ export class CombatService extends BaseREServiceEnhanced {
     })
 
     this.loop.onFrame((dt) => {
+      this.updateReload(dt)
       this.updatePickups(dt)
       this.updateAim()
       this.handlePlayerShooting(dt)
@@ -110,8 +136,9 @@ export class CombatService extends BaseREServiceEnhanced {
     }
   }
 
-  private handlePlayerShooting(dt: number): void {
+    private handlePlayerShooting(dt: number): void {
     if (this.playerCooldown > 0) this.playerCooldown -= dt
+    if (this.isReloading.value) return
 
     const isFps = this.input.cameraMode.value === 'fps'
     const wantsShoot = isFps
@@ -123,20 +150,64 @@ export class CombatService extends BaseREServiceEnhanced {
     const player = this.world.getEntity('player')
     if (!player || !player.isAlive.value) return
 
+    const w = this.currentWeapon.value
+    const spec = this.WEAPON_SPECS[w]
+    const clipSig = w === 'blaster' ? this.blasterClip : this.plasmaClip
+    const reserveSig = w === 'blaster' ? this.blasterReserve : this.plasmaReserve
+
+    // Если магазин пуст — запускаем перезарядку или щёлкаем затвором
+    if (clipSig.value <= 0) {
+      if (reserveSig.value > 0) {
+        this.startReload()
+      } else {
+        this.playerCooldown = 0.35
+        this.sound.playEmptyClick()
+      }
+      return
+    }
+
     const isOverdrive = this.overdriveRemainingSec.value > 0
-    this.playerCooldown = isOverdrive ? 0.14 : 0.28
+    clipSig.value -= 1
+    this.playerCooldown = isOverdrive ? spec.cooldown * 0.55 : spec.cooldown
     player.meta.lastShotAt = performance.now()
     player.meta.lastShotOverdrive = isOverdrive
-    this.sound.playShoot()
-    this.spawnBullet(
-      'player',
-      player.pos.x,
-      player.pos.z,
-      this.lastAim.x,
-      this.lastAim.z,
-      isOverdrive ? 25 : 20,
-      isOverdrive ? 0xfbbf24 : 0x38bdf8
-    )
+    player.meta.lastShotWeapon = w
+
+    if (w === 'blaster') {
+      this.sound.playShoot()
+      this.spawnBullet(
+        'player',
+        player.pos.x,
+        player.pos.z,
+        this.lastAim.x,
+        this.lastAim.z,
+        isOverdrive ? 26 : 20,
+        isOverdrive ? 0xfbbf24 : 0x38bdf8
+      )
+    } else {
+      // Веерный залп из 5 плазменных зарядов
+      this.sound.playPlasmaShoot()
+      const baseAngle = Math.atan2(this.lastAim.z, this.lastAim.x)
+      const spreadAngles = [-0.22, -0.11, 0, 0.11, 0.22]
+      for (const offset of spreadAngles) {
+        const a = baseAngle + offset
+        this.spawnBullet(
+          'player',
+          player.pos.x,
+          player.pos.z,
+          Math.cos(a),
+          Math.sin(a),
+          isOverdrive ? 18 : 14,
+          isOverdrive ? 0xf59e0b : 0xa855f7,
+          0.95
+        )
+      }
+    }
+
+    // Автоматическая перезарядка при израсходовании последнего патрона в магазине
+    if (clipSig.value === 0 && reserveSig.value > 0) {
+      this.startReload()
+    }
   }
 
   private updateEnemyAi(dt: number): void {
@@ -180,7 +251,8 @@ export class CombatService extends BaseREServiceEnhanced {
     dirX: number,
     dirZ: number,
     damage: number,
-    color: number
+    color: number,
+    ttl = 1.5
   ): void {
     const id = `bullet-${++this.bulletSeq}`
     const speed = 18
@@ -271,8 +343,99 @@ export class CombatService extends BaseREServiceEnhanced {
           this.sound.playTerminalHack()
           entity.isActive.value = false
           this.world.despawn(entity.id)
+        } else if (pickupType === 'ammo-blaster') {
+          const maxRes = this.WEAPON_SPECS.blaster.maxReserve
+          if (this.blasterReserve.value >= maxRes) continue
+          const amount = Number(entity.meta.ammoAmount ?? 24)
+          this.blasterReserve.value = Math.min(maxRes, this.blasterReserve.value + amount)
+          this.sound.playReloadFinish()
+          entity.isActive.value = false
+          this.world.despawn(entity.id)
+        } else if (pickupType === 'weapon-plasma' || pickupType === 'ammo-plasma') {
+          const isFirstPickup = !this.hasPlasmaWeapon.value
+          if (isFirstPickup) {
+            this.hasPlasmaWeapon.value = true
+            this.switchWeapon('plasma')
+          } else {
+            const maxRes = this.WEAPON_SPECS.plasma.maxReserve
+            if (this.plasmaReserve.value >= maxRes) continue
+            const amount = Number(entity.meta.ammoAmount ?? 8)
+            this.plasmaReserve.value = Math.min(maxRes, this.plasmaReserve.value + amount)
+          }
+          this.sound.playTerminalHack()
+          this.sound.playReloadFinish()
+          entity.isActive.value = false
+          this.world.despawn(entity.id)
         }
       }
+    }
+  }
+
+    public readonly WEAPON_SPECS: Record<
+    WeaponType,
+    { label: string; clipSize: number; maxReserve: number; reloadSec: number; cooldown: number }
+  > = {
+    blaster: { label: 'Карабин', clipSize: 12, maxReserve: 120, reloadSec: 1.05, cooldown: 0.26 },
+    plasma: { label: 'Плазмоган', clipSize: 4, maxReserve: 32, reloadSec: 1.35, cooldown: 0.62 },
+  }
+
+  public switchWeapon(next: WeaponType): void {
+    if (next === 'plasma' && !this.hasPlasmaWeapon.value) return
+    if (this.currentWeapon.value === next) return
+    this.cancelReload()
+    this.currentWeapon.value = next
+    this.sound.playObjectiveUpdate()
+  }
+
+  public toggleWeapon(): void {
+    if (!this.hasPlasmaWeapon.value) return
+    this.switchWeapon(this.currentWeapon.value === 'blaster' ? 'plasma' : 'blaster')
+  }
+
+  public cancelReload(): void {
+    this.isReloading.value = false
+    this.reloadProgress.value = 0
+    this.reloadTimer = 0
+  }
+
+  public startReload(): void {
+    if (this.isReloading.value) return
+    const w = this.currentWeapon.value
+    const spec = this.WEAPON_SPECS[w]
+    const clipSig = w === 'blaster' ? this.blasterClip : this.plasmaClip
+    const reserveSig = w === 'blaster' ? this.blasterReserve : this.plasmaReserve
+
+    if (clipSig.value >= spec.clipSize || reserveSig.value <= 0) return
+
+    this.isReloading.value = true
+    this.reloadDuration = this.overdriveRemainingSec.value > 0 ? spec.reloadSec * 0.6 : spec.reloadSec
+    this.reloadTimer = this.reloadDuration
+    this.reloadProgress.value = 0
+    this.sound.playReloadStart()
+  }
+
+  private updateReload(dt: number): void {
+    if (!this.isReloading.value) return
+
+    this.reloadTimer -= dt
+    this.reloadProgress.value = Math.min(1, Math.max(0, 1 - this.reloadTimer / this.reloadDuration))
+
+    if (this.reloadTimer <= 0) {
+      const w = this.currentWeapon.value
+      const spec = this.WEAPON_SPECS[w]
+      const clipSig = w === 'blaster' ? this.blasterClip : this.plasmaClip
+      const reserveSig = w === 'blaster' ? this.blasterReserve : this.plasmaReserve
+
+      const needed = spec.clipSize - clipSig.value
+      const loaded = Math.min(needed, reserveSig.value)
+
+      this.engine.batch(() => {
+        clipSig.value += loaded
+        reserveSig.value -= loaded
+        this.isReloading.value = false
+        this.reloadProgress.value = 0
+      })
+      this.sound.playReloadFinish()
     }
   }
 
