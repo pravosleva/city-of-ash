@@ -11,7 +11,23 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0f17; c
 .hud-stats { display: flex; align-items: center; gap: 14px; font-size: 13px; }
 .hud-btn { background: #238636; color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-weight: 600; cursor: pointer; font-size: 12.5px; }
 .hud-btn.secondary { background: #30363d; }
-.interact-prompt { align-self: center; background: rgba(13, 17, 23, 0.9); border: 1px solid #f59e0b; color: #fbbf24; padding: 8px 16px; border-radius: 999px; font-size: 13.5px; }
+.interact-prompt {
+  position: fixed;
+  left: 50%;
+  top: 58%;
+  transform: translate(-50%, -50%);
+  z-index: 15;
+  pointer-events: none;
+  background: rgba(13, 17, 23, 0.92);
+  border: 1.5px solid #f59e0b;
+  color: #fbbf24;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+}
 .dialog-box { align-self: center; width: min(560px, 100%); background: rgba(22, 27, 34, 0.94); border: 1px solid #38bdf8; border-radius: 12px; padding: 16px 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); }
 .dialog-speaker { font-size: 12px; font-weight: 700; color: #38bdf8; text-transform: uppercase; margin-bottom: 6px; }
 .dialog-text { font-size: 15px; line-height: 1.5; }

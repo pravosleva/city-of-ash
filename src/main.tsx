@@ -11,6 +11,7 @@ import { GameHud } from './ui/GameHud'
 import { CombatService } from './core/CombatService'
 import { MenuService } from './core/MenuService'
 import { ProgressService } from './core/ProgressService'
+import { SoundService } from './core/SoundService'
 
 const engine = new ReactiveEngine()
 
@@ -23,15 +24,31 @@ const editor = engine.inject(ScenarioEditorService)
 engine.inject(CombatService)
 const menu = engine.inject(MenuService)
 const progress = engine.inject(ProgressService)
+const sound = engine.inject(SoundService)
 
 window.addEventListener('keydown', menu.handleKeyDown)
 
 engine.effect(() => {
   const key = input.lastActionKey.value
-  const targetId = world.interactTargetId.value
-  if (key === 'KeyE' && targetId && !loop.isPaused.value) {
+  if (key !== 'KeyE') return
+
+  engine.untrack(() => {
+    const targetId = world.interactTargetId.value
+    if (!targetId || loop.isPaused.value) return
+
+    const target = world.getEntity(targetId)
+    if (!target || !target.isAlive.value || target.meta.unbreakable) return
+
+    if (target.meta.hackable) {
+      if (target.state.value !== 'hacked') {
+        target.state.value = 'hacked'
+        sound.playHit(false)
+      }
+      return
+    }
+
     world.damage(targetId, 20)
-  }
+  })
 })
 
 const ensureRoot = (id: string): HTMLElement => {

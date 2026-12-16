@@ -9,7 +9,7 @@ export const MISSION_4: ScenarioDefinition = {
     message: 'Оба фланговых терминала взломаны, защитный барьер снят, а главный узел обороны подавлен.',
     continueLabel: 'Завершить кампанию 🏆',
   },
-  timeLimitSec: 60,
+  timeLimitSec: 75,
   defeatScreen: {
     title: '⏰ Взлом не завершён вовремя!',
     message: 'Система безопасности перезагрузила коды доступа. Попробуйте пройти фланги быстрее.',
@@ -23,10 +23,10 @@ export const MISSION_4: ScenarioDefinition = {
     walkableZones: [
       { id: 'start-hub', x: 0, z: 12, width: 18, depth: 6, color: 0x131c2e },
       // Левый и правый тупиковые мосты с терминалами (не соединены с ареной босса!)
-      { id: 'left-bridge', x: -7, z: 3, width: 4, depth: 12, color: 0x182236 },
-      { id: 'right-bridge', x: 7, z: 3, width: 4, depth: 12, color: 0x182236 },
+      { id: 'left-bridge', x: -7, z: 3.5, width: 4, depth: 13, color: 0x182236 },
+      { id: 'right-bridge', x: 7, z: 3.5, width: 4, depth: 13, color: 0x182236 },
       // Единственный проход к боссу — через центральный коридор со щитом
-      { id: 'center-corridor', x: 0, z: 2, width: 6, depth: 14, color: 0x162033 },
+      { id: 'center-corridor', x: 0, z: 2.5, width: 6, depth: 15, color: 0x162033 },
       { id: 'boss-arena', x: 0, z: -10, width: 14, depth: 10, color: 0x1e1b4b },
     ],
   },
@@ -44,8 +44,10 @@ export const MISSION_4: ScenarioDefinition = {
       kind: 'door',
       position: { x: 0, y: 0, z: -4.5 },
       size: { x: 6, y: 3.0, z: 0.6 },
+      hp: 99999,
       color: 0xa855f7,
       collisionMode: 'solid',
+      meta: { unbreakable: true },
     },
     // Вязкие замедляющие поля на флангах (усиленное торможение)
     {
@@ -55,7 +57,7 @@ export const MISSION_4: ScenarioDefinition = {
       size: { x: 3.8, y: 0.12, z: 4.5 },
       color: 0x6366f1,
       collisionMode: 'slow',
-      slowFactor: 0.01,
+      slowFactor: 0.4,
     },
     {
       id: 'slow-field-right',
@@ -64,7 +66,7 @@ export const MISSION_4: ScenarioDefinition = {
       size: { x: 3.8, y: 0.12, z: 4.5 },
       color: 0x6366f1,
       collisionMode: 'slow',
-      slowFactor: 0.01,
+      slowFactor: 0.4,
     },
     // Фланговые охранники
     {
@@ -72,7 +74,7 @@ export const MISSION_4: ScenarioDefinition = {
       kind: 'enemy',
       prefab: 'guard',
       position: { x: -7, y: 0, z: -1 },
-      hp: 300,
+      hp: 80,
       size: { x: 0.9, y: 1.7, z: 0.9 },
       color: 0xf43f5e,
       collisionMode: 'solid',
@@ -82,7 +84,7 @@ export const MISSION_4: ScenarioDefinition = {
       kind: 'enemy',
       prefab: 'guard',
       position: { x: 7, y: 0, z: -1 },
-      hp: 300,
+      hp: 80,
       size: { x: 0.9, y: 1.7, z: 0.9 },
       color: 0xf43f5e,
       collisionMode: 'solid',
@@ -91,20 +93,30 @@ export const MISSION_4: ScenarioDefinition = {
     {
       id: 'terminal-left',
       kind: 'door',
+      prefab: 'terminal',
       position: { x: -7, y: 0, z: -2 },
       size: { x: 1.4, y: 1.6, z: 1.4 },
-      hp: 20,
       color: 0x06b6d4,
       collisionMode: 'solid',
+      meta: {
+        interactable: true,
+        hackable: true,
+        actionLabel: 'взлома левого терминала',
+      },
     },
     {
       id: 'terminal-right',
       kind: 'door',
+      prefab: 'terminal',
       position: { x: 7, y: 0, z: -2 },
       size: { x: 1.4, y: 1.6, z: 1.4 },
-      hp: 20,
       color: 0x06b6d4,
       collisionMode: 'solid',
+      meta: {
+        interactable: true,
+        hackable: true,
+        actionLabel: 'взлома правого терминала',
+      },
     },
     // Главная турель-босс перед ядром реактора
     {
@@ -135,10 +147,12 @@ export const MISSION_4: ScenarioDefinition = {
       once: true,
       logic: 'AND',
       conditions: [
-        { id: 'c-tl', source: 'entity.isAlive', targetId: 'terminal-left', operator: 'eq', value: false },
+        { id: 'c-tl', source: 'entity.state', targetId: 'terminal-left', operator: 'eq', value: 'hacked' },
       ],
       actions: [
-        { id: 'a-tl', type: 'showDialog', speaker: 'Система', text: 'Левый терминал взломан! Остался правый терминал.' },
+        { id: 'a-tl-1', type: 'showDialog', speaker: 'Система', text: 'Левый терминал взломан! Остался правый терминал.' },
+        { id: 'a-tl-2', type: 'wait', ms: 1800 },
+        { id: 'a-tl-3', type: 'clearDialog' },
       ],
     },
     // Подсказка при взломе правого терминала
@@ -148,10 +162,12 @@ export const MISSION_4: ScenarioDefinition = {
       once: true,
       logic: 'AND',
       conditions: [
-        { id: 'c-tr', source: 'entity.isAlive', targetId: 'terminal-right', operator: 'eq', value: false },
+        { id: 'c-tr', source: 'entity.state', targetId: 'terminal-right', operator: 'eq', value: 'hacked' },
       ],
       actions: [
-        { id: 'a-tr', type: 'showDialog', speaker: 'Система', text: 'Правый терминал взломан! Остался левый терминал.' },
+        { id: 'a-tr-1', type: 'showDialog', speaker: 'Система', text: 'Правый терминал взломан! Остался левый терминал.' },
+        { id: 'a-tr-2', type: 'wait', ms: 1800 },
+        { id: 'a-tr-3', type: 'clearDialog' },
       ],
     },
     // Когда взломаны ОБА терминала -> открываем центральный силовой щит!
@@ -161,8 +177,8 @@ export const MISSION_4: ScenarioDefinition = {
       once: true,
       logic: 'AND',
       conditions: [
-        { id: 'c-both-1', source: 'entity.isAlive', targetId: 'terminal-left', operator: 'eq', value: false },
-        { id: 'c-both-2', source: 'entity.isAlive', targetId: 'terminal-right', operator: 'eq', value: false },
+        { id: 'c-both-1', source: 'entity.state', targetId: 'terminal-left', operator: 'eq', value: 'hacked' },
+        { id: 'c-both-2', source: 'entity.state', targetId: 'terminal-right', operator: 'eq', value: 'hacked' },
       ],
       actions: [
         { id: 'a-open-1', type: 'setEntityState', targetId: 'center-shield', state: 'open' },

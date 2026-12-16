@@ -363,4 +363,159 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
     })
   }
 
+  public addTerminal = (): void => {
+    const idx = this.draft.value.entities.length + 1
+    const newTerminal: EntitySpec = {
+      id: `terminal-${idx}`,
+      kind: 'door',
+      prefab: 'terminal',
+      position: { x: 0, y: 0, z: 0 },
+      size: { x: 1.4, y: 1.6, z: 1.4 },
+      color: 0x06b6d4,
+      collisionMode: 'solid',
+      meta: {
+        interactable: true,
+        hackable: true,
+        actionLabel: 'взлома терминала',
+      },
+    }
+    this.syncJsonFromDraft({
+      ...this.draft.value,
+      entities: [...this.draft.value.entities, newTerminal],
+    })
+  }
+
+  public updateEntityPrefab = (id: string, prefab: string): void => {
+    this.syncJsonFromDraft({
+      ...this.draft.value,
+      entities: this.draft.value.entities.map((e) => {
+        if (e.id !== id) return e
+        const normalizedPrefab = prefab || undefined
+        if (normalizedPrefab === 'terminal') {
+          return {
+            ...e,
+            kind: 'door',
+            prefab: 'terminal',
+            color: 0x06b6d4,
+            collisionMode: 'solid',
+            meta: {
+              ...e.meta,
+              interactable: true,
+              hackable: true,
+              actionLabel: e.meta?.actionLabel ?? 'взлома терминала',
+            },
+          }
+        }
+        return {
+          ...e,
+          prefab: normalizedPrefab,
+        }
+      }),
+    })
+  }
+
+  // Adds
+
+    public updateRuleMeta = (
+    ruleId: string,
+    patch: Partial<Pick<ScenarioRule, 'name' | 'logic' | 'once'>>
+  ): void => {
+    this.syncJsonFromDraft({
+      ...this.draft.value,
+      rules: this.draft.value.rules.map((r) => (r.id === ruleId ? { ...r, ...patch } : r)),
+    })
+  }
+
+  public addConditionToRule = (ruleId: string): void => {
+    const firstNonPlayer = this.draft.value.entities.find((e) => e.id !== 'player')
+    const newCond: ScenarioCondition = firstNonPlayer
+      ? {
+          id: `cond-${Date.now()}`,
+          source: firstNonPlayer.meta?.hackable ? 'entity.state' : 'entity.isAlive',
+          targetId: firstNonPlayer.id,
+          operator: 'eq',
+          value: firstNonPlayer.meta?.hackable ? 'hacked' : false,
+        }
+      : {
+          id: `cond-${Date.now()}`,
+          source: 'playerZone',
+          operator: 'eq',
+          value: 'reactor-core',
+        }
+
+    this.syncJsonFromDraft({
+      ...this.draft.value,
+      rules: this.draft.value.rules.map((r) =>
+        r.id === ruleId ? { ...r, conditions: [...(r.conditions ?? []), newCond] } : r
+      ),
+    })
+  }
+
+  public updateCondition = (
+    ruleId: string,
+    condId: string,
+    patch: Partial<ScenarioCondition>
+  ): void => {
+    this.syncJsonFromDraft({
+      ...this.draft.value,
+      rules: this.draft.value.rules.map((r) => {
+        if (r.id !== ruleId) return r
+        return {
+          ...r,
+          conditions: (r.conditions ?? []).map((c) => (c.id === condId ? { ...c, ...patch } : c)),
+        }
+      }),
+    })
+  }
+
+  public removeCondition = (ruleId: string, condId: string): void => {
+    this.syncJsonFromDraft({
+      ...this.draft.value,
+      rules: this.draft.value.rules.map((r) =>
+        r.id === ruleId
+          ? { ...r, conditions: (r.conditions ?? []).filter((c) => c.id !== condId) }
+          : r
+      ),
+    })
+  }
+
+  public addActionToRule = (ruleId: string): void => {
+    const newAction: ScenarioAction = {
+      id: `act-${Date.now()}`,
+      type: 'showDialog',
+      speaker: 'Система',
+      text: 'Событие активировано!',
+    }
+    this.syncJsonFromDraft({
+      ...this.draft.value,
+      rules: this.draft.value.rules.map((r) =>
+        r.id === ruleId ? { ...r, actions: [...(r.actions ?? []), newAction] } : r
+      ),
+    })
+  }
+
+  public replaceAction = (ruleId: string, actionId: string, nextAction: ScenarioAction): void => {
+    this.syncJsonFromDraft({
+      ...this.draft.value,
+      rules: this.draft.value.rules.map((r) => {
+        if (r.id !== ruleId) return r
+        return {
+          ...r,
+          actions: (r.actions ?? []).map((a) => (a.id === actionId ? nextAction : a)),
+        }
+      }),
+    })
+  }
+
+  public removeAction = (ruleId: string, actionId: string): void => {
+    this.syncJsonFromDraft({
+      ...this.draft.value,
+      rules: this.draft.value.rules.map((r) =>
+        r.id === ruleId
+          ? { ...r, actions: (r.actions ?? []).filter((a) => a.id !== actionId) }
+          : r
+      ),
+    })
+  }
+
 }

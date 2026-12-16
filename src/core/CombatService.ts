@@ -209,7 +209,7 @@ export class CombatService extends BaseREServiceEnhanced {
 
         const hitRadius = Math.max(target.size.x, target.size.z) * 0.65
         if (hitRadius >= Math.hypot(target.pos.x - p.x, target.pos.z - p.z)) {
-          if (target.kind !== 'door') {
+          if (target.kind !== 'door' && !target.meta.noBulletDamage) {
             this.world.damage(target.id, p.damage, { x: p.vx, z: p.vz })
             if (!target.isAlive.value) {
               this.sound.playExplosion()

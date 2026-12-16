@@ -12,6 +12,7 @@ import { CombatService } from '../core/CombatService'
 import { createEntityHpBar } from './prefabs/createHpBar'
 import { attachHitFeedback } from './prefabs/attachHitFeedback'
 import { InputService } from '~/core/InputService'
+import { buildTerminalPrefab } from './prefabs/terminalPrefab'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -40,6 +41,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.registerPrefab('turret', buildTurretPrefab)
     this.registerPrefab('guard', buildGuardPrefab)
     this.registerPrefab('hazard-bot', buildHazardBotPrefab)
+    this.registerPrefab('terminal', buildTerminalPrefab)
   }
 
   public registerPrefab(name: string, builder: PrefabBuilder): void {
@@ -104,10 +106,19 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     if (entity.kind === 'door') {
       disposeBindings.push(
         this.engine.effect(() => {
-          const isOpen = entity.state.value === 'open'
-          mesh.position.y = isOpen ? entity.size.y * 1.65 : entity.size.y / 2
+          const state = entity.state.value
+          const isOpen = state === 'open'
+          const isHacked = state === 'hacked'
+
           if (entity.id === 'center-shield') {
             mesh.visible = !isOpen
+          } else if (entity.meta.hackable) {
+            mesh.position.y = entity.size.y / 2
+            material.color.setHex(isHacked ? 0x10b981 : entity.color)
+            material.emissive.setHex(isHacked ? 0x059669 : 0x000000)
+            material.emissiveIntensity = isHacked ? 0.55 : 0
+          } else {
+            mesh.position.y = isOpen ? entity.size.y * 1.65 : entity.size.y / 2
           }
         })
       )

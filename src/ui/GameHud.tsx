@@ -25,6 +25,28 @@ export const GameHud = () => {
   const sound = inject(SoundService)
   const input = inject(InputService)
 
+  const interactLabel = () => {
+    const id = targetId()
+    if (!id) return ''
+    const entity = world.getEntity(id)
+    if (!entity) return `взаимодействия с ${id}`
+
+    if (typeof entity.meta.actionLabel === 'string') {
+      return entity.meta.actionLabel
+    }
+    if (entity.id.includes('terminal')) {
+      const side = entity.id.includes('left') ? ' (левый)' : entity.id.includes('right') ? ' (правый)' : ''
+      return `взлома терминала${side}`
+    }
+    if (entity.kind === 'door') {
+      return 'открытия шлюза'
+    }
+    if (entity.kind === 'enemy') {
+      return 'ближней атаки'
+    }
+    return `взаимодействия с ${String(entity.meta.label ?? id)}`
+  }
+
   const isDamagedFlash = engine.signal(false)
   let lastPlayerHp = 100
 
@@ -92,10 +114,10 @@ export const GameHud = () => {
         </div>
       </header>
 
-      {/* Подсказка взаимодействия при приближении к объекту */}
-      <Show when={() => Boolean(targetId())}>
+      {/* Подсказка взаимодействия ближе к центру экрана */}
+      <Show when={() => Boolean(targetId()) && menu.screenMode.value === 'playing' && !loop.isPaused.value}>
         <div class="interact-prompt">
-          Нажмите <strong>[E]</strong> для взаимодействия с <code>{targetId}</code>
+          Нажмите <strong>[E]</strong> для {interactLabel}
         </div>
       </Show>
 

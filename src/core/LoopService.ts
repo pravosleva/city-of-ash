@@ -150,8 +150,8 @@ export class LoopService extends BaseREServiceEnhanced {
 
         const isInsideAnyZone = (px: number, pz: number): boolean => {
           for (const z of zones) {
-            const halfW = Math.max(0.2, z.width * 0.5 - playerRadius)
-            const halfD = Math.max(0.2, z.depth * 0.5 - playerRadius)
+            const halfW = z.width * 0.5
+            const halfD = z.depth * 0.5
             if (halfW >= Math.abs(px - z.x) && halfD >= Math.abs(pz - z.z)) {
               return true
             }
@@ -165,8 +165,8 @@ export class LoopService extends BaseREServiceEnhanced {
           let bestDistSq = Infinity
 
           for (const z of zones) {
-            const halfW = Math.max(0.2, z.width * 0.5 - playerRadius)
-            const halfD = Math.max(0.2, z.depth * 0.5 - playerRadius)
+            const halfW = z.width * 0.5
+            const halfD = z.depth * 0.5
             const clampedX = Math.max(z.x - halfW, Math.min(z.x + halfW, player.pos.x))
             const clampedZ = Math.max(z.z - halfD, Math.min(z.z + halfD, player.pos.z))
             const dSq = (player.pos.x - clampedX) ** 2 + (player.pos.z - clampedZ) ** 2
@@ -203,9 +203,11 @@ export class LoopService extends BaseREServiceEnhanced {
 
           // Поиск ближайшего интерактивного объекта (только двери, враги или помеченные interactable)
           const isInteractable =
-            entity.kind === 'door' ||
-            entity.kind === 'enemy' ||
-            entity.meta.interactable === true
+            !entity.meta.unbreakable &&
+            entity.state.value !== 'hacked' &&
+            (entity.kind === 'door' ||
+              entity.kind === 'enemy' ||
+              entity.meta.interactable === true)
 
           if (isInteractable && entity.isAlive.value) {
             if (nearestDist >= dist) {
