@@ -10,6 +10,7 @@ import { MainMenuOverlay } from './MainMenuOverlay'
 import { SoundService } from '../core/SoundService'
 import { InputService } from '~/core/InputService'
 import { CombatService } from '~/core/CombatService'
+import { ThreeRenderService } from '~/render/ThreeRenderService'
 
 
 export const GameHud = () => {
@@ -25,6 +26,55 @@ export const GameHud = () => {
   const sound = inject(SoundService)
   const input = inject(InputService)
   const combat = inject(CombatService)
+  // -- Profiler
+    const render = inject(ThreeRenderService)
+
+  const showProfiler = engine.signal(false)
+  const perfSnapshot = engine.signal({
+    fps: 60,
+    entities: 0,
+    bullets: 0,
+    geometries: 0,
+    textures: 0,
+    drawCalls: 0,
+    triangles: 0,
+    heapMb: null as string | null,
+  })
+
+  const onProfilerKeyDown = (e: KeyboardEvent) => {
+    if (e.code === 'F3') {
+      e.preventDefault()
+      showProfiler.value = !showProfiler.value
+    }
+  }
+  window.addEventListener('keydown', onProfilerKeyDown)
+
+  const perfTimer = setInterval(() => {
+    if (!showProfiler.value) return
+
+    const gl = render.getPerfStats()
+    const perfMem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory
+    const heapMb = perfMem
+      ? `${(perfMem.usedJSHeapSize / (1024 * 1024)).toFixed(1)} MB`
+      : null
+
+    perfSnapshot.value = {
+      fps: loop.fps.value,
+      entities: world.entityIds.value.length,
+      bullets: combat.getProjectiles().length,
+      geometries: gl.geometries,
+      textures: gl.textures,
+      drawCalls: gl.calls,
+      triangles: gl.triangles,
+      heapMb,
+    }
+  }, 250)
+
+  onCleanup(() => {
+    window.removeEventListener('keydown', onProfilerKeyDown)
+    clearInterval(perfTimer)
+  })
+  // --
 
   const interactLabel = () => {
     const id = targetId()
@@ -583,6 +633,74 @@ export const GameHud = () => {
           </div>
         </div>
       </Show>
+
+      {/* Оверлей телеметрии производительности (переключается по F3) */}
+      <Show when={() => showProfiler.value}>
+        <div
+          style={{
+            position: 'fixed',
+            left: '20px',
+            top: '96px',
+            zIndex: '40',
+            pointerEvents: 'none',
+            background: 'rgba(10, 14, 22, 0.92)',
+            backdropFilter: 'blur(6px)',
+            border: '1px solid #30363d',
+            borderRadius: '8px',
+            padding: '10px 12px',
+            fontFamily: 'monospace',
+            fontSize: '11.5px',
+            lineHeight: '1.55',
+            color: '#c9d1d9',
+            minWidth: '215px',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.55)',
+          }}
+        >
+          <div style={{ color: '#38bdf8', fontWeight: '700', marginBottom: '4px' }}>
+            📊 PROFILER [F3]
+          </div>
+          <div>
+            FPS:{' '}
+            <strong
+              style={{
+                color: () =>
+                  perfSnapshot.value.fps >= 50
+                    ? '#10b981'
+                    : perfSnapshot.value.fps >= 30
+                      ? '#f59e0b'
+                      : '#ef4444',
+              }}
+            >
+              {() => perfSnapshot.value.fps}
+            </strong>
+          </div>
+          <div>
+            Entities / Bullets:{' '}
+            <strong>
+              {() => `${perfSnapshot.value.entities} / ${perfSnapshot.value.bullets}`}
+            </strong>
+          </div>
+          <div>
+            WebGL Geometries:{' '}
+            <strong style={{ color: '#fbbf24' }}>{() => perfSnapshot.value.geometries}</strong>
+          </div>
+          <div>
+            WebGL Textures: <strong>{() => perfSnapshot.value.textures}</strong>
+          </div>
+          <div>
+            Draw Calls / Tris:{' '}
+            <strong>
+              {() => `${perfSnapshot.value.drawCalls} / ${perfSnapshot.value.triangles}`}
+            </strong>
+          </div>
+          <Show when={() => perfSnapshot.value.heapMb !== null}>
+            <div>
+              JS Heap: <strong style={{ color: '#a5d6ff' }}>{() => perfSnapshot.value.heapMb}</strong>
+            </div>
+          </Show>
+        </div>
+      </Show>
+
     </div>
   )
 }

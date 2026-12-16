@@ -1,0 +1,23 @@
+[
+  {
+    "version": "0.0.0-alpha.1",
+    "timestamp": "2026-12-16T14:58:04.097Z",
+    "dateFormatted": "16.12.2026, 17:58:04",
+    "nodeVersion": "v22.20.0",
+    "frames": {
+      "count": 10000,
+      "avgMs": 0.0063,
+      "p95Ms": 0.0349,
+      "maxMs": 0.3856,
+      "theoreticalFps": 158350,
+      "heapDeltaMb": 0.025
+    },
+    "leakCheck": {
+      "cycles": 500,
+      "heapBeforeMb": 8.514,
+      "heapAfterMb": 8.525,
+      "deltaMb": 0.011,
+      "kbPerCycle": 0.022
+    }
+  }
+]

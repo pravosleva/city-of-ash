@@ -4,6 +4,7 @@
   "packageManager": "yarn@4.9.2",
   "scripts": {
     "dev": "vite --host",
+    "bench": "NODE_OPTIONS='--expose-gc' tsx scripts/benchmark.ts",
     "test": "vitest run"
   },
   "dependencies": {
@@ -13,6 +14,7 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/three": "^0.185.1",
+    "tsx": "^4.23.16",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
     "vitest": "^3.2.4"

@@ -418,4 +418,21 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.bulletGeo = null
     this.bulletMat = null
   }
+
+  public getPerfStats(): {
+    geometries: number
+    textures: number
+    calls: number
+    triangles: number
+  } {
+    if (!this.renderer) {
+      return { geometries: 0, textures: 0, calls: 0, triangles: 0 }
+    }
+    return {
+      geometries: this.renderer.info.memory.geometries,
+      textures: this.renderer.info.memory.textures,
+      calls: this.renderer.info.render.calls,
+      triangles: this.renderer.info.render.triangles,
+    }
+  }
 }
