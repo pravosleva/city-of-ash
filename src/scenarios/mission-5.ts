@@ -11,7 +11,6 @@ export const MISSION_5: ScenarioDefinition = {
     title: 'Реактор стабилизирован!',
     message: 'Все волны перехватчиков отбиты, система охлаждения перезапущена.',
     continueLabel: 'К Миссии 6 →',
-    victorySoundUrl: 'https://pravosleva.pro',
   },
   bounds: {
     width: 28,

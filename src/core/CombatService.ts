@@ -235,22 +235,26 @@ export class CombatService extends BaseREServiceEnhanced {
       const dz = player.pos.z - entity.pos.z
       const dist = Math.hypot(dx, dz)
 
-      if (11 >= dist && dist > 0.1) {
+      const maxRange = entity.prefab === 'juggernaut' ? 15 : 11
+      if (dist <= maxRange && dist > 0.1) {
         if (entity.meta.noShoot) continue
 
         const cd = (this.enemyCooldowns.get(entity.id) ?? 1.2) - dt
-        if (0 >= cd) {
-          this.enemyCooldowns.set(entity.id, 1.4)
+        if (cd <= 0) {
+          const isBoss = entity.prefab === 'juggernaut'
+          this.enemyCooldowns.set(entity.id, isBoss ? 1.65 : 1.4)
+          entity.meta.lastShotAt = performance.now()
           this.sound.playEnemyShoot()
-          this.spawnBullet(
-            entity.id,
-            entity.pos.x,
-            entity.pos.z,
-            dx / dist,
-            dz / dist,
-            10,
-            0xf43f5e
-          )
+
+          if (isBoss) {
+            const baseAngle = Math.atan2(dz, dx)
+            for (const offset of [-0.18, 0, 0.18]) {
+              const a = baseAngle + offset
+              this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, Math.cos(a), Math.sin(a), 14, 0xf59e0b)
+            }
+          } else {
+            this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, dx / dist, dz / dist, 10, 0xf43f5e)
+          }
         } else {
           this.enemyCooldowns.set(entity.id, cd)
         }

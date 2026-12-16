@@ -332,6 +332,40 @@ export const GameHud = () => {
     }
   }
 
+  // -- Active boss
+  const getActiveBoss = () => {
+    void world.entityIds.value
+    if (menu.screenMode.value !== 'playing') return null
+
+    const player = world.getEntity('player')
+    if (!player || !player.isAlive.value) return null
+
+    for (const ent of world.getAllEntities()) {
+      if (ent.kind !== 'enemy' || !ent.isAlive.value || !ent.isActive.value) continue
+      const isBoss = ent.prefab === 'juggernaut' || Boolean(ent.meta.isBoss)
+      if (!isBoss) continue
+
+      const dist = Math.hypot(player.pos.x - ent.pos.x, player.pos.z - ent.pos.z)
+      // Показываем полоску, когда игрок вошёл на арену (dist <= 22) или уже ранил босса
+      if (22 >= dist || ent.maxHp > ent.hp.value) {
+        const hp = Math.max(0, Math.round(ent.hp.value))
+        const maxHp = ent.maxHp || 100
+        const pct = Math.min(100, Math.round((hp / maxHp) * 100))
+        const title =
+          typeof ent.meta.bossTitle === 'string'
+            ? ent.meta.bossTitle
+            : 'ЭКЗО-СТРАЖ «ТИТАН-01»'
+        const avatarUrl =
+          typeof ent.meta.avatarUrl === 'string' && ent.meta.avatarUrl.trim()
+            ? ent.meta.avatarUrl.trim()
+            : null
+        return { id: ent.id, title, avatarUrl, hp, maxHp, pct }
+      }
+    }
+    return null
+  }
+  // --
+
   return (
     <div
       class="hud-overlay"
@@ -341,6 +375,38 @@ export const GameHud = () => {
         transition: 'box-shadow 0.12s ease-out',
       }}
     >
+      {/* Полоска здоровья босса в верхней части экрана */}
+      <Show when={() => getActiveBoss() !== null}>
+        <div class="hud-boss-bar">
+          <Show when={() => Boolean(getActiveBoss()?.avatarUrl)}>
+            <img
+              class="hud-boss-avatar"
+              src={() => getActiveBoss()?.avatarUrl ?? ''}
+              alt="Boss avatar"
+            />
+          </Show>
+          <div class="hud-boss-body">
+            <div class="hud-boss-header">
+              <span class="hud-boss-name">⚠️ {() => getActiveBoss()?.title ?? ''}</span>
+              <span class="hud-boss-hp">
+                {() => {
+                  const b = getActiveBoss()
+                  return b ? `${b.hp} / ${b.maxHp}` : ''
+                }}
+              </span>
+            </div>
+            <div class="hud-boss-track">
+              <div
+                class="hud-boss-fill"
+                style={{
+                  width: () => `${getActiveBoss()?.pct ?? 0}%`,
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </Show>
+
       {/* Верхняя панель телеметрии и цели миссии */}
       <header class="hud-top">
         <div class="hud-panel">

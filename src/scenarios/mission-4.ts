@@ -11,7 +11,6 @@ export const MISSION_4: ScenarioDefinition = {
     title: 'Центральный реактор захвачен!',
     message: 'Оба фланговых терминала взломаны, защитный барьер снят, а главный узел обороны подавлен.',
     continueLabel: 'К Миссии 5 →',
-    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
   },
   timeLimitSec: 75,
   defeatScreen: {

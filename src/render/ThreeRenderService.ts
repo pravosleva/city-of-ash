@@ -16,6 +16,8 @@ import { buildTerminalPrefab } from './prefabs/terminalPrefab'
 import { SoundService } from '~/core/SoundService'
 import { createViewmodelWeapon, type ViewmodelWeaponHandle } from './prefabs/viewmodelWeapon'
 import { buildPickupPrefab } from './prefabs/pickupPrefab'
+import { buildJuggernautPrefab } from './prefabs/juggernautPrefab'
+import { createBossAvatarSprite } from './prefabs/createBossBadge'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -48,6 +50,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.registerPrefab('hazard-bot', buildHazardBotPrefab)
     this.registerPrefab('terminal', buildTerminalPrefab)
     this.registerPrefab('pickup', buildPickupPrefab)
+    this.registerPrefab('juggernaut', buildJuggernautPrefab)
   }
 
   public registerPrefab(name: string, builder: PrefabBuilder): void {
@@ -325,6 +328,15 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
             })
             visual.root.add(hpBar.group)
             visual.disposeBindings.push(hpBar.dispose)
+
+            const avatarBadge = createBossAvatarSprite(entity, this.engine, {
+              yOffset: entity.size.y + 1.15,
+              scale: 1.05,
+            })
+            if (avatarBadge) {
+              visual.root.add(avatarBadge.sprite)
+              visual.disposeBindings.push(avatarBadge.dispose)
+            }
           }
 
           if (entity.kind === 'enemy') {

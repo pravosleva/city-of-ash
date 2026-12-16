@@ -3,13 +3,14 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_6: ScenarioDefinition = {
   id: 'omega-sector',
   title: 'Миссия 6: Сектор Омега',
+  nextMissionId: 'titan-protocol',
   initialObjective: 'Взломайте терминалы Западного и Восточного крыльев ([E]), чтобы снять блокировку Цитадели',
   timeLimitSec: 150,
   victoryScreen: {
     title: 'Ядро Омега взломано!',
     message: 'Все защитные контуры сектора подавлены, данные загружены. Операция успешно завершена!',
-    continueLabel: 'Завершить кампанию 🏆',
-    victorySoundUrl: 'https://pravosleva.pro',
+    continueLabel: 'К Миссии 7 →',
+    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
   },
   defeatScreen: {
     title: '⚠️ Связь с оперативником потеряна',
