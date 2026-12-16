@@ -11,6 +11,7 @@ import { DEMO_MISSION } from '../scenarios/demo-mission'
 import { MISSION_2 } from '../scenarios/mission-2'
 import { MISSION_3 } from '../scenarios/mission-3'
 import { MISSION_4 } from '../scenarios/mission-4'
+import { MISSION_5 } from '~/scenarios/mission-5'
 
 const STORAGE_SCENARIOS_KEY = 're_3d_custom_scenarios_v1'
 const STORAGE_ACTIVE_DRAFT_KEY = 're_3d_active_draft_v1'
@@ -20,6 +21,7 @@ export const BUILT_IN_MISSIONS: ScenarioDefinition[] = [
   MISSION_2,
   MISSION_3,
   MISSION_4,
+  MISSION_5,
 ]
 
 export interface SavedScenarioEntry {
@@ -423,6 +425,20 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
             },
           }
         }
+        if (normalizedPrefab === 'pickup') {
+          return {
+            ...e,
+            kind: 'trigger',
+            prefab: 'pickup',
+            color: 0x10b981,
+            collisionMode: 'passable',
+            meta: {
+              ...e.meta,
+              pickupType: e.meta?.pickupType ?? 'medkit',
+              healAmount: e.meta?.healAmount ?? 40,
+            },
+          }
+        }
         return {
           ...e,
           prefab: normalizedPrefab,
@@ -532,6 +548,32 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
           ? { ...r, actions: (r.actions ?? []).filter((a) => a.id !== actionId) }
           : r
       ),
+    })
+  }
+
+  public addPickup = (pickupType: 'medkit' | 'overdrive' = 'medkit'): void => {
+    const idx = this.draft.value.entities.length + 1
+    const player = this.draft.value.entities.find((e) => e.id === 'player')
+    const baseX = player ? player.position.x : 0
+    const baseZ = player ? player.position.z - 2 : 0
+    const id = `pickup-${pickupType}-${idx}`
+
+    const newPickup: EntitySpec = {
+      id,
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: baseX + ((idx % 3) - 1) * 1.5, y: 0, z: baseZ },
+      size: { x: 1, y: 1, z: 1 },
+      color: pickupType === 'medkit' ? 0x10b981 : 0xfbbf24,
+      meta:
+        pickupType === 'medkit'
+          ? { pickupType: 'medkit', healAmount: 40 }
+          : { pickupType: 'overdrive', durationSec: 10 },
+    }
+    this.selectedEntityId.value = id
+    this.syncJsonFromDraft({
+      ...this.draft.value,
+      entities: [newPickup, ...this.draft.value.entities],
     })
   }
 

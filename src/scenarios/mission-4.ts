@@ -3,13 +3,14 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_4: ScenarioDefinition = {
   id: 'sector-7-flank',
   title: 'Миссия 4: Фланговый манёвр',
+  nextMissionId: 'core-meltdown',
   // ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/welcome-to-black-mesa.mp3',
-  ambientMusicVolume: 0.3,
+  // ambientMusicVolume: 0.3,
   initialObjective: 'Центральный щит заблокирован! Обойдите по флангам и взломайте оба терминала ([E])',
   victoryScreen: {
     title: 'Центральный реактор захвачен!',
     message: 'Оба фланговых терминала взломаны, защитный барьер снят, а главный узел обороны подавлен.',
-    continueLabel: 'Завершить кампанию 🏆',
+    continueLabel: 'К Миссии 5 →',
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
   },
   timeLimitSec: 75,

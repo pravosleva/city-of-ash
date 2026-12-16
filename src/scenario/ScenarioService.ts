@@ -131,16 +131,19 @@ export function evaluateConditions(
       }
       case 'entity.hp': {
         if (!cond.targetId) return false
+        void world.entityIds.value // Подписываем эффект на появление/удаление сущностей
         const entity = world.getEntity(cond.targetId)
         return entity ? compareValues(entity.hp.value, cond.operator, cond.value) : false
       }
       case 'entity.isAlive': {
         if (!cond.targetId) return false
+        void world.entityIds.value
         const entity = world.getEntity(cond.targetId)
         return entity ? compareValues(entity.isAlive.value, cond.operator, cond.value) : false
       }
       case 'entity.state': {
         if (!cond.targetId) return false
+        void world.entityIds.value
         const entity = world.getEntity(cond.targetId)
         return entity ? compareValues(entity.state.value, cond.operator, cond.value) : false
       }

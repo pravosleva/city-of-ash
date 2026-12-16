@@ -4,6 +4,7 @@ import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEd
 import { SoundService } from '../core/SoundService'
 import { ProgressService } from '../core/ProgressService'
 import { InputService } from '~/core/InputService'
+import { APP_VERSION } from '../core/storageVersion'
 
 export const MainMenuOverlay = () => {
   const menu = inject(MenuService)
@@ -211,6 +212,21 @@ export const MainMenuOverlay = () => {
           </Show>
 
           <div class="menu-hint">Навигация: [↑ / ↓] — выбор, [Enter] — подтвердить</div>
+        </div>
+
+        <div
+          style={{
+            position: 'fixed',
+            right: '16px',
+            bottom: '12px',
+            fontSize: '12px',
+            fontFamily: 'monospace',
+            color: '#6e7681',
+            pointerEvents: 'none',
+            userSelect: 'none',
+          }}
+        >
+          v{APP_VERSION}
         </div>
       </div>
     </Show>

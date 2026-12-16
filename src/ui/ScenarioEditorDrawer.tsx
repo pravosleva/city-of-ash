@@ -495,14 +495,42 @@ export const ScenarioEditorDrawer = () => {
 
             {/* Сущности на карте */}
             <div class="section-block">
-              <div class="section-head">
+              <div class="section-head" style={{ flexWrap: 'wrap', gap: '6px' }}>
                 <strong>Сущности ({() => editor.draft.value.entities.length})</strong>
-                <button type="button" class="hud-btn secondary" onClick={editor.addTerminal}>
-                  + Терминал
-                </button>
-                <button type="button" class="hud-btn" onClick={editor.addEntity}>
-                  + Враг
-                </button>
+                <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    class="hud-btn secondary"
+                    style={{ padding: '4px 8px', fontSize: '11.5px' }}
+                    onClick={() => editor.addPickup('medkit')}
+                  >
+                    + Аптечка
+                  </button>
+                  <button
+                    type="button"
+                    class="hud-btn secondary"
+                    style={{ padding: '4px 8px', fontSize: '11.5px' }}
+                    onClick={() => editor.addPickup('overdrive')}
+                  >
+                    + Буст
+                  </button>
+                  <button
+                    type="button"
+                    class="hud-btn secondary"
+                    style={{ padding: '4px 8px', fontSize: '11.5px' }}
+                    onClick={editor.addTerminal}
+                  >
+                    + Терминал
+                  </button>
+                  <button
+                    type="button"
+                    class="hud-btn"
+                    style={{ padding: '4px 8px', fontSize: '11.5px' }}
+                    onClick={editor.addEntity}
+                  >
+                    + Враг
+                  </button>
+                </div>
               </div>
 
               <div class="items-list">
@@ -581,6 +609,7 @@ export const ScenarioEditorDrawer = () => {
                               <option value="guard">🛡 Охранник (guard)</option>
                               <option value="hazard-bot">☢ Генератор AoE (hazard-bot)</option>
                               <option value="terminal">💻 Терминал (terminal)</option>
+                              <option value="pickup">💊 Бонус (pickup)</option>
                             </select>
                           </Show>
 

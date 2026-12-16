@@ -22,13 +22,15 @@ export class CombatService extends BaseREServiceEnhanced {
   private readonly input = this.engine.inject(InputService)
   private readonly sound = this.engine.inject(SoundService)
 
+  public readonly overdriveRemainingSec = this.engine.signal<number>(0)
+
   private readonly projectiles: Projectile[] = []
   private lastAim = { x: 0, z: -1 }
   private playerCooldown = 0
   private readonly enemyCooldowns = new Map<string, number>()
   private bulletSeq = 0
 
-    private readonly auraCooldowns = new Map<string, number>()
+  private readonly auraCooldowns = new Map<string, number>()
 
   // Вызывайте this.updateHazardAuras(dt) внутри loop.onFrame((dt) => { ... }) в onInit()
   private updateHazardAuras(dt: number): void {
@@ -66,7 +68,18 @@ export class CombatService extends BaseREServiceEnhanced {
   }
 
   public onInit(): void {
+    this.engine.effect(() => {
+      if (this.world.entityIds.value.length === 0) {
+        this.overdriveRemainingSec.value = 0
+        this.projectiles.length = 0
+        this.playerCooldown = 0
+        this.enemyCooldowns.clear()
+        this.auraCooldowns.clear()
+      }
+    })
+
     this.loop.onFrame((dt) => {
+      this.updatePickups(dt)
       this.updateAim()
       this.handlePlayerShooting(dt)
       this.updateEnemyAi(dt)
@@ -74,6 +87,7 @@ export class CombatService extends BaseREServiceEnhanced {
       this.updateProjectiles(dt)
     })
   }
+
 
   private updateAim(): void {
     if (this.input.cameraMode.value === 'fps') {
@@ -99,7 +113,8 @@ export class CombatService extends BaseREServiceEnhanced {
     const player = this.world.getEntity('player')
     if (!player || !player.isAlive.value) return
 
-    this.playerCooldown = 0.28
+    const isOverdrive = this.overdriveRemainingSec.value > 0
+    this.playerCooldown = isOverdrive ? 0.14 : 0.28
     this.sound.playShoot()
     this.spawnBullet(
       'player',
@@ -107,8 +122,8 @@ export class CombatService extends BaseREServiceEnhanced {
       player.pos.z,
       this.lastAim.x,
       this.lastAim.z,
-      20,
-      0x38bdf8
+      isOverdrive ? 25 : 20,
+      isOverdrive ? 0xfbbf24 : 0x38bdf8
     )
   }
 
@@ -215,4 +230,37 @@ export class CombatService extends BaseREServiceEnhanced {
     }
   }
 
+  private overdriveTimeLeft = 0
+
+  private updatePickups(dt: number): void {
+    if (this.overdriveRemainingSec.value > 0) {
+      this.overdriveRemainingSec.value = Math.max(0, this.overdriveRemainingSec.value - dt)
+    }
+
+    const player = this.world.getEntity('player')
+    if (!player || !player.isAlive.value) return
+
+    for (const entity of this.world.getAllEntities()) {
+      if (entity.kind !== 'trigger' || !entity.isActive.value) continue
+      const pickupType = entity.meta.pickupType
+      if (!pickupType) continue
+
+      const dist = Math.hypot(player.pos.x - entity.pos.x, player.pos.z - entity.pos.z)
+      if (dist <= 1.15) {
+        if (pickupType === 'medkit') {
+          if (player.hp.value >= player.maxHp) continue
+          const heal = Number(entity.meta.healAmount ?? 40)
+          player.hp.value = Math.min(player.maxHp, player.hp.value + heal)
+          this.sound.playObjectiveUpdate()
+          entity.isActive.value = false
+          this.world.despawn(entity.id)
+        } else if (pickupType === 'overdrive') {
+          this.overdriveRemainingSec.value = Number(entity.meta.durationSec ?? 10)
+          this.sound.playTerminalHack()
+          entity.isActive.value = false
+          this.world.despawn(entity.id)
+        }
+      }
+    }
+  }
 }

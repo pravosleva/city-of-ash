@@ -1,15 +1,15 @@
-import { Show, inject, useEngine } from '@pravosleva/reactive-engine/dom'
+import { Show, inject, useEngine, domEffect } from '@pravosleva/reactive-engine/dom'
 import { LoopService } from '../core/LoopService'
 import { WorldService } from '../core/WorldService'
 import { ScenarioService } from '../scenario/ScenarioService'
-import { DEMO_MISSION } from '../scenarios/demo-mission'
 import { ScenarioEditorService } from '../scenario/ScenarioEditorService'
 import { ScenarioEditorDrawer } from './ScenarioEditorDrawer'
-import { DebugOverlay } from './DebugOverlay'
+// import { DebugOverlay } from './DebugOverlay'
 import { MenuService } from '../core/MenuService'
 import { MainMenuOverlay } from './MainMenuOverlay'
 import { SoundService } from '../core/SoundService'
 import { InputService } from '~/core/InputService'
+import { CombatService } from '~/core/CombatService'
 
 
 export const GameHud = () => {
@@ -24,6 +24,7 @@ export const GameHud = () => {
   const menu = inject(MenuService)
   const sound = inject(SoundService)
   const input = inject(InputService)
+  const combat = inject(CombatService)
 
   const interactLabel = () => {
     const id = targetId()
@@ -65,6 +66,53 @@ export const GameHud = () => {
     lastPlayerHp = hp
   })
 
+  // -- Critical HP
+  const hitFlashActive = engine.signal(false)
+  const screenFlashMode = engine.signal<'none' | 'hit' | 'heal' | 'overdrive'>('none')
+  let prevPlayerHp: number | null = null
+  let prevOverdriveSec = 0
+  let flashTimer: ReturnType<typeof setTimeout> | null = null
+
+  const triggerScreenFlash = (mode: 'hit' | 'heal' | 'overdrive', durationMs = 360) => {
+    screenFlashMode.value = mode
+    if (flashTimer) clearTimeout(flashTimer)
+    flashTimer = setTimeout(() => {
+      screenFlashMode.value = 'none'
+    }, durationMs)
+  }
+
+  domEffect(() => {
+    void world.entityIds.value
+    const p = world.getEntity('player')
+    if (!p || !p.isAlive.value || menu.screenMode.value !== 'playing') {
+      prevPlayerHp = null
+      screenFlashMode.value = 'none'
+      return
+    }
+
+    const hp = p.hp.value
+    if (prevPlayerHp !== null && hp !== prevPlayerHp) {
+      triggerScreenFlash(hp < prevPlayerHp ? 'hit' : 'heal')
+    }
+    prevPlayerHp = hp
+  })
+
+  domEffect(() => {
+    const remaining = combat.overdriveRemainingSec.value
+    if (menu.screenMode.value === 'playing' && remaining > prevOverdriveSec + 0.5) {
+      triggerScreenFlash('overdrive', 420)
+    }
+    prevOverdriveSec = remaining
+  })
+
+  const isCriticalHp = () => {
+    void world.entityIds.value
+    const p = world.getEntity('player')
+    if (!p || !p.isAlive.value || menu.screenMode.value !== 'playing') return false
+    return p.hp.value > 0 && p.hp.value / (p.maxHp || 100) <= 0.25
+  }
+  // --
+
   return (
     <div
       class="hud-overlay"
@@ -87,7 +135,6 @@ export const GameHud = () => {
               ⏱ <strong>{() => Math.ceil(scenarios.remainingTimeSec.value ?? 0)}с</strong>
             </span>
           </Show>
-          <span>HP: <strong>{playerHp}</strong></span>
           <span>ZONE: <strong>{world.playerZone}</strong></span>
           <span>FPS: <strong>{loop.fps}</strong></span>
           <button
@@ -321,11 +368,64 @@ export const GameHud = () => {
         </Show>
       </Show>
 
+      {/* Виджет здоровья игрока (HP) в левом нижнем углу */}
+      <Show when={() => menu.screenMode.value === 'playing'}>
+        {() => {
+          const getHpState = () => {
+            void world.entityIds.value
+            const p = world.getEntity('player')
+            const hp = p ? Math.max(0, Math.round(p.hp.value)) : 0
+            const maxHp = p?.maxHp ?? 100
+            const pct = Math.min(100, Math.round((hp / maxHp) * 100))
+            const color = pct > 50 ? '#10b981' : pct > 25 ? '#f59e0b' : '#ef4444'
+            return { hp, maxHp, pct, color }
+          }
+
+          return (
+            <div class="hud-hp-corner">
+              <div class="hud-hp-header">
+                <span class="hud-hp-label">✚ ЗДОРОВЬЕ</span>
+                <span
+                  class="hud-hp-value"
+                  style={{ color: () => getHpState().color }}
+                >
+                  {() => `${getHpState().hp} / ${getHpState().maxHp}`}
+                </span>
+              </div>
+              <div class="hud-hp-bar-track">
+                <div
+                  class="hud-hp-bar-fill"
+                  style={{
+                    width: () => `${getHpState().pct}%`,
+                    background: () => getHpState().color,
+                  }}
+                />
+              </div>
+            </div>
+          )
+        }}
+      </Show>
+
       <MainMenuOverlay />
 
       <ScenarioEditorDrawer />
 
-      <DebugOverlay />
+      {/* <DebugOverlay /> */}
+
+      {/* Виньетка по краям экрана: урон, критическое HP, лечение или OVERDRIVE */}
+      <div
+        class={() => {
+          const mode = screenFlashMode.value
+          const crit = isCriticalHp()
+          if (mode === 'none' && !crit) return 'damage-vignette'
+          const classes = ['damage-vignette', 'active']
+          if (mode === 'hit') classes.push('hit-flash')
+          if (mode === 'heal') classes.push('heal-flash')
+          if (mode === 'overdrive') classes.push('overdrive-flash')
+          if (crit && mode !== 'heal' && mode !== 'overdrive') classes.push('critical')
+          return classes.join(' ')
+        }}
+      />
     </div>
   )
 }

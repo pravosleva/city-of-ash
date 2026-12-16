@@ -150,3 +150,114 @@ textarea {
 .editor-map-dragging * {
   cursor: grabbing !important;
 }
+
+/* Виджет здоровья игрока в левом нижнем углу */
+.hud-hp-corner {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 15;
+  pointer-events: none;
+  min-width: 190px;
+  background: rgba(13, 17, 23, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: grid;
+  gap: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.hud-hp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.hud-hp-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #8b949e;
+}
+
+.hud-hp-value {
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-hp-bar-track {
+  width: 100%;
+  height: 7px;
+  background: #21262d;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.hud-hp-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.15s ease-out, background-color 0.2s ease;
+}
+
+/* Красная виньетка по краям экрана при уроне и низком HP */
+.damage-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at center,
+    transparent 52%,
+    rgba(220, 38, 38, 0.35) 82%,
+    rgba(185, 28, 28, 0.72) 100%
+  );
+  box-shadow: inset 0 0 70px rgba(220, 38, 38, 0.55);
+  transition: opacity 0.22s ease-out;
+}
+
+.damage-vignette.active {
+  opacity: 1;
+}
+
+.damage-vignette.hit-flash {
+  opacity: 1;
+  box-shadow: inset 0 0 110px rgba(239, 68, 68, 0.85);
+}
+
+@keyframes criticalVignettePulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.damage-vignette.critical:not(.hit-flash) {
+  animation: criticalVignettePulse 1.1s infinite ease-in-out;
+}
+.damage-vignette.heal-flash {
+  opacity: 1;
+  background: radial-gradient(
+    circle at center,
+    transparent 52%,
+    rgba(16, 185, 129, 0.32) 82%,
+    rgba(5, 150, 105, 0.65) 100%
+  );
+  box-shadow: inset 0 0 100px rgba(16, 185, 129, 0.78);
+}
+.damage-vignette.overdrive-flash {
+  opacity: 1;
+  background: radial-gradient(
+    circle at center,
+    transparent 52%,
+    rgba(251, 191, 36, 0.34) 82%,
+    rgba(217, 119, 6, 0.68) 100%
+  );
+  box-shadow: inset 0 0 105px rgba(251, 191, 36, 0.82);
+}

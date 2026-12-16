@@ -1,5 +1,4 @@
 import './styles.css'
-import { ReactiveEngine } from '@pravosleva/reactive-engine'
 import { mount } from '@pravosleva/reactive-engine/dom'
 import { InputService } from './core/InputService'
 import { LoopService } from './core/LoopService'
@@ -12,6 +11,12 @@ import { CombatService } from './core/CombatService'
 import { MenuService } from './core/MenuService'
 import { ProgressService } from './core/ProgressService'
 import { SoundService } from './core/SoundService'
+import { syncStorageWithAppVersion } from './core/storageVersion'
+
+// Принудительно сбрасываем localStorage при изменении версии в package.json
+syncStorageWithAppVersion()
+
+import { ReactiveEngine } from '@pravosleva/reactive-engine'
 
 const engine = new ReactiveEngine()
 
@@ -44,7 +49,10 @@ engine.effect(() => {
       sound.playAccessDenied()
       scenarios.dialog.value = {
         speaker: 'Система безопасности',
-        text: 'Доступ запрещён! Сначала взломайте фланговые терминалы.',
+        text:
+          typeof target.meta.deniedMessage === 'string'
+            ? target.meta.deniedMessage
+            : 'Доступ запрещён! Шлюз заблокирован системой защиты.',
       }
       return
     }
