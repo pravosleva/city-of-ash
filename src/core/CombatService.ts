@@ -57,12 +57,29 @@ export class CombatService extends BaseREServiceEnhanced {
   private readonly auraCooldowns = new Map<string, number>()
 
   // Вызывайте this.updateHazardAuras(dt) внутри loop.onFrame((dt) => { ... }) в onInit()
-  private updateHazardAuras(dt: number): void {
+    private updateHazardAuras(dt: number): void {
     const player = this.world.getEntity('player')
     if (!player || !player.isAlive.value) return
 
     for (const entity of this.world.getAllEntities()) {
       if (entity.kind !== 'enemy' || !entity.isAlive.value || !entity.isActive.value) continue
+
+      // Преследование игрока быстрыми врагами (например, сторожевой собакой)
+      const chaseSpeed = Number(entity.meta.chaseSpeed ?? 0)
+      const aggroRange = Number(entity.meta.aggroRange ?? 14)
+      if (chaseSpeed > 0) {
+        const dx = player.pos.x - entity.pos.x
+        const dz = player.pos.z - entity.pos.z
+        const distToPlayer = Math.hypot(dx, dz)
+
+        if (aggroRange >= distToPlayer && distToPlayer > 0.95) {
+          const strafe = Math.sin(performance.now() * 0.005) * 0.35
+          const nx = dx / distToPlayer
+          const nz = dz / distToPlayer
+          entity.pos.x += (nx - nz * strafe) * chaseSpeed * dt
+          entity.pos.z += (nz + nx * strafe) * chaseSpeed * dt
+        }
+      }
 
       const auraRadius = Number(entity.meta.auraRadius ?? 0)
       if (0 >= auraRadius) continue

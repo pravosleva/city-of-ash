@@ -3,6 +3,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_8: ScenarioDefinition = {
   id: 'neon-skyscrapers',
   title: 'Миссия 8: Неоновый проспект',
+  nextMissionId: 'western-saloon',
   unlockPlasma: true,
   topDownCameraHeight: 19,
   initialObjective: 'Зачистите городской квартал и взломайте оба уличных ретранслятора ([E])',
