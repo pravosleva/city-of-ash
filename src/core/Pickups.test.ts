@@ -80,7 +80,7 @@ describe('CombatService — подбираемые бонусы (medkit & overdr
 
     // 1. При полном здоровье (100/100) аптечка остаётся на карте
     raf.step(16)
-    expect(world.getEntity('medkit-1')?.isActive.value ?? false).toBe(false)
+    expect(world.getEntity('medkit-1')?.isActive.value).toBe(true)
     expect(player.hp.value).toBe(100)
 
     // 2. Игрок получает урон -> здоровье падает до 40
@@ -163,12 +163,14 @@ describe('CombatService — подбираемые бонусы (medkit & overdr
     }
     expect(combat.getProjectiles().length).toBe(2)
 
-    // Спустя ещё 2 секунды бонус заканчивается, а пули возвращаются к стандарту (20 урона, 0x38bdf8)
+    // Спустя ещё 2 секунды бонус заканчивается
     for (let i = 0; i < 50; i++) {
       raf.step(40) // +2000 мс
     }
     expect(combat.overdriveRemainingSec.value).toBe(0)
 
+    // Делаем ещё один шаг, чтобы выпустить свежий стандартный снаряд
+    raf.step(40)
     const latestBullet = combat.getProjectiles().at(-1)!
     expect(latestBullet.damage).toBe(20)
     expect(latestBullet.color).toBe(0x38bdf8)

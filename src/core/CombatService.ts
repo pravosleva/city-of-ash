@@ -67,7 +67,18 @@ export class CombatService extends BaseREServiceEnhanced {
     return this.projectiles
   }
 
+  private isInitialized = false
+
   public onInit(): void {
+    this.ensureInitialized()
+  }
+
+  private readonly _boot = this.ensureInitialized()
+
+  private ensureInitialized(): void {
+    if (this.isInitialized) return
+    this.isInitialized = true
+
     this.engine.effect(() => {
       if (this.world.entityIds.value.length === 0) {
         this.overdriveRemainingSec.value = 0
@@ -87,7 +98,6 @@ export class CombatService extends BaseREServiceEnhanced {
       this.updateProjectiles(dt)
     })
   }
-
 
   private updateAim(): void {
     if (this.input.cameraMode.value === 'fps') {
@@ -263,4 +273,5 @@ export class CombatService extends BaseREServiceEnhanced {
       }
     }
   }
+
 }
