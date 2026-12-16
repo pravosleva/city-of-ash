@@ -125,6 +125,8 @@ export class CombatService extends BaseREServiceEnhanced {
 
     const isOverdrive = this.overdriveRemainingSec.value > 0
     this.playerCooldown = isOverdrive ? 0.14 : 0.28
+    player.meta.lastShotAt = performance.now()
+    player.meta.lastShotOverdrive = isOverdrive
     this.sound.playShoot()
     this.spawnBullet(
       'player',

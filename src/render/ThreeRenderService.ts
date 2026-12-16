@@ -14,6 +14,7 @@ import { attachHitFeedback } from './prefabs/attachHitFeedback'
 import { InputService } from '~/core/InputService'
 import { buildTerminalPrefab } from './prefabs/terminalPrefab'
 import { SoundService } from '~/core/SoundService'
+import { createViewmodelWeapon, type ViewmodelWeaponHandle } from './prefabs/viewmodelWeapon'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -38,6 +39,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
   private bulletMat: THREE.Material | null = null
 
   private input = this.engine.inject(InputService)
+  private viewmodel: ViewmodelWeaponHandle | null = null
 
   public onInit(): void {
     this.registerPrefab('turret', buildTurretPrefab)
@@ -162,6 +164,11 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     camera.position.set(0, 14, 16)
     camera.lookAt(0, 0, 0)
     this.camera = camera
+    scene.add(camera)
+
+    this.viewmodel = createViewmodelWeapon(this.engine)
+    this.viewmodel.root.visible = false
+    camera.add(this.viewmodel.root)
 
     this.bulletGeo = new THREE.SphereGeometry(0.16, 8, 8)
     this.bulletMat = new THREE.MeshBasicMaterial({ color: 0xffffff })
@@ -371,12 +378,17 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       if (player) {
         if (isFps) {
           if (playerVisual) playerVisual.root.visible = false
+          if (this.viewmodel) {
+            this.viewmodel.root.visible = player.isAlive.value
+            this.viewmodel.onFrame(dt, elapsed)
+          }
           camera.position.set(player.pos.x, 1.45, player.pos.z)
           camera.rotation.order = 'YXZ'
           camera.rotation.y = this.input.yaw
           camera.rotation.x = this.input.pitch
           camera.rotation.z = 0
         } else if (player) {
+          if (this.viewmodel) this.viewmodel.root.visible = false
           if (playerVisual) {
             playerVisual.root.visible = player.isAlive.value && player.isActive.value
           }
@@ -405,6 +417,8 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
 
   public destroy(): void {
     window.removeEventListener('resize', this.onResize)
+    this.viewmodel?.dispose()
+    this.viewmodel = null
     this.disposeBorderEffect?.()
     this.syncEntitiesDispose?.()
     this.unhookFrame?.()
