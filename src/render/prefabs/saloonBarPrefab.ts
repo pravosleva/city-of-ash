@@ -99,6 +99,26 @@ export const buildSaloonBarPrefab: PrefabBuilder = (entity, engine) => {
 
   bartenderGroup.add(torso, vest, head, hair, mustache, leftArm, rightArm)
 
+  // 4. Деревянные бочки по краям стойки и барные табуреты перед ней
+  const barrelGeo = new THREE.CylinderGeometry(0.36, 0.34, 0.82, 12)
+  const stoolSeatGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.08, 12)
+  const stoolLegGeo = new THREE.CylinderGeometry(0.04, 0.05, 0.68, 8)
+  disposables.push(barrelGeo, stoolSeatGeo, stoolLegGeo)
+
+  for (const bx of [-w * 0.5 - 0.55, w * 0.5 + 0.55]) {
+    const barrel = new THREE.Mesh(barrelGeo, woodCounterMat)
+    barrel.position.set(bx, 0.41, -0.2)
+    root.add(barrel)
+  }
+
+  for (const sx of [-w * 0.28, w * 0.28]) {
+    const seat = new THREE.Mesh(stoolSeatGeo, woodCounterMat)
+    seat.position.set(sx, 0.7, d * 0.5 + 0.65)
+    const leg = new THREE.Mesh(stoolLegGeo, woodDarkMat)
+    leg.position.set(sx, 0.34, d * 0.5 + 0.65)
+    root.add(seat, leg)
+  }
+
   const disposeBindings = [
     engine.effect(() => {
       root.visible = entity.isAlive.value && entity.isActive.value

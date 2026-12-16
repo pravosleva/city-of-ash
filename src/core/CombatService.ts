@@ -56,8 +56,7 @@ export class CombatService extends BaseREServiceEnhanced {
 
   private readonly auraCooldowns = new Map<string, number>()
 
-  // Вызывайте this.updateHazardAuras(dt) внутри loop.onFrame((dt) => { ... }) в onInit()
-    private updateHazardAuras(dt: number): void {
+  private updateHazardAuras(dt: number): void {
     const player = this.world.getEntity('player')
     if (!player || !player.isAlive.value) return
 
@@ -72,12 +71,34 @@ export class CombatService extends BaseREServiceEnhanced {
         const dz = player.pos.z - entity.pos.z
         const distToPlayer = Math.hypot(dx, dz)
 
-        if (aggroRange >= distToPlayer && distToPlayer > 0.95) {
-          const strafe = Math.sin(performance.now() * 0.005) * 0.35
+        if (aggroRange >= distToPlayer && distToPlayer > 0.9) {
+          const strafe = Math.sin(performance.now() * 0.006) * 0.4
           const nx = dx / distToPlayer
           const nz = dz / distToPlayer
-          entity.pos.x += (nx - nz * strafe) * chaseSpeed * dt
-          entity.pos.z += (nz + nx * strafe) * chaseSpeed * dt
+
+          const nextX = entity.pos.x + (nx - nz * strafe) * chaseSpeed * dt
+          const nextZ = entity.pos.z + (nz + nx * strafe) * chaseSpeed * dt
+
+          // Проверяем, что новая позиция остаётся внутри walkableZones
+          const b = this.world.bounds.value
+          const zones = b.walkableZones
+          const insideZone =
+            !zones ||
+            zones.length === 0 ||
+            zones.some(
+              (z) =>
+                z.width * 0.5 >= Math.abs(nextX - z.x) &&
+                z.depth * 0.5 >= Math.abs(nextZ - z.z)
+            )
+
+          if (insideZone) {
+            entity.pos.x = nextX
+            entity.pos.z = nextZ
+          } else {
+            // Если по диагонали упёрлись в край платформы — бежим напрямую к игроку
+            entity.pos.x += nx * chaseSpeed * dt
+            entity.pos.z += nz * chaseSpeed * dt
+          }
         }
       }
 

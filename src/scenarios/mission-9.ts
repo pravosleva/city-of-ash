@@ -4,51 +4,52 @@ export const MISSION_9: ScenarioDefinition = {
   id: 'western-saloon',
   title: 'Миссия 9: Салун «Пыльный каньон»',
   unlockPlasma: true,
-  topDownCameraHeight: 16,
-  initialObjective: 'Пройдите по главной улице в салун и поговорите с барменом у стойки ([E])',
-  timeLimitSec: 160,
+  topDownCameraHeight: 17,
+  initialObjective: 'Зайдите в салун «Пыльный каньон» и поговорите с барменом у стойки ([E])',
+  timeLimitSec: 210,
   victoryScreen: {
     title: 'Каньон освобождён!',
-    message: 'Шериф-ренегат Блэквуд повержен, а в салуне снова играет пианино.',
+    message: 'Банда Красной Кепки и Шериф-ренегат Блэквуд повержены. В таверне снова царит мир!',
     continueLabel: 'Завершить кампанию 🏆',
     victorySoundUrl: 'https://pravosleva.pro',
   },
   defeatScreen: {
-    title: '🤠 Вас подстрелили у салуна',
-    message: 'Сначала разберитесь с быстрой сторожевой собакой, затем используйте укрытия против Шерифа.',
-    retryLabel: '↻ Повторить дуэль',
+    title: '🤠 Дуэль проиграна',
+    message: 'Сначала устраните бандита в красной кепке в восточном переулке, а в финале не подпускайте пса близко.',
+    retryLabel: '↻ Повторить миссию',
   },
   bounds: {
-    width: 34,
-    depth: 46,
+    width: 48,
+    depth: 50,
     showBorder: true,
     borderColor: 0xd97706,
     walkableZones: [
-      // 1. Пыльная улица вестерн-городка (z от 10 до 22)
-      { id: 'dusty-street', x: 0, z: 16, width: 24, depth: 12, color: 0x451a03 },
-      // 2. Входная веранда салуна (z от 6 до 10)
-      { id: 'saloon-porch', x: 0, z: 8, width: 10, depth: 4, color: 0x78350f },
-      // 3. Основной зал таверны с барной стойкой (z от -8 до 6)
-      { id: 'saloon-hall', x: 0, z: -1, width: 18, depth: 14, color: 0x5c2d16 },
-      // 4. Задний двор / загон для дуэли с боссом (z от -22 до -8)
-      { id: 'saloon-backyard', x: 0, z: -15, width: 22, depth: 14, color: 0x3f2312 },
+      // 1. Главная пыльная улица (z от 10 до 22)
+      { id: 'dusty-street', x: 0, z: 16, width: 28, depth: 12, color: 0x451a03 },
+      // 2. Восточный переулок — логово бандита в красной кепке (x от 14 до 24, z от -4 до 18)
+      { id: 'east-alley', x: 19, z: 7, width: 10, depth: 22, color: 0x3b1706 },
+      // 3. Веранда и просторный зал таверны (z от -8 до 10)
+      { id: 'saloon-porch', x: -2, z: 8, width: 12, depth: 4, color: 0x78350f },
+      { id: 'saloon-hall', x: -2, z: -1, width: 20, depth: 14, color: 0x5c2d16 },
+      // 4. Задний двор салуна — арена Шерифа и злого пса (z от -23 до -8)
+      { id: 'saloon-backyard', x: -2, z: -15.5, width: 22, depth: 15, color: 0x3f2312 },
     ],
   },
   entities: [
     {
       id: 'player',
       kind: 'player',
-      position: { x: 0, y: 0, z: 20 },
+      position: { x: -2, y: 0, z: 20 },
       hp: 100,
       color: 0x38bdf8,
     },
 
-    // Уличные фонари в тёплом янтарном свете
+    // Уличные фонари вдоль проспекта и переулка
     {
       id: 'street-lamp-w',
       kind: 'prop',
       prefab: 'streetlight',
-      position: { x: -8, y: 0, z: 12 },
+      position: { x: -10, y: 0, z: 12 },
       color: 0xf59e0b,
       collisionMode: 'passable',
       meta: { noBulletDamage: true, rotY: 0 },
@@ -57,18 +58,27 @@ export const MISSION_9: ScenarioDefinition = {
       id: 'street-lamp-e',
       kind: 'prop',
       prefab: 'streetlight',
-      position: { x: 8, y: 0, z: 12 },
+      position: { x: 10, y: 0, z: 12 },
       color: 0xf59e0b,
       collisionMode: 'passable',
       meta: { noBulletDamage: true, rotY: Math.PI },
     },
+    {
+      id: 'alley-lamp',
+      kind: 'prop',
+      prefab: 'streetlight',
+      position: { x: 22.5, y: 0, z: 4 },
+      color: 0xef4444,
+      collisionMode: 'passable',
+      meta: { noBulletDamage: true, rotY: Math.PI },
+    },
 
-    // Бандиты на улице перед салуном
+    // Охрана на главной улице
     {
       id: 'street-bandit-1',
       kind: 'enemy',
       prefab: 'guard',
-      position: { x: -4.5, y: 0, z: 13 },
+      position: { x: -6, y: 0, z: 13 },
       hp: 75,
       size: { x: 0.9, y: 1.7, z: 0.9 },
       color: 0xb45309,
@@ -78,46 +88,46 @@ export const MISSION_9: ScenarioDefinition = {
       id: 'street-bandit-2',
       kind: 'enemy',
       prefab: 'guard',
-      position: { x: 4.5, y: 0, z: 13 },
+      position: { x: 4, y: 0, z: 13 },
       hp: 75,
       size: { x: 0.9, y: 1.7, z: 0.9 },
       color: 0xb45309,
       collisionMode: 'solid',
     },
 
-    // === САЛУН: БАРНАЯ СТОЙКА И БАРМЕН ===
+    // === ТАВЕРНА: БАРНАЯ СТОЙКА И БАРМЕН ДЖО ===
     {
       id: 'saloon-bar-counter',
       kind: 'prop',
       prefab: 'saloon-bar',
-      position: { x: -4.2, y: 0, z: -1 },
-      size: { x: 6.2, y: 1.2, z: 1.2 },
+      position: { x: -6.5, y: 0, z: -1 },
+      size: { x: 6.4, y: 1.2, z: 1.2 },
       color: 0x78350f,
       collisionMode: 'solid',
       meta: { noBulletDamage: true },
     },
-    // Интерактивный терминал-колокольчик на барной стойке для разговора с барменом
+    // Первый диалог с барменом (выдача задания)
     {
-      id: 'bartender-bell',
+      id: 'bartender-quest-start',
       kind: 'door',
       prefab: 'terminal',
-      position: { x: -1.4, y: 0, z: 0.2 },
+      position: { x: -3.2, y: 0, z: 0.3 },
       size: { x: 1.1, y: 1.3, z: 1.1 },
       color: 0xf59e0b,
       collisionMode: 'solid',
       meta: {
         interactable: true,
         hackable: true,
-        actionLabel: 'разговора с барменом',
+        actionLabel: 'разговора с барменом Джо',
       },
     },
 
-    // Припасы в таверне
+    // Припасы внутри салуна
     {
       id: 'saloon-medkit',
       kind: 'trigger',
       prefab: 'pickup',
-      position: { x: 6.5, y: 0, z: 2 },
+      position: { x: 5.8, y: 0, z: 2.5 },
       size: { x: 1, y: 1, z: 1 },
       color: 0x10b981,
       meta: { pickupType: 'medkit', healAmount: 50 },
@@ -126,33 +136,70 @@ export const MISSION_9: ScenarioDefinition = {
       id: 'saloon-ammo',
       kind: 'trigger',
       prefab: 'pickup',
-      position: { x: 6.5, y: 0, z: -3 },
+      position: { x: 5.8, y: 0, z: -3.5 },
       size: { x: 1, y: 1, z: 1 },
       color: 0x38bdf8,
       meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
     },
 
-    // Дверь на задний двор салуна
+    // === ВОСТОЧНЫЙ ПЕРЕУЛОК: ПЕРСОНАЖ В КРАСНОЙ КЕПКЕ И ЕГО ОХРАНА ===
+    {
+      id: 'alley-guard-1',
+      kind: 'enemy',
+      prefab: 'guard',
+      position: { x: 17, y: 0, z: 6 },
+      hp: 80,
+      size: { x: 0.9, y: 1.7, z: 0.9 },
+      color: 0xb45309,
+      collisionMode: 'solid',
+    },
+    {
+      id: 'red-cap-bandit',
+      kind: 'enemy',
+      prefab: 'red-cap',
+      position: { x: 19.5, y: 0, z: -1.5 },
+      hp: 130,
+      maxHp: 130,
+      size: { x: 1.0, y: 1.8, z: 1.0 },
+      color: 0xef4444,
+      collisionMode: 'solid',
+      meta: {
+        avatarBorderColor: '#ef4444',
+        // Можно указать свою картинку для цели в красной кепке:
+        // avatarUrl: 'https://example.com',
+      },
+    },
+    {
+      id: 'alley-medkit',
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: 22, y: 0, z: -2.5 },
+      size: { x: 1, y: 1, z: 1 },
+      color: 0x10b981,
+      meta: { pickupType: 'medkit', healAmount: 45 },
+    },
+
+    // === ШЛЮЗ НА ЗАДНИЙ ДВОР САЛУНА ===
     {
       id: 'backyard-saloon-door',
       kind: 'door',
-      position: { x: 0, y: 0, z: -7.8 },
-      size: { x: 5, y: 2.8, z: 0.5 },
+      position: { x: -2, y: 0, z: -7.8 },
+      size: { x: 5.5, y: 2.8, z: 0.5 },
       hp: 99999,
       color: 0xd97706,
       collisionMode: 'solid',
       meta: {
         unbreakable: true,
-        deniedMessage: 'Дверь на задний двор заперта! Поговорите с барменом у стойки ([E]).',
+        deniedMessage: 'Дверь на задний двор заперта! Выполните поручение бармена Джо.',
       },
     },
 
-    // === ЗАДНИЙ ДВОР: МИНИ-БОСС И ЗЛАЯ СОБАКА ===
+    // === ЗАДНИЙ ДВОР: МИНИ-БОСС ШЕРИФ И ЗЛАЯ СОБАКА (С ОПЦИОНАЛЬНЫМИ АВАТАРАМИ) ===
     {
       id: 'boss-sheriff',
       kind: 'enemy',
       prefab: 'juggernaut',
-      position: { x: 0, y: 0, z: -17 },
+      position: { x: -2, y: 0, z: -17.5 },
       hp: 340,
       maxHp: 340,
       size: { x: 1.8, y: 2.3, z: 1.8 },
@@ -161,6 +208,8 @@ export const MISSION_9: ScenarioDefinition = {
       meta: {
         isBoss: true,
         bossTitle: 'ШЕРИФ-РЕНЕГАТ БЛЭКВУД',
+        // Опциональный URL аватара над боссом и в Boss Bar:
+        // avatarUrl: 'https://example.com',
         auraRadius: 3.0,
         auraDamage: 18,
         auraInterval: 0.85,
@@ -170,26 +219,31 @@ export const MISSION_9: ScenarioDefinition = {
       id: 'sheriff-guard-dog',
       kind: 'enemy',
       prefab: 'attack-dog',
-      position: { x: 2.6, y: 0, z: -15.5 },
-      hp: 95,
-      maxHp: 95,
+      position: { x: 1.2, y: 0, z: -16 },
+      hp: 100,
+      maxHp: 100,
       size: { x: 0.8, y: 0.9, z: 0.9 },
       color: 0x78350f,
       collisionMode: 'passable',
       meta: {
         noShoot: true,
-        chaseSpeed: 6.4,
-        aggroRange: 16,
+        chaseSpeed: 6.5,
+        aggroRange: 17,
         auraRadius: 1.35,
         auraDamage: 14,
         auraInterval: 0.65,
+        // Опциональный URL аватара над злым псом:
+        // avatarUrl: 'https://example.com',
+        avatarYOffset: 1.65,
+        avatarScale: 0.8,
+        avatarBorderColor: '#ef4444',
       },
     },
     {
       id: 'backyard-overdrive',
       kind: 'trigger',
       prefab: 'pickup',
-      position: { x: -8.5, y: 0, z: -15 },
+      position: { x: -10.5, y: 0, z: -15.5 },
       size: { x: 1, y: 1, z: 1 },
       color: 0xfbbf24,
       meta: { pickupType: 'overdrive', durationSec: 12 },
@@ -198,50 +252,186 @@ export const MISSION_9: ScenarioDefinition = {
       id: 'backyard-medkit',
       kind: 'trigger',
       prefab: 'pickup',
-      position: { x: 8.5, y: 0, z: -15 },
+      position: { x: 6.5, y: 0, z: -15.5 },
       size: { x: 1, y: 1, z: 1 },
       color: 0x10b981,
       meta: { pickupType: 'medkit', healAmount: 50 },
     },
   ],
   rules: [
+    // Шаг 1: Бармен выдаёт задание устранить бандита в красной кепке
     {
-      id: 'bartender-opens-backdoor',
-      name: 'Диалог с барменом',
+      id: 'bartender-gives-bounty',
+      name: 'Бармен выдаёт задание на Красную Кепку',
       once: true,
       logic: 'AND',
       conditions: [
-        { id: 'c-bar', source: 'entity.state', targetId: 'bartender-bell', operator: 'eq', value: 'hacked' },
+        { id: 'c-q1', source: 'entity.state', targetId: 'bartender-quest-start', operator: 'eq', value: 'hacked' },
+      ],
+      actions: [
+        { id: 'a-q1-despawn', type: 'despawnEntity', targetId: 'bartender-quest-start' },
+        { id: 'a-q1-flag', type: 'setFlag', key: 'bountyAccepted', value: true },
+        {
+          id: 'a-q1-obj',
+          type: 'setObjective',
+          text: 'Отправляйтесь в восточный переулок и устраните бандита в красной кепке!',
+        },
+        {
+          id: 'a-q1-dlg1',
+          type: 'showDialog',
+          speaker: 'Бармен Джо',
+          text: 'Путник, выручай! В восточном переулке засел головорез в красной кепке — он перекрыл поставки в салун.',
+        },
+        { id: 'a-q1-wait1', type: 'wait', ms: 2600 },
+        {
+          id: 'a-q1-dlg2',
+          type: 'showDialog',
+          speaker: 'Бармен Джо',
+          text: 'Разберись с ним и возвращайся ко мне — тогда я открою дверь на задний двор, где прячется Шериф Блэквуд!',
+        },
+        { id: 'a-q1-wait2', type: 'wait', ms: 2600 },
+        { id: 'a-q1-clear', type: 'clearDialog' },
+      ],
+    },
+
+    // Шаг 2: Бандит в красной кепке устранён -> спавним кнопку сдачи квеста у барной стойки
+    {
+      id: 'red-cap-eliminated',
+      name: 'Цель в красной кепке устранена',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'c-rc-dead', source: 'entity.isAlive', targetId: 'red-cap-bandit', operator: 'eq', value: false },
       ],
       actions: [
         {
-          id: 'a-bar-1',
+          id: 'a-rc-despawn-first',
+          type: 'despawnEntity',
+          targetId: 'bartender-quest-start',
+        },
+        {
+          id: 'a-rc-spawn-bell',
+          type: 'spawnEntity',
+          spec: {
+            id: 'bartender-quest-complete',
+            kind: 'door',
+            prefab: 'terminal',
+            position: { x: -3.2, y: 0, z: 0.3 },
+            size: { x: 1.1, y: 1.3, z: 1.1 },
+            color: 0x10b981,
+            collisionMode: 'solid',
+            meta: {
+              interactable: true,
+              hackable: true,
+              actionLabel: 'доклада бармену о выполнении задания',
+            },
+          },
+        },
+        {
+          id: 'a-rc-obj',
+          type: 'setObjective',
+          text: 'Бандит в красной кепке устранён! Вернитесь к бармену в салун ([E])',
+        },
+        {
+          id: 'a-rc-dlg',
+          type: 'showDialog',
+          speaker: 'Рация',
+          text: 'С Красной Кепкой покончено! Пора вернуться в таверну к бармену Джо.',
+        },
+        { id: 'a-rc-wait', type: 'wait', ms: 2200 },
+        { id: 'a-rc-clear', type: 'clearDialog' },
+      ],
+    },
+
+    // Шаг 3: Игрок вернулся к бармену -> открываем шлюз и спавним Шерифа с псом
+    {
+      id: 'bartender-unlocks-boss-gate',
+      name: 'Бармен открывает дверь и запускает босса',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'c-q2', source: 'entity.state', targetId: 'bartender-quest-complete', operator: 'eq', value: 'hacked' },
+      ],
+      actions: [
+        {
+          id: 'a-spawn-boss',
+          type: 'spawnEntity',
+          spec: {
+            id: 'boss-sheriff',
+            kind: 'enemy',
+            prefab: 'juggernaut',
+            position: { x: -2, y: 0, z: -17.5 },
+            hp: 340,
+            maxHp: 340,
+            size: { x: 1.8, y: 2.3, z: 1.8 },
+            color: 0xb45309,
+            collisionMode: 'solid',
+            meta: {
+              isBoss: true,
+              bossTitle: 'ШЕРИФ-РЕНЕГАТ БЛЭКВУД',
+              auraRadius: 3.0,
+              auraDamage: 18,
+              auraInterval: 0.85,
+            },
+          },
+        },
+        {
+          id: 'a-spawn-dog',
+          type: 'spawnEntity',
+          spec: {
+            id: 'sheriff-guard-dog',
+            kind: 'enemy',
+            prefab: 'attack-dog',
+            position: { x: 1.2, y: 0, z: -16 },
+            hp: 100,
+            maxHp: 100,
+            size: { x: 0.8, y: 0.9, z: 0.9 },
+            color: 0x78350f,
+            collisionMode: 'passable',
+            meta: {
+              noShoot: true,
+              chaseSpeed: 6.5,
+              aggroRange: 17,
+              auraRadius: 1.35,
+              auraDamage: 14,
+              auraInterval: 0.65,
+              avatarYOffset: 1.65,
+              avatarScale: 0.8,
+              avatarBorderColor: '#ef4444',
+            },
+          },
+        },
+        {
+          id: 'a-open-yard',
           type: 'setEntityState',
           targetId: 'backyard-saloon-door',
           state: 'open',
           soundUrl: 'https://pravosleva.pro',
         },
         {
-          id: 'a-bar-2',
+          id: 'a-yard-obj',
           type: 'setObjective',
-          text: 'Выйдите на задний двор салуна и одолейте Шерифа Блэквуда и его пса!',
+          text: 'Дверь открыта! Выйдите на задний двор и победите Шерифа Блэквуда и его пса',
         },
         {
-          id: 'a-bar-3',
+          id: 'a-yard-dlg',
           type: 'showDialog',
           speaker: 'Бармен Джо',
-          text: 'Блэквуд засел на заднем дворе! Осторожнее — с ним его бешеный пёс, не подпускай его близко!',
+          text: 'Отличная работа! Я открыл засов на задний двор. Осторожнее — с Блэквудом его бешеный пёс!',
         },
-        { id: 'a-bar-4', type: 'wait', ms: 3000 },
-        { id: 'a-bar-5', type: 'clearDialog' },
+        { id: 'a-yard-wait', type: 'wait', ms: 2600 },
+        { id: 'a-yard-clear', type: 'clearDialog' },
       ],
     },
+
+    // Шаг 4: Финал миссии
     {
       id: 'saloon-duel-victory',
       name: 'Победа над Шерифом и псом',
       once: true,
       logic: 'AND',
       conditions: [
+        { id: 'c-yard-opened', source: 'entity.state', targetId: 'backyard-saloon-door', operator: 'eq', value: 'open' },
         { id: 'c-sh-dead', source: 'entity.isAlive', targetId: 'boss-sheriff', operator: 'eq', value: false },
         { id: 'c-dog-dead', source: 'entity.isAlive', targetId: 'sheriff-guard-dog', operator: 'eq', value: false },
       ],

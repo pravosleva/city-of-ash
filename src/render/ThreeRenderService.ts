@@ -24,6 +24,7 @@ import { buildHovercarPrefab } from './prefabs/hovercarPrefab'
 import { ScenarioService } from '../scenario/ScenarioService'
 import { buildSaloonBarPrefab } from './prefabs/saloonBarPrefab'
 import { buildAttackDogPrefab } from './prefabs/attackDogPrefab'
+import { buildRedCapPrefab } from './prefabs/redCapPrefab'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -63,6 +64,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.registerPrefab('hovercar', buildHovercarPrefab)
     this.registerPrefab('saloon-bar', buildSaloonBarPrefab)
     this.registerPrefab('attack-dog', buildAttackDogPrefab)
+    this.registerPrefab('red-cap', buildRedCapPrefab)
   }
 
   public registerPrefab(name: string, builder: PrefabBuilder): void {
@@ -342,8 +344,15 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
             visual.disposeBindings.push(hpBar.dispose)
 
             const avatarBadge = createBossAvatarSprite(entity, this.engine, {
-              yOffset: entity.size.y + 1.15,
-              scale: 1.05,
+              yOffset:
+                typeof entity.meta.avatarYOffset === 'number'
+                  ? entity.meta.avatarYOffset
+                  : entity.size.y + 0.95,
+              scale: typeof entity.meta.avatarScale === 'number' ? entity.meta.avatarScale : 0.95,
+              borderColor:
+                typeof entity.meta.avatarBorderColor === 'string'
+                  ? entity.meta.avatarBorderColor
+                  : '#f59e0b',
             })
             if (avatarBadge) {
               visual.root.add(avatarBadge.sprite)
