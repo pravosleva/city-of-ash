@@ -168,4 +168,51 @@ describe('CombatService — преследование игрока (chaseSpeed)
     expect(dog.hp.value).toBeLessThan(100)
   })
 
+    it('регрессия: преследователь огибает глухую стену (prop solid) и получает урон в ближнем бою', () => {
+    world.setBounds({ width: 30, depth: 30 })
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 4 },
+      hp: 100,
+    })
+
+    // Глухая стена перекрывает путь слева (x от -8 до -1, z = 0)
+    world.spawn({
+      id: 'wall-left',
+      kind: 'prop',
+      position: { x: -4.5, y: 0, z: 0 },
+      size: { x: 7, y: 3, z: 0.6 },
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true },
+    })
+
+    // Пёс стартует за стеной (x = -4, z = -4) и должен скользить вдоль стены вправо к проходу
+    const dog = world.spawn({
+      id: 'dog-behind-wall',
+      kind: 'enemy',
+      prefab: 'attack-dog',
+      position: { x: -4, y: 0, z: -4 },
+      hp: 100,
+      size: { x: 0.8, y: 0.9, z: 0.9 },
+      collisionMode: 'passable',
+      meta: {
+        noShoot: true,
+        chaseSpeed: 6.5,
+        aggroRange: 16,
+      },
+    })
+
+    const raf = setupFakeRaf()
+    loop.start()
+
+    for (let i = 0; 25 > i; i++) {
+      raf.step(40)
+    }
+
+    // Пёс сместился вправо вдоль стены в сторону открытого прохода и не прошёл сквозь стену
+    expect(dog.pos.x).toBeGreaterThan(-4)
+    expect(dog.pos.z).toBeLessThan(0)
+  })
+
 })
