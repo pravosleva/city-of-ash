@@ -78,6 +78,8 @@ export interface ScenarioDefinition {
   id: string
   title: string
   initialObjective: string
+  /** Показывать ли тактический радар-миникарту в HUD (по умолчанию true) */
+  showRadar?: boolean
   ambientMusicUrl?: string
   ambientMusicVolume?: number
   nextMissionId?: string

@@ -577,4 +577,11 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
     })
   }
 
+  public updateShowRadar = (showRadar: boolean): void => {
+    this.syncJsonFromDraft({
+      ...this.draft.value,
+      showRadar,
+    })
+  }
+
 }

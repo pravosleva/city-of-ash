@@ -190,7 +190,7 @@ export const ScenarioEditorDrawer = () => {
 
     return nearestId
   }
-
+  
   return (
     <Show when={editor.isOpen}>
       <aside class="editor-drawer">
@@ -452,6 +452,26 @@ export const ScenarioEditorDrawer = () => {
                   editor.updateInitialObjective((e.target as HTMLInputElement).value)
                 }
               />
+            </label>
+
+            <label
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '12.5px',
+                color: '#c9d1d9',
+                cursor: 'pointer',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={() => editor.draft.value.showRadar !== false}
+                onChange={(e: Event) =>
+                  editor.updateShowRadar((e.target as HTMLInputElement).checked)
+                }
+              />
+              <span>Показывать тактический радар в HUD</span>
             </label>
 
             <div class="coords-row" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
