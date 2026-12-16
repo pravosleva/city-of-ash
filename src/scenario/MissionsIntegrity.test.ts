@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest'
 import type { WalkableZone } from '../core/WorldService'
 import { BUILT_IN_MISSIONS } from './ScenarioEditorService'
 
+function isPointInZone(x: number, z: number, zone: WalkableZone): boolean {
+  return (
+    zone.width * 0.5 >= Math.abs(x - zone.x) &&
+    zone.depth * 0.5 >= Math.abs(z - zone.z)
+  )
+}
+
 /** Проверяет, пересекаются или соприкасаются ли два прямоугольника зон */
 function areZonesConnected(a: WalkableZone, b: WalkableZone): boolean {
   const eps = 0.05
@@ -18,15 +25,14 @@ function areZonesConnected(a: WalkableZone, b: WalkableZone): boolean {
   const overlapX = Math.min(aMaxX, bMaxX) - Math.max(aMinX, bMinX)
   const overlapZ = Math.min(aMaxZ, bMaxZ) - Math.max(aMinZ, bMinZ)
 
-  // Касание по одной оси с ненулевым перекрытием по другой (или пересечение по обеим)
   const touchX = overlapX >= -eps && overlapZ > eps
   const touchZ = overlapZ >= -eps && overlapX > eps
   return touchX || touchZ
 }
 
 describe('BUILT_IN_MISSIONS — целостность геометрии, спавнов и правил всех миссий', () => {
-  it('содержит все 9 встроенных миссий с уникальными ID', () => {
-    expect(BUILT_IN_MISSIONS.length).toBeGreaterThanOrEqual(9)
+  it('содержит все 10 встроенных миссий с уникальными ID', () => {
+    expect(BUILT_IN_MISSIONS.length).toBeGreaterThanOrEqual(10)
     const ids = new Set(BUILT_IN_MISSIONS.map((m) => m.id))
     expect(ids.size).toBe(BUILT_IN_MISSIONS.length)
   })
@@ -50,17 +56,40 @@ describe('BUILT_IN_MISSIONS — целостность геометрии, сп�
                 },
               ]
 
-        const isPlayerInside = zones.some(
-          (z) =>
-            z.width * 0.5 >= Math.abs(player!.position.x - z.x) &&
-            z.depth * 0.5 >= Math.abs(player!.position.z - z.z)
+        const isPlayerInside = zones.some((z) =>
+          isPointInZone(player!.position.x, player!.position.z, z)
         )
         expect(isPlayerInside).toBe(true)
       })
 
-      it('не содержит изолированных островков в walkableZones (все зоны связаны в единый граф)', () => {
+      it('не содержит изолированных островков в walkableZones (все зоны связаны пешком или телепортами)', () => {
         const zones = mission.bounds?.walkableZones ?? []
         if (2 > zones.length) return
+
+        // Собираем все телепорты (из стартовых сущностей и из spawnEntity)
+        const allSpecs = [...mission.entities]
+        for (const rule of mission.rules) {
+          for (const act of rule.actions ?? []) {
+            if (act.type === 'spawnEntity') {
+              allSpecs.push(act.spec)
+            }
+          }
+        }
+
+        const teleporterEdges: Array<[number, number]> = []
+        for (const spec of allSpecs) {
+          if (spec.meta?.pickupType !== 'teleporter') continue
+          const targetX = Number(spec.meta.targetX ?? 0)
+          const targetZ = Number(spec.meta.targetZ ?? 0)
+
+          const fromIdx = zones.findIndex((z) => isPointInZone(spec.position.x, spec.position.z, z))
+          const toIdx = zones.findIndex((z) => isPointInZone(targetX, targetZ, z))
+
+          // Точка назначения телепорта обязана попадать в проходимую зону
+          expect(fromIdx).toBeGreaterThanOrEqual(0)
+          expect(toIdx).toBeGreaterThanOrEqual(0)
+          teleporterEdges.push([fromIdx, toIdx])
+        }
 
         const visited = new Set<number>([0])
         const queue: number[] = [0]
@@ -69,7 +98,10 @@ describe('BUILT_IN_MISSIONS — целостность геометрии, сп�
           const curr = queue.shift()!
           for (let next = 0; zones.length > next; next++) {
             if (visited.has(next)) continue
-            if (areZonesConnected(zones[curr], zones[next])) {
+            const linkedByTeleport = teleporterEdges.some(
+              ([from, to]) => from === curr && to === next
+            )
+            if (areZonesConnected(zones[curr], zones[next]) || linkedByTeleport) {
               visited.add(next)
               queue.push(next)
             }
@@ -107,7 +139,6 @@ describe('BUILT_IN_MISSIONS — целостность геометрии, сп�
           }
         }
       })
-
     })
   }
 })

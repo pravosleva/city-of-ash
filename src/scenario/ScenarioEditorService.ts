@@ -16,6 +16,7 @@ import { MISSION_6 } from '~/scenarios/mission-6'
 import { MISSION_7 } from '~/scenarios/mission-7'
 import { MISSION_8 } from '~/scenarios/mission-8'
 import { MISSION_9 } from '~/scenarios/mission-9'
+import { MISSION_10 } from '~/scenarios/mission-10'
 
 const STORAGE_SCENARIOS_KEY = 're_3d_custom_scenarios_v1'
 const STORAGE_ACTIVE_DRAFT_KEY = 're_3d_active_draft_v1'
@@ -30,6 +31,7 @@ export const BUILT_IN_MISSIONS: ScenarioDefinition[] = [
   MISSION_7,
   MISSION_8,
   MISSION_9,
+  MISSION_10,
 ]
 
 export interface SavedScenarioEntry {

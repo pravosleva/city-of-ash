@@ -37,6 +37,7 @@ export class CombatService extends BaseREServiceEnhanced {
   public readonly shotsHit = this.engine.signal<number>(0)
   public readonly enemiesDefeated = this.engine.signal<number>(0)
   public readonly totalDamageDealt = this.engine.signal<number>(0)
+  private teleportCooldown = 0
 
   private reloadTimer = 0
   private reloadDuration = 1.1
@@ -386,6 +387,8 @@ export class CombatService extends BaseREServiceEnhanced {
   private overdriveTimeLeft = 0
 
   private updatePickups(dt: number): void {
+    if (this.teleportCooldown > 0) this.teleportCooldown -= dt
+    
     if (this.overdriveRemainingSec.value > 0) {
       this.overdriveRemainingSec.value = Math.max(0, this.overdriveRemainingSec.value - dt)
     }
@@ -435,6 +438,14 @@ export class CombatService extends BaseREServiceEnhanced {
           this.sound.playReloadFinish()
           entity.isActive.value = false
           this.world.despawn(entity.id)
+        } else if (pickupType === 'teleporter') {
+          if (this.teleportCooldown > 0) continue
+          const targetX = Number(entity.meta.targetX ?? 0)
+          const targetZ = Number(entity.meta.targetZ ?? 0)
+          player.pos.x = targetX
+          player.pos.z = targetZ
+          this.teleportCooldown = 1.2
+          this.sound.playTerminalHack()
         }
       }
     }
