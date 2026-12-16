@@ -49,6 +49,9 @@ export class LoopService extends BaseREServiceEnhanced {
 
       // 0. Обратный отсчёт времени на уровень
       const timeLeft = this.scenarios.remainingTimeSec.value
+      if (!this.scenarios.isMissionCompleted.value && !this.scenarios.isTimeExpired.value) {
+        this.scenarios.missionElapsedSec.value += dt
+      }
       if (timeLeft !== null && !this.scenarios.isMissionCompleted.value) {
         const nextTime = Math.max(0, timeLeft - dt)
         this.scenarios.remainingTimeSec.value = nextTime

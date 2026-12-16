@@ -376,3 +376,35 @@ textarea {
 .hud-reload-hint.empty {
   color: #f87171;
 }
+
+/* Карточки итоговой статистики на экране победы */
+.victory-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+.victory-stat-cell {
+  background: rgba(22, 27, 34, 0.9);
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.victory-stat-label {
+  font-size: 11px;
+  color: #8b949e;
+  font-weight: 600;
+}
+
+.victory-stat-val {
+  font-size: 17px;
+  font-weight: 800;
+  color: #f0f6fc;
+  font-variant-numeric: tabular-nums;
+}

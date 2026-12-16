@@ -224,7 +224,10 @@ export class ScenarioService extends BaseREServiceEnhanced {
   public readonly isTimeExpired = this.engine.signal<boolean>(false)
   public readonly activeDefeatScreen = this.engine.signal<MissionDefeatConfig | null>(null)
 
+  public readonly missionElapsedSec = this.engine.signal<number>(0)
+
   public loadScenario(def: ScenarioDefinition): void {
+    this.missionElapsedSec.value = 0
     this.stopScenario()
 
     const controller = new AbortController()

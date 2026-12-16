@@ -314,6 +314,24 @@ export const GameHud = () => {
   onCleanup(unhookRadar)
   // --
 
+  const getMissionStats = () => {
+    const totalSec = Math.max(0, Math.round(scenarios.missionElapsedSec.value))
+    const mins = Math.floor(totalSec / 60)
+    const secs = totalSec % 60
+    const timeFormatted = `${mins}:${secs < 10 ? '0' : ''}${secs}`
+
+    const fired = combat.shotsFired.value
+    const hit = combat.shotsHit.value
+    const accuracy = fired > 0 ? Math.min(100, Math.round((hit / fired) * 100)) : 0
+
+    return {
+      timeFormatted,
+      enemiesDefeated: combat.enemiesDefeated.value,
+      accuracy,
+      damageDealt: Math.round(combat.totalDamageDealt.value),
+    }
+  }
+
   return (
     <div
       class="hud-overlay"
@@ -409,6 +427,31 @@ export const GameHud = () => {
                 'Периметр зачищен, данные переданы в штаб. Группа готова к высадке в следующий сектор.'
               }
             </p>
+
+            <div class="victory-stats-grid">
+              <div class="victory-stat-cell">
+                <span class="victory-stat-label">⏱ Время</span>
+                <strong class="victory-stat-val">{() => getMissionStats().timeFormatted}</strong>
+              </div>
+              <div class="victory-stat-cell">
+                <span class="victory-stat-label">🎯 Точность</span>
+                <strong class="victory-stat-val" style={{ color: '#38bdf8' }}>
+                  {() => `${getMissionStats().accuracy}%`}
+                </strong>
+              </div>
+              <div class="victory-stat-cell">
+                <span class="victory-stat-label">💀 Устранено</span>
+                <strong class="victory-stat-val" style={{ color: '#f43f5e' }}>
+                  {() => getMissionStats().enemiesDefeated}
+                </strong>
+              </div>
+              <div class="victory-stat-cell">
+                <span class="victory-stat-label">💥 Урон</span>
+                <strong class="victory-stat-val" style={{ color: '#fbbf24' }}>
+                  {() => getMissionStats().damageDealt}
+                </strong>
+              </div>
+            </div>
 
             <button
               type="button"

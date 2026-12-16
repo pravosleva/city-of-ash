@@ -32,6 +32,12 @@ export class CombatService extends BaseREServiceEnhanced {
   public readonly isReloading = this.engine.signal<boolean>(false)
   public readonly reloadProgress = this.engine.signal<number>(0) // 0..1
 
+  // Боевая статистика за текущую миссию
+  public readonly shotsFired = this.engine.signal<number>(0)
+  public readonly shotsHit = this.engine.signal<number>(0)
+  public readonly enemiesDefeated = this.engine.signal<number>(0)
+  public readonly totalDamageDealt = this.engine.signal<number>(0)
+
   private reloadTimer = 0
   private reloadDuration = 1.1
 
@@ -99,6 +105,11 @@ export class CombatService extends BaseREServiceEnhanced {
 
     this.engine.effect(() => {
       if (this.world.entityIds.value.length === 0) {
+        this.shotsFired.value = 0
+        this.shotsHit.value = 0
+        this.enemiesDefeated.value = 0
+        this.totalDamageDealt.value = 0
+
         this.hasPlasmaWeapon.value = false
         this.overdriveRemainingSec.value = 0
         this.currentWeapon.value = 'blaster'
@@ -136,7 +147,7 @@ export class CombatService extends BaseREServiceEnhanced {
     }
   }
 
-    private handlePlayerShooting(dt: number): void {
+  private handlePlayerShooting(dt: number): void {
     if (this.playerCooldown > 0) this.playerCooldown -= dt
     if (this.isReloading.value) return
 
@@ -174,6 +185,7 @@ export class CombatService extends BaseREServiceEnhanced {
     player.meta.lastShotWeapon = w
 
     if (w === 'blaster') {
+      this.shotsFired.value += 1
       this.sound.playShoot()
       this.spawnBullet(
         'player',
@@ -189,6 +201,8 @@ export class CombatService extends BaseREServiceEnhanced {
       this.sound.playPlasmaShoot()
       const baseAngle = Math.atan2(this.lastAim.z, this.lastAim.x)
       const spreadAngles = [-0.22, -0.11, 0, 0.11, 0.22]
+      this.shotsFired.value += spreadAngles.length
+
       for (const offset of spreadAngles) {
         const a = baseAngle + offset
         this.spawnBullet(
@@ -275,14 +289,14 @@ export class CombatService extends BaseREServiceEnhanced {
     const maxX = width * 0.5
     const maxZ = depth * 0.5
 
-    for (let i = this.projectiles.length - 1; i + 1 > 0; i--) {
+    for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const p = this.projectiles[i]
       p.ttl -= dt
       p.x += p.vx * dt
       p.z += p.vz * dt
 
       const outOfBounds = Math.abs(p.x) > maxX || Math.abs(p.z) > maxZ
-      if (0 >= p.ttl || outOfBounds) {
+      if (p.ttl <= 0 || outOfBounds) {
         this.projectiles.splice(i, 1)
         continue
       }
@@ -294,9 +308,19 @@ export class CombatService extends BaseREServiceEnhanced {
         if (target.kind === 'door' && target.state.value === 'open') continue
 
         const hitRadius = Math.max(target.size.x, target.size.z) * 0.65
-        if (hitRadius >= Math.hypot(target.pos.x - p.x, target.pos.z - p.z)) {
+        if (Math.hypot(target.pos.x - p.x, target.pos.z - p.z) <= hitRadius) {
           if (target.kind !== 'door' && !target.meta.noBulletDamage) {
+            const wasAlive = target.isAlive.value
             this.world.damage(target.id, p.damage, { x: p.vx, z: p.vz })
+
+            if (p.ownerId === 'player' && target.kind === 'enemy') {
+              this.shotsHit.value += 1
+              this.totalDamageDealt.value += p.damage
+              if (wasAlive && !target.isAlive.value) {
+                this.enemiesDefeated.value += 1
+              }
+            }
+
             if (!target.isAlive.value) {
               this.sound.playExplosion()
             } else {
@@ -371,7 +395,7 @@ export class CombatService extends BaseREServiceEnhanced {
     }
   }
 
-    public readonly WEAPON_SPECS: Record<
+  public readonly WEAPON_SPECS: Record<
     WeaponType,
     { label: string; clipSize: number; maxReserve: number; reloadSec: number; cooldown: number }
   > = {
