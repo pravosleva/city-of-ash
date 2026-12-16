@@ -450,7 +450,16 @@ export const GameHud = () => {
       </header>
 
       {/* Подсказка взаимодействия ближе к центру экрана */}
-      <Show when={() => Boolean(targetId()) && menu.screenMode.value === 'playing' && !loop.isPaused.value}>
+      <Show
+        when={() =>
+          menu.screenMode.value === 'playing' &&
+          !loop.isPaused.value &&
+          !menu.isPlayerDead.value &&
+          !scenarios.isMissionCompleted.value &&
+          !scenarios.isTimeExpired.value &&
+          Boolean(world.interactTargetId.value)
+        }
+      >
         <div class="interact-prompt">
           Нажмите <strong>[E]</strong> для {interactLabel}
         </div>

@@ -257,6 +257,35 @@ export const MISSION_9: ScenarioDefinition = {
       color: 0x10b981,
       meta: { pickupType: 'medkit', healAmount: 50 },
     },
+
+    // === СТАЯ ПТИЦ / СТЕРВЯТНИКОВ НАД САЛУНОМ И УЛИЦЕЙ ===
+    {
+      id: 'saloon-bird-1',
+      kind: 'prop',
+      prefab: 'bird',
+      position: { x: -2, y: 0, z: -2 },
+      color: 0x292524,
+      collisionMode: 'passable',
+      meta: { noBulletDamage: true, orbitRadius: 9.5, orbitSpeed: 0.55, altitude: 6.8, phase: 0 },
+    },
+    {
+      id: 'saloon-bird-2',
+      kind: 'prop',
+      prefab: 'bird',
+      position: { x: -2, y: 0, z: -2 },
+      color: 0x44403c,
+      collisionMode: 'passable',
+      meta: { noBulletDamage: true, orbitRadius: 11, orbitSpeed: 0.48, altitude: 8.2, phase: 2.1 },
+    },
+    {
+      id: 'street-bird-3',
+      kind: 'prop',
+      prefab: 'bird',
+      position: { x: 8, y: 0, z: 12 },
+      color: 0x1c1917,
+      collisionMode: 'passable',
+      meta: { noBulletDamage: true, orbitRadius: 8.5, orbitSpeed: -0.6, altitude: 7.4, phase: 4.0 },
+    },
   ],
   rules: [
     // Шаг 1: Бармен выдаёт задание устранить бандита в красной кепке
