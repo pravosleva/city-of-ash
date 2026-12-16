@@ -58,6 +58,113 @@ export const ScenarioEditorDrawer = () => {
     }
   }
 
+    const getMapMetrics = () => {
+    const b = editor.draft.value.bounds
+    const zones =
+      b?.walkableZones && b.walkableZones.length > 0
+        ? b.walkableZones
+        : [{ id: 'main', x: 0, z: 0, width: b?.width ?? 24, depth: b?.depth ?? 28, color: 0x131c2e }]
+
+    let minX = -((b?.width ?? 24) * 0.5)
+    let maxX = (b?.width ?? 24) * 0.5
+    let minZ = -((b?.depth ?? 28) * 0.5)
+    let maxZ = (b?.depth ?? 28) * 0.5
+
+    for (const z of zones) {
+      minX = Math.min(minX, z.x - z.width * 0.5)
+      maxX = Math.max(maxX, z.x + z.width * 0.5)
+      minZ = Math.min(minZ, z.z - z.depth * 0.5)
+      maxZ = Math.max(maxZ, z.z + z.depth * 0.5)
+    }
+
+    const pad = 2
+    minX -= pad
+    maxX += pad
+    minZ -= pad
+    maxZ += pad
+
+    return {
+      zones,
+      minX,
+      minZ,
+      spanX: Math.max(1, maxX - minX),
+      spanZ: Math.max(1, maxZ - minZ),
+    }
+  }
+
+  const handleMapClick = (e: MouseEvent) => {
+    const selectedId = editor.selectedEntityId.value
+    if (!selectedId) return
+
+    const container = e.currentTarget as HTMLElement
+    const rect = container.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+
+    const { minX, minZ, spanX, spanZ } = getMapMetrics()
+    const relX = (e.clientX - rect.left) / rect.width
+    const relZ = (e.clientY - rect.top) / rect.height
+
+    const worldX = Math.round((minX + relX * spanX) * 2) / 2
+    const worldZ = Math.round((minZ + relZ * spanZ) * 2) / 2
+
+    editor.updateEntityCoord(selectedId, 'x', worldX)
+    editor.updateEntityCoord(selectedId, 'z', worldZ)
+  }
+
+  const getEntityDotColor = (ent: { kind: string; prefab?: string; id: string }): string => {
+    if (ent.id === 'player' || ent.kind === 'player') return '#38bdf8'
+    if (ent.prefab === 'terminal') return '#06b6d4'
+    if (ent.kind === 'enemy') return '#f43f5e'
+    if (ent.kind === 'door') return '#a855f7'
+    if (ent.kind === 'trigger') return '#10b981'
+    return '#94a3b8'
+  }
+
+    let mapContainerEl: HTMLElement | null = null
+  let draggingEntityId: string | null = null
+
+  const applyPointerPositionToEntity = (entityId: string, clientX: number, clientY: number) => {
+    if (!mapContainerEl) return
+    const rect = mapContainerEl.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+
+    const { minX, minZ, spanX, spanZ } = getMapMetrics()
+    const relX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
+    const relZ = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+
+    const worldX = Math.round((minX + relX * spanX) * 2) / 2
+    const worldZ = Math.round((minZ + relZ * spanZ) * 2) / 2
+
+    editor.updateEntityCoord(entityId, 'x', worldX)
+    editor.updateEntityCoord(entityId, 'z', worldZ)
+  }
+
+  const handleMapPointerDown = (e: PointerEvent) => {
+    if (e.button !== 0) return
+    const selectedId = editor.selectedEntityId.value
+    if (!selectedId) return
+
+    const container = e.currentTarget as HTMLElement
+    mapContainerEl = container
+    draggingEntityId = selectedId
+    container.setPointerCapture(e.pointerId)
+    applyPointerPositionToEntity(selectedId, e.clientX, e.clientY)
+  }
+
+  const handleMapPointerMove = (e: PointerEvent) => {
+    if (!draggingEntityId) return
+    applyPointerPositionToEntity(draggingEntityId, e.clientX, e.clientY)
+  }
+
+  const handleMapPointerUp = (e: PointerEvent) => {
+    if (!draggingEntityId) return
+    draggingEntityId = null
+    const container = e.currentTarget as HTMLElement
+    if (container.hasPointerCapture?.(e.pointerId)) {
+      container.releasePointerCapture(e.pointerId)
+    }
+  }
+
   return (
     <Show when={editor.isOpen}>
       <aside class="editor-drawer">
@@ -141,6 +248,153 @@ export const ScenarioEditorDrawer = () => {
         {/* Вкладка 1: Визуальный редактор */}
         <Show when={() => editor.activeTab.value === 'visual'}>
           <div class="editor-body">
+                        {/* Интерактивная 2D-схема арены (вид сверху) */}
+            <div
+              style={{
+                background: '#0d1117',
+                border: '1px solid #30363d',
+                borderRadius: '8px',
+                padding: '10px',
+                display: 'grid',
+                gap: '6px',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11.5px' }}>
+                <strong style={{ color: '#c9d1d9' }}>🗺 Схема арены (вид сверху)</strong>
+                <span style={{ color: '#8b949e' }}>
+                  {() =>
+                    editor.selectedEntityId.value
+                      ? `Выбран: ${editor.selectedEntityId.value}`
+                      : 'Кликните объект'
+                  }
+                </span>
+              </div>
+
+              {/* Контейнер 2D-схемы на HTML div с поддержкой drag-and-drop */}
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  height: '200px',
+                  background: '#080c12',
+                  borderRadius: '6px',
+                  border: '1px solid #21262d',
+                  overflow: 'hidden',
+                  userSelect: 'none',
+                  touchAction: 'none',
+                  cursor: () => (editor.selectedEntityId.value ? 'grab' : 'default'),
+                }}
+                onPointerDown={handleMapPointerDown}
+                onPointerMove={handleMapPointerMove}
+                onPointerUp={handleMapPointerUp}
+                onPointerCancel={handleMapPointerUp}
+              >
+                {/* Платформы и мосты (walkableZones) */}
+                <For each={() => getMapMetrics().zones} keyFn={(z) => z.id}>
+                  {(z) => (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: () => {
+                          const { minX, spanX } = getMapMetrics()
+                          return `${((z.x - z.width * 0.5 - minX) / spanX) * 100}%`
+                        },
+                        top: () => {
+                          const { minZ, spanZ } = getMapMetrics()
+                          return `${((z.z - z.depth * 0.5 - minZ) / spanZ) * 100}%`
+                        },
+                        width: () => `${(z.width / getMapMetrics().spanX) * 100}%`,
+                        height: () => `${(z.depth / getMapMetrics().spanZ) * 100}%`,
+                        background: '#162033',
+                        border: '1px solid rgba(56, 189, 248, 0.35)',
+                        pointerEvents: 'none',
+                      }}
+                    />
+                  )}
+                </For>
+
+                {/* Все сущности сценария */}
+                <For each={() => editor.draft.value.entities} keyFn={(ent) => ent.id}>
+                  {(ent) => {
+                    const color = getEntityDotColor(ent)
+                    const w = ent.size?.x ?? 1
+                    const d = ent.size?.z ?? 1
+
+                    return (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: () => {
+                            const { minX, spanX } = getMapMetrics()
+                            return `${((ent.position.x - minX) / spanX) * 100}%`
+                          },
+                          top: () => {
+                            const { minZ, spanZ } = getMapMetrics()
+                            return `${((ent.position.z - minZ) / spanZ) * 100}%`
+                          },
+                          width: () => `${Math.max(3, (w / getMapMetrics().spanX) * 100)}%`,
+                          height: () => `${Math.max(3, (d / getMapMetrics().spanZ) * 100)}%`,
+                          transform: 'translate(-50%, -50%)',
+                          background: color,
+                          opacity: ent.kind === 'trigger' ? '0.45' : '0.95',
+                          borderRadius: '3px',
+                          border: () =>
+                            editor.selectedEntityId.value === ent.id
+                              ? '2px solid #fbbf24'
+                              : '1px solid #ffffff',
+                          boxShadow: () =>
+                            editor.selectedEntityId.value === ent.id
+                              ? '0 0 0 3px rgba(251, 191, 36, 0.35)'
+                              : 'none',
+                          zIndex: () => (editor.selectedEntityId.value === ent.id ? '5' : '2'),
+                          cursor: 'grab',
+                        }}
+                        title={`${ent.id} (${ent.position.x}, ${ent.position.z})`}
+                        onPointerDown={(ev: PointerEvent) => {
+                          if (ev.button !== 0) return
+                          ev.stopPropagation()
+                          editor.selectedEntityId.value = ent.id
+
+                          const container = (ev.currentTarget as HTMLElement).parentElement
+                          if (container) {
+                            mapContainerEl = container
+                            draggingEntityId = ent.id
+                            container.setPointerCapture(ev.pointerId)
+                          }
+                        }}
+                      >
+                        <span
+                          style={{
+                            position: 'absolute',
+                            left: '50%',
+                            bottom: '100%',
+                            transform: 'translateX(-50%)',
+                            marginBottom: '2px',
+                            fontSize: '9.5px',
+                            lineHeight: '1',
+                            whiteSpace: 'nowrap',
+                            color: () =>
+                              editor.selectedEntityId.value === ent.id ? '#fbbf24' : '#cbd5e1',
+                            fontWeight: () =>
+                              editor.selectedEntityId.value === ent.id ? '700' : '500',
+                            textShadow: '0 1px 2px #000',
+                            pointerEvents: 'none',
+                          }}
+                        >
+                          {ent.id}
+                        </span>
+                      </div>
+                    )
+                  }}
+                </For>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#8b949e', flexWrap: 'wrap', gap: '6px' }}>
+                <span>🔵 Игрок • 🔴 Враг • 💠 Терминал • 🟣 Щит</span>
+                <span>Перетаскивайте объекты мышью</span>
+              </div>
+            </div>
+
             <label class="field-group">
               <span>Название миссии</span>
               <input
@@ -215,7 +469,16 @@ export const ScenarioEditorDrawer = () => {
               <div class="items-list">
                 <For each={() => editor.draft.value.entities} keyFn={(ent) => ent.id}>
                   {(ent) => (
-                    <div class="editor-card-item">
+                    <div
+                      class="editor-card-item"
+                      style={{
+                        borderColor: () =>
+                          editor.selectedEntityId.value === ent.id ? '#fbbf24' : '#30363d',
+                      }}
+                      onClick={() => {
+                        editor.selectedEntityId.value = ent.id
+                      }}
+                    >
                       <div class="item-row-top">
                         <code>{ent.id}</code>
                         <span class="badge-kind">{ent.kind}</span>

@@ -184,14 +184,20 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
 
   public addEntity = (): void => {
     const idx = this.draft.value.entities.length + 1
+    const player = this.draft.value.entities.find((e) => e.id === 'player')
+    const baseX = player ? player.position.x : 0
+    const baseZ = player ? player.position.z - 2 : 0
+    const id = `enemy-${idx}`
+
     const newEntity: EntitySpec = {
-      id: `enemy-${idx}`,
+      id,
       kind: 'enemy',
-      position: { x: (idx % 3) * 3 - 3, y: 0, z: -2 },
-      hp: 40,
+      position: { x: baseX + ((idx % 3) - 1) * 1.5, y: 0, z: baseZ },
+      hp: 80,
       size: { x: 1.2, y: 1.4, z: 1.2 },
       color: 0xe11d48,
     }
+    this.selectedEntityId.value = id
     this.syncJsonFromDraft({
       ...this.draft.value,
       entities: [newEntity, ...this.draft.value.entities],
@@ -215,6 +221,8 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
       ),
     })
   }
+
+  public readonly selectedEntityId = this.engine.signal<string | null>(null)
 
   public addRule = (): void => {
     const idx = this.draft.value.rules.length + 1
@@ -368,11 +376,16 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
 
   public addTerminal = (): void => {
     const idx = this.draft.value.entities.length + 1
+    const player = this.draft.value.entities.find((e) => e.id === 'player')
+    const baseX = player ? player.position.x : 0
+    const baseZ = player ? player.position.z - 2 : 0
+    const id = `terminal-${idx}`
+
     const newTerminal: EntitySpec = {
-      id: `terminal-${idx}`,
+      id,
       kind: 'door',
       prefab: 'terminal',
-      position: { x: 0, y: 0, z: 0 },
+      position: { x: baseX + ((idx % 3) - 1) * 1.5, y: 0, z: baseZ },
       size: { x: 1.4, y: 1.6, z: 1.4 },
       color: 0x06b6d4,
       collisionMode: 'solid',
@@ -382,6 +395,7 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
         actionLabel: 'взлома терминала',
       },
     }
+    this.selectedEntityId.value = id
     this.syncJsonFromDraft({
       ...this.draft.value,
       entities: [newTerminal, ...this.draft.value.entities],
