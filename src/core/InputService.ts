@@ -92,6 +92,7 @@ export class InputService extends BaseREServiceEnhanced {
     this.isPointerLocked.value = locked
     if (!locked) {
       this.isMouseDown = false
+      this.pressedKeys.clear()
     }
   }
 

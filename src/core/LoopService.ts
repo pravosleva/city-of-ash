@@ -66,8 +66,8 @@ export class LoopService extends BaseREServiceEnhanced {
       // 1. Движение игрока
       const player = this.world.getEntity('player')
       if (player && player.isAlive.value) {
-        const move = this.input.getMoveAxis()
-        const isMoving = move.x !== 0 || move.z !== 0
+        const rawMove = this.input.getMoveAxis()
+        const isMoving = rawMove.x !== 0 || rawMove.z !== 0
         const nextState = isMoving ? 'run' : 'idle'
         if (player.state.value !== nextState) {
           player.state.value = nextState
@@ -91,24 +91,27 @@ export class LoopService extends BaseREServiceEnhanced {
           }
         }
 
-        const rawMove = this.input.getMoveAxis()
         let moveX = rawMove.x
         let moveZ = rawMove.z
 
-        if (this.input.cameraMode.value === 'fps' && (moveX !== 0 || moveZ !== 0)) {
-          // 1. Вектор "вперёд" — ровно туда, куда смотрит прицел и летят пули
+        if (this.input.cameraMode.value === 'fps' && isMoving) {
           const forward = this.input.getLookDirXZ()
-
-          // 2. Вектор "вправо" — поворот forward на 90° по часовой стрелке в плоскости XZ: (fx, fz) -> (-fz, fx)
+          // Вектор вправо в XZ (где +X вправо, +Z назад): поворот forward на +90° по часовой стрелке
           const rightX = -forward.z
           const rightZ = forward.x
 
-          // W -> forwardAmount = +1, S -> -1; D -> rightAmount = +1, A -> -1
-          const forwardAmount = -rawMove.z
-          const rightAmount = rawMove.x
+          const forwardAmount = -rawMove.z // W (-1) -> +1, S (+1) -> -1
+          const rightAmount = rawMove.x    // D (+1) -> +1, A (-1) -> -1
 
           moveX = forward.x * forwardAmount + rightX * rightAmount
           moveZ = forward.z * forwardAmount + rightZ * rightAmount
+
+          // Нормализуем итоговый вектор на случай погрешностей
+          const len = Math.hypot(moveX, moveZ)
+          if (len > 0) {
+            moveX /= len
+            moveZ /= len
+          }
         }
 
         const speed = 7.5 * speedMultiplier
