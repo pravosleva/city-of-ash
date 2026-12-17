@@ -2,6 +2,17 @@ import * as THREE from 'three'
 import { WorldService } from '../../core/WorldService'
 import type { PrefabBuilder } from './types'
 
+interface BloodDrop {
+  mesh: THREE.Mesh
+  active: boolean
+  vx: number
+  vy: number
+  vz: number
+  life: number
+  maxLife: number
+  splatted: boolean
+}
+
 export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
   const world = engine.inject(WorldService)
   const root = new THREE.Group()
@@ -39,7 +50,7 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
 
   const torso = new THREE.Mesh(torsoGeo, coatMat)
   torso.position.set(0, 0.88, 0.04)
-  torso.rotation.x = 0.18 // Сутулость
+  torso.rotation.x = 0.18
 
   const stain = new THREE.Mesh(stainGeo, bloodMat)
   stain.position.set(-0.1, 0.94, 0.05)
@@ -78,12 +89,80 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
   headGroup.add(head, eyeL, eyeR)
   bodyGroup.add(headGroup)
 
+  // 5. Пул брызг крови при попаданиях и уничтожении зомби
+  const BLOOD_POOL = 28
+  const dropGeo = new THREE.BoxGeometry(0.09, 0.09, 0.09)
+  const dropMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 })
+  disposables.push(dropGeo, dropMat)
+
+  const bloodDrops: BloodDrop[] = []
+  for (let i = 0; BLOOD_POOL > i; i++) {
+    const mesh = new THREE.Mesh(dropGeo, dropMat)
+    mesh.visible = false
+    root.add(mesh)
+    bloodDrops.push({
+      mesh,
+      active: false,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      life: 0,
+      maxLife: 1.1,
+      splatted: false,
+    })
+  }
+
+  let dropCursor = 0
+  const emitBloodSplatter = (count: number, isFatal: boolean) => {
+    const hitLen = Math.hypot(entity.lastHitDir.x, entity.lastHitDir.z) || 1
+    const dirX = entity.lastHitDir.x / hitLen
+    const dirZ = entity.lastHitDir.z / hitLen
+
+    for (let i = 0; count > i; i++) {
+      const d = bloodDrops[dropCursor]
+      dropCursor = (dropCursor + 1) % BLOOD_POOL
+
+      const spreadAngle = Math.atan2(dirZ, dirX) + (Math.random() - 0.5) * (isFatal ? Math.PI * 2 : 1.5)
+      const speed = (isFatal ? 2.4 : 1.8) + Math.random() * 3.8
+
+      d.active = true
+      d.splatted = false
+      d.life = 0
+      d.maxLife = isFatal ? 1.45 : 1.05
+      d.mesh.visible = true
+      d.mesh.position.set(
+        (Math.random() - 0.5) * 0.35,
+        0.95 + (Math.random() - 0.5) * 0.45,
+        (Math.random() - 0.5) * 0.35
+      )
+      d.mesh.scale.setScalar(0.8 + Math.random() * 0.7)
+      d.vx = Math.cos(spreadAngle) * speed
+      d.vy = 2.0 + Math.random() * 3.2
+      d.vz = Math.sin(spreadAngle) * speed
+    }
+  }
+
+  let prevHp = entity.hp.value
+  let deathElapsed = 0
+
   const phaseOffset = (entity.pos.x + entity.pos.z) * 0.7
   const aggroRange = Number(entity.meta.aggroRange ?? 22)
 
   const disposeBindings = [
     engine.effect(() => {
-      root.visible = entity.isAlive.value && entity.isActive.value
+      const hp = entity.hp.value
+      if (prevHp > hp && entity.isActive.value) {
+        const isFatal = 0 >= hp
+        emitBloodSplatter(isFatal ? 22 : 7, isFatal)
+      }
+      prevHp = hp
+    }),
+    engine.effect(() => {
+      const alive = entity.isAlive.value
+      const active = entity.isActive.value
+      bodyGroup.visible = alive
+      // После гибели зомби оставляем root видимым ещё 1.5 сек, чтобы брызги успели упасть на асфальт
+      root.visible = active && (alive || 1.5 > deathElapsed)
     }),
     () => {
       for (const item of disposables) {
@@ -96,7 +175,42 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
     root,
     disposeBindings,
     onFrame: (dt, elapsed) => {
-      if (!entity.isAlive.value) return
+      // Физика брызг крови с растеканием при падении на пол
+      for (const d of bloodDrops) {
+        if (!d.active) continue
+        d.life += dt
+        if (d.life >= d.maxLife) {
+          d.active = false
+          d.mesh.visible = false
+          continue
+        }
+
+        if (!d.splatted) {
+          d.vy -= 15 * dt
+          d.mesh.position.x += d.vx * dt
+          d.mesh.position.y += d.vy * dt
+          d.mesh.position.z += d.vz * dt
+
+          if (0.02 >= d.mesh.position.y) {
+            d.mesh.position.y = 0.02
+            d.splatted = true
+            // Расплющиваем каплю в лужицу на земле
+            d.mesh.scale.set(1.8, 0.15, 1.8)
+          }
+        } else {
+          // Плавное высыхание лужицы в конце жизни
+          const fade = Math.max(0.05, 1 - d.life / d.maxLife)
+          d.mesh.scale.set(1.8 * fade, 0.15, 1.8 * fade)
+        }
+      }
+
+      if (!entity.isAlive.value) {
+        deathElapsed += dt
+        if (deathElapsed >= 1.5) {
+          root.visible = false
+        }
+        return
+      }
 
       const player = world.getEntity('player')
       let isChasing = false
@@ -117,7 +231,6 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
       }
 
       if (isChasing) {
-        // Агрессивный бег с раскачиванием корпуса и взмахами рук
         const t = elapsed * 13 + phaseOffset
         leftLeg.rotation.x = Math.sin(t) * 0.65
         rightLeg.rotation.x = -Math.sin(t) * 0.65
@@ -126,7 +239,6 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
         bodyGroup.rotation.z = Math.sin(t * 0.5) * 0.12
         bodyGroup.position.y = Math.abs(Math.sin(t)) * 0.05
       } else {
-        // В покое зомби слегка покачивается на месте
         const idle = elapsed * 2.4 + phaseOffset
         leftLeg.rotation.x = 0
         rightLeg.rotation.x = 0
