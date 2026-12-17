@@ -125,6 +125,19 @@ export const buildPickupPrefab: PrefabBuilder = (entity, engine) => {
 
       itemGroup.add(cell, capL, capR)
     }
+  } else if (pickupType === 'key') {
+    const keyMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.06, 8, 16), keyMat)
+    bow.position.y = 1.15
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.55, 0.08), keyMat)
+    shaft.position.y = 0.72
+    const tooth1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 0.08), keyMat)
+    tooth1.position.set(0.11, 0.52, 0)
+    const tooth2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.07, 0.08), keyMat)
+    tooth2.position.set(0.09, 0.66, 0)
+    
+    itemGroup.add(bow, shaft, tooth1, tooth2)
+    disposables.push(keyMat, bow.geometry, shaft.geometry, tooth1.geometry, tooth2.geometry)
   } else {
     // Модуль OVERDRIVE: золотой энергокристалл внутри вращающегося гироскопа
     const crystalGeo = new THREE.OctahedronGeometry(0.34, 0)

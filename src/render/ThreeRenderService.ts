@@ -33,6 +33,7 @@ import { buildCityPropPrefab } from './prefabs/cityPropPrefab'
 import { buildFireBossPrefab } from './prefabs/fireBossPrefab'
 import { buildFerrisWheelPrefab } from './prefabs/ferrisWheelPrefab'
 import { buildTowerCranePrefab } from './prefabs/towerCranePrefab'
+import { buildFarmPropPrefab } from './prefabs/farmPropPrefab'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -81,6 +82,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.registerPrefab('fire-boss', buildFireBossPrefab)
     this.registerPrefab('ferris-wheel', buildFerrisWheelPrefab)
     this.registerPrefab('tower-crane', buildTowerCranePrefab)
+    this.registerPrefab('farm-prop', buildFarmPropPrefab)
   }
 
   public registerPrefab(name: string, builder: PrefabBuilder): void {
@@ -345,6 +347,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
           if (this.visuals.has(id)) continue
           const entity = this.world.getEntity(id)
           if (!entity) continue
+          if (entity.meta.hidden) continue
 
           const visual = this.createVisualForEntity(entity)
           visual.root.position.set(entity.pos.x, entity.pos.y, entity.pos.z)
@@ -395,7 +398,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       this.renderer?.render(scene, camera)
     })
 
-        // 3. Покадровое обновление координат, анимаций и камеры (60–120 FPS)
+    // 3. Покадровое обновление координат, анимаций и камеры (60–120 FPS)
     this.unhookFrame = this.loop.onFrame((dt, elapsed) => {
       for (const [id, visual] of this.visuals.entries()) {
         const entity = this.world.getEntity(id)

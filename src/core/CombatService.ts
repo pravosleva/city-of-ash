@@ -435,6 +435,11 @@ export class CombatService extends BaseREServiceEnhanced {
           this.sound.playObjectiveUpdate()
           entity.isActive.value = false
           this.world.despawn(entity.id)
+        } else if (pickupType === 'key') {
+          entity.isAlive.value = false
+          entity.isActive.value = false
+          this.sound.playKeyPickup()
+          this.world.despawn(entity.id)
         } else if (pickupType === 'overdrive') {
           this.overdriveRemainingSec.value = Number(entity.meta.durationSec ?? 10)
           this.sound.playTerminalHack()

@@ -70,6 +70,35 @@ export class SoundService extends BaseREServiceEnhanced {
     osc.stop(now + 0.12)
   }
 
+  /** Звонкий металлический перезвон при подборе ключа */
+  public playKeyPickup(): void {
+    if (this.isMuted.value) return
+    const ctx = this.ensureContext()
+    if (!ctx) return
+
+    const now = ctx.currentTime
+    // Три быстрых звонких обертона, имитирующих звон связки ключей
+    const freqs = [1318.5, 1760, 2349.3] // E6 -> A6 -> D7
+    freqs.forEach((freq, idx) => {
+      const start = now + idx * 0.055
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(freq, start)
+
+      gain.gain.setValueAtTime(0.001, start)
+      gain.gain.linearRampToValueAtTime(0.16, start + 0.01)
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24)
+
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+
+      osc.start(start)
+      osc.stop(start + 0.25)
+    })
+  }
+
   /** Звук выстрела вражеской турели (более низкий плазменный тон) */
   public playEnemyShoot(): void {
     const ctx = this.ensureContext()
