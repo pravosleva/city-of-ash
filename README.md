@@ -4,7 +4,7 @@
 
 Проект демонстрирует гибридную архитектуру, объединяющую **высокочастотный императивный цикл (60–120 FPS)** и **реактивный граф правил, триггеров и Zero-VDOM интерфейс** без лишних аллокаций памяти на горячем пути.
 
-**Онлайн-демо (GitHub Pages):** [https://github.io/](https://github.io)
+**Онлайн-демо (GitHub Pages):** [https://pravosleva.github.io/reactive-3d-engine/](https://pravosleva.github.io/reactive-3d-engine/)
 
 ## Сюжетная кампания (11 миссий)
 

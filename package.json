@@ -4,6 +4,8 @@
   "packageManager": "yarn@4.9.2",
   "scripts": {
     "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview",
     "bench": "NODE_OPTIONS='--expose-gc' tsx scripts/benchmark.ts",
     "test": "vitest run"
   },
