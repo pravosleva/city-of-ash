@@ -2,15 +2,12 @@ import * as THREE from 'three'
 import { WorldService } from '../../core/WorldService'
 import type { PrefabBuilder } from './types'
 
-interface BloodDrop {
+interface DropletState {
   mesh: THREE.Mesh
   active: boolean
   vx: number
   vy: number
   vz: number
-  life: number
-  maxLife: number
-  splatted: boolean
 }
 
 export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
@@ -19,18 +16,28 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
   const bodyGroup = new THREE.Group()
   root.add(bodyGroup)
 
-  const skinMat = new THREE.MeshLambertMaterial({ color: 0x65a30d }) // Болотно-зеленоватая кожа
-  const coatMat = new THREE.MeshLambertMaterial({ color: entity.color || 0x334155 })
+  const skinMat = new THREE.MeshLambertMaterial({
+    color: 0x65a30d,
+    emissive: 0xd9f99d,
+    emissiveIntensity: 0,
+  })
+  const coatMat = new THREE.MeshLambertMaterial({
+    color: entity.color || 0x334155,
+    emissive: 0xffedd5,
+    emissiveIntensity: 0,
+  })
   const pantsMat = new THREE.MeshLambertMaterial({ color: 0x1e293b })
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a })
-  const bloodMat = new THREE.MeshLambertMaterial({ color: 0x991b1b })
+  const woundMat = new THREE.MeshLambertMaterial({ color: 0x991b1b })
+  const darkMouthMat = new THREE.MeshLambertMaterial({ color: 0x0f172a })
 
   const disposables: Array<{ dispose: () => void }> = [
     skinMat,
     coatMat,
     pantsMat,
     eyeMat,
-    bloodMat,
+    woundMat,
+    darkMouthMat,
   ]
 
   // 1. Ноги (шаркающая походка)
@@ -43,107 +50,151 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
   rightLeg.position.set(0.16, 0.28, 0)
   bodyGroup.add(leftLeg, rightLeg)
 
-  // 2. Сгорбленный торс в порванной куртке
+  // 2. Сгорбленный торс в порванной куртке со следами крови
   const torsoGeo = new THREE.BoxGeometry(0.58, 0.64, 0.36)
-  const stainGeo = new THREE.BoxGeometry(0.24, 0.22, 0.38)
-  disposables.push(torsoGeo, stainGeo)
+  const stainGeo = new THREE.BoxGeometry(0.26, 0.24, 0.38)
+  const collarGeo = new THREE.BoxGeometry(0.46, 0.12, 0.38)
+  disposables.push(torsoGeo, stainGeo, collarGeo)
 
   const torso = new THREE.Mesh(torsoGeo, coatMat)
   torso.position.set(0, 0.88, 0.04)
   torso.rotation.x = 0.18
 
-  const stain = new THREE.Mesh(stainGeo, bloodMat)
-  stain.position.set(-0.1, 0.94, 0.05)
+  const stain = new THREE.Mesh(stainGeo, woundMat)
+  stain.position.set(-0.08, 0.92, 0.05)
   stain.rotation.x = 0.18
 
-  bodyGroup.add(torso, stain)
+  const collar = new THREE.Mesh(collarGeo, pantsMat)
+  collar.position.set(0, 1.18, 0.08)
+  collar.rotation.x = 0.18
 
-  // 3. Вытянутые вперёд руки зомби (направлены вдоль +Z)
-  const armGeo = new THREE.BoxGeometry(0.15, 0.15, 0.58)
-  disposables.push(armGeo)
+  bodyGroup.add(torso, stain, collar)
 
-  const leftArm = new THREE.Mesh(armGeo, skinMat)
-  leftArm.position.set(-0.36, 1.04, 0.28)
-  leftArm.rotation.x = 0.12
+  // 3. Вытянутые вперёд руки с разорванными рукавами (направлены вдоль +Z)
+  const sleeveGeo = new THREE.BoxGeometry(0.18, 0.18, 0.26)
+  const forearmGeo = new THREE.BoxGeometry(0.14, 0.14, 0.36)
+  disposables.push(sleeveGeo, forearmGeo)
 
-  const rightArm = new THREE.Mesh(armGeo, skinMat)
-  rightArm.position.set(0.36, 1.02, 0.32)
-  rightArm.rotation.x = -0.08
+  const leftArmGroup = new THREE.Group()
+  leftArmGroup.position.set(-0.36, 1.04, 0.12)
+  const leftSleeve = new THREE.Mesh(sleeveGeo, coatMat)
+  leftSleeve.position.set(0, 0, 0.1)
+  const leftForearm = new THREE.Mesh(forearmGeo, skinMat)
+  leftForearm.position.set(0, -0.02, 0.34)
+  leftArmGroup.add(leftSleeve, leftForearm)
 
-  bodyGroup.add(leftArm, rightArm)
+  const rightArmGroup = new THREE.Group()
+  rightArmGroup.position.set(0.36, 1.02, 0.12)
+  const rightSleeve = new THREE.Mesh(sleeveGeo, coatMat)
+  rightSleeve.position.set(0, 0, 0.1)
+  const rightForearm = new THREE.Mesh(forearmGeo, skinMat)
+  rightForearm.position.set(0, -0.02, 0.36)
+  rightArmGroup.add(rightSleeve, rightForearm)
 
-  // 4. Голова со светящимися глазами
+  bodyGroup.add(leftArmGroup, rightArmGroup)
+
+  // 4. Голова со светящимися глазами и отвисшей челюстью (в root, чтобы отлетала при гибели!)
   const headGroup = new THREE.Group()
   headGroup.position.set(0, 1.4, 0.12)
 
-  const headGeo = new THREE.BoxGeometry(0.34, 0.34, 0.34)
-  const eyeGeo = new THREE.BoxGeometry(0.06, 0.045, 0.04)
-  disposables.push(headGeo, eyeGeo)
+  const headGeo = new THREE.BoxGeometry(0.34, 0.28, 0.34)
+  const jawGeo = new THREE.BoxGeometry(0.26, 0.1, 0.28)
+  const mouthGeo = new THREE.BoxGeometry(0.22, 0.06, 0.06)
+  const eyeGeo = new THREE.BoxGeometry(0.065, 0.045, 0.04)
+  disposables.push(headGeo, jawGeo, mouthGeo, eyeGeo)
 
   const head = new THREE.Mesh(headGeo, skinMat)
+  head.position.y = 0.03
+
+  const jaw = new THREE.Mesh(jawGeo, skinMat)
+  jaw.position.set(0, -0.14, 0.02)
+  jaw.rotation.x = 0.22
+
+  const mouth = new THREE.Mesh(mouthGeo, darkMouthMat)
+  mouth.position.set(0, -0.1, 0.16)
+
   const eyeL = new THREE.Mesh(eyeGeo, eyeMat)
-  eyeL.position.set(-0.08, 0.04, 0.175)
+  eyeL.position.set(-0.08, 0.06, 0.175)
   const eyeR = new THREE.Mesh(eyeGeo, eyeMat)
-  eyeR.position.set(0.08, 0.04, 0.175)
+  eyeR.position.set(0.08, 0.06, 0.175)
 
-  headGroup.add(head, eyeL, eyeR)
-  bodyGroup.add(headGroup)
+  headGroup.add(head, jaw, mouth, eyeL, eyeR)
+  root.add(headGroup)
 
-  // 5. Пул брызг крови при попаданиях и уничтожении зомби
-  const BLOOD_POOL = 28
-  const dropGeo = new THREE.BoxGeometry(0.09, 0.09, 0.09)
-  const dropMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 })
-  disposables.push(dropGeo, dropMat)
+  // 5. Реалистичный пул сферических брызг и круглых постоянных луж крови на полу
+  const DROPLET_POOL_SIZE = 18
+  const PUDDLE_POOL_SIZE = 14
+  const splashGeo = new THREE.SphereGeometry(0.055, 6, 6)
+  const puddleGeo = new THREE.CircleGeometry(0.19, 10)
+  puddleGeo.rotateX(-Math.PI / 2)
 
-  const bloodDrops: BloodDrop[] = []
-  for (let i = 0; BLOOD_POOL > i; i++) {
-    const mesh = new THREE.Mesh(dropGeo, dropMat)
+  const splashMat = new THREE.MeshBasicMaterial({ color: 0xb91c1c })
+  const puddleMat = new THREE.MeshBasicMaterial({
+    color: 0x7f1d1d,
+    transparent: true,
+    opacity: 0.84,
+    depthWrite: false,
+  })
+  disposables.push(splashGeo, puddleGeo, splashMat, puddleMat)
+
+  const droplets: DropletState[] = []
+  for (let i = 0; DROPLET_POOL_SIZE > i; i++) {
+    const mesh = new THREE.Mesh(splashGeo, splashMat)
     mesh.visible = false
     root.add(mesh)
-    bloodDrops.push({
-      mesh,
-      active: false,
-      vx: 0,
-      vy: 0,
-      vz: 0,
-      life: 0,
-      maxLife: 1.1,
-      splatted: false,
-    })
+    droplets.push({ mesh, active: false, vx: 0, vy: 0, vz: 0 })
   }
 
-  let dropCursor = 0
-  const emitBloodSplatter = (count: number, isFatal: boolean) => {
-    const hitLen = Math.hypot(entity.lastHitDir.x, entity.lastHitDir.z) || 1
-    const dirX = entity.lastHitDir.x / hitLen
-    const dirZ = entity.lastHitDir.z / hitLen
+  const puddles: THREE.Mesh[] = []
+  for (let i = 0; PUDDLE_POOL_SIZE > i; i++) {
+    const mesh = new THREE.Mesh(puddleGeo, puddleMat)
+    mesh.visible = false
+    root.add(mesh)
+    puddles.push(mesh)
+  }
+
+  let dropletCursor = 0
+  let puddleCursor = 0
+
+  const spawnSplashBurst = (count: number, power: number) => {
+    const dirX = entity.lastHitDir.x
+    const dirZ = entity.lastHitDir.z
 
     for (let i = 0; count > i; i++) {
-      const d = bloodDrops[dropCursor]
-      dropCursor = (dropCursor + 1) % BLOOD_POOL
+      const slot = droplets[dropletCursor]
+      dropletCursor = (dropletCursor + 1) % DROPLET_POOL_SIZE
 
-      const spreadAngle = Math.atan2(dirZ, dirX) + (Math.random() - 0.5) * (isFatal ? Math.PI * 2 : 1.5)
-      const speed = (isFatal ? 2.4 : 1.8) + Math.random() * 3.8
-
-      d.active = true
-      d.splatted = false
-      d.life = 0
-      d.maxLife = isFatal ? 1.45 : 1.05
-      d.mesh.visible = true
-      d.mesh.position.set(
-        (Math.random() - 0.5) * 0.35,
-        0.95 + (Math.random() - 0.5) * 0.45,
-        (Math.random() - 0.5) * 0.35
+      slot.active = true
+      slot.mesh.visible = true
+      slot.mesh.position.set(
+        (Math.random() - 0.5) * 0.28,
+        0.95 + Math.random() * 0.45,
+        (Math.random() - 0.5) * 0.28
       )
-      d.mesh.scale.setScalar(0.8 + Math.random() * 0.7)
-      d.vx = Math.cos(spreadAngle) * speed
-      d.vy = 2.0 + Math.random() * 3.2
-      d.vz = Math.sin(spreadAngle) * speed
+
+      const spread = (Math.random() - 0.5) * 1.45
+      slot.vx = (dirX + -dirZ * spread) * (power * (0.65 + Math.random() * 0.7))
+      slot.vz = (dirZ + dirX * spread) * (power * (0.65 + Math.random() * 0.7))
+      slot.vy = 2.1 + Math.random() * (power * 0.85)
     }
   }
 
+  const placePuddle = (x: number, z: number) => {
+    const puddle = puddles[puddleCursor]
+    puddleCursor = (puddleCursor + 1) % PUDDLE_POOL_SIZE
+
+    puddle.visible = true
+    puddle.position.set(x, 0.015, z)
+    puddle.rotation.y = Math.random() * Math.PI * 2
+    puddle.scale.setScalar(0.7 + Math.random() * 1.0)
+  }
+
   let prevHp = entity.hp.value
-  let deathElapsed = 0
+  let headDetached = false
+  let hitFlashTimer = 0
+  let hitTiltX = 0
+  const headVel = { x: 0, y: 0, z: 0 }
+  const headRotVel = { x: 0, y: 0, z: 0 }
 
   const phaseOffset = (entity.pos.x + entity.pos.z) * 0.7
   const aggroRange = Number(entity.meta.aggroRange ?? 22)
@@ -153,16 +204,46 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
       const hp = entity.hp.value
       if (prevHp > hp && entity.isActive.value) {
         const isFatal = 0 >= hp
-        emitBloodSplatter(isFatal ? 22 : 7, isFatal)
+        hitFlashTimer = 0.085
+        hitTiltX = -0.24
+        spawnSplashBurst(isFatal ? 12 : 5, isFatal ? 4.5 : 3.2)
       }
       prevHp = hp
     }),
     engine.effect(() => {
       const alive = entity.isAlive.value
       const active = entity.isActive.value
+
+      // При перезапуске миссии возвращаем голову, зажигаем глаза и убираем лужи
+      if (alive && headDetached) {
+        headDetached = false
+        eyeMat.color.setHex(0xfef08a)
+        headGroup.position.set(0, 1.4, 0.12)
+        headGroup.rotation.set(0, 0, 0)
+        for (const d of droplets) {
+          d.active = false
+          d.mesh.visible = false
+        }
+        for (const p of puddles) {
+          p.visible = false
+        }
+      }
+
+      if (!alive && !headDetached && active) {
+        headDetached = true
+        eyeMat.color.setHex(0x1e293b) // Погасшие глаза при гибели
+        headVel.x = entity.lastHitDir.x * 4.4 + (Math.random() - 0.5) * 2
+        headVel.y = 5.0
+        headVel.z = entity.lastHitDir.z * 4.4 + (Math.random() - 0.5) * 2
+        headRotVel.x = (Math.random() - 0.5) * 13
+        headRotVel.z = (Math.random() - 0.5) * 13
+      }
+
       bodyGroup.visible = alive
-      // После гибели зомби оставляем root видимым ещё 1.5 сек, чтобы брызги успели упасть на асфальт
-      root.visible = active && (alive || 1.5 > deathElapsed)
+      const hasActiveDrops = droplets.some((d) => d.active)
+      const hasVisiblePuddles = puddles.some((p) => p.visible)
+      root.visible =
+        active && (alive || headGroup.position.y > -0.2 || hasActiveDrops || hasVisiblePuddles)
     }),
     () => {
       for (const item of disposables) {
@@ -175,77 +256,101 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
     root,
     disposeBindings,
     onFrame: (dt, elapsed) => {
-      // Физика брызг крови с растеканием при падении на пол
-      for (const d of bloodDrops) {
-        if (!d.active) continue
-        d.life += dt
-        if (d.life >= d.maxLife) {
-          d.active = false
-          d.mesh.visible = false
-          continue
+      // 1. Симуляция дуги падения капель крови и образование луж на асфальте
+      for (const drop of droplets) {
+        if (!drop.active) continue
+        drop.vy -= 15 * dt
+        drop.mesh.position.x += drop.vx * dt
+        drop.mesh.position.y += drop.vy * dt
+        drop.mesh.position.z += drop.vz * dt
+
+        if (0.02 >= drop.mesh.position.y) {
+          placePuddle(drop.mesh.position.x, drop.mesh.position.z)
+          drop.active = false
+          drop.mesh.visible = false
         }
+      }
 
-        if (!d.splatted) {
-          d.vy -= 15 * dt
-          d.mesh.position.x += d.vx * dt
-          d.mesh.position.y += d.vy * dt
-          d.mesh.position.z += d.vz * dt
-
-          if (0.02 >= d.mesh.position.y) {
-            d.mesh.position.y = 0.02
-            d.splatted = true
-            // Расплющиваем каплю в лужицу на земле
-            d.mesh.scale.set(1.8, 0.15, 1.8)
-          }
+      // 2. Анимация живого зомби
+      if (entity.isAlive.value) {
+        if (hitFlashTimer > 0) {
+          hitFlashTimer = Math.max(0, hitFlashTimer - dt)
+          const k = hitFlashTimer / 0.085
+          skinMat.emissiveIntensity = k * 0.65
+          coatMat.emissiveIntensity = k * 0.72
         } else {
-          // Плавное высыхание лужицы в конце жизни
-          const fade = Math.max(0.05, 1 - d.life / d.maxLife)
-          d.mesh.scale.set(1.8 * fade, 0.15, 1.8 * fade)
+          skinMat.emissiveIntensity = 0
+          coatMat.emissiveIntensity = 0
         }
-      }
+        hitTiltX *= Math.exp(-14 * dt)
+        bodyGroup.rotation.x = hitTiltX
 
-      if (!entity.isAlive.value) {
-        deathElapsed += dt
-        if (deathElapsed >= 1.5) {
-          root.visible = false
-        }
-        return
-      }
+        const player = world.getEntity('player')
+        let isChasing = false
+        let isAttacking = false
 
-      const player = world.getEntity('player')
-      let isChasing = false
+        if (player && player.isAlive.value) {
+          const dx = player.pos.x - entity.pos.x
+          const dz = player.pos.z - entity.pos.z
+          const dist = Math.hypot(dx, dz)
 
-      if (player && player.isAlive.value) {
-        const dx = player.pos.x - entity.pos.x
-        const dz = player.pos.z - entity.pos.z
-        const dist = Math.hypot(dx, dz)
-
-        if (aggroRange >= dist && dist > 0.1) {
-          isChasing = true
-          const targetYaw = Math.atan2(dx, dz)
-          let diff = targetYaw - bodyGroup.rotation.y
-          while (diff > Math.PI) diff -= Math.PI * 2
-          while (-Math.PI > diff) diff += Math.PI * 2
-          bodyGroup.rotation.y += diff * Math.min(1, dt * 9)
-        }
-      }
-
-      if (isChasing) {
-        const t = elapsed * 13 + phaseOffset
-        leftLeg.rotation.x = Math.sin(t) * 0.65
-        rightLeg.rotation.x = -Math.sin(t) * 0.65
-        leftArm.position.y = 1.04 + Math.sin(t) * 0.05
-        rightArm.position.y = 1.02 - Math.sin(t) * 0.05
-        bodyGroup.rotation.z = Math.sin(t * 0.5) * 0.12
-        bodyGroup.position.y = Math.abs(Math.sin(t)) * 0.05
-      } else {
-        const idle = elapsed * 2.4 + phaseOffset
-        leftLeg.rotation.x = 0
-        rightLeg.rotation.x = 0
-        bodyGroup.rotation.z = Math.sin(idle) * 0.06
-        headGroup.rotation.z = Math.cos(idle) * 0.1
-        bodyGroup.position.y = 0
-      }
-    },
-  }
+          if (aggroRange >= dist && dist > 0.1) {
+            isChasing = true
+            isAttacking = 1.9 >= dist
+            const targetYaw = Math.atan2(dx, dz)
+            let diff = targetYaw - bodyGroup.rotation.y
+            while (diff > Math.PI) diff -= Math.PI * 2
+            while (-Math.PI > diff) diff += Math.PI * 2
+            bodyGroup.rotation.y += diff * Math.min(1, dt * 9)
+}
+}
+if (isChasing) {
+const t = elapsed * 13 + phaseOffset
+leftLeg.rotation.x = Math.sin(t) * 0.65
+rightLeg.rotation.x = -Math.sin(t) * 0.65
+if (isAttacking) {
+// Рубящие выпады руками при сближении с игроком
+const swing = Math.sin(elapsed * 16 + phaseOffset) * 0.55
+leftArmGroup.rotation.x = -0.35 + swing
+rightArmGroup.rotation.x = -0.35 - swing
+} else {
+leftArmGroup.rotation.x = Math.sin(t) * 0.14
+rightArmGroup.rotation.x = -Math.sin(t) * 0.14
+}
+bodyGroup.rotation.z = Math.sin(t * 0.5) * 0.12
+bodyGroup.position.y = Math.abs(Math.sin(t)) * 0.05
+} else {
+const idle = elapsed * 2.4 + phaseOffset
+leftLeg.rotation.x = 0
+rightLeg.rotation.x = 0
+leftArmGroup.rotation.x = 0.08
+rightArmGroup.rotation.x = -0.08
+bodyGroup.rotation.z = Math.sin(idle) * 0.06
+headGroup.rotation.z = Math.cos(idle) * 0.1
+bodyGroup.position.y = 0
+}
+// Синхронизируем позицию головы с покачиванием корпуса при беге
+const yaw = bodyGroup.rotation.y
+headGroup.position.set(
+Math.sin(yaw) * 0.12,
+1.4 + bodyGroup.position.y,
+Math.cos(yaw) * 0.12
+)
+headGroup.rotation.y = yaw
+return
+}
+// 3. Физика отлетающей головы с погасшими глазами после уничтожения зомби
+if (headDetached && headGroup.position.y > 0.16) {
+headVel.y -= 14 * dt
+headGroup.position.x += headVel.x * dt
+headGroup.position.y += headVel.y * dt
+headGroup.position.z += headVel.z * dt
+headGroup.rotation.x += headRotVel.x * dt
+headGroup.rotation.z += headRotVel.z * dt
+if (0.16 >= headGroup.position.y) {
+headGroup.position.y = 0.16
+}
+}
+},
+}
 }

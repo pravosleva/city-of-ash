@@ -3,6 +3,7 @@ import { InputService } from './InputService'
 import { LoopService } from './LoopService'
 import { WorldService } from './WorldService'
 import { SoundService } from './SoundService'
+import { ScenarioService } from '../scenario/ScenarioService'
 
 export type WeaponType = 'blaster' | 'plasma'
 
@@ -31,6 +32,7 @@ export class CombatService extends BaseREServiceEnhanced {
 
   public readonly isReloading = this.engine.signal<boolean>(false)
   public readonly reloadProgress = this.engine.signal<number>(0) // 0..1
+  private readonly scenarios = this.engine.inject(ScenarioService)
 
   // Боевая статистика за текущую миссию
   public readonly shotsFired = this.engine.signal<number>(0)
@@ -143,14 +145,18 @@ export class CombatService extends BaseREServiceEnhanced {
     if (this.isInitialized) return
     this.isInitialized = true
 
+    // 1. Статистику боя сбрасываем СТРОГО при запуске или полном рестарте миссии
+    this.engine.effect(() => {
+      const runId = this.scenarios.scenarioRunId.value
+      if (runId > 0) {
+        this.resetMissionStats()
+      }
+    })
+
+    // 2. Очистка оружия, баффов и активных снарядов при полной очистке мира
     this.engine.effect(() => {
       if (this.world.entityIds.value.length === 0) {
-        this.shotsFired.value = 0
-        this.shotsHit.value = 0
-        this.enemiesDefeated.value = 0
-        this.totalDamageDealt.value = 0
-
-        this.hasPlasmaWeapon.value = false
+        this.hasPlasmaWeapon.value = Boolean(this.scenarios.activeScenario.value?.unlockPlasma)
         this.overdriveRemainingSec.value = 0
         this.currentWeapon.value = 'blaster'
         this.blasterClip.value = 12
@@ -172,6 +178,7 @@ export class CombatService extends BaseREServiceEnhanced {
       this.handlePlayerShooting(dt)
       this.updateEnemyAi(dt)
       this.updateHazardAuras(dt)
+      this.updateKnockback(dt)
       this.updateProjectiles(dt)
     })
   }
@@ -634,4 +641,10 @@ export class CombatService extends BaseREServiceEnhanced {
     return false
   }
 
+  public resetMissionStats(): void {
+    this.shotsFired.value = 0
+    this.shotsHit.value = 0
+    this.enemiesDefeated.value = 0
+    this.totalDamageDealt.value = 0
+  }
 }

@@ -265,8 +265,11 @@ export class ScenarioService extends BaseREServiceEnhanced {
   public readonly activeDefeatScreen = this.engine.signal<MissionDefeatConfig | null>(null)
 
   public readonly missionElapsedSec = this.engine.signal<number>(0)
+    /** Увеличивается на 1 при каждом запуске/перезапуске сценария (для чистого сброса статистики) */
+  public readonly scenarioRunId = this.engine.signal<number>(0)
 
   public loadScenario(def: ScenarioDefinition): void {
+    this.scenarioRunId.value += 1
     this.missionElapsedSec.value = 0
     this.stopScenario()
 
