@@ -1,12 +1,13 @@
 {
   "name": "reactive-3d-engine",
-  "version": "0.0.0-alpha.26",
+  "version": "0.0.0-alpha.28",
   "packageManager": "yarn@4.9.2",
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview",
     "bench": "NODE_OPTIONS='--expose-gc' tsx scripts/benchmark.ts",
+    "bench:render": "tsx scripts/benchmark-render.ts",
     "test": "vitest run",
     "deploy:dry": "bash ./deploy.sh --dry-run",
     "deploy": "bash ./deploy.sh"

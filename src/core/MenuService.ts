@@ -102,16 +102,32 @@ export class MenuService extends BaseREServiceEnhanced {
       }
     })
 
+    let wasPointerLockedInFps = false
+
     this.engine.effect(() => {
+      const isFps = this.input.cameraMode.value === 'fps'
+      const isLocked = this.input.isPointerLocked.value
+
+      if (isFps && isLocked) {
+        wasPointerLockedInFps = true
+        return
+      }
+
+      // Ставим на паузу только если курсор БЫЛ захвачен в FPS и игрок нажал Esc
       if (
-        this.input.cameraMode.value === 'fps' &&
-        !this.input.isPointerLocked.value &&
+        wasPointerLockedInFps &&
+        isFps &&
+        !isLocked &&
         this.screenMode.value === 'playing' &&
         !this.isPlayerDead.value &&
         !this.pendingNextMissionId.value &&
         !this.isCampaignFinished.value
       ) {
         this.loop.isPaused.value = true
+      }
+
+      if (!isLocked) {
+        wasPointerLockedInFps = false
       }
     })
   }

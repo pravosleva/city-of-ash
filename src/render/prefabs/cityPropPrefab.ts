@@ -157,35 +157,45 @@ export const buildCityPropPrefab: PrefabBuilder = (entity, engine) => {
 
     rig.add(wallL, wallR, pillarL, pillarR, archSign, pit)
   } else if (style === 'tree') {
-    // Парковое дерево в сквере: круглая клумба, ствол и 3 яруса пышной кроны
+    // Парковое дерево: круглая клумба, ствол и 3 яруса кроны за 1 Draw Call (InstancedMesh)
     const planterGeo = new THREE.CylinderGeometry(0.95, 1.05, 0.24, 14)
     const trunkGeo = new THREE.CylinderGeometry(0.18, 0.26, 1.5, 8)
-    const crownLowGeo = new THREE.DodecahedronGeometry(1.15, 1)
-    const crownMidGeo = new THREE.DodecahedronGeometry(0.92, 1)
-    const crownTopGeo = new THREE.DodecahedronGeometry(0.65, 1)
-    disposables.push(planterGeo, trunkGeo, crownLowGeo, crownMidGeo, crownTopGeo)
-
-    const foliageMat = new THREE.MeshLambertMaterial({ color: accentColor || 0x15803d })
-    const foliageLightMat = new THREE.MeshLambertMaterial({ color: 0x22c55e })
-    disposables.push(foliageMat, foliageLightMat)
+    const crownGeo = new THREE.DodecahedronGeometry(1.0, 1)
+    const trunkMat = new THREE.MeshLambertMaterial({ color: 0x451a03 })
+    const foliageMat = new THREE.MeshLambertMaterial({ color: 0xffffff })
+    disposables.push(planterGeo, trunkGeo, crownGeo, trunkMat, foliageMat)
 
     const planter = new THREE.Mesh(planterGeo, concreteMat)
     planter.position.y = 0.12
 
-    const trunk = new THREE.Mesh(trunkGeo, new THREE.MeshLambertMaterial({ color: 0x451a03 }))
+    const trunk = new THREE.Mesh(trunkGeo, trunkMat)
     trunk.position.y = 0.85
-    disposables.push(trunk.material as THREE.Material)
 
-    const crownLow = new THREE.Mesh(crownLowGeo, foliageMat)
-    crownLow.position.set(0, 2.05, 0)
+    const crownInstanced = new THREE.InstancedMesh(crownGeo, foliageMat, 3)
+    const dummy = new THREE.Object3D()
+    const baseShade = new THREE.Color(accentColor || 0x15803d)
+    const lightShade = new THREE.Color(0x22c55e)
 
-    const crownMid = new THREE.Mesh(crownMidGeo, foliageLightMat)
-    crownMid.position.set(0.18, 2.75, -0.12)
+    const tiers = [
+      { pos: [0, 2.05, 0], scale: 1.15, color: baseShade },
+      { pos: [0.18, 2.75, -0.12], scale: 0.92, color: lightShade },
+      { pos: [-0.1, 3.3, 0.1], scale: 0.65, color: baseShade },
+    ] as const
 
-    const crownTop = new THREE.Mesh(crownTopGeo, foliageMat)
-    crownTop.position.set(-0.1, 3.3, 0.1)
+    tiers.forEach((t, idx) => {
+      dummy.position.set(t.pos[0], t.pos[1], t.pos[2])
+      dummy.scale.setScalar(t.scale)
+      dummy.updateMatrix()
+      crownInstanced.setMatrixAt(idx, dummy.matrix)
+      crownInstanced.setColorAt(idx, t.color)
+    })
+    crownInstanced.instanceMatrix.needsUpdate = true
+    if (crownInstanced.instanceColor) {
+      crownInstanced.instanceColor.needsUpdate = true
+    }
 
-    rig.add(planter, trunk, crownLow, crownMid, crownTop)
+    rig.add(planter, trunk, crownInstanced)
+    disposables.push(crownInstanced)
   } else if (style === 'closed-cafe') {
     // Закрытое ночное кафе с тёмными витринами и мигающей неоновой вывеской
     const bodyGeo = new THREE.BoxGeometry(5.6, 3.4, 3.6)

@@ -59,6 +59,12 @@ export class InputService extends BaseREServiceEnhanced {
     ) {
       this.lastActionKey.value = e.code
     }
+
+    if (e.code === 'KeyV') {
+      e.preventDefault()
+      this.toggleCameraMode()
+      return
+    }
   }
 
   private readonly onKeyUp = (e: KeyboardEvent): void => {
@@ -163,5 +169,14 @@ export class InputService extends BaseREServiceEnhanced {
     window.removeEventListener('mousemove', this.onMouseMove)
     window.removeEventListener('blur', this.onBlur)
     document.removeEventListener('pointerlockchange', this.onPointerLockChange)
+  }
+
+  public toggleCameraMode(): void {
+    const nextMode: CameraMode = this.cameraMode.value === 'fps' ? 'top-down' : 'fps'
+    this.cameraMode.value = nextMode
+
+    if (nextMode === 'top-down') {
+      this.exitPointerLock()
+    }
   }
 }

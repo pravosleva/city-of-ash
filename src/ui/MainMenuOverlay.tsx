@@ -4,6 +4,9 @@ import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEd
 import { SoundService } from '../core/SoundService'
 import { ProgressService } from '../core/ProgressService'
 import { InputService } from '~/core/InputService'
+import { ScenarioService } from '../scenario/ScenarioService'
+import { WorldService } from '../core/WorldService'
+import { LoopService } from '../core/LoopService'
 import { APP_VERSION } from '../core/storageVersion'
 
 export const MainMenuOverlay = () => {
@@ -12,6 +15,30 @@ export const MainMenuOverlay = () => {
   const sound = inject(SoundService)
   const progress = inject(ProgressService)
   const input = inject(InputService)
+  const scenarios = inject(ScenarioService)
+  const world = inject(WorldService)
+  const loop = inject(LoopService)
+
+  const canResumeCurrentRun = () => {
+    const active = scenarios.activeScenario.value
+    const player = world.getEntity('player')
+    return (
+      Boolean(active) &&
+      active?.id === editor.draft.value.id &&
+      !scenarios.isMissionCompleted.value &&
+      !scenarios.isTimeExpired.value &&
+      Boolean(player?.isAlive.value)
+    )
+  }
+
+  const resumeCurrentRun = () => {
+    menu.screenMode.value = 'playing'
+    loop.isPaused.value = false
+    sound.setMusicPaused(false)
+    if (input.cameraMode.value === 'fps') {
+      input.requestPointerLock()
+    }
+  }
 
   return (
     <Show when={() => menu.screenMode.value === 'menu'}>
@@ -40,10 +67,6 @@ export const MainMenuOverlay = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              // background: '#0d1117',
-              // border: '1px solid #30363d',
-              // borderRadius: '8px',
-              // padding: '8px 12px',
               fontSize: '12.5px',
             }}
           >
@@ -74,7 +97,9 @@ export const MainMenuOverlay = () => {
               type="button"
               class={() => `hud-btn ${input.cameraMode.value === 'top-down' ? '' : 'secondary'}`}
               style={{ flex: 1 }}
-              onClick={() => { input.cameraMode.value = 'top-down' }}
+              onClick={() => {
+                input.cameraMode.value = 'top-down'
+              }}
             >
               Вид сверху
             </button>
@@ -82,12 +107,13 @@ export const MainMenuOverlay = () => {
               type="button"
               class={() => `hud-btn ${input.cameraMode.value === 'fps' ? '' : 'secondary'}`}
               style={{ flex: 1 }}
-              onClick={() => { input.cameraMode.value = 'fps' }}
+              onClick={() => {
+                input.cameraMode.value = 'fps'
+              }}
             >
               Шутер (1-е лицо)
             </button>
           </div>
-
 
           {/* Селектор миссии перед стартом */}
           <label class="menu-mission-select-box">
@@ -140,29 +166,47 @@ export const MainMenuOverlay = () => {
             </select>
           </label>
 
-          {/* Кнопки меню с подсветкой выбранного стрелками пункта */}
+          {/* Кнопки меню: если выбранная миссия уже идёт — даём продолжить без сброса или начать заново */}
           <div class="menu-actions">
-            <button
-              type="button"
-              class={() => `menu-item-btn ${menu.menuCursor.value === 0 ? 'selected' : ''}`}
-              onMouseEnter={() => {
-                menu.menuCursor.value = 0
-              }}
-              onClick={menu.startGame}
+            <Show
+              when={canResumeCurrentRun}
+              fallback={
+                <button
+                  type="button"
+                  class={() => `menu-item-btn ${menu.menuCursor.value === 0 ? 'selected' : ''}`}
+                  onMouseEnter={() => {
+                    menu.menuCursor.value = 0
+                  }}
+                  onClick={menu.startGame}
+                >
+                  <span>{() => (menu.menuCursor.value === 0 ? '▶ ' : '')}Начать миссию</span>
+                </button>
+              }
             >
-              <span>{() => (menu.menuCursor.value === 0 ? '▶ ' : '')}Начать миссию</span>
-            </button>
+              <button
+                type="button"
+                class={() => `menu-item-btn ${menu.menuCursor.value === 0 ? 'selected' : ''}`}
+                onMouseEnter={() => {
+                  menu.menuCursor.value = 0
+                }}
+                onClick={resumeCurrentRun}
+              >
+                <span>
+                  {() => (menu.menuCursor.value === 0 ? '▶ ' : '')}Продолжить текущий бой
+                </span>
+              </button>
 
-            {/* <button
-              type="button"
-              class={() => `menu-item-btn ${menu.menuCursor.value === 1 ? 'selected' : ''}`}
-              onMouseEnter={() => {
-                menu.menuCursor.value = 1
-              }}
-              onClick={editor.toggleOpen}
-            >
-              <span>{() => (menu.menuCursor.value === 1 ? '▶ ' : '')}Конструктор сценариев</span>
-            </button> */}
+              <button
+                type="button"
+                class={() => `menu-item-btn ${menu.menuCursor.value === 1 ? 'selected' : ''}`}
+                onMouseEnter={() => {
+                  menu.menuCursor.value = 1
+                }}
+                onClick={menu.startGame}
+              >
+                <span>{() => (menu.menuCursor.value === 1 ? '▶ ' : '')}↻ Начать заново</span>
+              </button>
+            </Show>
           </div>
 
           {/* Настройка внешнего вида главного меню */}
@@ -211,7 +255,9 @@ export const MainMenuOverlay = () => {
             </div>
           </Show>
 
-          <div class="menu-hint">Навигация: [↑ / ↓] — выбор, [Enter] — подтвердить</div>
+          <div class="menu-hint">
+            В бою: [V] — сменить камеру | В меню: [↑ / ↓] — выбор, [Enter] — подтвердить
+          </div>
         </div>
 
         <div

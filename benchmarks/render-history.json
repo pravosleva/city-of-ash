@@ -1,0 +1,26 @@
+[
+  {
+    "version": "0.0.0-alpha.26",
+    "timestamp": "2026-12-17T20:04:44.961Z",
+    "dateFormatted": "17.12.2026, 23:04:44",
+    "nodeVersion": "v22.20.0",
+    "appliedDpr": 2,
+    "antialiasEnabled": true,
+    "activeRendersPerSec": 144,
+    "idleRendersPerSec": 0,
+    "activePixelLoadMPixSec": 1194.4,
+    "idlePixelLoadMPixSec": 1194.4
+  },
+  {
+    "version": "0.0.0-alpha.27",
+    "timestamp": "2026-12-17T20:19:31.957Z",
+    "dateFormatted": "17.12.2026, 23:19:31",
+    "nodeVersion": "v22.20.0",
+    "appliedDpr": 1.5,
+    "antialiasEnabled": false,
+    "activeRendersPerSec": 72,
+    "idleRendersPerSec": 14.4,
+    "activePixelLoadMPixSec": 335.9,
+    "idlePixelLoadMPixSec": 67.2
+  }
+]

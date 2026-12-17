@@ -34,6 +34,7 @@ import { buildFireBossPrefab } from './prefabs/fireBossPrefab'
 import { buildFerrisWheelPrefab } from './prefabs/ferrisWheelPrefab'
 import { buildTowerCranePrefab } from './prefabs/towerCranePrefab'
 import { buildFarmPropPrefab } from './prefabs/farmPropPrefab'
+import { MenuService } from '../core/MenuService'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -60,6 +61,21 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
 
   private input = this.engine.inject(InputService)
   private viewmodel: ViewmodelWeaponHandle | null = null
+
+  private readonly menu = this.engine.inject(MenuService)
+  private lastRenderAt = 0
+  private readonly activeFrameIntervalMs = 1000 / 75
+  private readonly idleFrameIntervalMs = 65
+
+  /** Коэффициент плавного перехода камеры: 0 = top-down, 1 = fps */
+  private camBlend = 0
+  private readonly topDownQuat = new THREE.Quaternion()
+  private readonly fpsQuat = new THREE.Quaternion()
+  private readonly topDownLookMatrix = new THREE.Matrix4()
+  private readonly topDownPos = new THREE.Vector3()
+  private readonly topDownTarget = new THREE.Vector3()
+  private readonly cameraUp = new THREE.Vector3(0, 1, 0)
+  private readonly fpsEuler = new THREE.Euler(0, 0, 0, 'YXZ')
 
   public onInit(): void {
     this.registerPrefab('turret', buildTurretPrefab)
@@ -89,7 +105,14 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.prefabRegistry.set(name, builder)
   }
 
+  private ensurePrefabsRegistered(): void {
+    if (this.prefabRegistry.size > 0) return
+    this.onInit()
+  }
+
   private createVisualForEntity(entity: ReactiveEntity): BuiltVisual {
+    this.ensurePrefabsRegistered()
+
     // 1. Загрузка GLTF/GLB по префиксу "gltf:./models/bot.glb"
     if (entity.prefab?.startsWith('gltf:')) {
       const url = entity.prefab.slice('gltf:'.length)
@@ -212,9 +235,16 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     // const bulletInstanced = new THREE.InstancedMesh(this.bulletGeo, this.bulletMat, MAX_BULLETS)
 
     try {
-      const renderer = new THREE.WebGLRenderer({ antialias: true })
+      const rawDpr = window.devicePixelRatio || 1
+      const cappedDpr = rawDpr > 2 ? 1.25 : Math.min(rawDpr, 1.5)
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: rawDpr < 1.5,
+        powerPreference: 'default',
+        stencil: false,
+      })
       renderer.setSize(width, height)
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+      renderer.setPixelRatio(cappedDpr)
       container.innerHTML = ''
       container.appendChild(renderer.domElement)
       this.input.setPointerTarget(renderer.domElement)
@@ -430,34 +460,77 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       const isFps = this.input.cameraMode.value === 'fps'
 
       if (player) {
-        if (isFps) {
-          if (playerVisual) playerVisual.root.visible = false
-          if (this.viewmodel) {
-            this.viewmodel.root.visible = player.isAlive.value
+        // Плавно приближаем camBlend к 1 (FPS) или 0 (Top-Down) за ~0.35 сек
+        const targetBlend = isFps ? 1 : 0
+        const blendStep = Math.min(1, dt * 6.5)
+        this.camBlend += (targetBlend - this.camBlend) * blendStep
+        if (0.005 > Math.abs(targetBlend - this.camBlend)) {
+          this.camBlend = targetBlend
+        }
+
+        // Показываем 3D-модель игрока, пока камера не подлетела вплотную к глазам
+        const showThirdPersonPlayer = 0.88 > this.camBlend
+        if (playerVisual) {
+          playerVisual.root.visible =
+            showThirdPersonPlayer && player.isAlive.value && player.isActive.value
+        }
+        if (this.viewmodel) {
+          this.viewmodel.root.visible = this.camBlend >= 0.88 && player.isAlive.value
+          if (this.viewmodel.root.visible) {
             this.viewmodel.onFrame(dt, elapsed)
           }
-          camera.position.set(player.pos.x, 1.45, player.pos.z)
-          camera.rotation.order = 'YXZ'
-          camera.rotation.y = this.input.yaw
-          camera.rotation.x = this.input.pitch
-          camera.rotation.z = 0
+        }
+
+        // 1. Вычисляем целевую позицию и поворот для вида сверху (Top-Down)
+        const rawCamHeight = this.scenarios.activeScenario.value?.topDownCameraHeight ?? 14
+        const camHeight = Math.max(8, Math.min(24, rawCamHeight))
+        const camZOffset = camHeight * 0.85
+
+        this.topDownPos.set(player.pos.x, camHeight, player.pos.z + camZOffset)
+        this.topDownTarget.set(player.pos.x, 0.5, player.pos.z)
+        this.topDownLookMatrix.lookAt(this.topDownPos, this.topDownTarget, this.cameraUp)
+        this.topDownQuat.setFromRotationMatrix(this.topDownLookMatrix)
+
+        // 2. Вычисляем целевую позицию и поворот для вида от 1-го лица (FPS)
+        const fpsX = player.pos.x
+        const fpsY = 1.45
+        const fpsZ = player.pos.z
+        this.fpsEuler.set(this.input.pitch, this.input.yaw, 0, 'YXZ')
+        this.fpsQuat.setFromEuler(this.fpsEuler)
+
+        // 3. Смешиваем координаты и поворот с плавной S-кривой (smoothstep)
+        const t = this.camBlend * this.camBlend * (3 - 2 * this.camBlend)
+        if (t === 0) {
+          // В чистом Top-Down сохраняем мягкое слежение за игроком
+          camera.position.x += (this.topDownPos.x - camera.position.x) * 0.12
+          camera.position.y += (this.topDownPos.y - camera.position.y) * 0.12
+          camera.position.z += (this.topDownPos.z - camera.position.z) * 0.12
+          camera.quaternion.copy(this.topDownQuat)
+        } else if (t === 1) {
+          camera.position.set(fpsX, fpsY, fpsZ)
+          camera.quaternion.copy(this.fpsQuat)
         } else {
-          if (this.viewmodel) this.viewmodel.root.visible = false
-          if (playerVisual) {
-            playerVisual.root.visible = player.isAlive.value && player.isActive.value
-          }
-
-          const rawCamHeight = this.scenarios.activeScenario.value?.topDownCameraHeight ?? 14
-          const camHeight = Math.max(8, Math.min(24, rawCamHeight))
-          const camZOffset = camHeight * 0.85
-
-          camera.rotation.order = 'XYZ'
-          camera.position.x += (player.pos.x - camera.position.x) * 0.1
-          camera.position.y += (camHeight - camera.position.y) * 0.12
-          camera.position.z += (player.pos.z + camZOffset - camera.position.z) * 0.1
-          camera.lookAt(player.pos.x, 0.5, player.pos.z)
+          camera.position.set(
+            this.topDownPos.x + (fpsX - this.topDownPos.x) * t,
+            this.topDownPos.y + (fpsY - this.topDownPos.y) * t,
+            this.topDownPos.z + (fpsZ - this.topDownPos.z) * t
+          )
+          camera.quaternion.slerpQuaternions(this.topDownQuat, this.fpsQuat, t)
         }
       }
+
+      const now = performance.now()
+      const isIdleScreen =
+        this.menu.screenMode.value !== 'playing' ||
+        this.loop.isPaused.value ||
+        this.scenarios.isMissionCompleted.value ||
+        this.scenarios.isTimeExpired.value
+
+      const minInterval = isIdleScreen ? this.idleFrameIntervalMs : this.activeFrameIntervalMs
+      if (minInterval - 1.5 > now - this.lastRenderAt) {
+        return
+      }
+      this.lastRenderAt = now
 
       this.renderer?.render(scene, camera)
     })

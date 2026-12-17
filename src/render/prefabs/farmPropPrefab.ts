@@ -63,13 +63,12 @@ export const buildFarmPropPrefab: PrefabBuilder = (entity, engine) => {
     rig.add(body, roofL, roofR, door, bar1, bar2)
     disposables.push(bodyGeo, roofPitchGeo, doorGeo, crossBarGeo)
   } else if (style === 'corn-patch') {
-    // Хаотичные заросли кукурузы со случайным смещением, высотой и наклоном стеблей
+    // Хаотичные заросли кукурузы, отрисованные всего за 3 Draw Calls через InstancedMesh
     const stalkGeo = new THREE.CylinderGeometry(0.045, 0.085, 2.25, 6)
     const leafGeo = new THREE.BoxGeometry(0.52, 0.05, 0.14)
     const cobGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.3, 6)
     disposables.push(stalkGeo, leafGeo, cobGeo)
 
-    // Детерминированный ГПСЧ от мировых координат участка
     let seed = Math.abs(Math.round(entity.pos.x * 73 + entity.pos.z * 139 + w * 17)) + 19
     const nextRand = () => {
       seed = (seed * 1664525 + 1013904223) % 4294967296
@@ -79,44 +78,68 @@ export const buildFarmPropPrefab: PrefabBuilder = (entity, engine) => {
     const area = w * d
     const stalkCount = Math.max(8, Math.round(area * 1.15))
 
+    const stalkInstanced = new THREE.InstancedMesh(stalkGeo, stalkMat, stalkCount)
+    const leafInstanced = new THREE.InstancedMesh(leafGeo, stalkMat, stalkCount * 2)
+    const cobInstanced = new THREE.InstancedMesh(cobGeo, cobMat, stalkCount)
+
+    const dummy = new THREE.Object3D()
+    let leafIdx = 0
+    let cobIdx = 0
+
     for (let i = 0; stalkCount > i; i++) {
-      // Раскидываем стебли неравномерно с лёгкой кластеризацией кустов
       const px = (nextRand() - 0.5) * (w - 0.5)
       const pz = (nextRand() - 0.5) * (d - 0.5)
       const hScale = 0.72 + nextRand() * 0.55
       const tiltX = (nextRand() - 0.5) * 0.24
       const tiltZ = (nextRand() - 0.5) * 0.24
+      const xzScale = 0.85 + nextRand() * 0.35
 
-      const stalk = new THREE.Mesh(stalkGeo, stalkMat)
-      stalk.position.set(px, 1.08 * hScale, pz)
-      stalk.scale.set(0.85 + nextRand() * 0.35, hScale, 0.85 + nextRand() * 0.35)
-      stalk.rotation.set(tiltX, nextRand() * Math.PI * 2, tiltZ)
+      // 1. Стебель
+      dummy.position.set(px, 1.08 * hScale, pz)
+      dummy.rotation.set(tiltX, nextRand() * Math.PI * 2, tiltZ)
+      dummy.scale.set(xzScale, hScale, xzScale)
+      dummy.updateMatrix()
+      stalkInstanced.setMatrixAt(i, dummy.matrix)
 
-      // Два раскидистых листа на разной высоте
-      const leaf1 = new THREE.Mesh(leafGeo, stalkMat)
-      leaf1.position.set(px, 1.15 * hScale, pz)
-      leaf1.rotation.set(tiltX, nextRand() * Math.PI * 2, 0.25)
+      // 2. Нижний и верхний листья
+      dummy.position.set(px, 1.15 * hScale, pz)
+      dummy.rotation.set(tiltX, nextRand() * Math.PI * 2, 0.25)
+      dummy.scale.set(1, 1, 1)
+      dummy.updateMatrix()
+      leafInstanced.setMatrixAt(leafIdx++, dummy.matrix)
 
-      const leaf2 = new THREE.Mesh(leafGeo, stalkMat)
-      leaf2.position.set(px, 1.62 * hScale, pz)
-      leaf2.rotation.set(-tiltX, nextRand() * Math.PI * 2, -0.28)
+      dummy.position.set(px, 1.62 * hScale, pz)
+      dummy.rotation.set(-tiltX, nextRand() * Math.PI * 2, -0.28)
+      dummy.scale.set(1, 1, 1)
+      dummy.updateMatrix()
+      leafInstanced.setMatrixAt(leafIdx++, dummy.matrix)
 
-      rig.add(stalk, leaf1, leaf2)
-
-      // Початки добавляем не на каждый стебель (примерно на 65% кустов)
+      // 3. Початок (~65% стеблей)
       if (nextRand() > 0.35) {
-        const cob = new THREE.Mesh(cobGeo, cobMat)
         const cobAngle = nextRand() * Math.PI * 2
-        cob.position.set(
+        dummy.position.set(
           px + Math.cos(cobAngle) * 0.12,
           1.32 * hScale,
           pz + Math.sin(cobAngle) * 0.12
         )
-        cob.rotation.set(0.3, cobAngle, -0.35)
-        rig.add(cob)
+        dummy.rotation.set(0.3, cobAngle, -0.35)
+        dummy.scale.set(1, 1, 1)
+        dummy.updateMatrix()
+        cobInstanced.setMatrixAt(cobIdx++, dummy.matrix)
       }
     }
-    } else if (style === 'gas-pump') {
+
+    stalkInstanced.count = stalkCount
+    leafInstanced.count = leafIdx
+    cobInstanced.count = cobIdx
+
+    stalkInstanced.instanceMatrix.needsUpdate = true
+    leafInstanced.instanceMatrix.needsUpdate = true
+    cobInstanced.instanceMatrix.needsUpdate = true
+
+    rig.add(stalkInstanced, leafInstanced, cobInstanced)
+    disposables.push(stalkInstanced, leafInstanced, cobInstanced)
+  } else if (style === 'gas-pump') {
     // Топливная колонка АЗС с бетонным островком, табло и заправочным шлангом
     const islandGeo = new THREE.BoxGeometry(1.4, 0.16, 1.1)
     const bodyGeo = new THREE.BoxGeometry(0.76, 1.85, 0.56)

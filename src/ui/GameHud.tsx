@@ -477,6 +477,21 @@ export const GameHud = () => {
           <button type="button" class="hud-btn secondary" onClick={menu.startGame}>
             ↻ Рестарт
           </button>
+
+          <button
+            type="button"
+            class="hud-btn secondary"
+            title="Сменить режим камеры (клавиша V)"
+            onClick={(e: MouseEvent) => {
+              ;(e.currentTarget as HTMLButtonElement).blur()
+              input.toggleCameraMode()
+              if (input.cameraMode.value === 'fps') {
+                input.requestPointerLock()
+              }
+            }}
+          >
+            {() => (input.cameraMode.value === 'fps' ? '🎯 Шутер [V]' : '🎥 Сверху [V]')}
+          </button>
         </div>
       </header>
 
