@@ -124,5 +124,47 @@
       "deltaMb": 0.003,
       "kbPerCycle": 0.007
     }
+  },
+  {
+    "version": "0.0.0-alpha.30",
+    "timestamp": "2026-12-17T22:30:23.651Z",
+    "dateFormatted": "18.12.2026, 01:30:23",
+    "nodeVersion": "v22.20.0",
+    "frames": {
+      "count": 10000,
+      "avgMs": 0.0066,
+      "p95Ms": 0.0227,
+      "maxMs": 1.2426,
+      "theoreticalFps": 151611,
+      "heapDeltaMb": -0.022
+    },
+    "leakCheck": {
+      "cycles": 500,
+      "heapBeforeMb": 8.779,
+      "heapAfterMb": 8.782,
+      "deltaMb": 0.003,
+      "kbPerCycle": 0.005
+    }
+  },
+  {
+    "version": "0.0.0-alpha.30",
+    "timestamp": "2026-12-17T22:36:09.404Z",
+    "dateFormatted": "18.12.2026, 01:36:09",
+    "nodeVersion": "v22.20.0",
+    "frames": {
+      "count": 10000,
+      "avgMs": 0.0047,
+      "p95Ms": 0.0191,
+      "maxMs": 0.4445,
+      "theoreticalFps": 212745,
+      "heapDeltaMb": 0.005
+    },
+    "leakCheck": {
+      "cycles": 500,
+      "heapBeforeMb": 8.656,
+      "heapAfterMb": 8.658,
+      "deltaMb": 0.002,
+      "kbPerCycle": 0.004
+    }
   }
 ]

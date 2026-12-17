@@ -342,23 +342,28 @@ export class CombatService extends BaseREServiceEnhanced {
         continue
       }
 
-      const nextX = entity.pos.x + kx * dt
-      const nextZ = entity.pos.z + kz * dt
-
-      const insideZones =
+      const isInsideZones = (px: number, pz: number) =>
         !zones ||
         zones.length === 0 ||
         zones.some(
           (z) =>
-            z.width * 0.5 >= Math.abs(nextX - z.x) &&
-            z.depth * 0.5 >= Math.abs(nextZ - z.z)
+            z.width * 0.5 >= Math.abs(px - z.x) &&
+            z.depth * 0.5 >= Math.abs(pz - z.z)
         )
 
-      if (insideZones && !this.isBlockedByObstacle(nextX, nextZ, 0.5)) {
+      const nextX = entity.pos.x + kx * dt
+      if (isInsideZones(nextX, entity.pos.z) && !this.isBlockedByObstacle(nextX, entity.pos.z, 0.5)) {
         entity.pos.x = nextX
-        entity.pos.z = nextZ
+      } else {
+        entity.knockback.x = 0
       }
 
+      const nextZ = entity.pos.z + kz * dt
+      if (isInsideZones(entity.pos.x, nextZ) && !this.isBlockedByObstacle(entity.pos.x, nextZ, 0.5)) {
+        entity.pos.z = nextZ
+      } else {
+        entity.knockback.z = 0
+      }
       // Экспоненциальное вязкое затухание импульса (тяжёлое трение о пол)
       const damping = Math.exp(-11 * dt)
       entity.knockback.x *= damping
@@ -636,13 +641,9 @@ export class CombatService extends BaseREServiceEnhanced {
   private isBlockedByObstacle(x: number, z: number, radius = 0.45): boolean {
     for (const ent of this.world.getAllEntities()) {
       if (!ent.isActive.value) continue
-      if (ent.kind === 'door') {
-        if (ent.state.value === 'open' || ent.prefab === 'terminal') continue
-      } else if (ent.kind === 'prop') {
-        if (ent.collisionMode.value !== 'solid') continue
-      } else {
-        continue
-      }
+      if (ent.collisionMode.value !== 'solid') continue
+      if (ent.kind === 'door' && ent.state.value === 'open') continue
+      if (ent.kind === 'player' || ent.kind === 'enemy') continue
 
       const halfX = (ent.size.x || 1) * 0.5 + radius
       const halfZ = (ent.size.z || 1) * 0.5 + radius

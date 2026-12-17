@@ -111,7 +111,9 @@ export class InputService extends BaseREServiceEnhanced {
     this.isPointerLocked.value = locked
     if (!locked) {
       this.isMouseDown = false
-      this.pressedKeys.clear()
+      if (this.cameraMode.value === 'fps') {
+        this.pressedKeys.clear()
+      }
     }
   }
 
