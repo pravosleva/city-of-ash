@@ -173,8 +173,9 @@ export function evaluateConditions(
 async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): Promise<void> {
   let lastActionWasDialog = false
 
-  for (const action of actions) {
+  for (let i = 0; actions.length > i; i++) {
     if (ctx.signal.aborted) return
+    const action = actions[i]
 
     switch (action.type) {
       case 'setObjective':
@@ -190,8 +191,15 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         lastActionWasDialog = false
         break
       case 'wait': {
-        // Если пауза идёт сразу после реплики диалога — даём минимум 4.2 сек (или x1.5 от указанного), чтобы игрок успел прочитать
-        const effectiveMs = lastActionWasDialog ? Math.max(4200, Math.round(action.ms * 1.5)) : action.ms
+        const nextAction = actions[i + 1]
+        const isDialogReadPause =
+          lastActionWasDialog &&
+          (nextAction?.type === 'clearDialog' || nextAction?.type === 'showDialog')
+
+        const effectiveMs = isDialogReadPause
+          ? Math.max(4200, Math.round(action.ms * 1.5))
+          : action.ms
+
         await ctx.wait(effectiveMs)
         lastActionWasDialog = false
         break
@@ -204,28 +212,39 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
           }
           entity.state.value = action.state
         }
+        lastActionWasDialog = false
         break
       }
       case 'playSound': {
         ctx.playSound?.(action.soundUrl)
+        lastActionWasDialog = false
+        break
+      }
+      case 'changeMusic': {
+        ctx.changeMusic?.(action.musicUrl, action.volume, action.loop)
+        lastActionWasDialog = false
         break
       }
       case 'setFlag':
         ctx.world.flag(action.key, action.value).value = action.value
+        lastActionWasDialog = false
         break
       case 'spawnEntity':
         ctx.world.spawn(action.spec)
+        lastActionWasDialog = false
+        break
+      case 'despawnEntity':
+        ctx.world.despawn(action.targetId)
+        lastActionWasDialog = false
         break
       case 'completeMission':
         ctx.completeMission(action.nextMissionId, action.victoryScreen)
+        lastActionWasDialog = false
         break
-      case 'changeMusic': {
-        ctx.changeMusic?.(action.musicUrl, action.volume, action.loop)
-        break
-      }
     }
   }
 }
+
 
 export class ScenarioService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)

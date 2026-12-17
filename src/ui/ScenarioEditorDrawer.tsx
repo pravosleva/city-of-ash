@@ -209,7 +209,7 @@ export const ScenarioEditorDrawer = () => {
       <aside class="editor-drawer">
         <div class="editor-header">
           <div>
-            <h3>🛠 Конструктор сценариев</h3>
+            <h3>Конструктор сценариев</h3>
             <span class="editor-sub">
               Сработало триггеров: {() => scenarios.triggeredRuleIds.value.length}
             </span>
@@ -1150,7 +1150,7 @@ export const ScenarioEditorDrawer = () => {
               disabled={() => Boolean(editor.jsonError.value)}
               onClick={editor.saveCurrentToLibrary}
             >
-              💾 Сохранить
+              Сохранить
             </button>
             <button
               type="button"
@@ -1159,7 +1159,7 @@ export const ScenarioEditorDrawer = () => {
               disabled={() => Boolean(editor.jsonError.value)}
               onClick={editor.applyAndRun}
             >
-              ▶ Запустить в 3D
+              Запустить в 3D
             </button>
           </div>
         </div>

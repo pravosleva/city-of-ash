@@ -442,7 +442,7 @@ export const GameHud = () => {
       <header class="hud-top">
         <div class="hud-panel">
           <div class="hud-title">{scenarios.activeScenarioTitle}</div>
-          <div class="hud-objective">🎯 {scenarios.currentObjective}</div>
+          <div class="hud-objective">{scenarios.currentObjective}</div>
         </div>
 
         <div class="hud-panel hud-stats">
@@ -471,7 +471,7 @@ export const GameHud = () => {
             {() => (sound.isMuted.value ? '🔇 Звук выкл' : '🔊 Звук вкл')}
           </button>
           <button type="button" class="hud-btn" onClick={editor.toggleOpen}>
-            🛠 Сценарий
+            Сценарий
           </button>
 
           <button type="button" class="hud-btn secondary" onClick={menu.startGame}>
@@ -544,19 +544,19 @@ export const GameHud = () => {
                 <strong class="victory-stat-val">{() => getMissionStats().timeFormatted}</strong>
               </div>
               <div class="victory-stat-cell">
-                <span class="victory-stat-label">🎯 Точность</span>
+                <span class="victory-stat-label">Точность</span>
                 <strong class="victory-stat-val" style={{ color: '#38bdf8' }}>
                   {() => `${getMissionStats().accuracy}%`}
                 </strong>
               </div>
               <div class="victory-stat-cell">
-                <span class="victory-stat-label">💀 Устранено</span>
+                <span class="victory-stat-label">Устранено</span>
                 <strong class="victory-stat-val" style={{ color: '#f43f5e' }}>
                   {() => getMissionStats().enemiesDefeated}
                 </strong>
               </div>
               <div class="victory-stat-cell">
-                <span class="victory-stat-label">💥 Урон</span>
+                <span class="victory-stat-label">Урон</span>
                 <strong class="victory-stat-val" style={{ color: '#fbbf24' }}>
                   {() => getMissionStats().damageDealt}
                 </strong>
@@ -586,7 +586,7 @@ export const GameHud = () => {
         }
       >
         <div class="pause-modal">
-          <h2 style={{ fontSize: '26px' }}>⏸ Игра на паузе</h2>
+          <h2 style={{ fontSize: '26px' }}>Игра на паузе</h2>
           <p style={{ color: '#8b949e', fontSize: '13.5px' }}>
             WASD / Стрелки — движение • [Space] — выстрел • [E] — действие • [Esc] — пауза
           </p>
@@ -614,7 +614,7 @@ export const GameHud = () => {
               }}
               onClick={menu.startGame}
             >
-              {() => (menu.pauseCursor.value === 1 ? '▶ ' : '')}↻ Начать заново
+              {() => (menu.pauseCursor.value === 1 ? '▶ ' : '↻ ')}Начать заново
             </button>
 
             <button
@@ -625,7 +625,7 @@ export const GameHud = () => {
               }}
               onClick={menu.exitToMenu}
             >
-              {() => (menu.pauseCursor.value === 2 ? '▶ ' : '')}🚪 Выйти в главное меню
+              {() => (menu.pauseCursor.value === 2 ? '▶ ' : '')}Выйти в главное меню
             </button>
           </div>
 
@@ -666,7 +666,7 @@ export const GameHud = () => {
               }}
               onClick={menu.exitToMenu}
             >
-              {() => (menu.gameOverCursor.value === 1 ? '▶ ' : '')}🚪 Выйти в главное меню
+              {() => (menu.gameOverCursor.value === 1 ? '▶ ' : '')}Выйти в главное меню
             </button>
           </div>
           <div class="menu-hint">Используйте [↑ / ↓] и [Enter]</div>
@@ -687,7 +687,7 @@ export const GameHud = () => {
               menu.exitToMenu()
             }}
           >
-            🚪 Вернуться в главное меню
+            Вернуться в главное меню
           </button>
         </div>
       </Show>

@@ -13,6 +13,7 @@ export const MISSION_10: ScenarioDefinition = {
     message: 'Трёхглавый Гидра-Архонт уничтожен, орбитальная станция «Зенит-9» полностью освобождена!',
     continueLabel: 'В главное меню',
     victorySoundUrl: 'https://pravosleva.ru/docs/_exp/music/limp_bizkit_gold_cobra_instrumental.mp3',
+    bannerUrl: 'https://pravosleva.pro/static/img/blog/2026-10-escape-to-angular-preview.webp',
   },
   defeatScreen: {
     title: '⚠️ Связь со станцией прервана',

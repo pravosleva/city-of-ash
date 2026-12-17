@@ -40,10 +40,10 @@ export const MainMenuOverlay = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              background: '#0d1117',
-              border: '1px solid #30363d',
-              borderRadius: '8px',
-              padding: '8px 12px',
+              // background: '#0d1117',
+              // border: '1px solid #30363d',
+              // borderRadius: '8px',
+              // padding: '8px 12px',
               fontSize: '12.5px',
             }}
           >
@@ -76,7 +76,7 @@ export const MainMenuOverlay = () => {
               style={{ flex: 1 }}
               onClick={() => { input.cameraMode.value = 'top-down' }}
             >
-              🎥 Вид сверху
+              Вид сверху
             </button>
             <button
               type="button"
@@ -84,7 +84,7 @@ export const MainMenuOverlay = () => {
               style={{ flex: 1 }}
               onClick={() => { input.cameraMode.value = 'fps' }}
             >
-              🔫 Шутер (1-е лицо)
+              Шутер (1-е лицо)
             </button>
           </div>
 
@@ -111,7 +111,7 @@ export const MainMenuOverlay = () => {
                         disabled={() => !unlocked()}
                         selected={editor.draft.value.id === m.id}
                       >
-                        {() => `${done() ? '✅ ' : unlocked() ? '▶ ' : '🔒 '}${m.title}`}
+                        {() => `${done() ? '✅ ' : unlocked() ? '' : '🔒 '}${m.title}`}
                       </option>
                     )
                   }}
@@ -153,7 +153,7 @@ export const MainMenuOverlay = () => {
               <span>{() => (menu.menuCursor.value === 0 ? '▶ ' : '')}Начать миссию</span>
             </button>
 
-            <button
+            {/* <button
               type="button"
               class={() => `menu-item-btn ${menu.menuCursor.value === 1 ? 'selected' : ''}`}
               onMouseEnter={() => {
@@ -161,8 +161,8 @@ export const MainMenuOverlay = () => {
               }}
               onClick={editor.toggleOpen}
             >
-              <span>{() => (menu.menuCursor.value === 1 ? '▶ ' : '')}🛠 Конструктор сценариев</span>
-            </button>
+              <span>{() => (menu.menuCursor.value === 1 ? '▶ ' : '')}Конструктор сценариев</span>
+            </button> */}
           </div>
 
           {/* Настройка внешнего вида главного меню */}

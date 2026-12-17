@@ -8,6 +8,7 @@ export const DEMO_MISSION: ScenarioDefinition = {
     title: 'Сектор 7-А зачищен!',
     message: 'Входной шлюз разблокирован. Впереди главный коридор с усиленной охраной.',
     continueLabel: 'Продолжить к шлюзу →',
+    bannerUrl: 'https://pravosleva.pro/static/img/blog/2026-10-escape-to-angular-preview.webp',
   },
   entities: [
     {

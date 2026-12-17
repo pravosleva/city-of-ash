@@ -9,7 +9,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0f17; c
 .hud-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #8b949e; margin-bottom: 4px; }
 .hud-objective { font-size: 15px; font-weight: 600; color: #38bdf8; }
 .hud-stats { display: flex; align-items: center; gap: 14px; font-size: 13px; }
-.hud-btn { background: #238636; color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-weight: 600; cursor: pointer; font-size: 12.5px; }
+.hud-btn { background: #238636; color: #fff; border: none; border-radius: 24px; padding: 6px 12px; font-weight: 600; cursor: pointer; font-size: 12.5px; }
 .hud-btn.secondary { background: #30363d; }
 .interact-prompt {
   position: fixed;
@@ -91,12 +91,12 @@ textarea {
 
 /* Главное меню */
 .main-menu-backdrop { pointer-events: auto !important; position: fixed; inset: 0; z-index: 25; background: rgba(11, 15, 23, 0.78); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; }
-.main-menu-card { width: min(460px, 100%); background: #161b22; border: 1px solid #30363d; border-radius: 14px; padding: 28px; display: grid; gap: 14px; box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65); }
+.main-menu-card { width: min(460px, 100%); background: #161b22; border: 1px solid #30363d; border-radius: 24px; padding: 28px; display: grid; gap: 14px; box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65); }
 .menu-badge { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #8b949e; }
 .menu-subtitle { font-size: 14px; color: #8b949e; line-height: 1.4; }
 .menu-mission-info { font-size: 12.5px; background: #0d1117; border: 1px solid #30363d; padding: 8px 12px; border-radius: 8px; color: #c9d1d9; }
-.menu-actions { display: grid; gap: 10px; margin-top: 4px; }
-.menu-item-btn { width: 100%; text-align: left; padding: 12px 16px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: #f0f6fc; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+.menu-actions { display: grid; gap: 10px; }
+.menu-item-btn { line-height: 40px; width: 100%; text-align: left; padding: 0px 16px; border-radius: 24px; border: 1px solid #30363d; background: #0d1117; color: #f0f6fc; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.15s; }
 .menu-item-btn.selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
 .menu-item-btn.danger-opt.selected { border-color: #f87171; background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
 .menu-customize-toggle { background: transparent; border: none; color: #8b949e; font-size: 12.5px; cursor: pointer; text-align: left; padding: 4px 0; }
@@ -113,24 +113,81 @@ textarea {
   color: #8b949e;
 }
 
-.menu-mission-select {
-  width: 100%;
-  background: #0d1117;
-  border: 1px solid #30363d;
-  border-radius: 8px;
-  padding: 9px 12px;
+/* Унифицированная стилизованная форма для всех выпадающих списков (<select>) */
+select,
+.menu-select,
+.editor-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: #0d131f;
   color: #f0f6fc;
+  border: 1px solid #30363d;
+  border-radius: 999px;
+  padding: 0px 40px 0px 16px;
+  font-family: inherit;
   font-size: 13.5px;
   font-weight: 600;
+  line-height: 40px;
   cursor: pointer;
+  outline: none;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 14px 14px;
 }
+
+select:hover:not(:disabled),
+.menu-select:hover:not(:disabled),
+.editor-select:hover:not(:disabled) {
+  border-color: rgba(56, 189, 248, 0.55);
+  background-color: #111927;
+}
+
+/* select:focus,
+.menu-select:focus,
+.editor-select:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+  background-color: #111927;
+} */
+
+select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Выпадающие пункты списка */
+select option {
+  background-color: #0d131f;
+  color: #f0f6fc;
+  font-weight: 500;
+  padding: 8px 12px;
+}
+
+select option:disabled {
+  color: #64748b;
+}
+
+/* Компактный вариант селектов внутри конструктора сценариев */
+.editor-drawer select {
+  padding: 7px 32px 7px 14px;
+  font-size: 12px;
+  background-position: right 12px center;
+  background-size: 12px 12px;
+}
+
 
 /* Victory screen */
 .victory-card {
   width: min(480px, 92vw);
   background: #161b22;
   border: 1px solid #10b981;
-  border-radius: 14px;
+  border-radius: 24px;
   padding: 26px;
   display: grid;
   gap: 12px;

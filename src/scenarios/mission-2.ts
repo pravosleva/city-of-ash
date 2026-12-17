@@ -8,6 +8,7 @@ export const MISSION_2: ScenarioDefinition = {
     title: 'The End!',
     message: 'Конец.',
     continueLabel: 'Продолжить →',
+    bannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   },
   bounds: {
     width: 24,
@@ -73,13 +74,13 @@ export const MISSION_2: ScenarioDefinition = {
         { id: 'c2', source: 'entity.isAlive', targetId: 'guard-right', operator: 'eq', value: false },
       ],
       actions: [
-        { id: 'a1', type: 'showDialog', speaker: 'Командный центр', text: 'Охрана нейтрализована! Открываем шлюз...' },
-        { id: 'a2', type: 'wait', ms: 1000 },
         { id: 'a3', type: 'setEntityState', targetId: 'sector-gate', state: 'open' },
         { id: 'a4', type: 'setObjective', text: 'Пройдите в зелёную зону реактора' },
+        { id: 'a1', type: 'showDialog', speaker: 'Командный центр', text: 'Охрана нейтрализована! Шлюз открыт.' },
         { id: 'a5', type: 'wait', ms: 2000 },
         { id: 'a6', type: 'clearDialog' },
       ],
+
     },
     {
       id: 'reactor-reached',
