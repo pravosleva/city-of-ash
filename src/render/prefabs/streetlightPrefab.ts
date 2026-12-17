@@ -4,20 +4,21 @@ import type { PrefabBuilder } from './types'
 export const buildStreetlightPrefab: PrefabBuilder = (entity, engine) => {
   const root = new THREE.Group()
   const lampColor = entity.color || 0x38bdf8
+  const isFlickeringLamp = Boolean(entity.meta.flicker)
 
   const poleMat = new THREE.MeshLambertMaterial({ color: 0x1e293b })
   const bulbMat = new THREE.MeshBasicMaterial({ color: lampColor })
   const beamMat = new THREE.MeshBasicMaterial({
     color: lampColor,
     transparent: true,
-    opacity: 0.14,
+    opacity: isFlickeringLamp ? 0.09 : 0.14,
     depthWrite: false,
     side: THREE.DoubleSide,
   })
   const poolMat = new THREE.MeshBasicMaterial({
     color: lampColor,
     transparent: true,
-    opacity: 0.22,
+    opacity: isFlickeringLamp ? 0.14 : 0.22,
     depthWrite: false,
   })
 
@@ -30,7 +31,7 @@ export const buildStreetlightPrefab: PrefabBuilder = (entity, engine) => {
   const pole = new THREE.Mesh(poleGeo, poleMat)
   pole.position.y = 1.9
 
-  // 2. Выносная консоль над дорогой (по умолчанию направлена вдоль +X, поворот задаётся meta.rotY)
+  // 2. Выносная консоль над дорогой
   const armGeo = new THREE.BoxGeometry(1.15, 0.08, 0.12)
   const arm = new THREE.Mesh(armGeo, poleMat)
   arm.position.set(0.5, 3.76, 0)
@@ -54,6 +55,8 @@ export const buildStreetlightPrefab: PrefabBuilder = (entity, engine) => {
   rig.add(base, pole, arm, bulb, cone, pool)
   root.add(rig)
 
+  const phaseOffset = Math.abs(entity.pos.x * 1.7 + entity.pos.z * 2.3)
+
   const disposeBindings = [
     engine.effect(() => {
       root.visible = entity.isAlive.value && entity.isActive.value
@@ -72,5 +75,18 @@ export const buildStreetlightPrefab: PrefabBuilder = (entity, engine) => {
     },
   ]
 
-  return { root, disposeBindings }
+  return {
+    root,
+    disposeBindings,
+    onFrame: isFlickeringLamp
+      ? (_dt, elapsed) => {
+          // Раз в ~5.5 сек фонарь коротко мигает неисправной лампой
+          const cycle = (elapsed + phaseOffset) % 5.5
+          const isGlitching = cycle > 4.85 && Math.sin(elapsed * 48) > 0.1
+          bulb.visible = !isGlitching
+          cone.visible = !isGlitching
+          pool.visible = !isGlitching
+        }
+      : undefined,
+  }
 }

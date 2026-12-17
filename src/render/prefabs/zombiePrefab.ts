@@ -121,9 +121,9 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
   headGroup.add(head, jaw, mouth, eyeL, eyeR)
   root.add(headGroup)
 
-  // 5. Реалистичный пул сферических брызг и круглых постоянных луж крови на полу
-  const DROPLET_POOL_SIZE = 18
-  const PUDDLE_POOL_SIZE = 14
+  // 5. Пул сферических брызг, круглых постоянных луж и кровавого шлейфа на полу
+  const DROPLET_POOL_SIZE = 28
+  const PUDDLE_POOL_SIZE = 26
   const splashGeo = new THREE.SphereGeometry(0.055, 6, 6)
   const puddleGeo = new THREE.CircleGeometry(0.19, 10)
   puddleGeo.rotateX(-Math.PI / 2)
@@ -132,7 +132,7 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
   const puddleMat = new THREE.MeshBasicMaterial({
     color: 0x7f1d1d,
     transparent: true,
-    opacity: 0.84,
+    opacity: 0.85,
     depthWrite: false,
   })
   disposables.push(splashGeo, puddleGeo, splashMat, puddleMat)
@@ -156,7 +156,7 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
   let dropletCursor = 0
   let puddleCursor = 0
 
-  const spawnSplashBurst = (count: number, power: number) => {
+  const spawnSplashBurst = (count: number, power: number, spreadWidth = 1.45) => {
     const dirX = entity.lastHitDir.x
     const dirZ = entity.lastHitDir.z
 
@@ -172,27 +172,37 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
         (Math.random() - 0.5) * 0.28
       )
 
-      const spread = (Math.random() - 0.5) * 1.45
-      slot.vx = (dirX + -dirZ * spread) * (power * (0.65 + Math.random() * 0.7))
-      slot.vz = (dirZ + dirX * spread) * (power * (0.65 + Math.random() * 0.7))
-      slot.vy = 2.1 + Math.random() * (power * 0.85)
+      const spread = (Math.random() - 0.5) * spreadWidth
+      slot.vx = (dirX + -dirZ * spread) * (power * (0.65 + Math.random() * 0.8))
+      slot.vz = (dirZ + dirX * spread) * (power * (0.65 + Math.random() * 0.8))
+      slot.vy = 2.1 + Math.random() * (power * 0.9)
     }
   }
 
-  const placePuddle = (x: number, z: number) => {
+  const placePuddle = (
+    x: number,
+    z: number,
+    scaleX = 1,
+    scaleZ = 1,
+    yaw = Math.random() * Math.PI * 2
+  ) => {
     const puddle = puddles[puddleCursor]
     puddleCursor = (puddleCursor + 1) % PUDDLE_POOL_SIZE
 
     puddle.visible = true
     puddle.position.set(x, 0.015, z)
-    puddle.rotation.y = Math.random() * Math.PI * 2
-    puddle.scale.setScalar(0.7 + Math.random() * 1.0)
+    puddle.rotation.y = yaw
+    puddle.scale.set(scaleX, 1, scaleZ)
   }
 
   let prevHp = entity.hp.value
-  let headDetached = false
+  let hasDied = false
+  let deathMode: 'none' | 'head-slide' | 'heavy-splatter' = 'none'
+  let headSettled = false
   let hitFlashTimer = 0
   let hitTiltX = 0
+  let lastSmearX = 0
+  let lastSmearZ = 0
   const headVel = { x: 0, y: 0, z: 0 }
   const headRotVel = { x: 0, y: 0, z: 0 }
 
@@ -206,7 +216,21 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
         const isFatal = 0 >= hp
         hitFlashTimer = 0.085
         hitTiltX = -0.24
-        spawnSplashBurst(isFatal ? 12 : 5, isFatal ? 4.5 : 3.2)
+
+        if (!isFatal) {
+          spawnSplashBurst(5, 3.2, 1.35)
+        } else {
+          // Рандомный выбор одного из двух вариантов гибели зомби:
+          // 1) 'head-slide' — отлёт головы со скольжением и размазанным кровавым шлейфом по вектору пули
+          // 2) 'heavy-splatter' — обильный выброс брызг и крупных луж крови
+          deathMode = Math.random() < 0.5 ? 'head-slide' : 'heavy-splatter'
+
+          if (deathMode === 'head-slide') {
+            spawnSplashBurst(12, 4.6, 0.95)
+          } else {
+            spawnSplashBurst(24, 5.4, 2.15)
+          }
+        }
       }
       prevHp = hp
     }),
@@ -215,9 +239,12 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
       const active = entity.isActive.value
 
       // При перезапуске миссии возвращаем голову, зажигаем глаза и убираем лужи
-      if (alive && headDetached) {
-        headDetached = false
+      if (alive && hasDied) {
+        hasDied = false
+        deathMode = 'none'
+        headSettled = false
         eyeMat.color.setHex(0xfef08a)
+        headGroup.visible = true
         headGroup.position.set(0, 1.4, 0.12)
         headGroup.rotation.set(0, 0, 0)
         for (const d of droplets) {
@@ -229,21 +256,39 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
         }
       }
 
-      if (!alive && !headDetached && active) {
-        headDetached = true
+      if (!alive && !hasDied && active) {
+        hasDied = true
         eyeMat.color.setHex(0x1e293b) // Погасшие глаза при гибели
-        headVel.x = entity.lastHitDir.x * 4.4 + (Math.random() - 0.5) * 2
-        headVel.y = 5.0
-        headVel.z = entity.lastHitDir.z * 4.4 + (Math.random() - 0.5) * 2
-        headRotVel.x = (Math.random() - 0.5) * 13
-        headRotVel.z = (Math.random() - 0.5) * 13
+
+        if (deathMode === 'head-slide') {
+          headGroup.visible = true
+          headSettled = false
+          const hitLen = Math.hypot(entity.lastHitDir.x, entity.lastHitDir.z) || 1
+          const dirX = entity.lastHitDir.x / hitLen
+          const dirZ = entity.lastHitDir.z / hitLen
+          const jitter = (Math.random() - 0.5) * 0.35
+
+          const launchX = dirX - dirZ * jitter
+          const launchZ = dirZ + dirX * jitter
+          const speed = 5.2 + Math.random() * 1.8
+
+          headVel.x = launchX * speed
+          headVel.y = 4.3 + Math.random() * 1.1
+          headVel.z = launchZ * speed
+          headRotVel.x = (Math.random() - 0.5) * 14
+          headRotVel.z = (Math.random() - 0.5) * 14
+          lastSmearX = headGroup.position.x
+          lastSmearZ = headGroup.position.z
+        } else {
+          // В варианте обильных брызг голова не улетает в сторону
+          headGroup.visible = false
+        }
       }
 
       bodyGroup.visible = alive
       const hasActiveDrops = droplets.some((d) => d.active)
       const hasVisiblePuddles = puddles.some((p) => p.visible)
-      root.visible =
-        active && (alive || headGroup.position.y > -0.2 || hasActiveDrops || hasVisiblePuddles)
+      root.visible = active && (alive || hasDied || hasActiveDrops || hasVisiblePuddles)
     }),
     () => {
       for (const item of disposables) {
@@ -261,47 +306,44 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
         if (!drop.active) continue
         drop.vy -= 15 * dt
         drop.mesh.position.x += drop.vx * dt
-        drop.mesh.position.y += drop.vy * dt
-        drop.mesh.position.z += drop.vz * dt
-
-        if (0.02 >= drop.mesh.position.y) {
-          placePuddle(drop.mesh.position.x, drop.mesh.position.z)
-          drop.active = false
-          drop.mesh.visible = false
-        }
-      }
-
-      // 2. Анимация живого зомби
-      if (entity.isAlive.value) {
-        if (hitFlashTimer > 0) {
-          hitFlashTimer = Math.max(0, hitFlashTimer - dt)
-          const k = hitFlashTimer / 0.085
-          skinMat.emissiveIntensity = k * 0.65
-          coatMat.emissiveIntensity = k * 0.72
-        } else {
-          skinMat.emissiveIntensity = 0
-          coatMat.emissiveIntensity = 0
-        }
-        hitTiltX *= Math.exp(-14 * dt)
-        bodyGroup.rotation.x = hitTiltX
-
-        const player = world.getEntity('player')
-        let isChasing = false
-        let isAttacking = false
-
-        if (player && player.isAlive.value) {
-          const dx = player.pos.x - entity.pos.x
-          const dz = player.pos.z - entity.pos.z
-          const dist = Math.hypot(dx, dz)
-
-          if (aggroRange >= dist && dist > 0.1) {
-            isChasing = true
-            isAttacking = 1.9 >= dist
-            const targetYaw = Math.atan2(dx, dz)
-            let diff = targetYaw - bodyGroup.rotation.y
-            while (diff > Math.PI) diff -= Math.PI * 2
-            while (-Math.PI > diff) diff += Math.PI * 2
-            bodyGroup.rotation.y += diff * Math.min(1, dt * 9)
+drop.mesh.position.y += drop.vy * dt
+drop.mesh.position.z += drop.vz * dt
+if (0.02 >= drop.mesh.position.y) {
+const isHeavy = deathMode === 'heavy-splatter'
+const r = (isHeavy ? 1.0 : 0.7) + Math.random() * (isHeavy ? 1.4 : 0.9)
+placePuddle(drop.mesh.position.x, drop.mesh.position.z, r, r)
+drop.active = false
+drop.mesh.visible = false
+}
+}
+// 2. Анимация живого зомби
+if (entity.isAlive.value) {
+if (hitFlashTimer > 0) {
+hitFlashTimer = Math.max(0, hitFlashTimer - dt)
+const k = hitFlashTimer / 0.085
+skinMat.emissiveIntensity = k * 0.65
+coatMat.emissiveIntensity = k * 0.72
+} else {
+skinMat.emissiveIntensity = 0
+coatMat.emissiveIntensity = 0
+}
+hitTiltX *= Math.exp(-14 * dt)
+bodyGroup.rotation.x = hitTiltX
+const player = world.getEntity('player')
+let isChasing = false
+let isAttacking = false
+if (player && player.isAlive.value) {
+const dx = player.pos.x - entity.pos.x
+const dz = player.pos.z - entity.pos.z
+const dist = Math.hypot(dx, dz)
+if (aggroRange >= dist && dist > 0.1) {
+isChasing = true
+isAttacking = 1.9 >= dist
+const targetYaw = Math.atan2(dx, dz)
+let diff = targetYaw - bodyGroup.rotation.y
+while (diff > Math.PI) diff -= Math.PI * 2
+while (-Math.PI > diff) diff += Math.PI * 2
+bodyGroup.rotation.y += diff * Math.min(1, dt * 9)
 }
 }
 if (isChasing) {
@@ -339,16 +381,56 @@ Math.cos(yaw) * 0.12
 headGroup.rotation.y = yaw
 return
 }
-// 3. Физика отлетающей головы с погасшими глазами после уничтожения зомби
-if (headDetached && headGroup.position.y > 0.16) {
-headVel.y -= 14 * dt
+// 3. Физика отлетающей головы со скольжением и размазанным кровавым шлейфом по вектору пули
+if (deathMode === 'head-slide' && !headSettled) {
+const floorY = 0.16
+const onGround = floorY + 0.01 >= headGroup.position.y
+if (!onGround) {
+headVel.y -= 15 * dt
+}
 headGroup.position.x += headVel.x * dt
 headGroup.position.y += headVel.y * dt
 headGroup.position.z += headVel.z * dt
 headGroup.rotation.x += headRotVel.x * dt
 headGroup.rotation.z += headRotVel.z * dt
-if (0.16 >= headGroup.position.y) {
-headGroup.position.y = 0.16
+if (floorY >= headGroup.position.y) {
+headGroup.position.y = floorY
+// Небольшой отскок при первом касании асфальта
+if (Math.abs(headVel.y) > 1.4) {
+headVel.y = -headVel.y * 0.28
+} else {
+headVel.y = 0
+}
+// Трение скольжения по полу вдоль вектора удара
+const slideFriction = Math.exp(-3.6 * dt)
+headVel.x *= slideFriction
+headVel.z *= slideFriction
+headRotVel.x *= slideFriction
+headRotVel.z *= slideFriction
+// Оставляем размазанный вытянутый след каждые ~0.16 ед. пути скольжения
+const smearDist = Math.hypot(
+headGroup.position.x - lastSmearX,
+headGroup.position.z - lastSmearZ
+)
+const horizSpeed = Math.hypot(headVel.x, headVel.z)
+if (smearDist >= 0.16 && horizSpeed > 0.25) {
+const smearYaw = Math.atan2(headVel.x, headVel.z)
+const streakStretch = Math.min(2.4, 1.15 + horizSpeed * 0.28)
+placePuddle(
+headGroup.position.x,
+headGroup.position.z,
+0.72,
+streakStretch,
+smearYaw
+)
+lastSmearX = headGroup.position.x
+lastSmearZ = headGroup.position.z
+}
+if (0.18 >= horizSpeed && headVel.y === 0) {
+headVel.x = 0
+headVel.z = 0
+headSettled = true
+}
 }
 }
 },

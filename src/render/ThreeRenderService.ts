@@ -54,6 +54,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly prefabRegistry = new Map<string, PrefabBuilder>()
   private syncEntitiesDispose: CleanupFn | null = null
   private disposeBorderEffect: CleanupFn | null = null
+  private disposeAtmosphereEffect: CleanupFn | null = null
   private unhookFrame: CleanupFn | null = null
 
   private bulletGeo: THREE.BufferGeometry | null = null
@@ -234,6 +235,8 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.bulletMat = new THREE.MeshBasicMaterial({ color: 0xffffff })
     // const bulletInstanced = new THREE.InstancedMesh(this.bulletGeo, this.bulletMat, MAX_BULLETS)
 
+    
+
     try {
       const rawDpr = window.devicePixelRatio || 1
       const cappedDpr = rawDpr > 2 ? 1.25 : Math.min(rawDpr, 1.5)
@@ -255,8 +258,29 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     }
 
     // Освещение и фоновая сетка пустоты
-    scene.add(new THREE.AmbientLight(0xffffff, 1.4))
+    // scene.add(new THREE.AmbientLight(0xffffff, 1.4))
+    // Освещение и фоновая сетка пустоты
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.4)
+    scene.add(ambientLight)
     const dirLight = new THREE.DirectionalLight(0xffffff, 2.0)
+    dirLight.position.set(10, 20, 12)
+    scene.add(dirLight)
+
+    // Реактивная настройка атмосферного тумана и освещённости под текущий сценарий
+    this.disposeAtmosphereEffect = this.engine.effect(() => {
+      const def = this.scenarios.activeScenario.value
+      if (def?.fogColor !== undefined && (def.fogDensity ?? 0) > 0) {
+        scene.fog = new THREE.FogExp2(def.fogColor, def.fogDensity)
+        scene.background = new THREE.Color(def.fogColor)
+      } else {
+        scene.fog = null
+        scene.background = new THREE.Color(0x0b0f17)
+      }
+
+      const lightMult = def?.ambientLightIntensity ?? 1
+      ambientLight.intensity = 1.4 * lightMult
+      dirLight.intensity = 2.0 * lightMult
+    })
     dirLight.position.set(10, 20, 12)
     scene.add(dirLight)
 
@@ -549,6 +573,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
 
   public destroy(): void {
     window.removeEventListener('resize', this.onResize)
+    this.disposeAtmosphereEffect?.()
     this.viewmodel?.dispose()
     this.viewmodel = null
     this.disposeBorderEffect?.()

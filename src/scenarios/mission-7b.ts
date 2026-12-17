@@ -17,28 +17,21 @@ export const MISSION_7B: ScenarioDefinition = {
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/gong/audio/gong-5.mp3',
   },
   bounds: {
-    width: 96,
+    width: 128,
     depth: 134,
     showBorder: true,
     borderColor: 0x38bdf8,
     walkableZones: [
-      // 1. Южная пешеходная площадь (z от 14 до 38)
       { id: 'south-district', x: 0, z: 26, width: 28, depth: 24, color: 0x131c2e },
-      // 2. Северный бульвар после выхода из подземного перехода (z от -26 до -8)
       { id: 'north-district', x: 0, z: -17, width: 26, depth: 18, color: 0x162033 },
-      // 3. Западный бульвар-переход в сквер (x от -24 до -13, z от -22 до -12)
       { id: 'west-boulevard', x: -18.5, z: -17, width: 11, depth: 10, color: 0x182236 },
-      // 4. Городской сквер в западном квартале (x от -44 до -24, z от -34 до 4)
       { id: 'city-park-square', x: -34, z: -15, width: 20, depth: 38, color: 0x0f2922 },
-      // 5. Большой дикий лес за сквером и колесом обозрения (x от -46 до -14, z от -64 до -34)
       { id: 'deep-forest-zone', x: -30, z: -49, width: 32, depth: 30, color: 0x091e16 },
-      // 6. Восточный бульвар к площади эвакуации (x от 13 до 26, z от -22 до -12)
       { id: 'east-boulevard', x: 19.5, z: -17, width: 13, depth: 10, color: 0x182236 },
-      // 7. Восточная площадь эвакуации (x от 26 до 44, z от -32 до 2)
       { id: 'east-exit-plaza', x: 35, z: -15, width: 18, depth: 34, color: 0x1e293b },
-      // 8. Ддорога + отдельный квартал стройки:
-    { id: 'east-road-crossing', x: 24, z: 24, width: 20, depth: 10, color: 0x111827 },
-    { id: 'east-construction-yard', x: 43, z: 24, width: 22, depth: 24, color: 0x1c1917 },
+      // Длинная дорога через квартал и удалённая стройплощадка
+      { id: 'east-road-crossing', x: 28, z: 24, width: 28, depth: 10, color: 0x111827 },
+      { id: 'east-construction-yard', x: 52, z: 24, width: 22, depth: 24, color: 0x1c1917 },
     ],
   },
   entities: [
@@ -50,76 +43,76 @@ export const MISSION_7B: ScenarioDefinition = {
       color: 0x38bdf8,
     },
 
-    // === ВЫСОТНЫЕ НЕБОСКРЁБЫ ПО ВСЕМ КВАРТАЛАМ МЕГАПОЛИСА ===
+    // === ВЫСОТНЫЕ НЕБОСКРЁБЫ С ПАРАДНЫМИ ПОДЪЕЗДАМИ К ПРОСПЕКТУ ===
     {
       id: 'recon-tower-sw1',
       kind: 'prop',
       prefab: 'skyscraper',
-      position: { x: -19, y: 0, z: 30 },
-      size: { x: 8, y: 19, z: 9 },
+      position: { x: -20.5, y: 0, z: 31 },
+      size: { x: 10, y: 21, z: 10 },
       color: 0x38bdf8,
       collisionMode: 'solid',
-      meta: { noBulletDamage: true },
+      meta: { noBulletDamage: true, rotY: Math.PI / 2 },
     },
     {
       id: 'recon-tower-sw2',
       kind: 'prop',
       prefab: 'skyscraper',
-      position: { x: -19, y: 0, z: 18 },
-      size: { x: 8, y: 15, z: 8 },
+      position: { x: -20.5, y: 0, z: 18 },
+      size: { x: 10, y: 18, z: 9 },
       color: 0xa855f7,
       collisionMode: 'solid',
-      meta: { noBulletDamage: true },
+      meta: { noBulletDamage: true, rotY: Math.PI / 2 },
     },
     {
       id: 'recon-tower-se1',
       kind: 'prop',
       prefab: 'skyscraper',
-      position: { x: 19, y: 0, z: 30 },
-      size: { x: 8, y: 22, z: 9 },
+      position: { x: 20.5, y: 0, z: 31 },
+      size: { x: 10, y: 24, z: 10 },
       color: 0xf43f5e,
       collisionMode: 'solid',
-      meta: { noBulletDamage: true },
+      meta: { noBulletDamage: true, rotY: -Math.PI / 2 },
     },
     {
       id: 'recon-tower-se2',
       kind: 'prop',
       prefab: 'skyscraper',
-      position: { x: 19, y: 0, z: 18 },
-      size: { x: 8, y: 17, z: 8 },
+      position: { x: 20.5, y: 0, z: 18 },
+      size: { x: 10, y: 19, z: 9 },
       color: 0x06b6d4,
       collisionMode: 'solid',
-      meta: { noBulletDamage: true },
+      meta: { noBulletDamage: true, rotY: -Math.PI / 2 },
     },
     {
       id: 'recon-tower-north-w',
       kind: 'prop',
       prefab: 'skyscraper',
-      position: { x: -12, y: 0, z: -32 },
-      size: { x: 9, y: 24, z: 8 },
+      position: { x: -12.5, y: 0, z: -32 },
+      size: { x: 10, y: 25, z: 9 },
       color: 0x38bdf8,
       collisionMode: 'solid',
-      meta: { noBulletDamage: true },
+      meta: { noBulletDamage: true, rotY: 0 },
     },
     {
       id: 'recon-tower-north-e',
       kind: 'prop',
       prefab: 'skyscraper',
-      position: { x: 12, y: 0, z: -32 },
-      size: { x: 9, y: 20, z: 8 },
+      position: { x: 12.5, y: 0, z: -32 },
+      size: { x: 10, y: 22, z: 9 },
       color: 0xfbbf24,
       collisionMode: 'solid',
-      meta: { noBulletDamage: true },
+      meta: { noBulletDamage: true, rotY: 0 },
     },
     {
       id: 'recon-tower-far-east',
       kind: 'prop',
       prefab: 'skyscraper',
-      position: { x: 35, y: 0, z: -37 },
-      size: { x: 12, y: 23, z: 7 },
+      position: { x: 35, y: 0, z: -38 },
+      size: { x: 13, y: 24, z: 8 },
       color: 0x10b981,
       collisionMode: 'solid',
-      meta: { noBulletDamage: true },
+      meta: { noBulletDamage: true, rotY: 0 },
     },
 
     // === ЮЖНЫЙ КВАРТАЛ: ОСТАНОВКА, КИОСКИ, АВТО И ПОДЗЕМНЫЙ ПЕРЕХОД ===
@@ -446,12 +439,12 @@ meta: { noBulletDamage: true, axis: 'x', span: 84, speed: 16, altitude: 9.2, pha
       },
     },
 
-    // === ПАЛАТКА С ШАУРМОЙ У ДОРОГИ НАПРОТИВ СТРОЙПЛОЩАДКИ ===
+    // === ПАЛАТКА С ШАУРМОЙ У ДОРОГИ ПЕРЕД СТРОЙПЛОЩАДКОЙ ===
     {
       id: 'street-shawarma-stall',
       kind: 'prop',
       prefab: 'city-prop',
-      position: { x: 29, y: 0, z: 18.2 },
+      position: { x: 37, y: 0, z: 18.2 },
       size: { x: 3.2, y: 2.9, z: 2.2 },
       color: 0xf59e0b,
       collisionMode: 'solid',
@@ -461,18 +454,18 @@ meta: { noBulletDamage: true, axis: 'x', span: 84, speed: 16, altitude: 9.2, pha
       id: 'shawarma-heal-snack',
       kind: 'trigger',
       prefab: 'pickup',
-      position: { x: 29, y: 0, z: 20.6 },
+      position: { x: 37, y: 0, z: 20.6 },
       size: { x: 1, y: 1, z: 1 },
       color: 0x10b981,
       meta: { pickupType: 'medkit', healAmount: 35 },
     },
 
-    // === СТРОЙПЛОЩАДКА С БАШЕННЫМ КРАНОМ ЧЕРЕЗ ДОРОГУ ОТ ДОМОВ ===
+    // === СТРОЙПЛОЩАДКА С БАШЕННЫМ КРАНОМ ДАЛЬШЕ ОТ ЖИЛЫХ ДОМОВ ===
     {
       id: 'east-tower-crane',
       kind: 'prop',
       prefab: 'tower-crane',
-      position: { x: 48, y: 0, z: 29 },
+      position: { x: 57, y: 0, z: 29 },
       size: { x: 3.4, y: 24, z: 3.4 },
       color: 0xf59e0b,
       collisionMode: 'solid',
@@ -487,7 +480,7 @@ meta: { noBulletDamage: true, axis: 'x', span: 84, speed: 16, altitude: 9.2, pha
       id: 'east-construction-frame',
       kind: 'prop',
       prefab: 'city-prop',
-      position: { x: 41, y: 0, z: 22 },
+      position: { x: 49, y: 0, z: 22 },
       size: { x: 6.4, y: 4.2, z: 5.4 },
       color: 0xf59e0b,
       collisionMode: 'solid',
@@ -497,7 +490,7 @@ meta: { noBulletDamage: true, axis: 'x', span: 84, speed: 16, altitude: 9.2, pha
       id: 'construction-barrier-1',
       kind: 'prop',
       prefab: 'city-prop',
-      position: { x: 34, y: 0, z: 26 },
+      position: { x: 42.5, y: 0, z: 26 },
       size: { x: 2.6, y: 1.0, z: 0.7 },
       collisionMode: 'solid',
       meta: { noBulletDamage: true, propStyle: 'barricade', rotY: Math.PI / 2 },

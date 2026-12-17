@@ -104,6 +104,11 @@ export interface ScenarioDefinition {
   topDownCameraHeight?: number
   /** Зацикливать ли стартовую фоновую музыку (по умолчанию true) */
   ambientMusicLoop?: boolean
+  /** Цвет и плотность атмосферного тумана (THREE.FogExp2) */
+  fogColor?: number
+  fogDensity?: number
+  /** Множитель общего освещения уровня (1.0 по умолчанию, 0.55 для мрачных локаций) */
+  ambientLightIntensity?: number
 }
 
 function compareValues(
