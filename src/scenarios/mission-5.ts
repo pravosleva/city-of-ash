@@ -7,6 +7,7 @@ export const MISSION_5: ScenarioDefinition = {
   initialObjective: 'Отразите первую волну защиты и соберите модуль перегрузки',
   timeLimitSec: 90,
   unlockPlasma: true,
+  
   victoryScreen: {
     title: 'Реактор стабилизирован!',
     message: 'Все волны перехватчиков отбиты, система охлаждения перезапущена.',

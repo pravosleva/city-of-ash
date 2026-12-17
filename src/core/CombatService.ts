@@ -275,18 +275,26 @@ export class CombatService extends BaseREServiceEnhanced {
       const dz = player.pos.z - entity.pos.z
       const dist = Math.hypot(dx, dz)
 
-      const maxRange = entity.prefab === 'juggernaut' ? 15 : 11
+      const isHydra = entity.prefab === 'hydra-boss'
+      const isBoss = entity.prefab === 'juggernaut' || isHydra
+      const maxRange = isHydra ? 18 : isBoss ? 15 : 11
+
       if (dist <= maxRange && dist > 0.1) {
         if (entity.meta.noShoot) continue
 
         const cd = (this.enemyCooldowns.get(entity.id) ?? 1.2) - dt
-        if (cd <= 0) {
-          const isBoss = entity.prefab === 'juggernaut'
-          this.enemyCooldowns.set(entity.id, isBoss ? 1.65 : 1.4)
+        if (0 >= cd) {
+          this.enemyCooldowns.set(entity.id, isHydra ? 1.55 : isBoss ? 1.65 : 1.4)
           entity.meta.lastShotAt = performance.now()
           this.sound.playEnemyShoot()
 
-          if (isBoss) {
+          if (isHydra) {
+            const baseAngle = Math.atan2(dz, dx)
+            for (const offset of [-0.28, -0.14, 0, 0.14, 0.28]) {
+              const a = baseAngle + offset
+              this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, Math.cos(a), Math.sin(a), 15, 0xa855f7)
+            }
+          } else if (isBoss) {
             const baseAngle = Math.atan2(dz, dx)
             for (const offset of [-0.18, 0, 0.18]) {
               const a = baseAngle + offset
@@ -388,7 +396,7 @@ export class CombatService extends BaseREServiceEnhanced {
 
   private updatePickups(dt: number): void {
     if (this.teleportCooldown > 0) this.teleportCooldown -= dt
-    
+
     if (this.overdriveRemainingSec.value > 0) {
       this.overdriveRemainingSec.value = Math.max(0, this.overdriveRemainingSec.value - dt)
     }

@@ -343,9 +343,15 @@ export const MISSION_8: ScenarioDefinition = {
           type: 'setEntityState',
           targetId: 'plaza-barrier',
           state: 'open',
-          // soundUrl: 'https://pravosleva.pro',
+          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
         },
         { id: 'a-rel-obj', type: 'setObjective', text: 'Барьер снят! Зачистите северную площадь и займите точку эвакуации' },
+        // {
+        //   id: 'a-boss-music',
+        //   type: 'changeMusic',
+        //   musicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_got_the_life.mp3',
+        //   volume: 0.38,
+        // },
         {
           id: 'a-rel-dlg',
           type: 'showDialog',

@@ -523,7 +523,32 @@ export class SoundService extends BaseREServiceEnhanced {
   }
 
   /** Запускает зацикленную фоновую музыку миссии */
-  public playAmbientMusic(url?: string, volume = 0.32): void {
+  // public playAmbientMusic(url?: string, volume = 0.32): void {
+  //   this.stopMusic()
+  //   if (!url || typeof Audio === 'undefined') return
+
+  //   let baseAudio = this.audioCache.get(url)
+  //   if (!baseAudio) {
+  //     baseAudio = new Audio(url)
+  //     baseAudio.preload = 'auto'
+  //     this.audioCache.set(url, baseAudio)
+  //   }
+
+  //   const track = baseAudio.cloneNode(true) as HTMLAudioElement
+  //   track.loop = true
+  //   track.volume = volume
+  //   this.activeMusic = track
+  //   this.isAmbientLoop = true
+
+  //   if (!this.isMuted.value) {
+  //     track.play().catch(() => {
+  //       // Если браузер ещё ждёт первого клика пользователя, запуск произойдёт при первом взаимодействии
+  //     })
+  //   }
+  // }
+  
+  /** Запускает фоновую музыку миссии (с опциональным зацикливанием) */
+  public playAmbientMusic(url?: string, volume = 0.32, loop = true): void {
     this.stopMusic()
     if (!url || typeof Audio === 'undefined') return
 
@@ -535,10 +560,19 @@ export class SoundService extends BaseREServiceEnhanced {
     }
 
     const track = baseAudio.cloneNode(true) as HTMLAudioElement
-    track.loop = true
-    track.volume = volume
+    track.loop = loop
+    track.volume = Math.max(0, Math.min(1, volume))
     this.activeMusic = track
     this.isAmbientLoop = true
+
+    if (!loop) {
+      track.addEventListener('ended', () => {
+        if (this.activeMusic === track) {
+          this.activeMusic = null
+          this.isAmbientLoop = false
+        }
+      })
+    }
 
     if (!this.isMuted.value) {
       track.play().catch(() => {
@@ -547,7 +581,7 @@ export class SoundService extends BaseREServiceEnhanced {
     }
   }
 
-    /** Тяжёлый залп плазменного дробовика */
+  /** Тяжёлый залп плазменного дробовика */
   public playPlasmaShoot(): void {
     const ctx = this.ensureContext()
     if (!ctx) return

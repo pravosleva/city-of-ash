@@ -6,6 +6,8 @@ export const MISSION_6: ScenarioDefinition = {
   nextMissionId: 'titan-protocol',
   initialObjective: 'Взломайте терминалы Западного и Восточного крыльев ([E]), чтобы снять блокировку Цитадели',
   timeLimitSec: 150,
+  ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/run_dmc_walk_this_way.mp3',
+  ambientMusicVolume: 0.3,
   victoryScreen: {
     title: 'Ядро Омега взломано!',
     message: 'Все защитные контуры сектора подавлены, данные загружены. Операция успешно завершена!',
@@ -338,7 +340,7 @@ export const MISSION_6: ScenarioDefinition = {
           type: 'setEntityState',
           targetId: 'omega-gate',
           state: 'open',
-          soundUrl: 'https://pravosleva.pro',
+          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
         },
         {
           id: 'a-ambush-1',

@@ -4,8 +4,8 @@ export const MISSION_4: ScenarioDefinition = {
   id: 'sector-7-flank',
   title: 'Миссия 4: Фланговый манёвр',
   nextMissionId: 'core-meltdown',
-  // ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/welcome-to-black-mesa.mp3',
-  // ambientMusicVolume: 0.3,
+  ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_limp_bizkit_all_in_the_family.mp3',
+  ambientMusicVolume: 0.3,
   initialObjective: 'Центральный щит заблокирован! Обойдите по флангам и взломайте оба терминала ([E])',
   victoryScreen: {
     title: 'Центральный реактор захвачен!',

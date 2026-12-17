@@ -34,6 +34,7 @@ export type ScenarioAction =
       type: 'changeMusic'
       musicUrl: string
       volume?: number
+      loop?: boolean
     }
 
 export interface ScenarioContext {
@@ -43,7 +44,7 @@ export interface ScenarioContext {
   showDialog: (speaker: string, text: string) => void
   clearDialog: () => void
   playSound?: (url: string) => void
-  changeMusic?: (url: string, volume?: number) => void
+  changeMusic?: (url: string, volume?: number, loop?: boolean) => void
   wait: (ms: number) => Promise<void>
   completeMission: (nextMissionId?: string, victoryScreen?: MissionVictoryConfig) => void
 }
@@ -101,6 +102,8 @@ export interface ScenarioDefinition {
   unlockPlasma?: boolean
   /** Высота камеры в режиме вида сверху (по умолчанию 14, ограничивается диапазоном 8..24) */
   topDownCameraHeight?: number
+  /** Зацикливать ли стартовую фоновую музыку (по умолчанию true) */
+  ambientMusicLoop?: boolean
 }
 
 function compareValues(
@@ -208,7 +211,7 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         ctx.completeMission(action.nextMissionId, action.victoryScreen)
         break
       case 'changeMusic': {
-        ctx.changeMusic?.(action.musicUrl, action.volume)
+        ctx.changeMusic?.(action.musicUrl, action.volume, action.loop)
         break
       }
     }
@@ -290,7 +293,11 @@ export class ScenarioService extends BaseREServiceEnhanced {
     }
 
     if (def.ambientMusicUrl) {
-      this.sound.playAmbientMusic(def.ambientMusicUrl, def.ambientMusicVolume ?? 0.32)
+      this.sound.playAmbientMusic(
+        def.ambientMusicUrl,
+        def.ambientMusicVolume ?? 0.25,
+        def.ambientMusicLoop ?? true
+      )
     } else {
       this.sound.stopMusic()
     }
@@ -315,9 +322,9 @@ export class ScenarioService extends BaseREServiceEnhanced {
       playSound: (url) => {
         if (!controller.signal.aborted) this.sound.playAudioUrl(url)
       },
-      changeMusic: (url, volume) => {
+      changeMusic: (url, volume, loop = true) => {
         if (url) {
-          this.sound.playAmbientMusic(url, volume ?? 0.35)
+          this.sound.playAmbientMusic(url, volume ?? 0.35, loop)
         } else {
           this.sound.stopMusic()
         }

@@ -205,9 +205,15 @@ export const MISSION_7: ScenarioDefinition = {
           type: 'setEntityState',
           targetId: 'titan-gate',
           state: 'open',
-          soundUrl: 'https://pravosleva.pro',
+          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
         },
         { id: 'a-obj', type: 'setObjective', text: 'Затвор открыт! Войдите в зал и уничтожьте экзо-стража «Титан-01»' },
+        {
+          id: 'a-boss-music',
+          type: 'changeMusic',
+          musicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_got_the_life.mp3',
+          volume: 0.38,
+        },
         {
           id: 'a-dlg',
           type: 'showDialog',

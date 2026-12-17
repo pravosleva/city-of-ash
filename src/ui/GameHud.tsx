@@ -12,7 +12,6 @@ import { InputService } from '~/core/InputService'
 import { CombatService } from '~/core/CombatService'
 import { ThreeRenderService } from '~/render/ThreeRenderService'
 
-
 export const GameHud = () => {
   const engine = useEngine()
   const loop = inject(LoopService)
@@ -27,7 +26,7 @@ export const GameHud = () => {
   const input = inject(InputService)
   const combat = inject(CombatService)
   // -- Profiler
-    const render = inject(ThreeRenderService)
+  const render = inject(ThreeRenderService)
 
   const showProfiler = engine.signal(false)
   const perfSnapshot = engine.signal({
@@ -342,7 +341,8 @@ export const GameHud = () => {
 
     for (const ent of world.getAllEntities()) {
       if (ent.kind !== 'enemy' || !ent.isAlive.value || !ent.isActive.value) continue
-      const isBoss = ent.prefab === 'juggernaut' || Boolean(ent.meta.isBoss)
+      const isBoss =
+        ent.prefab === 'juggernaut' || ent.prefab === 'hydra-boss' || Boolean(ent.meta.isBoss)
       if (!isBoss) continue
 
       const dist = Math.hypot(player.pos.x - ent.pos.x, player.pos.z - ent.pos.z)

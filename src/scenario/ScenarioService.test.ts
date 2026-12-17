@@ -346,19 +346,20 @@ describe('ScenarioService', () => {
         'https://example.com',
       ])
     )
-    expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.25)
+    expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.25, true)
 
     world.playerZone.value = 'alarm-zone'
     expect(sound.playAudioUrl).toHaveBeenCalledWith('https://example.com')
   })
 
-    it('должен предзагружать треки из changeMusic и переключать фоновую музыку по триггеру', () => {
+  it('должен предзагружать треки из changeMusic и переключать фоновую музыку с учётом флага loop', () => {
     scenarios.loadScenario({
       id: 'test-change-music',
       title: 'Тест смены музыки',
       initialObjective: 'Старт',
       ambientMusicUrl: 'https://example.com',
       ambientMusicVolume: 0.25,
+      ambientMusicLoop: false,
       entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 }],
       rules: [
         {
@@ -372,6 +373,21 @@ describe('ScenarioService', () => {
               type: 'changeMusic',
               musicUrl: 'https://example.com',
               volume: 0.4,
+              loop: false,
+            },
+          ],
+        },
+        {
+          id: 'switch-to-looped-track',
+          once: true,
+          logic: 'AND',
+          conditions: [{ id: 'c2', source: 'playerZone', operator: 'eq', value: 'looped-zone' }],
+          actions: [
+            {
+              id: 'a2',
+              type: 'changeMusic',
+              musicUrl: 'https://example.com',
+              volume: 0.3,
             },
           ],
         },
@@ -379,19 +395,33 @@ describe('ScenarioService', () => {
           id: 'mute-music-after',
           once: true,
           logic: 'AND',
-          conditions: [{ id: 'c2', source: 'playerZone', operator: 'eq', value: 'quiet-zone' }],
-          actions: [{ id: 'a2', type: 'changeMusic', musicUrl: '' }],
+          conditions: [{ id: 'c3', source: 'playerZone', operator: 'eq', value: 'quiet-zone' }],
+          actions: [{ id: 'a3', type: 'changeMusic', musicUrl: '' }],
         },
       ],
     })
 
+    // Стартовый трек запущен с ambientMusicLoop: false
+    expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.25, false)
+
+    // Все треки предзагружены
     expect(sound.preloadAudio).toHaveBeenCalledWith(
-      expect.arrayContaining(['https://example.com', 'https://example.com'])
+      expect.arrayContaining([
+        'https://example.com',
+        'https://example.com',
+        'https://example.com',
+      ])
     )
 
+    // Смена на однократный трек (loop: false)
     world.playerZone.value = 'boss-arena'
-    expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.4)
+    expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.4, false)
 
+    // Смена на зацикленный трек по умолчанию (loop: true)
+    world.playerZone.value = 'looped-zone'
+    expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.3, true)
+
+    // Остановка музыки при пустом musicUrl
     world.playerZone.value = 'quiet-zone'
     expect(sound.stopMusic).toHaveBeenCalled()
   })
