@@ -173,6 +173,10 @@ export class MenuService extends BaseREServiceEnhanced {
     this.input.resetLook()
     this.screenMode.value = 'playing'
     this.gameOverCursor.value = 0
+
+    if (this.input.cameraMode.value === 'fps') {
+      this.input.requestPointerLock()
+    }
   }
 
   public exitToMenu = (): void => {

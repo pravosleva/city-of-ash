@@ -174,16 +174,23 @@ export class WorldService extends BaseREServiceEnhanced {
       const nz = hitDir.z / len
       entity.lastHitDir = { x: nx, z: nz }
 
-      const isHeavyBoss =
-        entity.prefab === 'juggernaut' ||
-        entity.prefab === 'fire-boss' ||
-        entity.prefab === 'hydra-boss' ||
-        Boolean(entity.meta.isBoss)
-      const resist = Number(entity.meta.knockbackResist ?? (isHeavyBoss ? 0.78 : 0.2))
-      const impulse = Math.min(8.5, amount * 0.22) * Math.max(0, 1 - resist)
+      const isStationary =
+        entity.prefab === 'turret' ||
+        entity.prefab === 'hazard-bot' ||
+        Boolean(entity.meta.stationary)
 
-      entity.knockback.x += nx * impulse
-      entity.knockback.z += nz * impulse
+      if (!isStationary) {
+        const isHeavyBoss =
+          entity.prefab === 'juggernaut' ||
+          entity.prefab === 'fire-boss' ||
+          entity.prefab === 'hydra-boss' ||
+          Boolean(entity.meta.isBoss)
+        const resist = Number(entity.meta.knockbackResist ?? (isHeavyBoss ? 0.78 : 0.2))
+        const impulse = Math.min(8.5, amount * 0.22) * Math.max(0, 1 - resist)
+
+        entity.knockback.x += nx * impulse
+        entity.knockback.z += nz * impulse
+      }
     }
 
     const nextHp = Math.max(0, entity.hp.value - amount)

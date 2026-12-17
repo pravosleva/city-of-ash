@@ -100,7 +100,7 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
 
   bodyGroup.add(torso, vestFront, backpack, antenna, leftPauldron, rightPauldron)
 
-  // 3. Тактический шлем со светящимся визором (в root, чтобы при гибели отлетал отдельно от тела)
+  // 3. Тактический шлем со светящимся визором (в root, чтобы при гибели мог отлетать отдельно)
   const headGroup = new THREE.Group()
   headGroup.position.set(0, 1.44, 0.02)
 
@@ -166,18 +166,18 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
   rifleGroup.add(rifleBody, rifleBarrel, mag, sight, muzzleFlash)
   bodyGroup.add(leftArm, rightArm, rifleGroup)
 
-  // 5. Оригинальный реалистичный пул сферических капель по дуге и круглых лужиц крови на полу
-  const DROPLET_POOL_SIZE = 18
-  const PUDDLE_POOL_SIZE = 14
+  // 5. Пул сферических брызг, круглых луж и вытянутых размазанных следов на полу
+  const DROPLET_POOL_SIZE = 28
+  const PUDDLE_POOL_SIZE = 26
   const splashGeo = new THREE.SphereGeometry(0.055, 6, 6)
-  const puddleGeo = new THREE.CircleGeometry(0.18, 10)
+  const puddleGeo = new THREE.CircleGeometry(0.19, 10)
   puddleGeo.rotateX(-Math.PI / 2)
 
   const splashMat = new THREE.MeshBasicMaterial({ color: 0xb91c1c })
   const puddleMat = new THREE.MeshBasicMaterial({
     color: 0x7f1d1d,
     transparent: true,
-    opacity: 0.82,
+    opacity: 0.85,
     depthWrite: false,
   })
   disposables.push(splashGeo, puddleGeo, splashMat, puddleMat)
@@ -201,7 +201,7 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
   let dropletCursor = 0
   let puddleCursor = 0
 
-  const spawnSplashBurst = (count: number, power: number) => {
+  const spawnSplashBurst = (count: number, power: number, spreadWidth = 1.4) => {
     const dirX = entity.lastHitDir.x
     const dirZ = entity.lastHitDir.z
 
@@ -217,29 +217,33 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
         (Math.random() - 0.5) * 0.25
       )
 
-      const spread = (Math.random() - 0.5) * 1.4
-      slot.vx = (dirX + -dirZ * spread) * (power * (0.65 + Math.random() * 0.7))
-      slot.vz = (dirZ + dirX * spread) * (power * (0.65 + Math.random() * 0.7))
-      slot.vy = 2.2 + Math.random() * (power * 0.85)
+      const spread = (Math.random() - 0.5) * spreadWidth
+      slot.vx = (dirX + -dirZ * spread) * (power * (0.65 + Math.random() * 0.8))
+      slot.vz = (dirZ + dirX * spread) * (power * (0.65 + Math.random() * 0.8))
+      slot.vy = 2.0 + Math.random() * (power * 0.9)
     }
   }
 
-  const placePuddle = (x: number, z: number) => {
+  const placePuddle = (x: number, z: number, scaleX = 1, scaleZ = 1, yaw = Math.random() * Math.PI * 2) => {
     const puddle = puddles[puddleCursor]
     puddleCursor = (puddleCursor + 1) % PUDDLE_POOL_SIZE
 
     puddle.visible = true
     puddle.position.set(x, 0.015, z)
-    puddle.rotation.y = Math.random() * Math.PI * 2
-    puddle.scale.setScalar(0.65 + Math.random() * 0.95)
+    puddle.rotation.y = yaw
+    puddle.scale.set(scaleX, 1, scaleZ)
   }
 
   let prevHp = entity.hp.value
-  let headDetached = false
+  let hasDied = false
+  let deathMode: 'none' | 'head-slide' | 'heavy-splatter' = 'none'
+  let headSettled = false
   let hitFlashTimer = 0
   let hitTiltX = 0
   let prevX = entity.pos.x
   let prevZ = entity.pos.z
+  let lastSmearX = 0
+  let lastSmearZ = 0
   const phaseOffset = (entity.pos.x + entity.pos.z) * 0.6
 
   const headVel = { x: 0, y: 0, z: 0 }
@@ -252,7 +256,21 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
         const isFatal = 0 >= hp
         hitFlashTimer = 0.085
         hitTiltX = -0.22
-        spawnSplashBurst(isFatal ? 10 : 5, isFatal ? 4.4 : 3.1)
+
+        if (!isFatal) {
+          spawnSplashBurst(5, 3.1, 1.3)
+        } else {
+          // Рандомно выбираем один из двух сценариев гибели:
+          // 1) 'head-slide' — отлёт головы с приземлением и размазанным кровавым следом по вектору пули
+          // 2) 'heavy-splatter' — мощный взрывной выброс брызг и крупных луж
+          deathMode = Math.random() < 0.5 ? 'head-slide' : 'heavy-splatter'
+
+          if (deathMode === 'head-slide') {
+            spawnSplashBurst(12, 4.6, 0.95)
+          } else {
+            spawnSplashBurst(24, 5.4, 2.1)
+          }
+        }
       }
       prevHp = hp
     }),
@@ -261,39 +279,55 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
       const active = entity.isActive.value
 
       // Рестарт миссии: возвращаем шлем, гасим лужи и очищаем капли
-      if (alive && headDetached) {
-        headDetached = false
+      if (alive && hasDied) {
+        hasDied = false
+        deathMode = 'none'
+        headSettled = false
         visorMat.color.setHex(0xfef08a)
+        headGroup.visible = true
         headGroup.position.set(0, 1.44, 0.02)
         headGroup.rotation.set(0, 0, 0)
         for (const d of droplets) {
           d.active = false
           d.mesh.visible = false
         }
-        for (const p of puddles) {
-          p.visible = false
-        }
-      }
-
-      if (!alive && !headDetached && active) {
-        headDetached = true
-        visorMat.color.setHex(0x1e293b) // Потухший визор при гибели
-        headVel.x = entity.lastHitDir.x * 4.5 + (Math.random() - 0.5) * 2
-        headVel.y = 5.2
-        headVel.z = entity.lastHitDir.z * 4.5 + (Math.random() - 0.5) * 2
-        headRotVel.x = (Math.random() - 0.5) * 12
-        headRotVel.z = (Math.random() - 0.5) * 12
-      }
-
-      if (!alive) {
-        muzzleFlash.visible = false
-      }
-
-      bodyGroup.visible = alive
-      const hasActiveDrops = droplets.some((d) => d.active)
-      const hasVisiblePuddles = puddles.some((p) => p.visible)
-      root.visible =
-active && (alive || headGroup.position.y > -0.2 || hasActiveDrops || hasVisiblePuddles)
+for (const p of puddles) {
+p.visible = false
+}
+}
+if (!alive && !hasDied && active) {
+hasDied = true
+visorMat.color.setHex(0x1e293b)
+if (deathMode === 'head-slide') {
+headGroup.visible = true
+headSettled = false
+const hitLen = Math.hypot(entity.lastHitDir.x, entity.lastHitDir.z) || 1
+const dirX = entity.lastHitDir.x / hitLen
+const dirZ = entity.lastHitDir.z / hitLen
+const jitter = (Math.random() - 0.5) * 0.35
+const launchX = dirX - dirZ * jitter
+const launchZ = dirZ + dirX * jitter
+const speed = 5.4 + Math.random() * 1.8
+headVel.x = launchX * speed
+headVel.y = 4.4 + Math.random() * 1.1
+headVel.z = launchZ * speed
+headRotVel.x = (Math.random() - 0.5) * 14
+headRotVel.z = (Math.random() - 0.5) * 14
+lastSmearX = headGroup.position.x
+lastSmearZ = headGroup.position.z
+} else {
+// В варианте обильных брызг шлем не улетает в сторону
+headGroup.visible = false
+}
+}
+if (!alive) {
+muzzleFlash.visible = false
+}
+bodyGroup.visible = alive
+const hasActiveDrops = droplets.some((d) => d.active)
+const hasVisiblePuddles = puddles.some((p) => p.visible)
+root.visible =
+active && (alive || hasDied || hasActiveDrops || hasVisiblePuddles)
 }),
 () => {
 for (const item of disposables) {
@@ -313,7 +347,9 @@ drop.mesh.position.x += drop.vx * dt
 drop.mesh.position.y += drop.vy * dt
 drop.mesh.position.z += drop.vz * dt
 if (0.02 >= drop.mesh.position.y) {
-placePuddle(drop.mesh.position.x, drop.mesh.position.z)
+const isHeavy = deathMode === 'heavy-splatter'
+const r = (isHeavy ? 0.95 : 0.65) + Math.random() * (isHeavy ? 1.35 : 0.85)
+placePuddle(drop.mesh.position.x, drop.mesh.position.z, r, r)
 drop.active = false
 drop.mesh.visible = false
 }
@@ -372,16 +408,56 @@ return
 headGroup.rotation.y = bodyGroup.rotation.y + Math.sin(elapsed * 1.4 + phaseOffset) * 0.45
 return
 }
-// 3. Физика отлетающей головы с потухшим визором после гибели
-if (headDetached && headGroup.position.y > 0.18) {
-headVel.y -= 14 * dt
+// 3. Физика отлетающей головы со скольжением и размазанным кровавым следом по вектору пули
+if (deathMode === 'head-slide' && !headSettled) {
+const floorY = 0.18
+const onGround = floorY + 0.01 >= headGroup.position.y
+if (!onGround) {
+headVel.y -= 15 * dt
+}
 headGroup.position.x += headVel.x * dt
 headGroup.position.y += headVel.y * dt
 headGroup.position.z += headVel.z * dt
 headGroup.rotation.x += headRotVel.x * dt
 headGroup.rotation.z += headRotVel.z * dt
-if (0.18 >= headGroup.position.y) {
-headGroup.position.y = 0.18
+if (floorY >= headGroup.position.y) {
+headGroup.position.y = floorY
+// При первом касании пола даём небольшой отскок, затем скольжение по инерции
+if (Math.abs(headVel.y) > 1.4) {
+headVel.y = -headVel.y * 0.28
+} else {
+headVel.y = 0
+}
+// Трение скольжения по полу вдоль вектора удара
+const slideFriction = Math.exp(-3.6 * dt)
+headVel.x *= slideFriction
+headVel.z *= slideFriction
+headRotVel.x *= slideFriction
+headRotVel.z *= slideFriction
+// Оставляем размазанный вытянутый след каждые ~0.16 ед. пути скольжения
+const smearDist = Math.hypot(
+headGroup.position.x - lastSmearX,
+headGroup.position.z - lastSmearZ
+)
+const horizSpeed = Math.hypot(headVel.x, headVel.z)
+if (smearDist >= 0.16 && horizSpeed > 0.25) {
+const smearYaw = Math.atan2(headVel.x, headVel.z)
+const streakStretch = Math.min(2.4, 1.15 + horizSpeed * 0.28)
+placePuddle(
+headGroup.position.x,
+headGroup.position.z,
+0.72,
+streakStretch,
+smearYaw
+)
+lastSmearX = headGroup.position.x
+lastSmearZ = headGroup.position.z
+}
+if (0.18 >= horizSpeed && headVel.y === 0) {
+headVel.x = 0
+headVel.z = 0
+headSettled = true
+}
 }
 }
 },
