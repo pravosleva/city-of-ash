@@ -43,6 +43,8 @@ export interface ReactiveEntity {
   readonly meta: Record<string, unknown>
   /** Направление последнего полученного удара (для физики отлетающих частей и брызг) */
   lastHitDir: { x: number; z: number }
+  /** Текущий вектор физического импульса отдачи от попаданий */
+  knockback: { x: number; z: number }
 }
 
 export interface WalkableZone {
@@ -140,6 +142,7 @@ export class WorldService extends BaseREServiceEnhanced {
       state: stateSignal,
       meta: { ...(spec.meta ?? {}) },
       lastHitDir: { x: 0, z: -1 },
+      knockback: { x: 0, z: 0 }
     }
 
     this.entitiesMap.set(spec.id, entity)
@@ -167,7 +170,20 @@ export class WorldService extends BaseREServiceEnhanced {
 
     if (hitDir) {
       const len = Math.hypot(hitDir.x, hitDir.z) || 1
-      entity.lastHitDir = { x: hitDir.x / len, z: hitDir.z / len }
+      const nx = hitDir.x / len
+      const nz = hitDir.z / len
+      entity.lastHitDir = { x: nx, z: nz }
+
+      const isHeavyBoss =
+        entity.prefab === 'juggernaut' ||
+        entity.prefab === 'fire-boss' ||
+        entity.prefab === 'hydra-boss' ||
+        Boolean(entity.meta.isBoss)
+      const resist = Number(entity.meta.knockbackResist ?? (isHeavyBoss ? 0.78 : 0.2))
+      const impulse = Math.min(8.5, amount * 0.22) * Math.max(0, 1 - resist)
+
+      entity.knockback.x += nx * impulse
+      entity.knockback.z += nz * impulse
     }
 
     const nextHp = Math.max(0, entity.hp.value - amount)

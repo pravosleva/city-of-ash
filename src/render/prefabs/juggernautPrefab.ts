@@ -18,108 +18,130 @@ export const buildJuggernautPrefab: PrefabBuilder = (entity, engine) => {
   const bodyGroup = new THREE.Group()
   root.add(bodyGroup)
 
-  const armorColor = entity.color || 0xdc2626
-  const darkMetal = 0x0f172a
-  const steelTrim = 0x475569
+  const armorPrimary = entity.color || 0xb45309
+  const armorDark = 0x111827
+  const visorGlow = 0xfef08a
   const coreGlow = 0xf59e0b
 
-  const armorMat = new THREE.MeshLambertMaterial({ color: armorColor })
-  const darkMat = new THREE.MeshLambertMaterial({ color: darkMetal })
-  const steelMat = new THREE.MeshLambertMaterial({ color: steelTrim })
-  const glowMat = new THREE.MeshBasicMaterial({ color: coreGlow })
+  const primaryMat = new THREE.MeshLambertMaterial({
+    color: armorPrimary,
+    emissive: 0xffedd5,
+    emissiveIntensity: 0,
+  })
+  const darkMat = new THREE.MeshLambertMaterial({
+    color: armorDark,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 0,
+  })
+  const visorMat = new THREE.MeshBasicMaterial({ color: visorGlow })
+  const coreMat = new THREE.MeshBasicMaterial({ color: coreGlow })
 
-  const disposables: Array<{ dispose: () => void }> = [armorMat, darkMat, steelMat, glowMat]
+  const disposables: Array<{ dispose: () => void }> = [primaryMat, darkMat, visorMat, coreMat]
 
-  // 1. Тяжёлые гидравлические опоры-ноги
+  // 1. Тяжёлые бронированные ноги
   const legGeo = new THREE.BoxGeometry(0.42, 0.85, 0.48)
-  const footGeo = new THREE.BoxGeometry(0.52, 0.22, 0.68)
-  disposables.push(legGeo, footGeo)
+  const bootGeo = new THREE.BoxGeometry(0.48, 0.22, 0.62)
+  disposables.push(legGeo, bootGeo)
 
-  for (const xSide of [-0.46, 0.46]) {
-    const leg = new THREE.Mesh(legGeo, darkMat)
-    leg.position.set(xSide, 0.45, 0)
-    const foot = new THREE.Mesh(footGeo, steelMat)
-    foot.position.set(xSide, 0.11, 0.08)
-    bodyGroup.add(leg, foot)
-  }
+  const leftLeg = new THREE.Mesh(legGeo, darkMat)
+  leftLeg.position.set(-0.36, 0.45, 0)
+  const rightLeg = new THREE.Mesh(legGeo, darkMat)
+  rightLeg.position.set(0.36, 0.45, 0)
 
-  // 2. Массивный бронированный корпус и реакторное ядро на груди
-  const hullGeo = new THREE.BoxGeometry(1.36, 1.15, 0.96)
-  const frontShieldGeo = new THREE.BoxGeometry(1.16, 0.86, 0.22)
-  const reactorGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.28, 16)
-  reactorGeo.rotateX(Math.PI / 2)
-  const backPackGeo = new THREE.BoxGeometry(1.05, 0.95, 0.45)
-  disposables.push(hullGeo, frontShieldGeo, reactorGeo, backPackGeo)
+  const leftBoot = new THREE.Mesh(bootGeo, primaryMat)
+  leftBoot.position.set(-0.36, 0.11, 0.06)
+  const rightBoot = new THREE.Mesh(bootGeo, primaryMat)
+  rightBoot.position.set(0.36, 0.11, 0.06)
 
-  const hull = new THREE.Mesh(hullGeo, armorMat)
-  hull.position.set(0, 1.38, 0)
+  bodyGroup.add(leftLeg, rightLeg, leftBoot, rightBoot)
 
-  const frontShield = new THREE.Mesh(frontShieldGeo, darkMat)
-  frontShield.position.set(0, 1.42, 0.46)
+  // 2. Массивный торс, нагрудный реактор и наплечники-щиты
+  const torsoGeo = new THREE.BoxGeometry(1.25, 1.15, 0.82)
+  const chestPlateGeo = new THREE.BoxGeometry(0.92, 0.75, 0.16)
+  const coreGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.1, 16)
+  coreGeo.rotateX(Math.PI / 2)
+  const pauldronGeo = new THREE.BoxGeometry(0.56, 0.56, 0.76)
+  disposables.push(torsoGeo, chestPlateGeo, coreGeo, pauldronGeo)
 
-  const reactorCore = new THREE.Mesh(reactorGeo, glowMat)
-  reactorCore.position.set(0, 1.44, 0.48)
+  const torso = new THREE.Mesh(torsoGeo, primaryMat)
+  torso.position.y = 1.42
 
-  const backPack = new THREE.Mesh(backPackGeo, steelMat)
-  backPack.position.set(0, 1.46, -0.62)
+  const chestPlate = new THREE.Mesh(chestPlateGeo, darkMat)
+  chestPlate.position.set(0, 1.45, 0.44)
 
-  bodyGroup.add(hull, frontShield, reactorCore, backPack)
+  const reactorCore = new THREE.Mesh(coreGeo, coreMat)
+  reactorCore.position.set(0, 1.48, 0.51)
 
-  // 3. Огромные наплечники и спаренные плазменные автопушки
-  const pauldronGeo = new THREE.BoxGeometry(0.54, 0.56, 0.78)
-  const cannonHousingGeo = new THREE.BoxGeometry(0.32, 0.34, 1.15)
-  const barrelGeo = new THREE.CylinderGeometry(0.065, 0.075, 0.55, 10)
+  const leftPauldron = new THREE.Mesh(pauldronGeo, primaryMat)
+  leftPauldron.position.set(-0.88, 1.76, 0)
+  leftPauldron.rotation.z = 0.18
+
+  const rightPauldron = new THREE.Mesh(pauldronGeo, primaryMat)
+  rightPauldron.position.set(0.88, 1.76, 0)
+  rightPauldron.rotation.z = -0.18
+
+  bodyGroup.add(torso, chestPlate, reactorCore, leftPauldron, rightPauldron)
+
+  // 3. Бронированный шлем с ярким визором
+  const helmetGeo = new THREE.BoxGeometry(0.56, 0.48, 0.56)
+  const visorGeo = new THREE.BoxGeometry(0.46, 0.13, 0.06)
+  const crestGeo = new THREE.BoxGeometry(0.14, 0.16, 0.52)
+  disposables.push(helmetGeo, visorGeo, crestGeo)
+
+  const helmet = new THREE.Mesh(helmetGeo, darkMat)
+  helmet.position.set(0, 2.22, 0.04)
+
+  const visor = new THREE.Mesh(visorGeo, visorMat)
+  visor.position.set(0, 2.23, 0.33)
+
+  const crest = new THREE.Mesh(crestGeo, primaryMat)
+  crest.position.set(0, 2.5, 0.04)
+
+  bodyGroup.add(helmet, visor, crest)
+
+  // 4. Руки и спаренная тяжёлая плазменная пушка (направлена вдоль +Z)
+  const armGeo = new THREE.BoxGeometry(0.32, 0.78, 0.34)
+  const cannonBodyGeo = new THREE.BoxGeometry(0.28, 0.3, 1.15)
+  const barrelGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.45, 8)
   barrelGeo.rotateX(Math.PI / 2)
-  disposables.push(pauldronGeo, cannonHousingGeo, barrelGeo)
-
   const flashGeo = new THREE.SphereGeometry(0.28, 8, 8)
+  disposables.push(armGeo, cannonBodyGeo, barrelGeo, flashGeo)
+
+  const leftArm = new THREE.Mesh(armGeo, darkMat)
+  leftArm.position.set(-0.86, 1.25, 0.22)
+  leftArm.rotation.x = -0.55
+
+  const rightArm = new THREE.Mesh(armGeo, darkMat)
+  rightArm.position.set(0.86, 1.25, 0.25)
+  rightArm.rotation.x = -0.75
+
+  const cannonGroup = new THREE.Group()
+  cannonGroup.position.set(0.86, 1.05, 0.75)
+
+  const cannonBody = new THREE.Mesh(cannonBodyGeo, darkMat)
+  const barrelLeft = new THREE.Mesh(barrelGeo, primaryMat)
+  barrelLeft.position.set(-0.07, 0.04, 0.68)
+  const barrelRight = new THREE.Mesh(barrelGeo, primaryMat)
+  barrelRight.position.set(0.07, 0.04, 0.68)
+
   const flashMat = new THREE.MeshBasicMaterial({
     color: 0xfef08a,
     transparent: true,
     opacity: 0.95,
   })
-  disposables.push(flashGeo, flashMat)
+  disposables.push(flashMat)
+  const muzzleFlash = new THREE.Mesh(flashGeo, flashMat)
+  muzzleFlash.position.set(0, 0.04, 1.02)
+  muzzleFlash.visible = false
 
-  const muzzleFlashes: THREE.Mesh[] = []
+  cannonGroup.add(cannonBody, barrelLeft, barrelRight, muzzleFlash)
+  bodyGroup.add(leftArm, rightArm, cannonGroup)
 
-  for (const xSide of [-0.92, 0.92]) {
-    const pauldron = new THREE.Mesh(pauldronGeo, armorMat)
-    pauldron.position.set(xSide, 1.76, 0)
-
-    const cannon = new THREE.Mesh(cannonHousingGeo, darkMat)
-    cannon.position.set(xSide, 1.24, 0.38)
-
-    const barrelTop = new THREE.Mesh(barrelGeo, steelMat)
-    barrelTop.position.set(xSide, 1.32, 1.05)
-
-    const barrelBot = new THREE.Mesh(barrelGeo, steelMat)
-    barrelBot.position.set(xSide, 1.16, 1.05)
-
-    const flash = new THREE.Mesh(flashGeo, flashMat)
-    flash.position.set(xSide, 1.24, 1.42)
-    flash.visible = false
-    muzzleFlashes.push(flash)
-
-    bodyGroup.add(pauldron, cannon, barrelTop, barrelBot, flash)
-  }
-
-  // 4. Бронированный шлем-визор босса
-  const headGeo = new THREE.BoxGeometry(0.64, 0.44, 0.62)
-  const visorGeo = new THREE.BoxGeometry(0.56, 0.14, 0.08)
-  disposables.push(headGeo, visorGeo)
-
-  const head = new THREE.Mesh(headGeo, darkMat)
-  head.position.set(0, 2.14, 0.06)
-
-  const visor = new THREE.Mesh(visorGeo, glowMat)
-  visor.position.set(0, 2.16, 0.36)
-  bodyGroup.add(head, visor)
-
-  // 5. Напольный индикатор опасной ауры ближнего боя (auraRadius)
+  // 5. Напольное кольцо ауры (если у босса задан auraRadius)
   const auraRadius = Number(entity.meta.auraRadius ?? 0)
   let auraRing: THREE.Mesh | null = null
   if (auraRadius > 0) {
-    const auraGeo = new THREE.RingGeometry(auraRadius - 0.12, auraRadius, 44)
+    const auraGeo = new THREE.RingGeometry(auraRadius - 0.14, auraRadius, 40)
     auraGeo.rotateX(-Math.PI / 2)
     const auraMat = new THREE.MeshBasicMaterial({
       color: 0xf59e0b,
@@ -131,18 +153,18 @@ export const buildJuggernautPrefab: PrefabBuilder = (entity, engine) => {
     disposables.push(auraGeo, auraMat)
 
     auraRing = new THREE.Mesh(auraGeo, auraMat)
-    auraRing.position.y = 0.02
+    auraRing.position.y = 0.025
     root.add(auraRing)
   }
 
-  // 6. Пул искр при попаданиях и финальном взрыве босса
+  // 6. Пул рикошетящих искр при попадании по броне и при гибели босса
   const SPARK_POOL = 28
-  const sparkGeo = new THREE.BoxGeometry(0.09, 0.09, 0.24)
+  const sparkGeo = new THREE.BoxGeometry(0.1, 0.1, 0.24)
   const sparkMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
   disposables.push(sparkGeo, sparkMat)
 
   const sparks: SparkState[] = []
-  for (let i = 0; i < SPARK_POOL; i++) {
+  for (let i = 0; SPARK_POOL > i; i++) {
     const mesh = new THREE.Mesh(sparkGeo, sparkMat)
     mesh.visible = false
     root.add(mesh)
@@ -150,13 +172,17 @@ export const buildJuggernautPrefab: PrefabBuilder = (entity, engine) => {
   }
 
   let sparkCursor = 0
-  const burstSparks = (count: number, speedMult: number) => {
+  const burstSparks = (count: number, speedMult: number, isFatal: boolean) => {
+    const backAngle = Math.atan2(-entity.lastHitDir.z, -entity.lastHitDir.x)
+
     for (let i = 0; count > i; i++) {
       const s = sparks[sparkCursor]
       sparkCursor = (sparkCursor + 1) % SPARK_POOL
 
-      const theta = Math.random() * Math.PI * 2
-      const speed = (2.5 + Math.random() * 4.5) * speedMult
+      const theta = isFatal
+        ? Math.random() * Math.PI * 2
+        : backAngle + (Math.random() - 0.5) * 1.85
+      const speed = (2.6 + Math.random() * 4.5) * speedMult
 
       s.active = true
       s.life = 0
@@ -164,25 +190,37 @@ export const buildJuggernautPrefab: PrefabBuilder = (entity, engine) => {
       s.mesh.visible = true
       s.mesh.position.set(
         (Math.random() - 0.5) * 0.9,
-        1.0 + Math.random() * 0.8,
+        1.1 + Math.random() * 0.9,
         (Math.random() - 0.5) * 0.9
       )
-      s.vx = Math.cos(theta) * speed + entity.lastHitDir.x * 2
-      s.vy = 2.5 + Math.random() * 4.0 * speedMult
-      s.vz = Math.sin(theta) * speed + entity.lastHitDir.z * 2
-      s.mesh.rotation.y = -theta
+      s.vx = Math.cos(theta) * speed
+      s.vy = 2.8 + Math.random() * 4.2 * speedMult
+      s.vz = Math.sin(theta) * speed
     }
   }
 
   let prevHp = entity.hp.value
   let deathElapsed = 0
+  let hitTiltX = 0
+  let hitTiltZ = 0
+  let hitFlashTimer = 0
 
   const disposeBindings = [
     engine.effect(() => {
       const hp = entity.hp.value
       if (prevHp > hp && entity.isActive.value) {
         const isFatal = 0 >= hp
-        burstSparks(isFatal ? 26 : 6, isFatal ? 1.6 : 1.0)
+        hitFlashTimer = 0.095
+        burstSparks(isFatal ? 28 : 7, isFatal ? 1.5 : 1.0, isFatal)
+
+        const yaw = bodyGroup.rotation.y
+        const cosY = Math.cos(yaw)
+        const sinY = Math.sin(yaw)
+        const localHitX = entity.lastHitDir.x * cosY - entity.lastHitDir.z * sinY
+        const localHitZ = entity.lastHitDir.x * sinY + entity.lastHitDir.z * cosY
+
+        hitTiltX = Math.max(-0.26, Math.min(0.26, hitTiltX - localHitZ * 0.22))
+        hitTiltZ = Math.max(-0.26, Math.min(0.26, hitTiltZ + localHitX * 0.22))
       }
       prevHp = hp
     }),
@@ -190,7 +228,7 @@ export const buildJuggernautPrefab: PrefabBuilder = (entity, engine) => {
       const alive = entity.isAlive.value
       const active = entity.isActive.value
       if (!alive) {
-        for (const f of muzzleFlashes) f.visible = false
+        muzzleFlash.visible = false
         if (auraRing) auraRing.visible = false
       }
       bodyGroup.visible = alive
@@ -207,7 +245,6 @@ export const buildJuggernautPrefab: PrefabBuilder = (entity, engine) => {
     root,
     disposeBindings,
     onFrame: (dt, elapsed) => {
-      // Симуляция искр
       for (const s of sparks) {
         if (!s.active) continue
         s.life += dt
@@ -225,45 +262,62 @@ export const buildJuggernautPrefab: PrefabBuilder = (entity, engine) => {
 
       if (!entity.isAlive.value) {
         deathElapsed += dt
-        if (deathElapsed >= 1.6) root.visible = false
+        if (deathElapsed >= 1.6) {
+          root.visible = false
+        }
         return
       }
 
-      // Плавный разворот босса к игроку
+      // Упругий возврат корпуса после удара и затухание вспышки перегрузки брони
+      const springReturn = Math.exp(-14 * dt)
+      hitTiltX *= springReturn
+      hitTiltZ *= springReturn
+      bodyGroup.rotation.x = hitTiltX
+      bodyGroup.rotation.z = hitTiltZ
+
+      if (hitFlashTimer > 0) {
+        hitFlashTimer = Math.max(0, hitFlashTimer - dt)
+        const flashK = hitFlashTimer / 0.095
+        primaryMat.emissiveIntensity = flashK * 0.72
+        darkMat.emissiveIntensity = flashK * 0.85
+      } else {
+        primaryMat.emissiveIntensity = 0
+        darkMat.emissiveIntensity = 0
+      }
+
+      // Плавный разворот корпуса босса к игроку
       const player = world.getEntity('player')
       if (player && player.isAlive.value) {
         const dx = player.pos.x - entity.pos.x
         const dz = player.pos.z - entity.pos.z
         const dist = Math.hypot(dx, dz)
-        if (dist > 0.1 && 18 >= dist) {
+        if (dist > 0.1 && 20 >= dist) {
           const targetYaw = Math.atan2(dx, dz)
           let diff = targetYaw - bodyGroup.rotation.y
           while (diff > Math.PI) diff -= Math.PI * 2
           while (-Math.PI > diff) diff += Math.PI * 2
-          bodyGroup.rotation.y += diff * Math.min(1, dt * 5.5)
-        }
-      }
-
-      // Тяжёлое покачивание корпуса и пульсация реактора в груди
-      bodyGroup.position.y = Math.sin(elapsed * 4) * 0.035
-      const pulse = 0.92 + Math.sin(elapsed * 9) * 0.1
-      reactorCore.scale.set(pulse, 1, pulse)
-
-      if (auraRing) {
-        auraRing.rotation.z += dt * 0.9
-      }
-
-      // Дульные вспышки обеих автопушек
-      const lastShotAt = Number(entity.meta.lastShotAt ?? 0)
-      const shotAgeMs = lastShotAt > 0 ? performance.now() - lastShotAt : Infinity
-      const showFlash = shotAgeMs >= 0 && 110 > shotAgeMs
-      for (const f of muzzleFlashes) {
-        f.visible = showFlash
-        if (showFlash) {
-          const k = 1 - shotAgeMs / 110
-          f.scale.setScalar(0.7 + k * 0.9)
-        }
-      }
-    },
-  }
+          bodyGroup.rotation.y += diff * Math.min(1, dt * 4.5)
+          }
+}
+// Тяжёлая пульсация нагрудного реактора и напольной ауры
+const corePulse = 0.92 + Math.sin(elapsed * 7) * 0.14
+reactorCore.scale.set(corePulse, corePulse, 1)
+bodyGroup.position.y = Math.abs(Math.sin(elapsed * 3.5)) * 0.04
+if (auraRing) {
+auraRing.rotation.z += dt * 0.75
+}
+// Вспышка и отдача спаренной пушки при залпе
+const lastShotAt = Number(entity.meta.lastShotAt ?? 0)
+const shotAgeMs = lastShotAt > 0 ? performance.now() - lastShotAt : Infinity
+if (shotAgeMs >= 0 && 110 > shotAgeMs) {
+const k = 1 - shotAgeMs / 110
+muzzleFlash.visible = true
+muzzleFlash.scale.setScalar(0.75 + k * 0.9)
+cannonGroup.position.z = 0.75 - k * 0.16
+} else {
+muzzleFlash.visible = false
+cannonGroup.position.z = 0.75
+}
+},
+}
 }

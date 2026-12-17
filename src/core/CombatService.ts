@@ -321,6 +321,44 @@ export class CombatService extends BaseREServiceEnhanced {
     }
   }
 
+  private updateKnockback(dt: number): void {
+    const b = this.world.bounds.value
+    const zones = b.walkableZones
+
+    for (const entity of this.world.getAllEntities()) {
+      if (!entity.isAlive.value || !entity.isActive.value) continue
+      const kx = entity.knockback.x
+      const kz = entity.knockback.z
+      if (0.02 >= Math.abs(kx) && 0.02 >= Math.abs(kz)) {
+        entity.knockback.x = 0
+        entity.knockback.z = 0
+        continue
+      }
+
+      const nextX = entity.pos.x + kx * dt
+      const nextZ = entity.pos.z + kz * dt
+
+      const insideZones =
+        !zones ||
+        zones.length === 0 ||
+        zones.some(
+          (z) =>
+            z.width * 0.5 >= Math.abs(nextX - z.x) &&
+            z.depth * 0.5 >= Math.abs(nextZ - z.z)
+        )
+
+      if (insideZones && !this.isBlockedByObstacle(nextX, nextZ, 0.5)) {
+        entity.pos.x = nextX
+        entity.pos.z = nextZ
+      }
+
+      // Экспоненциальное вязкое затухание импульса (тяжёлое трение о пол)
+      const damping = Math.exp(-11 * dt)
+      entity.knockback.x *= damping
+      entity.knockback.z *= damping
+    }
+  }
+
   private spawnBullet(
     ownerId: string,
     startX: number,
@@ -369,24 +407,34 @@ export class CombatService extends BaseREServiceEnhanced {
         if (target.id === p.ownerId) continue
         if (target.kind === 'trigger' || !target.isAlive.value || !target.isActive.value) continue
         if (target.kind === 'door' && target.state.value === 'open') continue
-        // Проходимые декорации (фонари, птицы, парящий транспорт) не ловят пули
         if (target.kind === 'prop' && target.collisionMode.value !== 'solid') continue
 
         const minHalf = target.kind === 'enemy' ? 0.65 : 0.25
         const halfX = Math.max(minHalf, (target.size.x || 1) * 0.55)
         const halfZ = Math.max(minHalf, (target.size.z || 1) * 0.55)
 
-        const isHit =
-          Math.abs(target.pos.x - p.x) <= halfX && Math.abs(target.pos.z - p.z) <= halfZ
+        const offsetX = Math.abs(target.pos.x - p.x)
+        const offsetZ = Math.abs(target.pos.z - p.z)
 
-        if (isHit) {
+        if (halfX >= offsetX && halfZ >= offsetZ) {
           if (target.kind !== 'door' && target.kind !== 'prop' && !target.meta.noBulletDamage) {
             const wasAlive = target.isAlive.value
-            this.world.damage(target.id, p.damage, { x: p.vx, z: p.vz })
+            const isBossTarget =
+              target.prefab === 'juggernaut' ||
+              target.prefab === 'fire-boss' ||
+              target.prefab === 'hydra-boss' ||
+              Boolean(target.meta.isBoss)
+
+            // Точное попадание в центральный реактор/пасть босса наносит критический урон x1.35
+            const isCriticalCoreHit =
+              isBossTarget && halfX * 0.34 >= offsetX && halfZ * 0.34 >= offsetZ
+            const finalDamage = isCriticalCoreHit ? Math.round(p.damage * 1.35) : p.damage
+
+            this.world.damage(target.id, finalDamage, { x: p.vx, z: p.vz })
 
             if (p.ownerId === 'player' && target.kind === 'enemy') {
               this.shotsHit.value += 1
-              this.totalDamageDealt.value += p.damage
+              this.totalDamageDealt.value += finalDamage
               if (wasAlive && !target.isAlive.value) {
                 this.enemiesDefeated.value += 1
               }
@@ -394,6 +442,8 @@ export class CombatService extends BaseREServiceEnhanced {
 
             if (!target.isAlive.value) {
               this.sound.playExplosion()
+            } else if (isBossTarget) {
+              this.sound.playArmorHit()
             } else {
               this.sound.playHit(target.id === 'player')
             }

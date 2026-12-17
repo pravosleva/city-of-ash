@@ -24,14 +24,26 @@ export const buildHydraBossPrefab: PrefabBuilder = (entity, engine) => {
   const eyeGlow = 0xef4444
   const coreGlow = 0x38bdf8
 
-  const hullMat = new THREE.MeshLambertMaterial({ color: primaryColor })
-  const darkMat = new THREE.MeshLambertMaterial({ color: darkMetal })
-  const steelMat = new THREE.MeshLambertMaterial({ color: armorSteel })
+  const hullMat = new THREE.MeshLambertMaterial({
+    color: primaryColor,
+    emissive: 0xe9d5ff,
+    emissiveIntensity: 0,
+  })
+  const darkMat = new THREE.MeshLambertMaterial({
+    color: darkMetal,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 0,
+  })
+  const steelMat = new THREE.MeshLambertMaterial({
+    color: armorSteel,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 0,
+  })
   const coreMat = new THREE.MeshBasicMaterial({ color: coreGlow })
 
   const disposables: Array<{ dispose: () => void }> = [hullMat, darkMat, steelMat, coreMat]
 
-  // 1. Массивное четвероногое/шагающее шасси титана
+  // 1. Массивное четвероногое шасси титана
   const legGeo = new THREE.BoxGeometry(0.55, 1.0, 0.65)
   const clawGeo = new THREE.BoxGeometry(0.7, 0.25, 0.9)
   disposables.push(legGeo, clawGeo)
@@ -99,9 +111,9 @@ export const buildHydraBossPrefab: PrefabBuilder = (entity, engine) => {
   }
 
   const headConfigs = [
-    { x: -0.95, y: 2.35, z: 0.35, yaw: 0.28, scale: 0.92, threshold: 0.66 }, // Левая голова
-    { x: 0, y: 2.68, z: 0.5, yaw: 0, scale: 1.12, threshold: 0 }, // Центральная альфа-голова
-    { x: 0.95, y: 2.35, z: 0.35, yaw: -0.28, scale: 0.92, threshold: 0.33 }, // Правая голова
+    { x: -0.95, y: 2.35, z: 0.35, yaw: 0.28, scale: 0.92, threshold: 0.66 },
+    { x: 0, y: 2.68, z: 0.5, yaw: 0, scale: 1.12, threshold: 0 },
+    { x: 0.95, y: 2.35, z: 0.35, yaw: -0.28, scale: 0.92, threshold: 0.33 },
   ]
 
   const heads: HeadRig[] = []
@@ -176,7 +188,7 @@ export const buildHydraBossPrefab: PrefabBuilder = (entity, engine) => {
     root.add(auraRing)
   }
 
-  // 5. Пул искр при попаданиях и финальном взрыве
+  // 5. Пул рикошетящих искр при попаданиях и финальном взрыве
   const SPARK_POOL = 36
   const sparkGeo = new THREE.BoxGeometry(0.11, 0.11, 0.28)
   const sparkMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
@@ -191,12 +203,16 @@ export const buildHydraBossPrefab: PrefabBuilder = (entity, engine) => {
   }
 
   let sparkCursor = 0
-  const burstSparks = (count: number, speedMult: number) => {
+  const burstSparks = (count: number, speedMult: number, isFatal: boolean) => {
+    const backAngle = Math.atan2(-entity.lastHitDir.z, -entity.lastHitDir.x)
+
     for (let i = 0; count > i; i++) {
       const s = sparks[sparkCursor]
       sparkCursor = (sparkCursor + 1) % SPARK_POOL
 
-      const theta = Math.random() * Math.PI * 2
+      const theta = isFatal
+        ? Math.random() * Math.PI * 2
+        : backAngle + (Math.random() - 0.5) * 1.9
       const speed = (3.0 + Math.random() * 5.2) * speedMult
 
       s.active = true
@@ -216,13 +232,26 @@ export const buildHydraBossPrefab: PrefabBuilder = (entity, engine) => {
 
   let prevHp = entity.hp.value
   let deathElapsed = 0
+  let hitTiltX = 0
+  let hitTiltZ = 0
+  let hitFlashTimer = 0
 
   const disposeBindings = [
     engine.effect(() => {
       const hp = entity.hp.value
       if (prevHp > hp && entity.isActive.value) {
         const isFatal = 0 >= hp
-        burstSparks(isFatal ? 36 : 7, isFatal ? 1.7 : 1.0)
+        hitFlashTimer = 0.095
+        burstSparks(isFatal ? 36 : 8, isFatal ? 1.7 : 1.0, isFatal)
+
+        const yaw = bodyGroup.rotation.y
+        const cosY = Math.cos(yaw)
+        const sinY = Math.sin(yaw)
+        const localHitX = entity.lastHitDir.x * cosY - entity.lastHitDir.z * sinY
+        const localHitZ = entity.lastHitDir.x * sinY + entity.lastHitDir.z * cosY
+
+        hitTiltX = Math.max(-0.24, Math.min(0.24, hitTiltX - localHitZ * 0.2))
+        hitTiltZ = Math.max(-0.24, Math.min(0.24, hitTiltZ + localHitX * 0.2))
       }
       prevHp = hp
     }),
@@ -268,48 +297,63 @@ export const buildHydraBossPrefab: PrefabBuilder = (entity, engine) => {
         return
       }
 
+      // Упругий возврат корпуса после удара и затухание вспышки брони
+      const springReturn = Math.exp(-14 * dt)
+      hitTiltX *= springReturn
+      hitTiltZ *= springReturn
+      bodyGroup.rotation.x = hitTiltX
+      bodyGroup.rotation.z = hitTiltZ
+
+      if (hitFlashTimer > 0) {
+        hitFlashTimer = Math.max(0, hitFlashTimer - dt)
+        const flashK = hitFlashTimer / 0.095
+        hullMat.emissiveIntensity = flashK * 0.72
+        darkMat.emissiveIntensity = flashK * 0.85
+        steelMat.emissiveIntensity = flashK * 0.85
+      } else {
+        hullMat.emissiveIntensity = 0
+        darkMat.emissiveIntensity = 0
+        steelMat.emissiveIntensity = 0
+      }
+
       // Плавный разворот корпуса титана в сторону игрока
       const player = world.getEntity('player')
       if (player && player.isAlive.value) {
-        const dx = player.pos.x - entity.pos.x
-        const dz = player.pos.z - entity.pos.z
-        const dist = Math.hypot(dx, dz)
-        if (dist > 0.1 && 24 >= dist) {
-          const targetYaw = Math.atan2(dx, dz)
-          let diff = targetYaw - bodyGroup.rotation.y
-          while (diff > Math.PI) diff -= Math.PI * 2
-          while (-Math.PI > diff) diff += Math.PI * 2
-          bodyGroup.rotation.y += diff * Math.min(1, dt * 3.8)
-        }
-      }
-
-      // Пульсация реактора, крыльев и ауры
-      const pulse = 0.9 + Math.sin(elapsed * 8) * 0.16
-      reactor.scale.setScalar(pulse)
-      reactor.rotation.y += dt * 2.5
-      bodyGroup.position.y = Math.sin(elapsed * 3.2) * 0.05
-      if (auraRing) {
-        auraRing.rotation.z -= dt * 0.8
-      }
-
-      // Независимое движение трёх голов + отключение боковых голов по мере потери HP
-      const hpRatio = entity.hp.value / (entity.maxHp || 1)
-      const lastShotAt = Number(entity.meta.lastShotAt ?? 0)
-      const shotAgeMs = lastShotAt > 0 ? performance.now() - lastShotAt : Infinity
-      const showFlash = shotAgeMs >= 0 && 120 > shotAgeMs
-
-      heads.forEach((h, idx) => {
-        const headDisabled = h.hpThresholdRatio > 0 && h.hpThresholdRatio >= hpRatio
-        if (headDisabled) {
-          h.visorMat.color.setHex(0x1e293b)
-          h.pivot.rotation.x = 0.45
-          h.pivot.rotation.y = h.baseYaw * 1.4
-          h.flash.visible = false
-          return
-        }
-
-        h.visorMat.color.setHex(eyeGlow)
-        h.pivot.rotation.y = h.baseYaw + Math.sin(elapsed * 2.6 + idx * 2.1) * 0.28
+const dx = player.pos.x - entity.pos.x
+const dz = player.pos.z - entity.pos.z
+const dist = Math.hypot(dx, dz)
+if (dist > 0.1 && 24 >= dist) {
+const targetYaw = Math.atan2(dx, dz)
+let diff = targetYaw - bodyGroup.rotation.y
+while (diff > Math.PI) diff -= Math.PI * 2
+while (-Math.PI > diff) diff += Math.PI * 2
+bodyGroup.rotation.y += diff * Math.min(1, dt * 3.8)
+}
+}
+// Пульсация реактора и ауры
+const pulse = 0.9 + Math.sin(elapsed * 8) * 0.16
+reactor.scale.setScalar(pulse)
+reactor.rotation.y += dt * 2.5
+bodyGroup.position.y = Math.sin(elapsed * 3.2) * 0.05
+if (auraRing) {
+auraRing.rotation.z -= dt * 0.8
+}
+// Независимое движение трёх голов + отключение боковых голов при потере HP
+const hpRatio = entity.hp.value / (entity.maxHp || 1)
+const lastShotAt = Number(entity.meta.lastShotAt ?? 0)
+const shotAgeMs = lastShotAt > 0 ? performance.now() - lastShotAt : Infinity
+const showFlash = shotAgeMs >= 0 && 120 > shotAgeMs
+heads.forEach((h, idx) => {
+const headDisabled = h.hpThresholdRatio > 0 && h.hpThresholdRatio >= hpRatio
+if (headDisabled) {
+h.visorMat.color.setHex(0x1e293b)
+h.pivot.rotation.x = 0.45
+h.pivot.rotation.y = h.baseYaw * 1.4
+h.flash.visible = false
+return
+}
+h.visorMat.color.setHex(eyeGlow)
+h.pivot.rotation.y = h.baseYaw + Math.sin(elapsed * 2.6 + idx * 2.1) * 0.28
 h.pivot.rotation.x = Math.cos(elapsed * 3.1 + idx * 1.7) * 0.12
 h.pivot.position.y = h.baseY + Math.sin(elapsed * 4.2 + idx * 1.5) * 0.06
 h.flash.visible = showFlash

@@ -3,7 +3,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_8A: ScenarioDefinition = {
   id: 'haunted-farm',
   title: 'Миссия 8A: Заброшенная ферма и АЗС',
-  nextMissionId: 'neon-skyscrapers',
+  nextMissionId: 'western-saloon',
   unlockPlasma: true,
   topDownCameraHeight: 19,
   initialObjective: 'Позвоните Фермеру Билли по таксофону у амбара ([E])',

@@ -569,32 +569,3 @@ export const MISSION_8: ScenarioDefinition = {
     },
   ],
 }
-
-// soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
-// musicUrl: 'https://pravosleva.ru/docs/_exp/music/serj_tankian_harakiri.mp3',
-// victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
-// ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-14-dark-horror-film-ambient.mp3',
-// ambientMusicVolume: 0.1,
-/*
-{
-id: 'a-key-dlg',
-type: 'showDialog',
-speaker: 'Навигатор',
-text: 'Тяжёлый ключ от северного загона у вас! Возвращайтесь через кукурузное поле к воротам.',
-soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-13-hit-for-horror-movie-trailer-2.mp3',
-},
-
-{
-        id: 'a-open-paddock',
-        type: 'setEntityState',
-        targetId: 'paddock-gate',
-        state: 'open',
-        soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
-        },
-        {
-        id: 'a-reaper-music',
-        type: 'changeMusic',
-        musicUrl: 'https://pravosleva.ru/docs/_exp/music/serj_tankian_harakiri.mp3',
-        volume: 0.38,
-        },
-*/

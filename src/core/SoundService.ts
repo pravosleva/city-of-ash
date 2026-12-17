@@ -99,6 +99,30 @@ export class SoundService extends BaseREServiceEnhanced {
     })
   }
 
+  /** Тяжёлый металлический лязг при попадании по бронированному боссу */
+  public playArmorHit(): void {
+    if (this.isMuted.value) return
+    const ctx = this.ensureContext()
+    if (!ctx) return
+
+    const now = ctx.currentTime
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+
+    osc.type = 'sawtooth'
+    osc.frequency.setValueAtTime(195, now)
+    osc.frequency.exponentialRampToValueAtTime(58, now + 0.14)
+
+    gain.gain.setValueAtTime(0.18, now)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15)
+
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+
+    osc.start(now)
+    osc.stop(now + 0.16)
+  }
+
   /** Звук выстрела вражеской турели (более низкий плазменный тон) */
   public playEnemyShoot(): void {
     const ctx = this.ensureContext()

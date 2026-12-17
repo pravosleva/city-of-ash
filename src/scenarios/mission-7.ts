@@ -304,17 +304,3 @@ export const MISSION_7: ScenarioDefinition = {
     },
   ],
 }
-
-/*
-import type { ScenarioDefinition } from '../scenario/ScenarioService'
-
-export const MISSION_7B: ScenarioDefinition = {
-  id: 'city-recon-walk',
-  title: 'Миссия 8: Вечерний мегаполис (Обзор)',
-  nextMissionId: 'neon-skyscrapers',
-  unlockPlasma: true,
-  topDownCameraHeight: 19,
-  initialObjective: 'Осмотрите вечерний город, воспользуйтесь подземным переходом и дойдите до зелёной зоны',
-  timeLimitSec: 240,
-  ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/snowy_white_rabbit_bundrick_looking_for_somebody.mp3',
-*/
