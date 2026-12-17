@@ -4,7 +4,6 @@ import { WorldService } from '../core/WorldService'
 import { ScenarioService } from '../scenario/ScenarioService'
 import { ScenarioEditorService } from '../scenario/ScenarioEditorService'
 import { ScenarioEditorDrawer } from './ScenarioEditorDrawer'
-// import { DebugOverlay } from './DebugOverlay'
 import { MenuService } from '../core/MenuService'
 import { MainMenuOverlay } from './MainMenuOverlay'
 import { SoundService } from '../core/SoundService'
@@ -72,6 +71,35 @@ export const GameHud = () => {
   onCleanup(() => {
     window.removeEventListener('keydown', onProfilerKeyDown)
     clearInterval(perfTimer)
+  })
+  // --
+
+  // -- DIALOGS
+  const displayedDialog = engine.signal<{ speaker: string; text: string } | null>(null)
+  const isDialogClosing = engine.signal<boolean>(false)
+  let dialogHideTimer: ReturnType<typeof setTimeout> | null = null
+
+  domEffect(() => {
+    const current = scenarios.dialog.value
+    if (dialogHideTimer) {
+      clearTimeout(dialogHideTimer)
+      dialogHideTimer = null
+    }
+
+    if (current) {
+      isDialogClosing.value = false
+      displayedDialog.value = current
+    } else if (displayedDialog.value) {
+      isDialogClosing.value = true
+      dialogHideTimer = setTimeout(() => {
+        displayedDialog.value = null
+        isDialogClosing.value = false
+      }, 260)
+    }
+  })
+
+  onCleanup(() => {
+    if (dialogHideTimer) clearTimeout(dialogHideTimer)
   })
   // --
 
@@ -466,10 +494,14 @@ export const GameHud = () => {
       </Show>
 
       {/* Диалоговое окно сценария */}
-      <Show when={() => Boolean(scenarios.dialog.value)}>
-        <div class="dialog-box">
-          <div class="dialog-speaker">{() => scenarios.dialog.value?.speaker ?? ''}</div>
-          <div class="dialog-text">{() => scenarios.dialog.value?.text ?? ''}</div>
+      <Show when={() => displayedDialog.value !== null}>
+        <div
+          class={() =>
+            `hud-dialog ${isDialogClosing.value ? 'dialog-exit' : 'dialog-enter'}`
+          }
+        >
+          <div class="hud-dialog-speaker">{() => displayedDialog.value?.speaker ?? ''}</div>
+          <div class="hud-dialog-text">{() => displayedDialog.value?.text ?? ''}</div>
         </div>
       </Show>
 

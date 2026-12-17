@@ -171,22 +171,31 @@ export function evaluateConditions(
 }
 
 async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): Promise<void> {
+  let lastActionWasDialog = false
+
   for (const action of actions) {
     if (ctx.signal.aborted) return
 
     switch (action.type) {
       case 'setObjective':
         ctx.setObjective(action.text)
+        lastActionWasDialog = false
         break
       case 'showDialog':
         ctx.showDialog(action.speaker, action.text)
+        lastActionWasDialog = true
         break
       case 'clearDialog':
         ctx.clearDialog()
+        lastActionWasDialog = false
         break
-      case 'wait':
-        await ctx.wait(action.ms)
+      case 'wait': {
+        // Если пауза идёт сразу после реплики диалога — даём минимум 4.2 сек (или x1.5 от указанного), чтобы игрок успел прочитать
+        const effectiveMs = lastActionWasDialog ? Math.max(4200, Math.round(action.ms * 1.5)) : action.ms
+        await ctx.wait(effectiveMs)
+        lastActionWasDialog = false
         break
+      }
       case 'setEntityState': {
         const entity = ctx.world.getEntity(action.targetId)
         if (entity) {

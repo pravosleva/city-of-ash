@@ -356,14 +356,20 @@ export class CombatService extends BaseREServiceEnhanced {
       let hit = false
       for (const target of this.world.getAllEntities()) {
         if (target.id === p.ownerId) continue
-        if (target.kind === 'trigger' || target.kind === 'prop' || !target.isAlive.value) continue
+        if (target.kind === 'trigger' || !target.isAlive.value || !target.isActive.value) continue
         if (target.kind === 'door' && target.state.value === 'open') continue
+        // Проходимые декорации (фонари, птицы, парящий транспорт) не ловят пули
+        if (target.kind === 'prop' && target.collisionMode.value !== 'solid') continue
 
-        const baseRadius = Math.max(target.size.x, target.size.z) * 0.7
-        const hitRadius = target.kind === 'enemy' ? Math.max(0.68, baseRadius) : baseRadius
+        const minHalf = target.kind === 'enemy' ? 0.65 : 0.25
+        const halfX = Math.max(minHalf, (target.size.x || 1) * 0.55)
+        const halfZ = Math.max(minHalf, (target.size.z || 1) * 0.55)
 
-        if (hitRadius >= Math.hypot(target.pos.x - p.x, target.pos.z - p.z)) {
-          if (target.kind !== 'door' && !target.meta.noBulletDamage) {
+        const isHit =
+          Math.abs(target.pos.x - p.x) <= halfX && Math.abs(target.pos.z - p.z) <= halfZ
+
+        if (isHit) {
+          if (target.kind !== 'door' && target.kind !== 'prop' && !target.meta.noBulletDamage) {
             const wasAlive = target.isAlive.value
             this.world.damage(target.id, p.damage, { x: p.vx, z: p.vz })
 
