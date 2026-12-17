@@ -40,5 +40,26 @@
       "deltaMb": 0.008,
       "kbPerCycle": 0.017
     }
+  },
+  {
+    "version": "0.0.0-alpha.18",
+    "timestamp": "2026-12-17T02:20:57.534Z",
+    "dateFormatted": "17.12.2026, 05:20:57",
+    "nodeVersion": "v22.20.0",
+    "frames": {
+      "count": 10000,
+      "avgMs": 0.0058,
+      "p95Ms": 0.0357,
+      "maxMs": 0.4889,
+      "theoreticalFps": 171708,
+      "heapDeltaMb": 0.041
+    },
+    "leakCheck": {
+      "cycles": 500,
+      "heapBeforeMb": 8.739,
+      "heapAfterMb": 8.744,
+      "deltaMb": 0.005,
+      "kbPerCycle": 0.01
+    }
   }
 ]

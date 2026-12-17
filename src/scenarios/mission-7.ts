@@ -3,14 +3,14 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_7: ScenarioDefinition = {
   id: 'titan-protocol',
   title: 'Миссия 7: Протокол «Титан»',
-  nextMissionId: 'neon-skyscrapers',
+  nextMissionId: 'city-recon-walk',
   unlockPlasma: true,
   initialObjective: 'Прорвитесь через аванпост и отключите оба терминала блокировки ([E])',
   timeLimitSec: 180,
   victoryScreen: {
     title: 'Титан повержен!',
     message: 'Тяжёлый экзо-страж «Титан-01» уничтожен, главный реактор комплекса полностью под контролем.',
-    continueLabel: 'К Миссии 8 →',
+    continueLabel: 'К Миссии 7b →',
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
   },
   defeatScreen: {
@@ -304,3 +304,17 @@ export const MISSION_7: ScenarioDefinition = {
     },
   ],
 }
+
+/*
+import type { ScenarioDefinition } from '../scenario/ScenarioService'
+
+export const MISSION_7B: ScenarioDefinition = {
+  id: 'city-recon-walk',
+  title: 'Миссия 8: Вечерний мегаполис (Обзор)',
+  nextMissionId: 'neon-skyscrapers',
+  unlockPlasma: true,
+  topDownCameraHeight: 19,
+  initialObjective: 'Осмотрите вечерний город, воспользуйтесь подземным переходом и дойдите до зелёной зоны',
+  timeLimitSec: 240,
+  ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/snowy_white_rabbit_bundrick_looking_for_somebody.mp3',
+*/
