@@ -370,7 +370,10 @@ export const GameHud = () => {
     for (const ent of world.getAllEntities()) {
       if (ent.kind !== 'enemy' || !ent.isAlive.value || !ent.isActive.value) continue
       const isBoss =
-        ent.prefab === 'juggernaut' || ent.prefab === 'hydra-boss' || Boolean(ent.meta.isBoss)
+        ent.prefab === 'juggernaut' ||
+        ent.prefab === 'hydra-boss' ||
+        ent.prefab === 'fire-boss' ||
+        Boolean(ent.meta.isBoss)
       if (!isBoss) continue
 
       const dist = Math.hypot(player.pos.x - ent.pos.x, player.pos.z - ent.pos.z)

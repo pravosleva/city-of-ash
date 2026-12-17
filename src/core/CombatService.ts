@@ -275,32 +275,43 @@ export class CombatService extends BaseREServiceEnhanced {
       const dz = player.pos.z - entity.pos.z
       const dist = Math.hypot(dx, dz)
 
-      const isHydra = entity.prefab === 'hydra-boss'
-      const isBoss = entity.prefab === 'juggernaut' || isHydra
-      const maxRange = isHydra ? 18 : isBoss ? 15 : 11
+            const isHydra = entity.prefab === 'hydra-boss'
+      const isFireBoss = entity.prefab === 'fire-boss'
+      const isBoss = entity.prefab === 'juggernaut' || isHydra || isFireBoss
+      const maxRange = isHydra ? 18 : isFireBoss ? 12.5 : isBoss ? 15 : 11
 
       if (dist <= maxRange && dist > 0.1) {
         if (entity.meta.noShoot) continue
 
         const cd = (this.enemyCooldowns.get(entity.id) ?? 1.2) - dt
         if (0 >= cd) {
-          this.enemyCooldowns.set(entity.id, isHydra ? 1.55 : isBoss ? 1.65 : 1.4)
+          this.enemyCooldowns.set(entity.id, isFireBoss ? 1.9 : isHydra ? 1.55 : isBoss ? 1.65 : 1.4)
           entity.meta.lastShotAt = performance.now()
-          this.sound.playEnemyShoot()
 
-          if (isHydra) {
+          if (isFireBoss) {
+            // Периодический выброс огня из пасти (широкий конус ближней/средней дистанции)
+            this.sound.playPlasmaShoot()
+            const baseAngle = Math.atan2(dz, dx)
+            for (const offset of [-0.24, -0.08, 0.08, 0.24]) {
+              const a = baseAngle + offset
+              this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, Math.cos(a), Math.sin(a), 12, 0xf97316, 0.65)
+            }
+          } else if (isHydra) {
+            this.sound.playEnemyShoot()
             const baseAngle = Math.atan2(dz, dx)
             for (const offset of [-0.28, -0.14, 0, 0.14, 0.28]) {
               const a = baseAngle + offset
               this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, Math.cos(a), Math.sin(a), 15, 0xa855f7)
             }
           } else if (isBoss) {
+            this.sound.playEnemyShoot()
             const baseAngle = Math.atan2(dz, dx)
             for (const offset of [-0.18, 0, 0.18]) {
               const a = baseAngle + offset
               this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, Math.cos(a), Math.sin(a), 14, 0xf59e0b)
             }
           } else {
+            this.sound.playEnemyShoot()
             this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, dx / dist, dz / dist, 10, 0xf43f5e)
           }
         } else {
