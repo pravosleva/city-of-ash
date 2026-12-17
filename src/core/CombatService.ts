@@ -433,8 +433,20 @@ export class CombatService extends BaseREServiceEnhanced {
               Boolean(target.meta.isBoss)
 
             // Точное попадание в центральный реактор/пасть босса наносит критический урон x1.35
-            const isCriticalCoreHit =
-              isBossTarget && halfX * 0.34 >= offsetX && halfZ * 0.34 >= offsetZ
+            // Вычисляем минимальное расстояние от траектории пули до центра босса (ядра/пасти)
+            const speedSq = p.vx * p.vx + p.vz * p.vz
+            let coreDistSq = offsetX * offsetX + offsetZ * offsetZ
+            if (speedSq > 0.001) {
+              const relX = target.pos.x - p.x
+              const relZ = target.pos.z - p.z
+              const proj = (relX * p.vx + relZ * p.vz) / speedSq
+              const closestX = p.x + p.vx * proj
+              const closestZ = p.z + p.vz * proj
+              coreDistSq = (target.pos.x - closestX) ** 2 + (target.pos.z - closestZ) ** 2
+            }
+
+            const coreRadius = Math.min(halfX, halfZ) * 0.38
+            const isCriticalCoreHit = isBossTarget && coreRadius * coreRadius >= coreDistSq
             const finalDamage = isCriticalCoreHit ? Math.round(p.damage * 1.35) : p.damage
 
             this.world.damage(target.id, finalDamage, { x: p.vx, z: p.vz })

@@ -4,6 +4,7 @@ import { CombatService } from './CombatService'
 import { InputService } from './InputService'
 import { LoopService } from './LoopService'
 import { WorldService } from './WorldService'
+import { ScenarioService } from '../scenario/ScenarioService'
 
 describe('CombatService', () => {
   let engine: ReactiveEngine
@@ -12,6 +13,7 @@ describe('CombatService', () => {
   let loop: LoopService
   let rafCallback: FrameRequestCallback | null = null
   let combat: CombatService
+  let scenario: ScenarioService
 
   beforeEach(async () => {
     vi.useFakeTimers()
@@ -28,6 +30,7 @@ describe('CombatService', () => {
     input = engine.inject(InputService)
     loop = engine.inject(LoopService)
     combat = engine.inject(CombatService)
+    scenario = engine.inject(ScenarioService)
 
     await vi.advanceTimersByTimeAsync(0)
   })
@@ -233,6 +236,95 @@ describe('CombatService', () => {
     }
     expect(hazardBot.isAlive.value).toBe(false)
     expect(player.hp.value).toBe(50)
+  })
+
+    it('должен корректно считать убитых врагов и нанесённый урон без сброса при подборе ключа и сбрасывать только при новом loadScenario', () => {
+    const scenarios = engine.inject(ScenarioService)
+
+    scenarios.loadScenario({
+      id: 'stats-persistence-test',
+      title: 'Тест статистики боя',
+      initialObjective: 'Зачистить сектор',
+      entities: [
+        { id: 'player', kind: 'player', position: { x: 0, y: 0, z: 4 }, hp: 100 },
+        { id: 'zombie-1', kind: 'enemy', position: { x: 0, y: 0, z: 1 }, size: { x: 1, y: 1.7, z: 1 }, hp: 20 },
+        { id: 'gate-key', kind: 'trigger', position: { x: 0, y: 0, z: 4 }, meta: { pickupType: 'key' } },
+      ],
+      rules: [],
+    })
+
+    const moveSpy = vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: -1 })
+    const isPressedSpy = vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+    loop.start()
+
+    // Кадр 1: выстрел + автоматический подбор ключа (despawn 'gate-key')
+    stepFrame(1020)
+    moveSpy.mockReturnValue({ x: 0, z: 0 })
+    isPressedSpy.mockReturnValue(false)
+
+    // Долёт пули до зомби (20 HP -> 0 HP)
+    for (let t = 1060; 1260 >= t; t += 40) {
+      stepFrame(t)
+    }
+
+    expect(world.getEntity('gate-key')).toBeUndefined()
+    expect(world.getEntity('zombie-1')?.isAlive.value).toBe(false)
+    expect(combat.enemiesDefeated.value).toBe(1)
+    expect(combat.totalDamageDealt.value).toBe(20)
+
+    // При запуске следующей миссии через loadScenario статистика чисто обнуляется
+    scenarios.loadScenario({
+      id: 'next-mission',
+      title: 'Следующая миссия',
+      initialObjective: 'Старт',
+      entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 }],
+      rules: [],
+    })
+
+    expect(combat.enemiesDefeated.value).toBe(0)
+    expect(combat.totalDamageDealt.value).toBe(0)
+  })
+
+  it('должен применять физическое отбрасывание (knockback) с учётом сопротивления босса и наносить критический урон x1.35 в центр босса', () => {
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 3.65 },
+      hp: 100,
+    })
+
+    const boss = world.spawn({
+      id: 'fire-boss-1',
+      kind: 'enemy',
+      prefab: 'fire-boss',
+      position: { x: 0, y: 0, z: 0 },
+      size: { x: 2.0, y: 2.5, z: 2.0 },
+      hp: 300,
+      maxHp: 300,
+    })
+
+    const moveSpy = vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: -1 })
+    const isPressedSpy = vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+    loop.start()
+
+    // Выстрел строго по центральной оси X = 0
+    stepFrame(1020)
+    moveSpy.mockReturnValue({ x: 0, z: 0 })
+    isPressedSpy.mockReturnValue(false)
+
+    // Шаг 20 мс -> на 10-м кадре пуля проходит через центральное ядро босса (offsetZ = 0.30 <= 0.374)
+    for (let t = 1040; 1240 >= t; t += 20) {
+      stepFrame(t)
+    }
+
+    expect(boss.hp.value).toBe(273)
+    expect(combat.totalDamageDealt.value).toBe(27)
+    // Босс получил импульс отдачи вдоль -Z и сдвинулся назад
+    expect(boss.pos.z).toBeLessThan(0)
   })
 
 })
