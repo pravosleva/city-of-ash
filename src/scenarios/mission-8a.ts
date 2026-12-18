@@ -10,6 +10,9 @@ export const MISSION_8A: ScenarioDefinition = {
   timeLimitSec: 300,
   ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-14-dark-horror-film-ambient.mp3',
   ambientMusicVolume: 0.1,
+  fogColor: 0x0f1512,
+  fogDensity: 0.022,
+  ambientLightIntensity: 0.72,
   victoryScreen: {
     title: 'Ферма и трасса очищены!',
     message: 'Ключ найден, Жнец Полей и его пёс повержены. Путь в центральный мегаполис свободен!',
