@@ -103,13 +103,13 @@ export const MISSION_9: ScenarioDefinition = {
       collisionMode: 'solid',
     },
 
-    // === ТАВЕРНА: БАРНАЯ СТОЙКА И БАРМЕН ДЖО ===
+    // === ТАВЕРНА: БАРНАЯ СТОЙКА И БАРМЕН ДЖО (В ОДНОМ КАДРЕ СО ШЛЮЗОМ) ===
     {
       id: 'saloon-bar-counter',
       kind: 'prop',
       prefab: 'saloon-bar',
-      position: { x: -6.5, y: 0, z: -1 },
-      size: { x: 6.4, y: 1.2, z: 1.2 },
+      position: { x: 4.2, y: 0, z: -4.2 },
+      size: { x: 5.4, y: 1.2, z: 1.2 },
       color: 0x78350f,
       collisionMode: 'solid',
       meta: { noBulletDamage: true },
@@ -119,7 +119,7 @@ export const MISSION_9: ScenarioDefinition = {
       id: 'bartender-quest-start',
       kind: 'door',
       prefab: 'terminal',
-      position: { x: -7.5, y: 0, z: 0.4 },
+      position: { x: 2.2, y: 0, z: -2.8 },
       size: { x: 2.2, y: 1.5, z: 1.5 },
       collisionMode: 'passable',
       meta: {
@@ -187,7 +187,7 @@ export const MISSION_9: ScenarioDefinition = {
       meta: { pickupType: 'medkit', healAmount: 45 },
     },
 
-    // === ШЛЮЗ И ГЛУХИЕ СТЕНЫ НА ЗАДНИЙ ДВОР САЛУНА ===
+    // === ШЛЮЗ И ГЛУХИЕ СТЕНЫ НА ЗАДНИЙ ДВОР САЛУНА (X от -12 до +8) ===
     {
       id: 'saloon-back-wall-left',
       kind: 'prop',
@@ -458,7 +458,7 @@ export const MISSION_9: ScenarioDefinition = {
             id: 'bartender-quest-complete',
             kind: 'door',
             prefab: 'terminal',
-            position: { x: -7.5, y: 0, z: 0.4 },
+            position: { x: 2.2, y: 0, z: -2.8 },
             size: { x: 2.2, y: 1.5, z: 1.5 },
             collisionMode: 'passable',
             meta: {
@@ -496,26 +496,16 @@ export const MISSION_9: ScenarioDefinition = {
       ],
       actions: [
         {
-          id: 'a-spawn-boss',
-          type: 'spawnEntity',
-          spec: {
-            id: 'boss-sheriff',
-            kind: 'enemy',
-            prefab: 'juggernaut',
-            position: { x: -2, y: 0, z: -17.5 },
-            hp: 340,
-            maxHp: 340,
-            size: { x: 1.8, y: 2.3, z: 1.8 },
-            color: 0xb45309,
-            collisionMode: 'solid',
-            meta: {
-              isBoss: true,
-              bossTitle: 'ШЕРИФ-РЕНЕГАТ БЛЭКВУД',
-              auraRadius: 3.0,
-              auraDamage: 18,
-              auraInterval: 0.85,
-            },
-          },
+          id: 'a-boss-music',
+          type: 'changeMusic',
+          musicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_got_the_life.mp3',
+          volume: 0.38,
+        },
+        {
+          id: 'a-open-yard',
+          type: 'setEntityState',
+          targetId: 'backyard-saloon-door',
+          state: 'open',
         },
         {
           id: 'a-spawn-dog',
@@ -544,10 +534,26 @@ export const MISSION_9: ScenarioDefinition = {
           },
         },
         {
-          id: 'a-open-yard',
-          type: 'setEntityState',
-          targetId: 'backyard-saloon-door',
-          state: 'open',
+          id: 'a-spawn-boss',
+          type: 'spawnEntity',
+          spec: {
+            id: 'boss-sheriff',
+            kind: 'enemy',
+            prefab: 'juggernaut',
+            position: { x: -2, y: 0, z: -17.5 },
+            hp: 340,
+            maxHp: 340,
+            size: { x: 1.8, y: 2.3, z: 1.8 },
+            color: 0xb45309,
+            collisionMode: 'solid',
+            meta: {
+              isBoss: true,
+              bossTitle: 'ШЕРИФ-РЕНЕГАТ БЛЭКВУД',
+              auraRadius: 3.0,
+              auraDamage: 18,
+              auraInterval: 0.85,
+            },
+          },
         },
         {
           id: 'a-yard-obj',
@@ -560,12 +566,7 @@ export const MISSION_9: ScenarioDefinition = {
           speaker: 'Бармен Джо',
           text: 'Отличная работа! Я открыл засов на задний двор. Осторожнее — с Блэквудом его бешеный пёс!',
         },
-        {
-          id: 'a-boss-music',
-          type: 'changeMusic',
-          musicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_got_the_life.mp3',
-          volume: 0.38,
-        },
+        
         { id: 'a-yard-wait', type: 'wait', ms: 2600 },
         { id: 'a-yard-clear', type: 'clearDialog' },
       ],
