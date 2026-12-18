@@ -888,17 +888,27 @@ export const GameHud = () => {
           const getWeaponHudState = () => {
             const w = combat.currentWeapon.value
             const isPlasma = w === 'plasma'
-            const clip = isPlasma ? combat.plasmaClip.value : combat.blasterClip.value
-            const reserve = isPlasma ? combat.plasmaReserve.value : combat.blasterReserve.value
+            const isMinigun = w === 'minigun'
+            const clip = isPlasma
+              ? combat.plasmaClip.value
+              : isMinigun
+                ? combat.minigunClip.value
+                : combat.blasterClip.value
+            const reserve = isPlasma
+              ? combat.plasmaReserve.value
+              : isMinigun
+                ? combat.minigunReserve.value
+                : combat.blasterReserve.value
             const clipSize = combat.WEAPON_SPECS[w].clipSize
             const reloading = combat.isReloading.value
             const progressPct = Math.round(combat.reloadProgress.value * 100)
-            const accent = isPlasma ? '#a855f7' : '#38bdf8'
+            const accent = isPlasma ? '#a855f7' : isMinigun ? '#f59e0b' : '#38bdf8'
             const isLow = !reloading && clip <= Math.ceil(clipSize * 0.25)
 
             return {
               w,
               isPlasma,
+              isMinigun,
               label: combat.WEAPON_SPECS[w].label,
               clip,
               reserve,
@@ -953,6 +963,15 @@ export const GameHud = () => {
                     }
                   >
                     [2] Плазма
+                  </span>
+                </Show>
+                <Show when={() => combat.hasMinigunWeapon.value}>
+                  <span
+                    class={() =>
+                      `weapon-slot-pill${combat.currentWeapon.value === 'minigun' ? ' active minigun' : ''}`
+                    }
+                  >
+                    [3] Minigun
                   </span>
                 </Show>
               </div>

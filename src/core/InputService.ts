@@ -55,6 +55,7 @@ export class InputService extends BaseREServiceEnhanced {
       e.code === 'KeyR' ||
       e.code === 'Digit1' ||
       e.code === 'Digit2' ||
+      e.code === 'Digit3' ||
       e.code === 'KeyQ' ||
       e.code === 'KeyH'
     ) {

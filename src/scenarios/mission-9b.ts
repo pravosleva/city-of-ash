@@ -11,7 +11,13 @@ export const MISSION_9B: ScenarioDefinition = {
   fogDensity: 0.013,
   ambientLightIntensity: 1.15,
   ashEffect: true,
-  dayNightTransition: {
+  /* NOTE:
+  Сейчас сумерки начинаются на 14-й секунде и длятся 28 секунд
+  (полная ночь наступает на 42-й секунде).
+  Увеличьте startSec и durationSec, например, чтобы сумерки начинались на 18-й секунде
+  и плавно сгущались 45 секунд (полная темнота — на 63-й секунде):
+  */
+ dayNightTransition: {
     startSec: 14,
     durationSec: 28,
     nightFogColor: 0x090b10,
@@ -20,13 +26,14 @@ export const MISSION_9B: ScenarioDefinition = {
   },
   initialObjective: 'Осмотрите пепельный городок и найдите 3 предохранителя для запуска лифта космодрома ([E])',
   timeLimitSec: 320,
-  ambientMusicUrl: 'https://pravosleva.pro',
+  ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-15-visualize-the-atmosphere-of-horror-movie-sound-effects.mp3',
+  ambientMusicLoop: false,
   ambientMusicVolume: 0.16,
   victoryScreen: {
     title: 'Космодром запущен!',
     message: 'Предохранители установлены, Палач с Пирамидой повержен. Челнок «Зенит-Шаттл» уносит вас на орбиту!',
     continueLabel: 'К финальной Миссии 10 (Орбита) →',
-    victorySoundUrl: 'https://pravosleva.pro',
+    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
   },
   defeatScreen: {
     title: '🌫️ Тьма поглотила Сайлент-Ридж',
@@ -357,7 +364,16 @@ export const MISSION_9B: ScenarioDefinition = {
         },
         { id: 'a-ash-wait1', type: 'wait', ms: 4600 },
         { id: 'a-ash-clear1', type: 'clearDialog' },
-        // Через 14 секунд наступает тьма -> появляются Безликие Медсёстры!
+
+        // Ждём сгущения сумерек (~53-я секунда, за 10 сек до полной темноты) -> включаем сирену!
+        { id: 'a-ash-wait-siren', type: 'wait', ms: 40000 },
+        {
+          id: 'a-ash-siren-sfx',
+          type: 'playSound',
+          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-16-siren-sound-for-horror-movie-no-fx.mp3',
+        },
+
+        // Через 10 секунд опускается полная тьма -> появляются Безликие Медсёстры!
         { id: 'a-ash-wait-night', type: 'wait', ms: 10000 },
         {
           id: 'a-spawn-nurse-1',
@@ -458,13 +474,13 @@ export const MISSION_9B: ScenarioDefinition = {
         { id: 'c-all-f3', source: 'flag', targetId: 'fuse3', operator: 'eq', value: true },
       ],
       actions: [
-{
-id: 'a-open-cosmo',
-type: 'setEntityState',
-targetId: 'cosmodrome-gate',
-state: 'open',
-soundUrl: 'pravosleva.pro',
-},
+// {
+// id: 'a-open-cosmo',
+// type: 'setEntityState',
+// targetId: 'cosmodrome-gate',
+// state: 'open',
+// soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-16-siren-sound-for-horror-movie-no-fx.mp3',
+// },
 {
 id: 'a-spawn-warden',
 type: 'spawnEntity',

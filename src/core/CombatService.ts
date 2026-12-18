@@ -5,7 +5,7 @@ import { WorldService } from './WorldService'
 import { SoundService } from './SoundService'
 import { ScenarioService } from '../scenario/ScenarioService'
 
-export type WeaponType = 'blaster' | 'plasma'
+export type WeaponType = 'blaster' | 'plasma' | 'minigun'
 
 export interface Projectile {
   id: string
@@ -62,7 +62,11 @@ export class CombatService extends BaseREServiceEnhanced {
   public readonly isWeaponDrawn = this.engine.signal<boolean>(false)
   private manualHolsterOverride: boolean | null = null
 
-    public drawWeapon(manual = false): void {
+  public readonly hasMinigunWeapon = this.engine.signal<boolean>(false)
+  public readonly minigunClip = this.engine.signal<number>(60)
+  public readonly minigunReserve = this.engine.signal<number>(120)
+
+  public drawWeapon(manual = false): void {
     if (manual) this.manualHolsterOverride = true
     this.isWeaponDrawn.value = true
   }
@@ -216,6 +220,9 @@ export class CombatService extends BaseREServiceEnhanced {
         this.playerCooldown = 0
         this.enemyCooldowns.clear()
         this.auraCooldowns.clear()
+        this.hasMinigunWeapon.value = Boolean(this.scenarios.activeScenario.value?.unlockMinigun)
+        this.minigunClip.value = 60
+        this.minigunReserve.value = 120
       }
     })
 
@@ -264,8 +271,10 @@ export class CombatService extends BaseREServiceEnhanced {
 
     const w = this.currentWeapon.value
     const spec = this.WEAPON_SPECS[w]
-    const clipSig = w === 'blaster' ? this.blasterClip : this.plasmaClip
-    const reserveSig = w === 'blaster' ? this.blasterReserve : this.plasmaReserve
+    const clipSig =
+      w === 'blaster' ? this.blasterClip : w === 'plasma' ? this.plasmaClip : this.minigunClip
+    const reserveSig =
+      w === 'blaster' ? this.blasterReserve : w === 'plasma' ? this.plasmaReserve : this.minigunReserve
 
     // Если магазин пуст — запускаем перезарядку или щёлкаем затвором
     if (clipSig.value <= 0) {
@@ -297,7 +306,7 @@ export class CombatService extends BaseREServiceEnhanced {
         isOverdrive ? 26 : 20,
         isOverdrive ? 0xfbbf24 : 0x38bdf8
       )
-    } else {
+    } else if (w === 'plasma') {
       // Веерный залп из 5 плазменных зарядов
       this.sound.playPlasmaShoot()
       const baseAngle = Math.atan2(this.lastAim.z, this.lastAim.x)
@@ -317,6 +326,22 @@ export class CombatService extends BaseREServiceEnhanced {
           0.95
         )
       }
+    } else if (w === 'minigun') {
+      // Шестиствольный пулемёт: скорострельная очередь с лёгким разбросом
+      this.shotsFired.value += 1
+      this.sound.playShoot()
+      const spread = (Math.random() - 0.5) * 0.16
+      const baseAngle = Math.atan2(this.lastAim.z, this.lastAim.x) + spread
+      this.spawnBullet(
+        'player',
+        player.pos.x,
+        player.pos.z,
+        Math.cos(baseAngle),
+        Math.sin(baseAngle),
+        isOverdrive ? 17 : 13,
+        isOverdrive ? 0xfef08a : 0xf59e0b,
+        1.35
+      )
     }
 
     // Автоматическая перезарядка при израсходовании последнего патрона в магазине
@@ -489,6 +514,31 @@ export class CombatService extends BaseREServiceEnhanced {
         const offsetZ = Math.abs(target.pos.z - p.z)
 
         if (halfX >= offsetX && halfZ >= offsetZ) {
+          // Вылезающий зомби при попадании пули в плесень
+          if (target.meta.spawnZombieOnHit && !target.meta.zombieSpawned) {
+            target.meta.zombieSpawned = true
+            const spawnX = target.pos.x + (Math.random() - 0.5) * 0.8
+            const spawnZ = target.pos.z + (target.pos.z < 0 ? 1.2 : -1.2)
+            this.world.spawn({
+              id: `${target.id}-zombie`,
+              kind: 'enemy',
+              prefab: 'zombie',
+              position: { x: spawnX, y: 0, z: spawnZ },
+              hp: 75,
+              size: { x: 0.9, y: 1.7, z: 0.9 },
+              color: 0x3f6212,
+              collisionMode: 'passable',
+              meta: {
+                noShoot: true,
+                chaseSpeed: 5.2,
+                aggroRange: 26,
+                auraRadius: 1.2,
+                auraDamage: 14,
+                auraInterval: 0.75,
+              },
+            })
+            this.sound.playExplosion()
+          }
           if (target.kind !== 'door' && target.kind !== 'prop' && !target.meta.noBulletDamage) {
             const wasAlive = target.isAlive.value
             const isBossTarget =
@@ -610,6 +660,21 @@ export class CombatService extends BaseREServiceEnhanced {
           player.pos.z = targetZ
           this.teleportCooldown = 1.2
           this.sound.playTerminalHack()
+        } else if (pickupType === 'weapon-minigun' || pickupType === 'ammo-minigun') {
+          const isFirstPickup = !this.hasMinigunWeapon.value
+          if (isFirstPickup) {
+            this.hasMinigunWeapon.value = true
+            this.switchWeapon('minigun')
+          } else {
+            const maxRes = this.WEAPON_SPECS.minigun.maxReserve
+            if (this.minigunReserve.value >= maxRes) continue
+            const amount = Number(entity.meta.ammoAmount ?? 60)
+            this.minigunReserve.value = Math.min(maxRes, this.minigunReserve.value + amount)
+          }
+          this.sound.playTerminalHack()
+          this.sound.playReloadFinish()
+          entity.isActive.value = false
+          this.world.despawn(entity.id)
         }
       }
     }
@@ -621,10 +686,12 @@ export class CombatService extends BaseREServiceEnhanced {
   > = {
     blaster: { label: 'Карабин', clipSize: 12, maxReserve: 120, reloadSec: 1.05, cooldown: 0.26 },
     plasma: { label: 'Плазмоган', clipSize: 4, maxReserve: 32, reloadSec: 1.35, cooldown: 0.62 },
+    minigun: { label: 'Пулемёт', clipSize: 60, maxReserve: 240, reloadSec: 1.55, cooldown: 0.085 },
   }
 
   public switchWeapon(next: WeaponType): void {
     if (next === 'plasma' && !this.hasPlasmaWeapon.value) return
+    if (next === 'minigun' && !this.hasMinigunWeapon.value) return
     this.drawWeapon(true)
     if (this.currentWeapon.value === next) return
     this.cancelReload()
@@ -633,11 +700,16 @@ export class CombatService extends BaseREServiceEnhanced {
   }
 
   public toggleWeapon(): void {
-    if (!this.hasPlasmaWeapon.value) {
+    const available: WeaponType[] = ['blaster']
+    if (this.hasPlasmaWeapon.value) available.push('plasma')
+    if (this.hasMinigunWeapon.value) available.push('minigun')
+
+    if (available.length <= 1) {
       this.drawWeapon(true)
       return
     }
-    this.switchWeapon(this.currentWeapon.value === 'blaster' ? 'plasma' : 'blaster')
+    const idx = available.indexOf(this.currentWeapon.value)
+    this.switchWeapon(available[(idx + 1) % available.length])
   }
 
   public cancelReload(): void {
@@ -650,8 +722,10 @@ export class CombatService extends BaseREServiceEnhanced {
     if (this.isReloading.value) return
     const w = this.currentWeapon.value
     const spec = this.WEAPON_SPECS[w]
-    const clipSig = w === 'blaster' ? this.blasterClip : this.plasmaClip
-    const reserveSig = w === 'blaster' ? this.blasterReserve : this.plasmaReserve
+        const clipSig =
+      w === 'blaster' ? this.blasterClip : w === 'plasma' ? this.plasmaClip : this.minigunClip
+    const reserveSig =
+      w === 'blaster' ? this.blasterReserve : w === 'plasma' ? this.plasmaReserve : this.minigunReserve
 
     if (clipSig.value >= spec.clipSize || reserveSig.value <= 0) return
 
@@ -671,8 +745,10 @@ export class CombatService extends BaseREServiceEnhanced {
     if (this.reloadTimer <= 0) {
       const w = this.currentWeapon.value
       const spec = this.WEAPON_SPECS[w]
-      const clipSig = w === 'blaster' ? this.blasterClip : this.plasmaClip
-      const reserveSig = w === 'blaster' ? this.blasterReserve : this.plasmaReserve
+      const clipSig =
+        w === 'blaster' ? this.blasterClip : w === 'plasma' ? this.plasmaClip : this.minigunClip
+      const reserveSig =
+        w === 'blaster' ? this.blasterReserve : w === 'plasma' ? this.plasmaReserve : this.minigunReserve
 
       const needed = spec.clipSize - clipSig.value
       const loaded = Math.min(needed, reserveSig.value)
@@ -731,5 +807,8 @@ export class CombatService extends BaseREServiceEnhanced {
     this.shotsHit.value = 0
     this.enemiesDefeated.value = 0
     this.totalDamageDealt.value = 0
+    this.hasMinigunWeapon.value = Boolean(this.scenarios.activeScenario.value?.unlockMinigun)
+    this.minigunClip.value = 60
+    this.minigunReserve.value = 60
   }
 }

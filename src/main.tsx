@@ -43,6 +43,7 @@ engine.effect(() => {
     if (key === 'KeyR') combat.startReload()
     else if (key === 'Digit1') combat.switchWeapon('blaster')
     else if (key === 'Digit2') combat.switchWeapon('plasma')
+    else if (key === 'Digit3') combat.switchWeapon('minigun')
     else if (key === 'KeyQ') combat.toggleWeapon()
     else if (key === 'KeyH') combat.toggleHolster()
   })

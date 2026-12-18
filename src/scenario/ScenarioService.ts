@@ -136,6 +136,7 @@ export interface ScenarioDefinition {
   ashEffect?: boolean
   /** Плавная смена освещения из дневного/пасмурного в ночное по ходу миссии */
   dayNightTransition?: DayNightTransitionConfig
+  unlockMinigun?: boolean
 }
 
 function compareValues(
