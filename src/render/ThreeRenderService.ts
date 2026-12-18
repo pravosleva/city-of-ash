@@ -60,6 +60,22 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
   private bulletGeo: THREE.BufferGeometry | null = null
   private bulletMat: THREE.Material | null = null
   private celestialDisposables: Array<{ dispose: () => void }> = []
+    private ashSystem: THREE.Points | null = null
+  private ashPositions: Float32Array | null = null
+  private ashSeeds: Float32Array | null = null
+
+  private readonly dayBgColor = new THREE.Color()
+  private readonly nightBgColor = new THREE.Color()
+  private readonly dayAmbientColor = new THREE.Color()
+  private readonly nightAmbientColor = new THREE.Color(0x64748b)
+  private readonly dayDirColor = new THREE.Color()
+  private readonly nightDirColor = new THREE.Color(0x94a3b8)
+  private readonly daySunPos = new THREE.Vector3()
+  private readonly nightMoonPos = new THREE.Vector3(-48, 42, -88)
+
+  private baseFogDensity = 0
+  private baseAmbientIntensity = 1.4
+  private baseDirIntensity = 2.0
 
   private input = this.engine.inject(InputService)
   private viewmodel: ViewmodelWeaponHandle | null = null
@@ -264,7 +280,6 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.celestialDisposables = [discGeo, discMat, haloGeo, haloMat]
 
     // 3. И только ПОСЛЕ этого запускаем эффект, который настраивает ambientLight и dirLight
-
     this.disposeAtmosphereEffect = this.engine.effect(() => {
       const def = this.scenarios.activeScenario.value
       const preset = def?.skyPreset ?? 'night'
@@ -336,6 +351,21 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         dirLight.position.set(10, 20, 12)
         celestialGroup.visible = false
       }
+
+      // Сохраняем стартовые параметры сцены для плавного перехода дня в ночь
+      if (scene.background instanceof THREE.Color) {
+        this.dayBgColor.copy(scene.background)
+      }
+      this.dayAmbientColor.copy(ambientLight.color)
+      this.dayDirColor.copy(dirLight.color)
+      this.daySunPos.copy(celestialGroup.position)
+      this.baseAmbientIntensity = ambientLight.intensity
+      this.baseDirIntensity = dirLight.intensity
+      this.baseFogDensity = scene.fog instanceof THREE.FogExp2 ? scene.fog.density : 0
+
+      if (this.ashSystem) {
+        this.ashSystem.visible = Boolean(def?.ashEffect)
+      }
     })
 
     try {
@@ -357,25 +387,6 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       this.debugStatus.value = `ERROR: ${(err as Error).message}`
       return
     }
-
-    // Реактивная настройка атмосферного тумана и освещённости под текущий сценарий
-    this.disposeAtmosphereEffect = this.engine.effect(() => {
-    // Небесное светило (диск луны или солнца с ореолом на горизонте)
-    const celestialGroup = new THREE.Group()
-    const discGeo = new THREE.CircleGeometry(7, 28)
-    const discMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, fog: false })
-    const haloGeo = new THREE.RingGeometry(7, 13.5, 28)
-    const haloMat = new THREE.MeshBasicMaterial({
-      color: 0xf97316,
-      transparent: true,
-      opacity: 0.24,
-      fog: false,
-      side: THREE.DoubleSide,
-    })
-    const discMesh = new THREE.Mesh(discGeo, discMat)
-    const haloMesh = new THREE.Mesh(haloGeo, haloMat)
-    celestialGroup.add(discMesh, haloMesh)
-    scene.add(celestialGroup)
 
     // Сохраняем для очистки в destroy()
     this.celestialDisposables = [discGeo, discMat, haloGeo, haloMat]
@@ -449,9 +460,40 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         celestialGroup.visible = false
       }
     })
-    })
     // dirLight.position.set(10, 20, 12)
     // scene.add(dirLight)
+
+    // 4. Система падающего пепла (180 лёгких хлопьев вокруг камеры, zero-allocation)
+    const ASH_COUNT = 180
+    const ashPositions = new Float32Array(ASH_COUNT * 3)
+    const ashSeeds = new Float32Array(ASH_COUNT * 2)
+    for (let i = 0; ASH_COUNT > i; i++) {
+      ashPositions[i * 3] = (Math.random() - 0.5) * 44
+      ashPositions[i * 3 + 1] = Math.random() * 14
+      ashPositions[i * 3 + 2] = (Math.random() - 0.5) * 44
+      ashSeeds[i * 2] = Math.random() * Math.PI * 2 // фаза покачивания
+      ashSeeds[i * 2 + 1] = 0.65 + Math.random() * 0.7 // индивидуальная скорость падения
+    }
+
+    const ashGeo = new THREE.BufferGeometry()
+    ashGeo.setAttribute('position', new THREE.BufferAttribute(ashPositions, 3))
+    const ashMat = new THREE.PointsMaterial({
+      color: 0xe2e8f0,
+      size: 0.14,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+    })
+
+    const ashPoints = new THREE.Points(ashGeo, ashMat)
+    ashPoints.visible = false
+    ashPoints.frustumCulled = false
+    scene.add(ashPoints)
+
+    this.ashSystem = ashPoints
+    this.ashPositions = ashPositions
+    this.ashSeeds = ashSeeds
+    this.celestialDisposables.push(ashGeo, ashMat)
 
     const grid = new THREE.GridHelper(60, 30, 0x1e293b, 0x111827)
     grid.position.y = -0.09
@@ -710,6 +752,73 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
           )
           camera.quaternion.slerpQuaternions(this.topDownQuat, this.fpsQuat, t)
         }
+        
+        // 4. Анимация падающего пепла вокруг игрока
+        if (this.ashSystem?.visible && this.ashPositions && this.ashSeeds) {
+          const centerX = player ? player.pos.x : camera.position.x
+          const centerZ = player ? player.pos.z : camera.position.z
+          const posAttr = this.ashSystem.geometry.getAttribute('position') as THREE.BufferAttribute
+          const count = this.ashSeeds.length / 2
+
+          for (let i = 0; count > i; i++) {
+            const idx = i * 3
+            const phase = this.ashSeeds[i * 2]
+            const speedMult = this.ashSeeds[i * 2 + 1]
+
+            this.ashPositions[idx + 1] -= 1.35 * speedMult * dt
+            this.ashPositions[idx] += Math.sin(elapsed * 1.4 + phase) * 0.65 * dt
+            this.ashPositions[idx + 2] += Math.cos(elapsed * 1.1 + phase) * 0.65 * dt
+
+            if (0.05 > this.ashPositions[idx + 1]) {
+              this.ashPositions[idx + 1] = 13 + Math.random() * 2
+              this.ashPositions[idx] = centerX + (Math.random() - 0.5) * 44
+              this.ashPositions[idx + 2] = centerZ + (Math.random() - 0.5) * 44
+            } else {
+              const dx = this.ashPositions[idx] - centerX
+              const dz = this.ashPositions[idx + 2] - centerZ
+              if (Math.abs(dx) > 23) this.ashPositions[idx] = centerX - Math.sign(dx) * 22
+              if (Math.abs(dz) > 23) this.ashPositions[idx + 2] = centerZ - Math.sign(dz) * 22
+            }
+          }
+          posAttr.needsUpdate = true
+        }
+
+        // 5. Плавная смена дня на ночь по таймеру миссии (dayNightTransition)
+        const dn = this.scenarios.activeScenario.value?.dayNightTransition
+        if (dn) {
+          const elapsedMission = this.scenarios.missionElapsedSec.value
+          const rawProgress = (elapsedMission - dn.startSec) / Math.max(0.1, dn.durationSec)
+          const k = Math.max(0, Math.min(1, rawProgress))
+          const t = k * k * (3 - 2 * k)
+
+          const targetFogHex = dn.nightFogColor ?? 0x090b10
+          const targetFogDensity = dn.nightFogDensity ?? 0.032
+          const targetNightMult = dn.nightAmbientIntensity ?? 0.35
+
+          this.nightBgColor.setHex(targetFogHex)
+          if (scene.background instanceof THREE.Color) {
+            scene.background.lerpColors(this.dayBgColor, this.nightBgColor, t)
+          }
+
+          if (!(scene.fog instanceof THREE.FogExp2)) {
+            scene.fog = new THREE.FogExp2(targetFogHex, 0)
+          }
+          scene.fog.color.lerpColors(this.dayBgColor, this.nightBgColor, t)
+          scene.fog.density = this.baseFogDensity + (targetFogDensity - this.baseFogDensity) * t
+
+          ambientLight.color.lerpColors(this.dayAmbientColor, this.nightAmbientColor, t)
+          ambientLight.intensity =
+            this.baseAmbientIntensity * (1 - t) + 1.05 * targetNightMult * t
+
+          dirLight.color.lerpColors(this.dayDirColor, this.nightDirColor, t)
+          dirLight.intensity = this.baseDirIntensity * (1 - t) + 1.4 * targetNightMult * t
+
+          if (celestialGroup.visible) {
+            celestialGroup.position.lerpVectors(this.daySunPos, this.nightMoonPos, t)
+            celestialGroup.position.y = this.daySunPos.y * (1 - t) - 12 * t
+            celestialGroup.lookAt(0, 8, 0)
+          }
+        }
       }
 
       const now = performance.now()
@@ -761,6 +870,10 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.bulletMat?.dispose()
     this.bulletGeo = null
     this.bulletMat = null
+
+    this.ashSystem = null
+    this.ashPositions = null
+    this.ashSeeds = null
   }
 
   public getPerfStats(): {

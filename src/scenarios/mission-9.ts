@@ -11,6 +11,16 @@ export const MISSION_9: ScenarioDefinition = {
   ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/vestern/audio/sound-5-epic-melody.mp3',
   ambientMusicVolume: 0.2,
   skyPreset: 'sunset',
+
+  // ashEffect: true,
+  // dayNightTransition: {
+  //   startSec: 12,
+  //   durationSec: 28,
+  //   nightFogColor: 0x090b10,
+  //   nightFogDensity: 0.032,
+  //   nightAmbientIntensity: 0.35,
+  // },
+
   victoryScreen: {
     title: 'Каньон освобождён!',
     message: 'Банда Красной Кепки и Шериф-ренегат Блэквуд повержены. В таверне снова царит мир!',

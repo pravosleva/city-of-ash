@@ -83,6 +83,23 @@ export interface MissionDefeatConfig {
 
 export type SkyPreset = 'night' | 'moonlight' | 'sunset' | 'sunrise'
 
+export interface DayNightTransitionConfig {
+  /** Секунда миссии, на которой начинается закат/сгущение тьмы (например, 15) */
+  startSec: number
+  /** Длительность перехода из дня в глухую ночь в секундах (например, 30) */
+  durationSec: number
+  /** Конечный цвет неба/тумана ночью (по умолчанию 0x090b10) */
+  nightFogColor?: number
+  /** Конечная плотность тумана ночью (по умолчанию 0.032) */
+  nightFogDensity?: number
+  /** Конечный множитель света ночью (по умолчанию 0.35) */
+  nightAmbientIntensity?: number
+  /** Включает падающие хлопья пепла в воздухе (атмосфера Сайлент-Хилл) */
+  ashEffect?: boolean
+  /** Плавная смена освещения из дневного/пасмурного в ночное по ходу миссии */
+  dayNightTransition?: DayNightTransitionConfig
+}
+
 export interface ScenarioDefinition {
   id: string
   title: string
@@ -113,6 +130,10 @@ export interface ScenarioDefinition {
   ambientLightIntensity?: number
   /** Пресет небесного светила и атмосферного света (луна, вечерняя заря, рассвет) */
   skyPreset?: SkyPreset
+  /** Включает падающие хлопья пепла в воздухе (атмосфера Сайлент-Хилл) */
+  ashEffect?: boolean
+  /** Плавная смена освещения из дневного/пасмурного в ночное по ходу миссии */
+  dayNightTransition?: DayNightTransitionConfig
 }
 
 function compareValues(
