@@ -93,14 +93,16 @@ export class CombatService extends BaseREServiceEnhanced {
                 z.depth * 0.5 >= Math.abs(pz - z.z)
             )
 
-          // Пробуем шаг с раздельным скольжением по осям X и Z вдоль стен
+          const entityRadius = Math.max(0.45, Math.min(entity.size.x || 1, entity.size.z || 1) * 0.45)
+
+          // Пробуем шаг с раздельным скольжением по осям X и Z вдоль машин и стен
           const candX = entity.pos.x + stepX
-          if (isInsideZones(candX, entity.pos.z) && !this.isBlockedByObstacle(candX, entity.pos.z)) {
+          if (isInsideZones(candX, entity.pos.z) && !this.isBlockedByObstacle(candX, entity.pos.z, entityRadius)) {
             entity.pos.x = candX
           }
 
           const candZ = entity.pos.z + stepZ
-          if (isInsideZones(entity.pos.x, candZ) && !this.isBlockedByObstacle(entity.pos.x, candZ)) {
+          if (isInsideZones(entity.pos.x, candZ) && !this.isBlockedByObstacle(entity.pos.x, candZ, entityRadius)) {
             entity.pos.z = candZ
           }
         }
@@ -351,19 +353,22 @@ export class CombatService extends BaseREServiceEnhanced {
             z.depth * 0.5 >= Math.abs(pz - z.z)
         )
 
+      const entityRadius = Math.max(0.45, Math.min(entity.size.x || 1, entity.size.z || 1) * 0.45)
+
       const nextX = entity.pos.x + kx * dt
-      if (isInsideZones(nextX, entity.pos.z) && !this.isBlockedByObstacle(nextX, entity.pos.z, 0.5)) {
+      if (isInsideZones(nextX, entity.pos.z) && !this.isBlockedByObstacle(nextX, entity.pos.z, entityRadius)) {
         entity.pos.x = nextX
       } else {
         entity.knockback.x = 0
       }
 
       const nextZ = entity.pos.z + kz * dt
-      if (isInsideZones(entity.pos.x, nextZ) && !this.isBlockedByObstacle(entity.pos.x, nextZ, 0.5)) {
+      if (isInsideZones(entity.pos.x, nextZ) && !this.isBlockedByObstacle(entity.pos.x, nextZ, entityRadius)) {
         entity.pos.z = nextZ
       } else {
         entity.knockback.z = 0
       }
+      
       // Экспоненциальное вязкое затухание импульса (тяжёлое трение о пол)
       const damping = Math.exp(-11 * dt)
       entity.knockback.x *= damping
@@ -645,8 +650,16 @@ export class CombatService extends BaseREServiceEnhanced {
       if (ent.kind === 'door' && ent.state.value === 'open') continue
       if (ent.kind === 'player' || ent.kind === 'enemy') continue
 
-      const halfX = (ent.size.x || 1) * 0.5 + radius
-      const halfZ = (ent.size.z || 1) * 0.5 + radius
+      const rawHalfX = (ent.size.x || 1) * 0.5
+      const rawHalfZ = (ent.size.z || 1) * 0.5
+      const rotY = Number(ent.meta.rotY ?? 0)
+
+      // Если объект повёрнут (например, машина поперёк улицы rotY = 1.57), вычисляем габариты AABB после поворота
+      const cos = Math.abs(Math.cos(rotY))
+      const sin = Math.abs(Math.sin(rotY))
+      const halfX = rawHalfX * cos + rawHalfZ * sin + radius
+      const halfZ = rawHalfX * sin + rawHalfZ * cos + radius
+
       if (Math.abs(x - ent.pos.x) <= halfX && Math.abs(z - ent.pos.z) <= halfZ) {
         return true
       }

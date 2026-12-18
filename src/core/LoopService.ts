@@ -126,8 +126,14 @@ export class LoopService extends BaseREServiceEnhanced {
           if (other.collisionMode.value !== 'solid') continue
           if (other.kind === 'door' && other.state.value === 'open') continue
 
-          const halfX = other.size.x * 0.5 + playerRadius
-          const halfZ = other.size.z * 0.5 + playerRadius
+          const rawHalfX = (other.size.x || 1) * 0.5
+          const rawHalfZ = (other.size.z || 1) * 0.5
+          const rotY = Number(other.meta.rotY ?? 0)
+          const cos = Math.abs(Math.cos(rotY))
+          const sin = Math.abs(Math.sin(rotY))
+
+          const halfX = rawHalfX * cos + rawHalfZ * sin + playerRadius
+          const halfZ = rawHalfX * sin + rawHalfZ * cos + playerRadius
           const dx = player.pos.x - other.pos.x
           const dz = player.pos.z - other.pos.z
 

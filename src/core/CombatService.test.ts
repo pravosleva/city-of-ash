@@ -327,4 +327,52 @@ describe('CombatService', () => {
     expect(boss.pos.z).toBeLessThan(0)
   })
 
+  it('должен учитывать поворот препятствия на 90 градусов (rotY) при коллизии игрока и преследующих врагов', () => {
+    // Автомобиль с базовым размером 1.8 (ширина) x 3.4 (длина), повёрнутый поперёк улицы на 90° (rotY = Math.PI / 2).
+    // После поворота его полуоси составляют: halfX = 1.7, halfZ = 0.9.
+    world.spawn({
+      id: 'parked-car',
+      kind: 'prop',
+      prefab: 'city-prop',
+      position: { x: 0, y: 0, z: 0 },
+      size: { x: 1.8, y: 1.3, z: 3.4 },
+      collisionMode: 'solid',
+      meta: { propStyle: 'wrecked-car', rotY: Math.PI / 2 },
+    })
+
+    // 1. Игрок подходит со стороны капота (x = 2.5, z = 0) и пытается пройти влево (x = -1)
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 2.5, y: 0, z: 0 },
+      hp: 100,
+    })
+
+    // 2. Зомби гонится за игроком со стороны багажника (x = -2.5, z = 0)
+    const zombie = world.spawn({
+      id: 'zombie-1',
+      kind: 'enemy',
+      prefab: 'zombie',
+      position: { x: -2.5, y: 0, z: 0 },
+      size: { x: 0.9, y: 1.7, z: 0.9 },
+      hp: 80,
+      meta: { chaseSpeed: 6.0, aggroRange: 20, noShoot: true },
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: -1, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+
+    loop.start()
+    for (let t = 1040; 1440 >= t; t += 40) {
+      stepFrame(t)
+    }
+
+    // Граница капота по X: halfX (1.7) + playerRadius (0.45) = 2.15 -> игрок остановлен перед капотом, не проваливаясь внутрь
+    expect(player.pos.x).toBeCloseTo(2.15, 2)
+
+    // Граница багажника по X: -(halfX (1.7) + entityRadius (0.45)) = -2.15 -> зомби остановлен перед багажником
+    expect(zombie.pos.x).toBeLessThanOrEqual(-2.14)
+  })
+
 })
