@@ -913,6 +913,32 @@ export const GameHud = () => {
           return (
             <div class="hud-weapon-corner">
               <div class="hud-weapon-slots">
+                <Show
+                  when={() => combat.isWeaponDrawn.value}
+                  fallback={
+                    <div class="hud-reload-hint" style={{ color: '#94a3b8', marginTop: '4px' }}>
+                      🕊 Оружие убрано ([1] / [2] — достать)
+                    </div>
+                  }
+                >
+                  <div class="hud-weapon-main">
+                    <span
+                      class="hud-weapon-title"
+                      style={{ color: () => getWeaponHudState().accent }}
+                    >
+                      {() => getWeaponHudState().label.toUpperCase()}
+                    </span>
+                    <span
+                      class="hud-ammo-counter"
+                      style={{
+                        color: () => (getWeaponHudState().isLow ? '#f59e0b' : '#f0f6fc'),
+                      }}
+                    >
+                      {() => `${getWeaponHudState().clip} / ${getWeaponHudState().reserve}`}
+                    </span>
+                  </div>
+                </Show>
+
                 <span
                   class={() =>
                     `weapon-slot-pill${combat.currentWeapon.value === 'blaster' ? ' active blaster' : ''}`

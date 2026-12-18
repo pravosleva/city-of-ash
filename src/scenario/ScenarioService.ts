@@ -43,6 +43,8 @@ export interface ScenarioContext {
   setObjective: (text: string) => void
   showDialog: (speaker: string, text: string) => void
   clearDialog: () => void
+  showScopedDialog?: (speaker: string, text: string) => number
+  clearScopedDialog?: (token: number) => void
   playSound?: (url: string) => void
   changeMusic?: (url: string, volume?: number, loop?: boolean) => void
   wait: (ms: number) => Promise<void>
@@ -202,6 +204,7 @@ export function evaluateConditions(
 
 async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): Promise<void> {
   let lastActionWasDialog = false
+  let activeDialogToken = -1
 
   for (let i = 0; actions.length > i; i++) {
     if (ctx.signal.aborted) return
@@ -213,11 +216,20 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         lastActionWasDialog = false
         break
       case 'showDialog':
-        ctx.showDialog(action.speaker, action.text)
+        if (ctx.showScopedDialog) {
+          activeDialogToken = ctx.showScopedDialog(action.speaker, action.text)
+        } else {
+          ctx.showDialog(action.speaker, action.text)
+        }
         lastActionWasDialog = true
         break
       case 'clearDialog':
-        ctx.clearDialog()
+        if (ctx.clearScopedDialog && activeDialogToken !== -1) {
+          ctx.clearScopedDialog(activeDialogToken)
+        } else {
+          ctx.clearDialog()
+        }
+        activeDialogToken = -1
         lastActionWasDialog = false
         break
       case 'wait': {
@@ -298,6 +310,8 @@ export class ScenarioService extends BaseREServiceEnhanced {
     /** Увеличивается на 1 при каждом запуске/перезапуске сценария (для чистого сброса статистики) */
   public readonly scenarioRunId = this.engine.signal<number>(0)
 
+  private dialogToken = 0
+
   public loadScenario(def: ScenarioDefinition): void {
     this.scenarioRunId.value += 1
     this.missionElapsedSec.value = 0
@@ -375,10 +389,27 @@ export class ScenarioService extends BaseREServiceEnhanced {
         if (!controller.signal.aborted) this.currentObjective.value = text
       },
       showDialog: (speaker, text) => {
-        if (!controller.signal.aborted) this.dialog.value = { speaker, text }
+        if (!controller.signal.aborted) {
+          this.dialogToken += 1
+          this.dialog.value = { speaker, text }
+        }
       },
       clearDialog: () => {
-        if (!controller.signal.aborted) this.dialog.value = null
+        if (!controller.signal.aborted) {
+          this.dialogToken += 1
+          this.dialog.value = null
+        }
+      },
+      showScopedDialog: (speaker, text) => {
+        if (controller.signal.aborted) return -1
+        const token = ++this.dialogToken
+        this.dialog.value = { speaker, text }
+        return token
+      },
+      clearScopedDialog: (token) => {
+        if (!controller.signal.aborted && this.dialogToken === token) {
+          this.dialog.value = null
+        }
       },
       playSound: (url) => {
         if (!controller.signal.aborted) this.sound.playAudioUrl(url)

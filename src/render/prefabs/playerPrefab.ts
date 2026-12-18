@@ -225,7 +225,11 @@ export const buildPlayerPrefab: PrefabBuilder = (entity, engine) => {
       while (-Math.PI > diff) diff += Math.PI * 2
       bodyGroup.rotation.y += diff * Math.min(1, dt * 14)
 
-      // 2. Анимация бега (шаг ног и покачивание корпуса)
+      const drawn = combat.isWeaponDrawn.value
+      gunMesh.visible = drawn
+      gunTip.visible = drawn
+
+      // 2. Анимация бега (шаг ног, покачивание корпуса и положение правой руки)
       const isRunning = entity.state.value === 'run'
       if (isRunning) {
         walkCycle += dt * 12
@@ -233,12 +237,15 @@ export const buildPlayerPrefab: PrefabBuilder = (entity, engine) => {
         leftLegGroup.rotation.x = swing
         rightLegGroup.rotation.x = -swing
         leftArmGroup.rotation.x = -swing * 0.45
+        rightArmMesh.rotation.x = drawn ? -0.75 : swing * 0.45
         bodyGroup.position.y = Math.abs(Math.sin(walkCycle)) * 0.05
       } else {
         walkCycle = 0
         leftLegGroup.rotation.x += (0 - leftLegGroup.rotation.x) * Math.min(1, dt * 12)
         rightLegGroup.rotation.x += (0 - rightLegGroup.rotation.x) * Math.min(1, dt * 12)
         leftArmGroup.rotation.x += (0 - leftArmGroup.rotation.x) * Math.min(1, dt * 12)
+        const targetRightArmX = drawn ? -0.75 : -0.15
+        rightArmMesh.rotation.x += (targetRightArmX - rightArmMesh.rotation.x) * Math.min(1, dt * 12)
         bodyGroup.position.y = Math.sin(elapsed * 2.5) * 0.015
       }
     },

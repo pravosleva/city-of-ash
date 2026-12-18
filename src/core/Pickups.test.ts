@@ -142,6 +142,8 @@ describe('CombatService — подбираемые бонусы (medkit & overdr
 
     vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
 
+    combat.drawWeapon(true)
+    
     const raf = setupFakeRaf()
     loop.start()
 

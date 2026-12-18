@@ -59,6 +59,28 @@ export class CombatService extends BaseREServiceEnhanced {
 
   private readonly auraCooldowns = new Map<string, number>()
 
+  public readonly isWeaponDrawn = this.engine.signal<boolean>(false)
+  private manualHolsterOverride: boolean | null = null
+
+    public drawWeapon(manual = false): void {
+    if (manual) this.manualHolsterOverride = true
+    this.isWeaponDrawn.value = true
+  }
+
+  public holsterWeapon(manual = false): void {
+    if (manual) this.manualHolsterOverride = false
+    this.cancelReload()
+    this.isWeaponDrawn.value = false
+  }
+
+  public toggleHolster(): void {
+    if (this.isWeaponDrawn.value) {
+      this.holsterWeapon(true)
+    } else {
+      this.drawWeapon(true)
+    }
+  }
+
   private updateHazardAuras(dt: number): void {
     const player = this.world.getEntity('player')
     if (!player || !player.isAlive.value) return
@@ -152,6 +174,30 @@ export class CombatService extends BaseREServiceEnhanced {
       const runId = this.scenarios.scenarioRunId.value
       if (runId > 0) {
         this.resetMissionStats()
+        this.manualHolsterOverride = null
+      }
+    })
+    // Автоматически достаём оружие при появлении живых врагов и убираем в мирной обстановке
+    this.engine.effect(() => {
+      void this.world.entityIds.value
+      let hasAliveEnemies = false
+      for (const ent of this.world.getAllEntities()) {
+        if (ent.kind === 'enemy' && ent.isAlive.value && ent.isActive.value) {
+          hasAliveEnemies = true
+          break
+        }
+      }
+
+      if (hasAliveEnemies) {
+        // При появлении угрозы сбрасываем ручное убирание и сразу достаём оружие
+        if (this.manualHolsterOverride === false) {
+          this.manualHolsterOverride = null
+        }
+        if (!this.isWeaponDrawn.value) {
+          this.isWeaponDrawn.value = true
+        }
+      } else if (this.manualHolsterOverride === null && this.isWeaponDrawn.value) {
+        this.isWeaponDrawn.value = false
       }
     })
 
@@ -204,8 +250,14 @@ export class CombatService extends BaseREServiceEnhanced {
     const wantsShoot = isFps
       ? this.input.isMouseDown || this.input.isPressed('Space')
       : this.input.isPressed('Space')
-
+    
     if (!wantsShoot || this.playerCooldown > 0) return
+
+    if (!this.isWeaponDrawn.value) {
+      this.drawWeapon(true)
+      this.playerCooldown = 0.22
+      return
+    }
 
     const player = this.world.getEntity('player')
     if (!player || !player.isAlive.value) return
@@ -368,7 +420,7 @@ export class CombatService extends BaseREServiceEnhanced {
       } else {
         entity.knockback.z = 0
       }
-      
+
       // Экспоненциальное вязкое затухание импульса (тяжёлое трение о пол)
       const damping = Math.exp(-11 * dt)
       entity.knockback.x *= damping
@@ -425,6 +477,9 @@ export class CombatService extends BaseREServiceEnhanced {
         if (target.kind === 'trigger' || !target.isAlive.value || !target.isActive.value) continue
         if (target.kind === 'door' && target.state.value === 'open') continue
         if (target.kind === 'prop' && target.collisionMode.value !== 'solid') continue
+
+        // Прострел перегородок
+        if (target.meta.bulletPassable) continue
 
         const minHalf = target.kind === 'enemy' ? 0.65 : 0.25
         const halfX = Math.max(minHalf, (target.size.x || 1) * 0.55)
@@ -570,6 +625,7 @@ export class CombatService extends BaseREServiceEnhanced {
 
   public switchWeapon(next: WeaponType): void {
     if (next === 'plasma' && !this.hasPlasmaWeapon.value) return
+    this.drawWeapon(true)
     if (this.currentWeapon.value === next) return
     this.cancelReload()
     this.currentWeapon.value = next
@@ -577,7 +633,10 @@ export class CombatService extends BaseREServiceEnhanced {
   }
 
   public toggleWeapon(): void {
-    if (!this.hasPlasmaWeapon.value) return
+    if (!this.hasPlasmaWeapon.value) {
+      this.drawWeapon(true)
+      return
+    }
     this.switchWeapon(this.currentWeapon.value === 'blaster' ? 'plasma' : 'blaster')
   }
 

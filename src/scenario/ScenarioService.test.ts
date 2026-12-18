@@ -493,4 +493,67 @@ expect(talkZone.state.value).toBe('closed')
 vi.useRealTimers()
 }
 })
+
+  it('не должен закрывать новый диалог по истечении таймера от предыдущего диалога (защита по dialogToken)', async () => {
+    vi.useFakeTimers()
+
+    try {
+      scenarios.loadScenario({
+        id: 'dialog-overlap-test',
+        title: 'Тест перекрытия диалогов',
+        initialObjective: 'Опросите свидетелей',
+        entities: [
+          { id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 },
+          { id: 'npc-1', kind: 'door', prefab: 'terminal', position: { x: 1, y: 0, z: 0 }, meta: { hidden: true, interactable: true, hackable: true } },
+          { id: 'npc-2', kind: 'door', prefab: 'terminal', position: { x: 3, y: 0, z: 0 }, meta: { hidden: true, interactable: true, hackable: true } },
+        ],
+        rules: [
+          {
+            id: 'rule-npc-1',
+            once: true,
+            logic: 'AND',
+            conditions: [{ id: 'c1', source: 'entity.state', targetId: 'npc-1', operator: 'eq', value: 'hacked' }],
+            actions: [
+              { id: 'a1', type: 'showDialog', speaker: 'Свидетель 1', text: 'Первая реплика' },
+              { id: 'a2', type: 'wait', ms: 2000 },
+              { id: 'a3', type: 'clearDialog' },
+            ],
+          },
+          {
+            id: 'rule-npc-2',
+            once: true,
+            logic: 'AND',
+            conditions: [{ id: 'c2', source: 'entity.state', targetId: 'npc-2', operator: 'eq', value: 'hacked' }],
+            actions: [
+              { id: 'b1', type: 'showDialog', speaker: 'Свидетель 2', text: 'Вторая важная реплика' },
+              { id: 'b2', type: 'wait', ms: 2000 },
+              { id: 'b3', type: 'clearDialog' },
+            ],
+          },
+        ],
+      })
+
+      // 1. Запускаем первый диалог (таймер чтения = 4200 мс)
+      world.getEntity('npc-1')!.state.value = 'hacked'
+      expect(scenarios.dialog.value?.speaker).toBe('Свидетель 1')
+
+      // 2. Через 3500 мс игрок нажимает [E] у второго персонажа
+      await vi.advanceTimersByTimeAsync(3500)
+      world.getEntity('npc-2')!.state.value = 'hacked'
+      expect(scenarios.dialog.value?.speaker).toBe('Свидетель 2')
+
+      // 3. Ещё через 800 мс (4300 мс с начала 1-го диалога) старый таймер срабатывает,
+      // но второй диалог ДОЛЖЕН остаться на экране!
+      await vi.advanceTimersByTimeAsync(800)
+      expect(scenarios.dialog.value?.speaker).toBe('Свидетель 2')
+      expect(scenarios.dialog.value?.text).toBe('Вторая важная реплика')
+
+      // 4. И только по истечении полных 4200 мс второго диалога окно закрывается
+      await vi.advanceTimersByTimeAsync(3500)
+      expect(scenarios.dialog.value).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
 })

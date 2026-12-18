@@ -193,7 +193,7 @@ export class LoopService extends BaseREServiceEnhanced {
 
       // 2. Проверка триггер-зон и ближайших интерактивных объектов
       let nearestInteractId: string | null = null
-      let nearestDist = 2.6
+      let nearestDist = 1.55
       let detectedZone = 'spawn'
 
       if (player) {
@@ -218,7 +218,11 @@ export class LoopService extends BaseREServiceEnhanced {
               entity.meta.interactable === true)
 
           if (isInteractable && entity.isAlive.value) {
-            if (nearestDist >= dist) {
+            const maxInteractDist =
+              typeof entity.meta.interactRadius === 'number'
+                ? entity.meta.interactRadius
+                : nearestDist
+            if (maxInteractDist >= dist) {
               nearestDist = dist
               nearestInteractId = entity.id
             }

@@ -91,6 +91,13 @@ export function createViewmodelWeapon(engine: ReactiveEngine): ViewmodelWeaponHa
       const isOverdrive = combat.overdriveRemainingSec.value > 0
       const isReloading = combat.isReloading.value
 
+      const isDrawn = combat.isWeaponDrawn.value
+      weaponGroup.visible = isDrawn
+      if (!isDrawn) {
+        muzzleGroup.visible = false
+        return
+      }
+
       // Цвет энергоячеек корпуса: золотой (OVERDRIVE), фиолетовый (Плазмоган) или голубой (Карабин)
       const activeAccent = isOverdrive
         ? 0xfbbf24

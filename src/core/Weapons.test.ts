@@ -72,6 +72,8 @@ describe('CombatService — арсенал, магазины, перезаряд
     combat.blasterClip.value = 2
     combat.blasterReserve.value = 10
 
+    combat.drawWeapon(true)
+
     vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
 
     const raf = setupFakeRaf()
@@ -112,6 +114,9 @@ describe('CombatService — арсенал, магазины, перезаряд
 
     combat.blasterClip.value = 0
     combat.blasterReserve.value = 0
+
+    combat.drawWeapon(true)
+
     vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
 
     const raf = setupFakeRaf()
@@ -191,4 +196,74 @@ describe('CombatService — арсенал, магазины, перезаряд
     expect(combat.hasPlasmaWeapon.value).toBe(true)
     expect(combat.currentWeapon.value).toBe('plasma')
   })
+
+  it('пропускает пули сквозь простреливаемые препятствия (bulletPassable: true) и блокирует об обычные стены', () => {
+    world.setBounds({ width: 60, depth: 60 })
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 0 },
+      hp: 100,
+    })
+
+    // 1. Простреливаемая перегородка на пути пули (z = -2)
+    world.spawn({
+      id: 'wooden-partition',
+      kind: 'prop',
+      position: { x: 0, y: 0, z: -2 },
+      size: { x: 2, y: 2, z: 0.3 },
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, bulletPassable: true },
+    })
+
+    // 2. Враг за простреливаемой перегородкой (z = -4)
+    const enemy = world.spawn({
+      id: 'enemy-behind-partition',
+      kind: 'enemy',
+      position: { x: 0, y: 0, z: -4 },
+      hp: 50,
+    })
+
+    combat.drawWeapon(true)
+    vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+
+    const raf = setupFakeRaf()
+    loop.start()
+
+    // Выстрел по умолчанию летит вдоль -Z (lastAim = { x: 0, z: -1 })
+    raf.step(30)
+    expect(combat.getProjectiles().length).toBe(1)
+
+    // Проматываем ~250 мс (скорость пули 18 ед/с -> пролетает ~4.5 ед., проходит сквозь z=-2 и попадает во врага на z=-4)
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    for (let i = 0; i < 6; i++) {
+      raf.step(40)
+    }
+
+    expect(enemy.hp.value).toBe(30) // 50 - 20 урона от карабина
+    expect(combat.getProjectiles().length).toBe(0)
+
+    // 3. Теперь ставим обычную глухую стену (без bulletPassable) перед врагом (z = -2)
+    world.spawn({
+      id: 'concrete-wall',
+      kind: 'prop',
+      position: { x: 0, y: 0, z: -2 },
+      size: { x: 2, y: 2, z: 0.3 },
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true },
+    })
+
+    vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+    for (let i = 0; i < 8; i++) {
+      raf.step(40) // дожидаемся кулдауна (0.26с) и стреляем
+    }
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    for (let i = 0; i < 6; i++) {
+      raf.step(40)
+    }
+
+    // Пуля остановилась о бетонную стену, здоровье врага не изменилось
+    expect(enemy.hp.value).toBe(30)
+  })
+
 })

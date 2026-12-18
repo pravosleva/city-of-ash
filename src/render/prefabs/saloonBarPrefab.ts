@@ -107,7 +107,10 @@ export const buildSaloonBarPrefab: PrefabBuilder = (entity, engine) => {
   sCtx.textAlign = 'center'
   sCtx.textBaseline = 'middle'
   sCtx.fillStyle = '#fef08a'
-  sCtx.fillText('★ SALOON ★', 256, 58)
+  const barTitle = typeof entity.meta.signText === 'string' ? entity.meta.signText : '★ SALOON ★'
+  sCtx.fillStyle = '#fef08a'
+  sCtx.fillText(barTitle, 256, 58)
+  // sCtx.fillText('★ SALOON ★', 256, 58)
 
   const signTex = new THREE.CanvasTexture(signCanvas)
   signTex.colorSpace = THREE.SRGBColorSpace
@@ -120,9 +123,12 @@ export const buildSaloonBarPrefab: PrefabBuilder = (entity, engine) => {
     woodDarkMat,
     woodDarkMat,
     signMat,
-    woodDarkMat,
+    signMat, // Отображаем надпись с обеих сторон вывески!
   ])
   signBoard.position.set(0, 3.68, backZ - 0.06)
+  if (entity.meta.signFlip) {
+    signBoard.rotation.y = Math.PI
+  }
 
   root.add(credenza, backWall, mirror, crown, signBoard)
 
@@ -162,7 +168,7 @@ export const buildSaloonBarPrefab: PrefabBuilder = (entity, engine) => {
     shade.position.set(lx, 2.72, -d * 0.2)
     root.add(cord, shade)
   }
-  
+
   disposables.push(bottleGeo, neckGeo, sconceGeo)
 
   const bottleMats = [bottleGreenMat, bottleAmberMat, bottleRubyMat]
@@ -252,6 +258,68 @@ export const buildSaloonBarPrefab: PrefabBuilder = (entity, engine) => {
 
   bartenderGroup.add(torso, vest, tie, head, hair, mustache, leftArm, rightArm)
 
+  const isRobotBartender = Boolean(entity.meta.robotBartender)
+  let robotRailSlide: THREE.Group | null = null
+
+  if (isRobotBartender) {
+    // Скрываем стандартного бармена
+    bartenderGroup.visible = false
+
+    // Верхний потолочный монорельс на уровне карниза буфета (y = 3.25)
+    const trackGeo = new THREE.BoxGeometry(w * 0.94, 0.08, 0.14)
+    const trackMat = new THREE.MeshLambertMaterial({ color: 0x475569 })
+    const carriageGeo = new THREE.BoxGeometry(0.42, 0.16, 0.24)
+    const strutGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.85, 8)
+    const robotBodyGeo = new THREE.CylinderGeometry(0.24, 0.2, 0.62, 12)
+    const robotHeadGeo = new THREE.BoxGeometry(0.32, 0.22, 0.26)
+    const visorGeo = new THREE.BoxGeometry(0.26, 0.06, 0.04)
+    const visorMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    const clawArmGeo = new THREE.BoxGeometry(0.08, 0.42, 0.08)
+
+    disposables.push(
+      trackGeo,
+      trackMat,
+      carriageGeo,
+      strutGeo,
+      robotBodyGeo,
+      robotHeadGeo,
+      visorGeo,
+      visorMat,
+      clawArmGeo
+    )
+
+    const railTrack = new THREE.Mesh(trackGeo, trackMat)
+    railTrack.position.set(0, 3.22, -d * 0.5 - 0.55)
+    root.add(railTrack)
+
+    robotRailSlide = new THREE.Group()
+    robotRailSlide.position.set(0, 3.22, -d * 0.5 - 0.55)
+    root.add(robotRailSlide)
+
+    const carriage = new THREE.Mesh(carriageGeo, brassMat)
+    const strut = new THREE.Mesh(strutGeo, trackMat)
+    strut.position.y = -0.45
+
+    const robotBody = new THREE.Mesh(robotBodyGeo, trackMat)
+    robotBody.position.y = -1.05
+
+    const robotHead = new THREE.Mesh(robotHeadGeo, woodDarkMat)
+    robotHead.position.y = -0.62
+
+    const visor = new THREE.Mesh(visorGeo, visorMat)
+    visor.position.set(0, -0.62, 0.14)
+
+    const armL = new THREE.Mesh(clawArmGeo, brassMat)
+    armL.position.set(-0.28, -1.02, 0.12)
+    armL.rotation.x = -0.45
+
+    const armR = new THREE.Mesh(clawArmGeo, brassMat)
+    armR.position.set(0.28, -1.02, 0.12)
+    armR.rotation.x = -0.45
+
+    robotRailSlide.add(carriage, strut, robotBody, robotHead, visor, armL, armR)
+  }
+
   // 5. Дубовые бочки по краям стойки и 3 барных табурета перед ней
   const barrelGeo = new THREE.CylinderGeometry(0.38, 0.36, 0.88, 12)
   const hoopGeo = new THREE.CylinderGeometry(0.39, 0.39, 0.06, 12)
@@ -259,14 +327,16 @@ export const buildSaloonBarPrefab: PrefabBuilder = (entity, engine) => {
   const stoolLegGeo = new THREE.CylinderGeometry(0.04, 0.05, 0.7, 8)
   disposables.push(barrelGeo, hoopGeo, stoolSeatGeo, stoolLegGeo)
 
-  for (const bx of [-w * 0.5 - 0.6, w * 0.5 + 0.6]) {
-    const barrel = new THREE.Mesh(barrelGeo, woodRichMat)
-    barrel.position.set(bx, 0.44, -0.2)
-    const hoop1 = new THREE.Mesh(hoopGeo, brassMat)
-    hoop1.position.set(bx, 0.24, -0.2)
-    const hoop2 = new THREE.Mesh(hoopGeo, brassMat)
-    hoop2.position.set(bx, 0.68, -0.2)
-    root.add(barrel, hoop1, hoop2)
+  if (!entity.meta.hideBarrels) {
+    for (const bx of [-w * 0.5 - 0.6, w * 0.5 + 0.6]) {
+      const barrel = new THREE.Mesh(barrelGeo, woodRichMat)
+      barrel.position.set(bx, 0.44, -0.2)
+      const hoop1 = new THREE.Mesh(hoopGeo, brassMat)
+      hoop1.position.set(bx, 0.24, -0.2)
+      const hoop2 = new THREE.Mesh(hoopGeo, brassMat)
+      hoop2.position.set(bx, 0.68, -0.2)
+      root.add(barrel, hoop1, hoop2)
+    }
   }
 
   for (const sx of [-w * 0.32, 0, w * 0.32]) {

@@ -44,6 +44,7 @@ engine.effect(() => {
     else if (key === 'Digit1') combat.switchWeapon('blaster')
     else if (key === 'Digit2') combat.switchWeapon('plasma')
     else if (key === 'KeyQ') combat.toggleWeapon()
+    else if (key === 'KeyH') combat.toggleHolster()
   })
 })
 
@@ -131,11 +132,6 @@ engine.effect(() => {
     sound.stopMusic()
     sound.playDefeat()
   }
-})
-
-engine.effect(() => {
-  const key = input.lastActionKey.value
-  if (key !== 'KeyE') return
 })
 
 const ensureRoot = (id: string): HTMLElement => {

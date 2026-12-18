@@ -99,13 +99,18 @@ describe('MISSION_9A: Экспресс «Аврора» (Детектив в в�
     expect(merc2?.isAlive.value).toBe(true)
     expect(scenarios.isMissionCompleted.value).toBe(false)
 
-    // 5. Побеждаем Полковника Вэнса и двух наёмников -> миссия завершается победой
+        // 5. Побеждаем Полковника Вэнса, двух наёмников и 4 бегущих зомби -> миссия завершается победой
     world.damage('boss-colonel-vance', 300)
     world.damage('baggage-merc-1', 100)
+    world.damage('baggage-merc-2', 100)
+    world.damage('baggage-zombie-1', 100)
+    world.damage('baggage-zombie-2', 100)
+    world.damage('baggage-zombie-3', 100)
     expect(scenarios.isMissionCompleted.value).toBe(false)
 
-    world.damage('baggage-merc-2', 100)
+    world.damage('baggage-zombie-4', 100)
     expect(scenarios.isMissionCompleted.value).toBe(true)
     expect(scenarios.nextMissionId.value).toBe('silent-ridge')
+
   })
 })

@@ -38,22 +38,28 @@ export const buildJuggernautPrefab: PrefabBuilder = (entity, engine) => {
 
   const disposables: Array<{ dispose: () => void }> = [primaryMat, darkMat, visorMat, coreMat]
 
-  // 1. Тяжёлые бронированные ноги
+    // 1. Тяжёлые бронированные ноги с центром вращения в тазобедренном суставе (y = 0.85)
   const legGeo = new THREE.BoxGeometry(0.42, 0.85, 0.48)
   const bootGeo = new THREE.BoxGeometry(0.48, 0.22, 0.62)
   disposables.push(legGeo, bootGeo)
 
+  const leftLegGroup = new THREE.Group()
+  leftLegGroup.position.set(-0.36, 0.85, 0)
   const leftLeg = new THREE.Mesh(legGeo, darkMat)
-  leftLeg.position.set(-0.36, 0.45, 0)
-  const rightLeg = new THREE.Mesh(legGeo, darkMat)
-  rightLeg.position.set(0.36, 0.45, 0)
-
+  leftLeg.position.set(0, -0.4, 0)
   const leftBoot = new THREE.Mesh(bootGeo, primaryMat)
-  leftBoot.position.set(-0.36, 0.11, 0.06)
-  const rightBoot = new THREE.Mesh(bootGeo, primaryMat)
-  rightBoot.position.set(0.36, 0.11, 0.06)
+  leftBoot.position.set(0, -0.74, 0.06)
+  leftLegGroup.add(leftLeg, leftBoot)
 
-  bodyGroup.add(leftLeg, rightLeg, leftBoot, rightBoot)
+  const rightLegGroup = new THREE.Group()
+  rightLegGroup.position.set(0.36, 0.85, 0)
+  const rightLeg = new THREE.Mesh(legGeo, darkMat)
+  rightLeg.position.set(0, -0.4, 0)
+  const rightBoot = new THREE.Mesh(bootGeo, primaryMat)
+  rightBoot.position.set(0, -0.74, 0.06)
+  rightLegGroup.add(rightLeg, rightBoot)
+
+  bodyGroup.add(leftLegGroup, rightLegGroup)
 
   // 2. Массивный торс, нагрудный реактор и наплечники-щиты
   const torsoGeo = new THREE.BoxGeometry(1.25, 1.15, 0.82)
@@ -204,6 +210,9 @@ export const buildJuggernautPrefab: PrefabBuilder = (entity, engine) => {
   let hitTiltX = 0
   let hitTiltZ = 0
   let hitFlashTimer = 0
+  let prevX = entity.pos.x
+  let prevZ = entity.pos.z
+  let walkCycle = 0
 
   const disposeBindings = [
     engine.effect(() => {
@@ -273,7 +282,7 @@ export const buildJuggernautPrefab: PrefabBuilder = (entity, engine) => {
       hitTiltX *= springReturn
       hitTiltZ *= springReturn
       bodyGroup.rotation.x = hitTiltX
-      bodyGroup.rotation.z = hitTiltZ
+      // bodyGroup.rotation.z = hitTiltZ
 
       if (hitFlashTimer > 0) {
         hitFlashTimer = Math.max(0, hitFlashTimer - dt)
@@ -297,27 +306,55 @@ export const buildJuggernautPrefab: PrefabBuilder = (entity, engine) => {
           while (diff > Math.PI) diff -= Math.PI * 2
           while (-Math.PI > diff) diff += Math.PI * 2
           bodyGroup.rotation.y += diff * Math.min(1, dt * 4.5)
-          }
-}
-// Тяжёлая пульсация нагрудного реактора и напольной ауры
-const corePulse = 0.92 + Math.sin(elapsed * 7) * 0.14
-reactorCore.scale.set(corePulse, corePulse, 1)
-bodyGroup.position.y = Math.abs(Math.sin(elapsed * 3.5)) * 0.04
-if (auraRing) {
-auraRing.rotation.z += dt * 0.75
-}
-// Вспышка и отдача спаренной пушки при залпе
-const lastShotAt = Number(entity.meta.lastShotAt ?? 0)
-const shotAgeMs = lastShotAt > 0 ? performance.now() - lastShotAt : Infinity
-if (shotAgeMs >= 0 && 110 > shotAgeMs) {
-const k = 1 - shotAgeMs / 110
-muzzleFlash.visible = true
-muzzleFlash.scale.setScalar(0.75 + k * 0.9)
-cannonGroup.position.z = 0.75 - k * 0.16
-} else {
-muzzleFlash.visible = false
-cannonGroup.position.z = 0.75
-}
-},
-}
+        }
+      }
+      
+      // Определяем, шагает ли босс в текущем кадре
+      const movedDist = Math.hypot(entity.pos.x - prevX, entity.pos.z - prevZ)
+      prevX = entity.pos.x
+      prevZ = entity.pos.z
+      const isWalking = movedDist > 0.0015
+
+      if (isWalking) {
+        walkCycle += dt * 7.5
+        const stride = Math.sin(walkCycle) * 0.42
+        leftLegGroup.rotation.x = stride
+        rightLegGroup.rotation.x = -stride
+        leftArm.rotation.x = -0.55 - stride * 0.35
+
+        // Тяжёлый перекат корпуса с ноги на ногу и приземление на каждый шаг
+        bodyGroup.position.y = Math.abs(Math.sin(walkCycle)) * 0.07
+        bodyGroup.rotation.z = hitTiltZ + Math.sin(walkCycle) * 0.045
+      } else {
+        walkCycle = 0
+        const settle = Math.min(1, dt * 10)
+        leftLegGroup.rotation.x += (0 - leftLegGroup.rotation.x) * settle
+        rightLegGroup.rotation.x += (0 - rightLegGroup.rotation.x) * settle
+        leftArm.rotation.x += (-0.55 - leftArm.rotation.x) * settle
+        bodyGroup.position.y += (0 - bodyGroup.position.y) * settle
+        bodyGroup.rotation.z = hitTiltZ
+      }
+
+      // Тяжёлая пульсация нагрудного реактора и напольной ауры
+      const corePulse = 0.92 + Math.sin(elapsed * 7) * 0.14
+      reactorCore.scale.set(corePulse, corePulse, 1)
+      if (auraRing) {
+        auraRing.rotation.z += dt * 0.75
+      }
+
+      // Вспышка и отдача спаренной пушки при залпе
+      const lastShotAt = Number(entity.meta.lastShotAt ?? 0)
+      const shotAgeMs = lastShotAt > 0 ? performance.now() - lastShotAt : Infinity
+      if (shotAgeMs >= 0 && 110 > shotAgeMs) {
+        const k = 1 - shotAgeMs / 110
+        muzzleFlash.visible = true
+        muzzleFlash.scale.setScalar(0.75 + k * 0.9)
+        cannonGroup.position.z = 0.75 - k * 0.16
+      } else {
+        muzzleFlash.visible = false
+        cannonGroup.position.z = 0.75
+      }
+      
+    },
+  }
 }

@@ -38,6 +38,7 @@ import { MenuService } from '../core/MenuService'
 import { buildAshNursePrefab } from './prefabs/ashNursePrefab'
 import { buildPyramidWardenPrefab } from './prefabs/pyramidWardenPrefab'
 import { buildRailwayTrackPrefab } from './prefabs/railwayTrackPrefab'
+import { buildTrainPassengerPrefab } from './prefabs/trainPassengerPrefab'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -123,6 +124,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.registerPrefab('ash-nurse', buildAshNursePrefab)
     this.registerPrefab('pyramid-warden', buildPyramidWardenPrefab)
     this.registerPrefab('railway-track', buildRailwayTrackPrefab)
+    this.registerPrefab('train-passenger', buildTrainPassengerPrefab)
   }
 
   public registerPrefab(name: string, builder: PrefabBuilder): void {
