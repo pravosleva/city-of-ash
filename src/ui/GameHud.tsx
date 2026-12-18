@@ -688,21 +688,62 @@ export const GameHud = () => {
         </div>
       </Show>
 
-      {/* Экран победы при завершении всех миссий кампании */}
+      {/* Финальные титры кампании под музыкальный трек */}
       <Show when={menu.isCampaignFinished}>
-        <div class="pause-modal" style={{ background: 'rgba(6, 78, 59, 0.86)' }}>
-          <h2 style={{ color: '#34d399', fontSize: '28px' }}>🏆 Кампания завершена!</h2>
-          <p style={{ color: '#a7f3d0' }}>Все сектора зачищены, периметр под полным контролем.</p>
+        <div class="pause-modal" style={{ background: 'rgba(6, 10, 18, 0.94)' }}>
+          <div class="menu-badge" style={{ color: '#38bdf8' }}>
+            ★ КАМПАНИЯ ЗАВЕРШЕНА ★
+          </div>
+          <h2 style={{ color: '#f0f6fc', fontSize: '26px', marginBottom: '4px' }}>
+            REACTIVE 3D ENGINE: ХРОНИКИ «ЗЕНИТА»
+          </h2>
+
+          <div class="credits-viewport">
+            <div class="credits-roll">
+              <div>
+                <div class="credits-role">Идея, архитектура и геймдизайн</div>
+                <div class="credits-name">Den (pravosleva)</div>
+              </div>
+              <div>
+                <div class="credits-role">Реактивное ядро и 3D-рендеринг</div>
+                <div class="credits-name">@pravosleva/reactive-engine &amp; Three.js</div>
+              </div>
+              <div>
+                <div class="credits-role">Пройденные рубежи кампании</div>
+                <div class="credits-name">
+                  Неоновый мегаполис • Заброшенная ферма • Салун «Пыльный каньон»
+                  <br />
+                  Экспресс «Аврора» • Пепельный Сайлент-Ридж • Станция «Зенит-9»
+                </div>
+              </div>
+              <div>
+                <div class="credits-role">Нейтрализованные угрозы</div>
+                <div class="credits-name">
+                  Командор Кейн • Полковник Вэнс • Палач с Пирамидой
+                  <br />
+                  Гидра-Архонт • Химера-Пиромант (Нулевой Инкубатор)
+                </div>
+              </div>
+              <div>
+                <div class="credits-role">Особая благодарность</div>
+                <div class="credits-name">Всем испытателям и защитникам орбиты Земли</div>
+              </div>
+              <div style={{ marginTop: '16px', color: '#34d399', fontWeight: '700', fontSize: '18px' }}>
+                СПАСИБО ЗА ИГРУ!
+              </div>
+            </div>
+          </div>
+
           <button
             type="button"
-            class="hud-btn"
-            style={{ background: '#059669', padding: '10px 20px', fontSize: '15px' }}
+            class="menu-item-btn selected"
+            style={{ width: '280px', textAlign: 'center', marginTop: '8px' }}
             onClick={() => {
               menu.isCampaignFinished.value = false
               menu.exitToMenu()
             }}
           >
-            Вернуться в главное меню
+            ▶ Вернуться в главное меню
           </button>
         </div>
       </Show>

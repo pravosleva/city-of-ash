@@ -81,8 +81,8 @@ export interface MissionDefeatConfig {
   title?: string
   message?: string
   retryLabel?: string
+  defeatSoundUrl?: string
 }
-
 export type SkyPreset = 'night' | 'moonlight' | 'sunset' | 'sunrise'
 
 export interface DayNightTransitionConfig {
@@ -110,6 +110,7 @@ export interface ScenarioDefinition {
   showRadar?: boolean
   ambientMusicUrl?: string
   ambientMusicVolume?: number
+  keepAmbientOnVictory?: boolean
   nextMissionId?: string
   /** Лимит времени на уровень в секундах (опционально) */
   timeLimitSec?: number
@@ -337,7 +338,7 @@ export class ScenarioService extends BaseREServiceEnhanced {
     })
 
     // -- Sounds preloading
-    this.sound.stopMusic()
+    // this.sound.stopMusic()
 
     const soundUrls = new Set<string>()
     if (def.ambientMusicUrl) {
@@ -368,13 +369,18 @@ export class ScenarioService extends BaseREServiceEnhanced {
       this.sound.preloadAudio(Array.from(soundUrls))
     }
 
+    const shouldKeepPrevMusic =
+      Boolean(this.activeScenario.value?.keepAmbientOnVictory) &&
+      this.isMissionCompleted.value
+
     if (def.ambientMusicUrl) {
+      this.sound.stopMusic()
       this.sound.playAmbientMusic(
         def.ambientMusicUrl,
         def.ambientMusicVolume ?? 0.25,
         def.ambientMusicLoop ?? true
       )
-    } else {
+    } else if (!shouldKeepPrevMusic) {
       this.sound.stopMusic()
     }
     // --

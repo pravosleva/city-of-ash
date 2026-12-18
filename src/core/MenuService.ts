@@ -56,6 +56,8 @@ export class MenuService extends BaseREServiceEnhanced {
 
   private readonly progress = this.engine.inject(ProgressService)
 
+  public readonly isVictoryMusicKept = this.engine.signal(false)
+
   public onInit(): void {
     this.loop.isPaused.value = true
 
@@ -93,6 +95,8 @@ export class MenuService extends BaseREServiceEnhanced {
 
       // Сохраняем победу и открываем следующую миссию в localStorage
       this.progress.markMissionCompleted(currentId, targetNextId)
+
+      this.isVictoryMusicKept.value = Boolean(this.scenarios.activeScenario.value?.keepAmbientOnVictory)
 
       this.loop.isPaused.value = true
       if (targetNextId) {
@@ -159,6 +163,7 @@ export class MenuService extends BaseREServiceEnhanced {
   }
 
   public startGame = (): void => {
+    this.isVictoryMusicKept.value = false
     const targetId = this.editor.draft.value.id
     if (!this.progress.isUnlocked(targetId)) return
 
@@ -182,7 +187,7 @@ export class MenuService extends BaseREServiceEnhanced {
   public exitToMenu = (): void => {
     this.input.exitPointerLock() // <-- освобождаем мышь при выходе в меню
     this.scenarios.stopScenario()
-    this.scenarios.isMissionCompleted.value = false
+    // this.scenarios.isMissionCompleted.value = false
     this.pendingNextMissionId.value = null
     this.isCampaignFinished.value = false
     this.loop.isPaused.value = true
@@ -232,6 +237,15 @@ export class MenuService extends BaseREServiceEnhanced {
 
     // 1. Навигация в Главном меню
     if (this.screenMode.value === 'menu') {
+      if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+        e.preventDefault()
+        const total = BUILT_IN_MISSIONS.length
+        const curIdx = Math.max(0, BUILT_IN_MISSIONS.findIndex((m) => m.id === this.editor.draft.value.id))
+        const nextIdx = e.code === 'ArrowLeft' ? (curIdx + total - 1) % total : (curIdx + 1) % total
+        this.editor.selectMissionById(BUILT_IN_MISSIONS[nextIdx].id)
+        return
+      }
+      
       if (isUp || isDown) {
         e.preventDefault()
         this.menuCursor.value = this.menuCursor.value === 0 ? 1 : 0

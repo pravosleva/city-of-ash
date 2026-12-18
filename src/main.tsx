@@ -109,21 +109,28 @@ engine.effect(() => {
   prevObjective = obj
 })
 
-// 3. Победный трек или синтезированный аккорд при завершении миссии
+// 3. Победный трек или продолжение фоновой музыки миссии
 engine.effect(() => {
   if (scenarios.isMissionCompleted.value) {
+    if (scenarios.activeScenario.value?.keepAmbientOnVictory) {
+      sound.setMusicPaused(false)
+      return
+    }
     const victoryUrl = scenarios.activeVictoryScreen.value?.victorySoundUrl
     sound.playVictory(victoryUrl)
   }
 })
 
-// 4. Пауза / возобновление фоновой музыки миссии при нажатии Esc
+// 4. Пауза / возобновление фоновой музыки миссии
 engine.effect(() => {
+  if (menu.isVictoryMusicKept.value) {
+    sound.setMusicPaused(false)
+    return
+  }
   const paused =
     loop.isPaused.value ||
     menu.screenMode.value !== 'playing' ||
-    scenarios.isMissionCompleted.value ||
-    menu.isPlayerDead.value
+    scenarios.isMissionCompleted.value
   sound.setMusicPaused(paused)
 })
 
@@ -131,7 +138,12 @@ engine.effect(() => {
 engine.effect(() => {
   if (menu.isPlayerDead.value || scenarios.isTimeExpired.value) {
     sound.stopMusic()
-    sound.playDefeat()
+    const defeatUrl = scenarios.activeDefeatScreen.value?.defeatSoundUrl
+    if (defeatUrl) {
+      sound.playAmbientMusic(defeatUrl, 0.35, false)
+    } else {
+      sound.playDefeat()
+    }
   }
 })
 

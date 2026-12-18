@@ -9,6 +9,91 @@ import { WorldService } from '../core/WorldService'
 import { LoopService } from '../core/LoopService'
 import { APP_VERSION } from '../core/storageVersion'
 
+const MissionSlider = () => {
+  const editor = inject(ScenarioEditorService)
+  const progress = inject(ProgressService)
+  let touchStartX = 0
+
+  const stepMission = (delta: number) => {
+    const total = BUILT_IN_MISSIONS.length
+    const curIdx = Math.max(
+      0,
+      BUILT_IN_MISSIONS.findIndex((m) => m.id === editor.draft.value.id)
+    )
+    const nextIdx = (curIdx + delta + total) % total
+    editor.selectMissionById(BUILT_IN_MISSIONS[nextIdx].id)
+  }
+
+  return (
+    <div
+      class="mission-slider"
+      onTouchStart={(e: TouchEvent) => {
+        touchStartX = e.changedTouches[0]?.clientX ?? 0
+      }}
+      onTouchEnd={(e: TouchEvent) => {
+        const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX
+        if (Math.abs(dx) > 36) {
+          stepMission(dx < 0 ? 1 : -1)
+        }
+      }}
+    >
+      <button
+        type="button"
+        class="mission-slider-arrow"
+        title="Предыдущая миссия (←)"
+        onClick={() => stepMission(-1)}
+      >
+        ◀
+      </button>
+
+      <div class="mission-slider-card">
+        <div class="mission-slider-meta">
+          <span>
+            {() => {
+              const idx = BUILT_IN_MISSIONS.findIndex((m) => m.id === editor.draft.value.id)
+              return `МИССИЯ ${idx + 1} ИЗ ${BUILT_IN_MISSIONS.length}`
+            }}
+          </span>
+          <span
+            style={{
+              color: () =>
+                progress.isUnlocked(editor.draft.value.id) ? '#34d399' : '#f87171',
+            }}
+          >
+            {() =>
+              progress.isUnlocked(editor.draft.value.id) ? '✔ ДОСТУПНА' : '🔒 ЗАБЛОКИРОВАНА'
+            }
+          </span>
+        </div>
+
+        <div class="mission-slider-title">{() => editor.draft.value.title}</div>
+
+        <div class="mission-slider-dots">
+          {BUILT_IN_MISSIONS.map((m) => (
+            <button
+              type="button"
+              class={() =>
+                `mission-dot${editor.draft.value.id === m.id ? ' active' : ''}`
+              }
+              title={m.title}
+              onClick={() => editor.selectMissionById(m.id)}
+            />
+          ))}
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="mission-slider-arrow"
+        title="Следующая миссия (→)"
+        onClick={() => stepMission(1)}
+      >
+        ▶
+      </button>
+    </div>
+  )
+}
+
 export const MainMenuOverlay = () => {
   const menu = inject(MenuService)
   const editor = inject(ScenarioEditorService)
@@ -48,10 +133,9 @@ export const MainMenuOverlay = () => {
           <h1 style={{ color: () => menu.config.value.accentColor }}>
             {() => menu.config.value.title}
           </h1>
-          <p class="menu-subtitle">{() => menu.config.value.subtitle}</p>
+          {/* <p class="menu-subtitle">{() => menu.config.value.subtitle}</p> */}
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div class="menu-badge">REACTIVE 3D ENGINE v3.1</div>
             <button
               type="button"
               class="hud-btn secondary"
@@ -62,7 +146,7 @@ export const MainMenuOverlay = () => {
             </button>
           </div>
 
-          <div
+          {/* <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
@@ -90,7 +174,7 @@ export const MainMenuOverlay = () => {
                 ↺ Сбросить прогресс
               </button>
             </Show>
-          </div>
+          </div> */}
 
           <div style={{ display: 'flex', gap: '8px' }}>
             <button
@@ -116,55 +200,7 @@ export const MainMenuOverlay = () => {
           </div>
 
           {/* Селектор миссии перед стартом */}
-          <label class="menu-mission-select-box">
-            <span>Выберите миссию:</span>
-            <select
-              class="menu-mission-select"
-              value={() => editor.draft.value.id}
-              onChange={(e: Event) => {
-                const nextId = (e.target as HTMLSelectElement).value
-                editor.selectMissionById(nextId)
-              }}
-            >
-              <optgroup label="Встроенные миссии">
-                <For each={BUILT_IN_MISSIONS} keyFn={(m) => m.id}>
-                  {(m) => {
-                    const unlocked = () => progress.isUnlocked(m.id)
-                    const done = () => progress.isCompleted(m.id)
-                    return (
-                      <option
-                        value={m.id}
-                        disabled={() => !unlocked()}
-                        selected={editor.draft.value.id === m.id}
-                      >
-                        {() => `${done() ? '✅ ' : unlocked() ? '' : '🔒 '}${m.title}`}
-                      </option>
-                    )
-                  }}
-                </For>
-              </optgroup>
-
-              <Show when={() => editor.savedScenarios.value.length > 0}>
-                <optgroup label="Мои сценарии (LocalStorage)">
-                  <For each={editor.savedScenarios} keyFn={(entry) => entry.scenario.id}>
-                    {(entry) => (
-                      <option
-                        value={entry.scenario.id}
-                        selected={editor.draft.value.id === entry.scenario.id}
-                      >
-                        {entry.scenario.title} (
-                        {new Date(entry.savedAt).toLocaleTimeString('ru-RU', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                        )
-                      </option>
-                    )}
-                  </For>
-                </optgroup>
-              </Show>
-            </select>
-          </label>
+          <MissionSlider />
 
           {/* Кнопки меню: если выбранная миссия уже идёт — даём продолжить без сброса или начать заново */}
           <div class="menu-actions">
@@ -196,7 +232,7 @@ export const MainMenuOverlay = () => {
                 </span>
               </button>
 
-              <button
+              {/* <button
                 type="button"
                 class={() => `menu-item-btn ${menu.menuCursor.value === 1 ? 'selected' : ''}`}
                 onMouseEnter={() => {
@@ -205,12 +241,12 @@ export const MainMenuOverlay = () => {
                 onClick={menu.startGame}
               >
                 <span>{() => (menu.menuCursor.value === 1 ? '▶ ' : '')}↻ Начать заново</span>
-              </button>
+              </button> */}
             </Show>
           </div>
 
           {/* Настройка внешнего вида главного меню */}
-          <button
+          {/* <button
             type="button"
             class="menu-customize-toggle"
             onClick={() => {
@@ -218,9 +254,9 @@ export const MainMenuOverlay = () => {
             }}
           >
             {() => (menu.isCustomizingMenu.value ? '▲ Скрыть настройки меню' : '⚙ Настроить главное меню')}
-          </button>
+          </button> */}
 
-          <Show when={menu.isCustomizingMenu}>
+          {/* <Show when={menu.isCustomizingMenu}>
             <div class="menu-customize-box">
               <label>
                 <span>Заголовок игры</span>
@@ -253,7 +289,7 @@ export const MainMenuOverlay = () => {
                 />
               </label>
             </div>
-          </Show>
+          </Show> */}
 
           <div class="menu-hint">
             В бою: [V] — сменить камеру | В меню: [↑ / ↓] — выбор, [Enter] — подтвердить

@@ -12,6 +12,7 @@ export const MISSION_10: ScenarioDefinition = {
   timeLimitSec: 540,
   ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_falling_away_from_me.mp3',
   ambientMusicVolume: 0.24,
+  keepAmbientOnVictory: true,
   victoryScreen: {
     title: 'КАМПАНИЯ ПРОЙДЕНА — ЗЕМЛЯ СПАСЕНА!',
     message: 'Гидра-Архонт и Химера-Пиромант (Нулевой Инкубатор) уничтожены, орбита станции «Зенит-9» стабилизирована!',
@@ -23,6 +24,7 @@ export const MISSION_10: ScenarioDefinition = {
     title: '⚠️ Эксперимент «Омега» вышел из-под контроля',
     message: 'Подберите шестиствольный пулемёт ([3]) перед финальным шлюзом, уворачивайтесь от огненного кольца Химеры и зачистите зомби в халатах.',
     retryLabel: '↻ Повторить финальный штурм',
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-4.mp3',
   },
   bounds: {
     width: 86,
@@ -704,12 +706,12 @@ targetId: 'bridge-laser-gate',
 state: 'open',
 soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
 },
-// {
-// id: 'a-hydra-music',
-// type: 'changeMusic',
-// musicUrl: 'https://pravosleva.ru/docs/_exp/music/birth_of_the_dragon_ost2017_h_scott_salinas_feat_reza_safinia_dining_room_fight.mp3',
-// volume: 0.34,
-// },
+{
+id: 'a-hydra-music',
+type: 'changeMusic',
+musicUrl: 'https://pravosleva.ru/docs/_exp/music/maybe_next_friday.mp3',
+volume: 0.34,
+},
 {
 id: 'a-hydra-obj',
 type: 'setObjective',
@@ -741,7 +743,6 @@ id: 'a-open-sci-gate',
 type: 'setEntityState',
 targetId: 'scientist-sector-gate',
 state: 'open',
-// soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-6.mp3',
 soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-13-hit-for-horror-movie-trailer-2.mp3',
 },
 // {
@@ -750,6 +751,9 @@ soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/trille
 // musicUrl: 'https://pravosleva.ru',
 // volume: 0.32,
 // },
+
+// soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-6.mp3',
+
 {
 id: 'a-sci-obj',
 type: 'setObjective',
@@ -782,14 +786,14 @@ actions: [
 {
 id: 'a-alarm-siren-sfx',
 type: 'playSound',
-soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-8-bass-long.wav',
+soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-10-dj.mp3',
 },
-// {
-// id: 'a-alarm-music-trigger',
-// type: 'changeMusic',
-// musicUrl: 'https://pravosleva.ru',
-// volume: 0.36,
-// },
+{
+id: 'a-alarm-music-trigger',
+type: 'changeMusic',
+musicUrl: 'https://pravosleva.ru/docs/_exp/music/birth_of_the_dragon_ost2017_h_scott_salinas_feat_reza_safinia_dining_room_fight.mp3',
+volume: 0.3,
+},
 // Переводим все галогеновые лампы в мигающий оранжевый аварийный режим
 { id: 'a-lamp-alarm-1', type: 'setEntityState', targetId: 'halogen-lamp-1', state: 'alarm' },
 { id: 'a-lamp-alarm-2', type: 'setEntityState', targetId: 'halogen-lamp-2', state: 'alarm' },
