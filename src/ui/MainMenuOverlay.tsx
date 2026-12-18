@@ -129,13 +129,13 @@ export const MainMenuOverlay = () => {
     <Show when={() => menu.screenMode.value === 'menu'}>
       <div class="main-menu-backdrop">
         <div class="main-menu-card">
-          <div class="menu-badge">REACTIVE 3D ENGINE v3.1</div>
+          {/* <div class="menu-badge">REACTIVE 3D ENGINE v3.1</div>
           <h1 style={{ color: () => menu.config.value.accentColor }}>
             {() => menu.config.value.title}
-          </h1>
+          </h1> */}
           {/* <p class="menu-subtitle">{() => menu.config.value.subtitle}</p> */}
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          {/* <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <button
               type="button"
               class="hud-btn secondary"
@@ -144,7 +144,7 @@ export const MainMenuOverlay = () => {
             >
               {() => (sound.isMuted.value ? '🔇' : '🔊')}
             </button>
-          </div>
+          </div> */}
 
           {/* <div
             style={{

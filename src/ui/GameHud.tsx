@@ -397,6 +397,9 @@ export const GameHud = () => {
   }
   // --
 
+  const knobOffset = engine.signal({ x: 0, y: 0 })
+  let lookTouchRef: { id: number; x: number; y: number } | null = null
+
   return (
     <div
       class="hud-overlay"
@@ -439,7 +442,7 @@ export const GameHud = () => {
       </Show>
 
       {/* Верхняя панель телеметрии и цели миссии */}
-      <header class="hud-top">
+      {/* <header class="hud-top">
         <div class="hud-panel">
           <div class="hud-title">{scenarios.activeScenarioTitle}</div>
           <div class="hud-objective">{scenarios.currentObjective}</div>
@@ -493,7 +496,7 @@ export const GameHud = () => {
             {() => (input.cameraMode.value === 'fps' ? '🎯 Шутер [V]' : '🎥 Сверху [V]')}
           </button>
         </div>
-      </header>
+      </header> */}
 
       {/* Подсказка взаимодействия ближе к центру экрана */}
       <Show
@@ -767,7 +770,7 @@ export const GameHud = () => {
           <div style={{ position: 'absolute', top: '8px', right: '0', width: '6px', height: '2px', background: '#4ade80' }} />
         </div>
 
-        <Show when={() => !input.isPointerLocked.value}>
+        <Show when={() => !input.isPointerLocked.value && !input.isTouchDevice.value}>
           <div
             class="dialog-box"
             style={{ bottom: '80px', cursor: 'pointer', pointerEvents: 'auto' }}
@@ -818,7 +821,7 @@ export const GameHud = () => {
 
       <MainMenuOverlay />
 
-      <ScenarioEditorDrawer />
+      {/* <ScenarioEditorDrawer /> */}
 
       {/* <DebugOverlay /> */}
 
@@ -924,7 +927,7 @@ export const GameHud = () => {
       </Show>
 
       {/* Виджет арсенала, патронов и перезарядки [R] рядом с HP */}
-      <Show when={() => menu.screenMode.value === 'playing'}>
+      <Show when={() => menu.screenMode.value === 'playing' && !input.isTouchDevice.value}>
         {() => {
           const getWeaponHudState = () => {
             const w = combat.currentWeapon.value
@@ -1059,6 +1062,137 @@ export const GameHud = () => {
             </div>
           )
         }}
+      </Show>
+
+      {/* Экран просьбы повернуть телефон горизонтально */}
+      <div class="portrait-rotate-overlay">
+        <div style={{ fontSize: '46px' }}>📱↻</div>
+        <h3 style={{ fontSize: '20px', color: '#38bdf8' }}>Поверните устройство горизонтально</h3>
+        <p style={{ fontSize: '14px', color: '#94a3b8', maxWidth: '300px' }}>
+          Для удобного управления стиком и прицеливания игра работает в альбомной ориентации.
+        </p>
+      </div>
+
+      {/* Мобильное тач-управление в альбомном режиме */}
+      <Show
+        when={() =>
+          input.isTouchDevice.value &&
+          menu.screenMode.value === 'playing' &&
+          !loop.isPaused.value &&
+          !menu.isPlayerDead.value &&
+          !menu.pendingNextMissionId.value &&
+          !menu.isCampaignFinished.value
+        }
+      >
+        <div class="touch-controls-layer">
+          {/* Правая зона свайпа для поворота камеры в FPS */}
+          <div
+            class="touch-look-zone"
+            onTouchStart={(e: TouchEvent) => {
+              const t = e.changedTouches[0]
+              if (t) lookTouchRef = { id: t.identifier, x: t.clientX, y: t.clientY }
+            }}
+            onTouchMove={(e: TouchEvent) => {
+              if (!lookTouchRef) return
+              for (let i = 0; e.changedTouches.length > i; i++) {
+                const t = e.changedTouches[i]
+                if (t.identifier === lookTouchRef.id) {
+                  input.applyTouchLookDelta(t.clientX - lookTouchRef.x, t.clientY - lookTouchRef.y)
+                  lookTouchRef = { id: t.identifier, x: t.clientX, y: t.clientY }
+                }
+              }
+            }}
+            onTouchEnd={() => {
+              lookTouchRef = null
+            }}
+          />
+
+          {/* Левый виртуальный стик движения */}
+          <div
+            class="touch-joystick-base"
+            onTouchStart={(e: TouchEvent) => {
+              const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+              const t = e.changedTouches[0]
+              if (!t) return
+              const dx = t.clientX - (rect.left + rect.width * 0.5)
+              const dy = t.clientY - (rect.top + rect.height * 0.5)
+              const maxR = 38
+              const dist = Math.min(maxR, Math.hypot(dx, dy))
+              const ang = Math.atan2(dy, dx)
+              const kx = Math.cos(ang) * dist
+              const ky = Math.sin(ang) * dist
+              knobOffset.value = { x: kx, y: ky }
+              input.setTouchMove(kx / maxR, ky / maxR)
+            }}
+            onTouchMove={(e: TouchEvent) => {
+              const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+              const t = e.changedTouches[0]
+              if (!t) return
+              const dx = t.clientX - (rect.left + rect.width * 0.5)
+              const dy = t.clientY - (rect.top + rect.height * 0.5)
+              const maxR = 38
+              const dist = Math.min(maxR, Math.hypot(dx, dy))
+              const ang = Math.atan2(dy, dx)
+              const kx = Math.cos(ang) * dist
+              const ky = Math.sin(ang) * dist
+              knobOffset.value = { x: kx, y: ky }
+              input.setTouchMove(kx / maxR, ky / maxR)
+            }}
+            onTouchEnd={() => {
+              knobOffset.value = { x: 0, y: 0 }
+              input.setTouchMove(0, 0)
+            }}
+          >
+            <div
+              class="touch-joystick-knob"
+              style={{
+                transform: () =>
+                  `translate(${knobOffset.value.x}px, ${knobOffset.value.y}px)`,
+              }}
+            />
+          </div>
+
+          {/* Кнопки стрельбы, действия [E], перезарядки [R] и смены оружия [Q] */}
+          <div class="touch-actions-cluster">
+            <button
+              type="button"
+              class="touch-btn"
+              onTouchStart={() => input.triggerVirtualAction('KeyQ')}
+            >
+              [Q]
+            </button>
+            <button
+              type="button"
+              class="touch-btn"
+              onTouchStart={() => input.triggerVirtualAction('KeyR')}
+            >
+              [R]
+            </button>
+            <button
+              type="button"
+              class="touch-btn interact"
+              onTouchStart={() => input.triggerVirtualAction('KeyE')}
+            >
+              [E]
+            </button>
+            <button
+              type="button"
+              class="touch-btn"
+              onTouchStart={() => input.toggleCameraMode()}
+            >
+              [V]
+            </button>
+            <button
+              type="button"
+              class="touch-btn fire"
+              onTouchStart={() => input.setTouchFire(true)}
+              onTouchEnd={() => input.setTouchFire(false)}
+              onTouchCancel={() => input.setTouchFire(false)}
+            >
+              🔥 ОГОНЬ
+            </button>
+          </div>
+        </div>
       </Show>
 
     </div>

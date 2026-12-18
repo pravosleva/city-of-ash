@@ -52,19 +52,23 @@ describe('MISSION_9B: Пепельный городок Сайлент-Ридж 
     expect(world.getEntity('boss-pyramid-warden')).toBeUndefined()
   })
 
-  it('должен показывать стартовую подсказку Навигатора, а с наступлением ночи выводить тревогу и спавнить Безликих Медсестёр', async () => {
-    // 1. В первые секунды миссии виден вступительный диалог Навигатора, а Медсестёр ещё нет
+  it('должен показывать стартовую подсказку Навигатора при начале движения, а с наступлением ночи выводить тревогу и спавнить Безликих Медсестёр', async () => {
+    // До начала движения игрока вступительный диалог ещё не запущен (защита от старта сирены в меню)
+    expect(scenarios.dialog.value).toBeNull()
+
+    // Игрок начинает движение -> появляется вступительный диалог Навигатора, а Медсестёр ещё нет
+    world.getEntity('player')!.state.value = 'run'
     expect(scenarios.dialog.value?.speaker).toBe('Навигатор')
     expect(scenarios.dialog.value?.text).toContain('3 предохранителя')
     expect(world.getEntity('ash-nurse-1')).toBeUndefined()
 
-    // 2. Ждём завершения стартового диалога (~6.9 сек) -> диалог закрывается
+    // Ждём завершения стартового диалога (~6.9 сек) -> диалог закрывается
     await vi.advanceTimersByTimeAsync(7000)
     expect(scenarios.dialog.value).toBeNull()
     expect(world.getEntity('ash-nurse-1')).toBeUndefined()
 
-    // 3. Через ещё 10 секунд наступает ночь -> появляется тревожный диалог и 3 Безликие Медсестры
-    await vi.advanceTimersByTimeAsync(10100)
+    // Ждём 38 сек до сирены + 10 сек до полной темноты (48.1 сек) -> появляется тревога и 3 Безликие Медсестры
+    await vi.advanceTimersByTimeAsync(48100)
     expect(scenarios.dialog.value?.speaker).toBe('ТРЕВОГА')
     expect(scenarios.dialog.value?.text).toContain('опустилась тьма')
     expect(world.getEntity('ash-nurse-1')?.isAlive.value).toBe(true)

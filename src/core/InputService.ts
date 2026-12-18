@@ -137,19 +137,20 @@ export class InputService extends BaseREServiceEnhanced {
   }
 
   public isPressed(code: string): boolean {
+    if (code === 'Space' && this.isTouchFireDown) return true
     return this.pressedKeys.has(code)
   }
 
   public getMoveAxis(): { x: number; z: number } {
-    let x = 0
-    let z = 0
+    let x = this.touchMove.x
+    let z = this.touchMove.z
     if (this.pressedKeys.has('KeyW') || this.pressedKeys.has('ArrowUp')) z -= 1
     if (this.pressedKeys.has('KeyS') || this.pressedKeys.has('ArrowDown')) z += 1
     if (this.pressedKeys.has('KeyA') || this.pressedKeys.has('ArrowLeft')) x -= 1
     if (this.pressedKeys.has('KeyD') || this.pressedKeys.has('ArrowRight')) x += 1
 
     const len = Math.hypot(x, z)
-    if (len > 0) {
+    if (len > 1) {
       x /= len
       z /= len
     }
@@ -183,4 +184,44 @@ export class InputService extends BaseREServiceEnhanced {
       this.exitPointerLock()
     }
   }
+
+  /** Аналоговый вектор виртуального стика (-1..1) и флаг удержания кнопки огня на тач-экране */
+  private touchMove = { x: 0, z: 0 }
+  public isTouchFireDown = false
+  public readonly isTouchDevice = this.engine.signal<boolean>(
+    typeof window !== 'undefined' &&
+      ('ontouchstart' in window || navigator.maxTouchPoints > 0)
+  )
+
+  public setTouchMove(x: number, z: number): void {
+    this.touchMove.x = Math.max(-1, Math.min(1, x))
+    this.touchMove.z = Math.max(-1, Math.min(1, z))
+  }
+
+  public setTouchFire(down: boolean): void {
+    this.isTouchFireDown = down
+    this.isMouseDown = down
+  }
+
+  public triggerVirtualAction(code: string): void {
+    this.lastActionKey.value = code
+    setTimeout(() => {
+      if (this.lastActionKey.value === code) {
+        this.lastActionKey.value = null
+      }
+    }, 60)
+  }
+
+  public applyTouchLookDelta(dx: number, dy: number): void {
+    if (this.cameraMode.value !== 'fps') return
+    const sensitivity = 0.0045
+    this.yaw -= dx * sensitivity
+    while (this.yaw > Math.PI) this.yaw -= Math.PI * 2
+    while (this.yaw < -Math.PI) this.yaw += Math.PI * 2
+
+    this.pitch -= dy * sensitivity
+    const maxPitch = Math.PI * 0.42
+    this.pitch = Math.max(-maxPitch, Math.min(maxPitch, this.pitch))
+  }
+
 }

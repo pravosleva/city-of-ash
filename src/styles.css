@@ -91,7 +91,18 @@ textarea {
 
 /* Главное меню */
 .main-menu-backdrop { pointer-events: auto !important; position: fixed; inset: 0; z-index: 25; background: rgba(11, 15, 23, 0.78); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; }
-.main-menu-card { width: min(460px, 100%); background: #161b22; border: 1px solid #30363d; border-radius: 24px; padding: 28px; display: grid; gap: 14px; box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65); }
+.main-menu-card {
+  width: min(620px, 94vw);
+  max-width: 94vw;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 24px;
+  padding: 24px;
+  display: grid;
+  gap: 12px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
 .menu-badge { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #8b949e; }
 .menu-subtitle { font-size: 14px; color: #8b949e; line-height: 1.4; }
 .menu-mission-info { font-size: 12.5px; background: #0d1117; border: 1px solid #30363d; padding: 8px 12px; border-radius: 8px; color: #c9d1d9; }
@@ -775,3 +786,120 @@ select option:disabled {
   text-align: center;
   line-height: 1.4;
 }
+
+/* Предупреждение о вертикальной ориентации на мобильных */
+.portrait-rotate-overlay {
+  display: none;
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .portrait-rotate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(8, 12, 20, 0.96);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 28px;
+    text-align: center;
+    pointer-events: auto !important;
+  }
+}
+
+/* Мобильное тач-управление (показывается на сенсорных экранах в ландшафте) */
+.touch-controls-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+  user-select: none;
+  touch-action: none;
+}
+
+.touch-joystick-base {
+  position: fixed;
+  left: 28px;
+  bottom: 92px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.55);
+  border: 2px solid rgba(56, 189, 248, 0.45);
+  pointer-events: auto !important;
+  touch-action: none;
+}
+
+.touch-joystick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  margin-top: -23px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.85);
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.5);
+  pointer-events: none;
+}
+
+.touch-look-zone {
+  position: fixed;
+  right: 0;
+  top: 72px;
+  bottom: 0;
+  width: 48vw;
+  pointer-events: auto !important;
+  touch-action: none;
+}
+
+.touch-actions-cluster {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, 58px);
+  gap: 10px;
+  pointer-events: none;
+}
+
+.touch-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(148, 163, 184, 0.45);
+  background: rgba(15, 23, 42, 0.72);
+  color: #f0f6fc;
+  font-weight: 800;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto !important;
+  touch-action: none;
+}
+
+.touch-btn.fire {
+  width: 72px;
+  height: 72px;
+  grid-column: span 2;
+  justify-self: end;
+  border-color: rgba(239, 68, 68, 0.75);
+  background: rgba(220, 38, 38, 0.45);
+  font-size: 15px;
+}
+
+.touch-btn.fire:active {
+  background: rgba(239, 68, 68, 0.82);
+  transform: scale(0.95);
+}
+
+.touch-btn.interact {
+  border-color: rgba(245, 158, 11, 0.75);
+  color: #fbbf24;
+}
+
