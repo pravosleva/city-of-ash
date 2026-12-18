@@ -35,6 +35,9 @@ import { buildFerrisWheelPrefab } from './prefabs/ferrisWheelPrefab'
 import { buildTowerCranePrefab } from './prefabs/towerCranePrefab'
 import { buildFarmPropPrefab } from './prefabs/farmPropPrefab'
 import { MenuService } from '../core/MenuService'
+import { buildAshNursePrefab } from './prefabs/ashNursePrefab'
+import { buildPyramidWardenPrefab } from './prefabs/pyramidWardenPrefab'
+import { buildRailwayTrackPrefab } from './prefabs/railwayTrackPrefab'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -117,6 +120,9 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.registerPrefab('ferris-wheel', buildFerrisWheelPrefab)
     this.registerPrefab('tower-crane', buildTowerCranePrefab)
     this.registerPrefab('farm-prop', buildFarmPropPrefab)
+    this.registerPrefab('ash-nurse', buildAshNursePrefab)
+    this.registerPrefab('pyramid-warden', buildPyramidWardenPrefab)
+    this.registerPrefab('railway-track', buildRailwayTrackPrefab)
   }
 
   public registerPrefab(name: string, builder: PrefabBuilder): void {
@@ -752,7 +758,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
           )
           camera.quaternion.slerpQuaternions(this.topDownQuat, this.fpsQuat, t)
         }
-        
+
         // 4. Анимация падающего пепла вокруг игрока
         if (this.ashSystem?.visible && this.ashPositions && this.ashSeeds) {
           const centerX = player ? player.pos.x : camera.position.x

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { ReactiveEngine } from '@pravosleva/reactive-engine'
 import { WorldService } from '../core/WorldService'
 import { SoundService } from '../core/SoundService'
+import { LoopService } from '../core/LoopService'
 import { ScenarioService, type ScenarioDefinition } from './ScenarioService'
 
 describe('ScenarioService', () => {
@@ -284,146 +285,212 @@ describe('ScenarioService', () => {
       title: 'Тест OR и флагов',
       initialObjective: 'Активируйте любой контур',
       entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 }],
-      rules: [
-        {
-          id: 'rule-or',
-          once: true,
-          logic: 'OR',
-          conditions: [
-            { id: 'c-flag', source: 'flag', targetId: 'overrideActive', operator: 'eq', value: true },
-            { id: 'c-zone', source: 'playerZone', operator: 'eq', value: 'extraction' },
-          ],
-          actions: [
-            { id: 'a-flag', type: 'setFlag', key: 'missionCleared', value: true },
-            { id: 'a-obj', type: 'setObjective', text: 'Контур активирован по OR' },
-          ],
-        },
-      ],
-    })
+rules: [
+{
+id: 'rule-or',
+once: true,
+logic: 'OR',
+conditions: [
+{ id: 'c-flag', source: 'flag', targetId: 'overrideActive', operator: 'eq', value: true },
+{ id: 'c-zone', source: 'playerZone', operator: 'eq', value: 'extraction' },
+],
+actions: [
+{ id: 'a-flag', type: 'setFlag', key: 'missionCleared', value: true },
+{ id: 'a-obj', type: 'setObjective', text: 'Контур активирован по OR' },
+],
+},
+],
+})
+// Активируем только одно условие из двух (OR)
+world.flag('overrideActive', false).value = true
+expect(world.flag('missionCleared', false).value).toBe(true)
+expect(scenarios.currentObjective.value).toBe('Контур активирован по OR')
+})
+it('должен предзагружать аудиофайлы сценария, запускать фоновую музыку и проигрывать playSound', () => {
+scenarios.loadScenario({
+id: 'test-audio-preload',
+title: 'Тест аудио в сценарии',
+initialObjective: 'Старт',
+ambientMusicUrl: 'https://example.com',
+ambientMusicVolume: 0.25,
+victoryScreen: {
+victorySoundUrl: 'https://example.com',
+},
+entities: [
+{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 },
+{
+id: 'gate',
+kind: 'door',
+position: { x: 0, y: 0, z: -4 },
+meta: { openSoundUrl: 'https://example.com' },
+},
+],
+rules: [
+{
+id: 'play-custom-sfx',
+once: true,
+logic: 'AND',
+conditions: [{ id: 'c1', source: 'playerZone', operator: 'eq', value: 'alarm-zone' }],
+actions: [{ id: 'a1', type: 'playSound', soundUrl: 'https://example.com' }],
+},
+],
+})
+expect(sound.preloadAudio).toHaveBeenCalledWith(
+expect.arrayContaining([
+'https://example.com',
+'https://example.com',
+'https://example.com',
+'https://example.com',
+])
+)
+expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.25, true)
+world.playerZone.value = 'alarm-zone'
+expect(sound.playAudioUrl).toHaveBeenCalledWith('https://example.com')
+})
+it('должен предзагружать треки из changeMusic и переключать фоновую музыку с учётом флага loop', () => {
+scenarios.loadScenario({
+id: 'test-change-music',
+title: 'Тест смены музыки',
+initialObjective: 'Старт',
+ambientMusicUrl: 'https://example.com',
+ambientMusicVolume: 0.25,
+ambientMusicLoop: false,
+entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 }],
+rules: [
+{
+id: 'switch-to-boss-track',
+once: true,
+logic: 'AND',
+conditions: [{ id: 'c1', source: 'playerZone', operator: 'eq', value: 'boss-arena' }],
+actions: [
+{
+id: 'a1',
+type: 'changeMusic',
+musicUrl: 'https://example.com',
+volume: 0.4,
+loop: false,
+},
+],
+},
+{
+id: 'switch-to-looped-track',
+once: true,
+logic: 'AND',
+conditions: [{ id: 'c2', source: 'playerZone', operator: 'eq', value: 'looped-zone' }],
+actions: [
+{
+id: 'a2',
+type: 'changeMusic',
+musicUrl: 'https://example.com',
+volume: 0.3,
+},
+],
+},
+{
+id: 'mute-music-after',
+once: true,
+logic: 'AND',
+conditions: [{ id: 'c3', source: 'playerZone', operator: 'eq', value: 'quiet-zone' }],
+actions: [{ id: 'a3', type: 'changeMusic', musicUrl: '' }],
+},
+],
+})
+// Стартовый трек запущен с ambientMusicLoop: false
+expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.25, false)
+// Все треки предзагружены
+expect(sound.preloadAudio).toHaveBeenCalledWith(
+expect.arrayContaining([
+'https://example.com',
+'https://example.com',
+'https://example.com',
+])
+)
+// Смена на однократный трек (loop: false)
+world.playerZone.value = 'boss-arena'
+expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.4, false)
+// Смена на зацикленный трек по умолчанию (loop: true)
+world.playerZone.value = 'looped-zone'
+expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.3, true)
+// Остановка музыки при пустом musicUrl
+world.playerZone.value = 'quiet-zone'
+expect(sound.stopMusic).toHaveBeenCalled()
+})
+it('должен поддерживать повторяемые диалоги с NPC (once: false + сброс setEntityState в closed)', async () => {
+vi.useFakeTimers()
+try {
+const loop = engine.inject(LoopService)
+loop.isPaused.value = false
+scenarios.loadScenario({
+id: 'repeatable-npc-dialogue-test',
+title: 'Тест повторяемых диалогов',
+initialObjective: 'Поговорите с персонажем',
+entities: [
+{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 },
+{
+id: 'npc-talk-zone',
+kind: 'door',
+prefab: 'terminal',
+position: { x: 1, y: 0, z: 0 },
+meta: { hidden: true, interactable: true, hackable: true },
+},
+],
+rules: [
+{
+id: 'npc-repeatable-rule',
+name: 'Повторяемая реплика NPC',
+once: false,
+logic: 'AND',
+conditions: [
+{
+id: 'c-npc',
+source: 'entity.state',
+targetId: 'npc-talk-zone',
+operator: 'eq',
+value: 'hacked',
+},
+],
+actions: [
+{
+id: 'a-dlg',
+type: 'showDialog',
+speaker: 'Графиня Морозова',
+text: 'Около 23:15 мимо прошёл Полковник Вэнс.',
+},
+{ id: 'a-wait', type: 'wait', ms: 1000 },
+{ id: 'a-clear', type: 'clearDialog' },
+{
+id: 'a-reset',
+type: 'setEntityState',
+targetId: 'npc-talk-zone',
+state: 'closed',
+},
+],
+},
+],
+})
+const talkZone = world.getEntity('npc-talk-zone')!
+expect(talkZone.state.value).toBe('idle')
+expect(scenarios.dialog.value).toBeNull()
 
-    // Активируем только одно условие из двух (OR)
-    world.flag('overrideActive', false).value = true
+// 1-й разговор с NPC
+talkZone.state.value = 'hacked'
+expect(scenarios.dialog.value?.speaker).toBe('Графиня Морозова')
+expect(scenarios.dialog.value?.text).toContain('23:15')
+// Ждём завершения диалога (минимальная пауза чтения реплики = 4200 мс)
+await vi.advanceTimersByTimeAsync(4250)
+await Promise.resolve()
+expect(scenarios.dialog.value).toBeNull()
+expect(talkZone.state.value).toBe('closed')
 
-    expect(world.flag('missionCleared', false).value).toBe(true)
-    expect(scenarios.currentObjective.value).toBe('Контур активирован по OR')
-  })
+// 2-й разговор с тем же NPC -> диалог снова запускается
+talkZone.state.value = 'hacked'
+expect(scenarios.dialog.value?.speaker).toBe('Графиня Морозова')
 
-  it('должен предзагружать аудиофайлы сценария, запускать фоновую музыку и проигрывать playSound', () => {
-    scenarios.loadScenario({
-      id: 'test-audio-preload',
-      title: 'Тест аудио в сценарии',
-      initialObjective: 'Старт',
-      ambientMusicUrl: 'https://example.com',
-      ambientMusicVolume: 0.25,
-      victoryScreen: {
-        victorySoundUrl: 'https://example.com',
-      },
-      entities: [
-        { id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 },
-        {
-          id: 'gate',
-          kind: 'door',
-          position: { x: 0, y: 0, z: -4 },
-          meta: { openSoundUrl: 'https://example.com' },
-        },
-      ],
-      rules: [
-        {
-          id: 'play-custom-sfx',
-          once: true,
-          logic: 'AND',
-          conditions: [{ id: 'c1', source: 'playerZone', operator: 'eq', value: 'alarm-zone' }],
-          actions: [{ id: 'a1', type: 'playSound', soundUrl: 'https://example.com' }],
-        },
-      ],
-    })
-
-    expect(sound.preloadAudio).toHaveBeenCalledWith(
-      expect.arrayContaining([
-        'https://example.com',
-        'https://example.com',
-        'https://example.com',
-        'https://example.com',
-      ])
-    )
-    expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.25, true)
-
-    world.playerZone.value = 'alarm-zone'
-    expect(sound.playAudioUrl).toHaveBeenCalledWith('https://example.com')
-  })
-
-  it('должен предзагружать треки из changeMusic и переключать фоновую музыку с учётом флага loop', () => {
-    scenarios.loadScenario({
-      id: 'test-change-music',
-      title: 'Тест смены музыки',
-      initialObjective: 'Старт',
-      ambientMusicUrl: 'https://example.com',
-      ambientMusicVolume: 0.25,
-      ambientMusicLoop: false,
-      entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 }],
-      rules: [
-        {
-          id: 'switch-to-boss-track',
-          once: true,
-          logic: 'AND',
-          conditions: [{ id: 'c1', source: 'playerZone', operator: 'eq', value: 'boss-arena' }],
-          actions: [
-            {
-              id: 'a1',
-              type: 'changeMusic',
-              musicUrl: 'https://example.com',
-              volume: 0.4,
-              loop: false,
-            },
-          ],
-        },
-        {
-          id: 'switch-to-looped-track',
-          once: true,
-          logic: 'AND',
-          conditions: [{ id: 'c2', source: 'playerZone', operator: 'eq', value: 'looped-zone' }],
-          actions: [
-            {
-              id: 'a2',
-              type: 'changeMusic',
-              musicUrl: 'https://example.com',
-              volume: 0.3,
-            },
-          ],
-        },
-        {
-          id: 'mute-music-after',
-          once: true,
-          logic: 'AND',
-          conditions: [{ id: 'c3', source: 'playerZone', operator: 'eq', value: 'quiet-zone' }],
-          actions: [{ id: 'a3', type: 'changeMusic', musicUrl: '' }],
-        },
-      ],
-    })
-
-    // Стартовый трек запущен с ambientMusicLoop: false
-    expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.25, false)
-
-    // Все треки предзагружены
-    expect(sound.preloadAudio).toHaveBeenCalledWith(
-      expect.arrayContaining([
-        'https://example.com',
-        'https://example.com',
-        'https://example.com',
-      ])
-    )
-
-    // Смена на однократный трек (loop: false)
-    world.playerZone.value = 'boss-arena'
-    expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.4, false)
-
-    // Смена на зацикленный трек по умолчанию (loop: true)
-    world.playerZone.value = 'looped-zone'
-    expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.3, true)
-
-    // Остановка музыки при пустом musicUrl
-    world.playerZone.value = 'quiet-zone'
-    expect(sound.stopMusic).toHaveBeenCalled()
-  })
-
+await vi.advanceTimersByTimeAsync(4250)
+expect(scenarios.dialog.value).toBeNull()
+expect(talkZone.state.value).toBe('closed')
+} finally {
+vi.useRealTimers()
+}
+})
 })

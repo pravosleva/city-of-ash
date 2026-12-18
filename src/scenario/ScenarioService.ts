@@ -442,36 +442,51 @@ export class ScenarioService extends BaseREServiceEnhanced {
       borderColor: def.bounds?.borderColor ?? 0x38bdf8,
     })
 
-    for (const rule of def.rules) {
+        for (const rule of def.rules) {
       const once = rule.once ?? true
       let hasFired = false
+      let isRunning = false
 
       const dispose = this.engine.effect(() => {
         if (controller.signal.aborted) return
         if (once && hasFired) return
 
+        // 1. Всегда вычисляем условие ДО проверки isRunning, чтобы не терять реактивные подписки!
         const matched = rule.when
           ? rule.when(this.world)
           : evaluateConditions(this.world, rule.conditions ?? [], rule.logic ?? 'AND')
 
-        if (!matched) return
+        if (!matched || isRunning) return
 
         hasFired = true
-        this.triggeredRuleIds.value = [...this.triggeredRuleIds.value, rule.id]
+        isRunning = true
 
-        const task = rule.run
-          ? Promise.resolve(rule.run(ctx))
-          : executeActions(rule.actions ?? [], ctx)
+        this.engine.untrack(() => {
+          this.triggeredRuleIds.value = [...this.triggeredRuleIds.value, rule.id]
 
-        task.catch((err: unknown) => {
-          if ((err as { name?: string })?.name !== 'AbortError') {
-            console.error(`[ScenarioRule:${rule.id}]`, err)
+          const runAndRelease = async () => {
+            try {
+              if (rule.run) {
+                await rule.run(ctx)
+              } else {
+                await executeActions(rule.actions ?? [], ctx)
+              }
+            } finally {
+              isRunning = false
+            }
           }
+
+          runAndRelease().catch((err: unknown) => {
+            if ((err as { name?: string })?.name !== 'AbortError') {
+              console.error(`[ScenarioRule:${rule.id}]`, err)
+            }
+          })
         })
       })
 
       this.ruleDisposers.push(dispose)
     }
+
   }
 
   public stopScenario(): void {

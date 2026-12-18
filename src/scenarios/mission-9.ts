@@ -3,7 +3,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_9: ScenarioDefinition = {
   id: 'western-saloon',
   title: 'Миссия 9: Салун «Пыльный каньон»',
-  nextMissionId: 'orbital-zenith',
+  nextMissionId: 'aurora-express-mystery',
   unlockPlasma: true,
   topDownCameraHeight: 17,
   initialObjective: 'Зайдите в салун «Пыльный каньон» и поговорите с барменом у стойки ([E])',
@@ -24,7 +24,7 @@ export const MISSION_9: ScenarioDefinition = {
   victoryScreen: {
     title: 'Каньон освобождён!',
     message: 'Банда Красной Кепки и Шериф-ренегат Блэквуд повержены. В таверне снова царит мир!',
-    continueLabel: 'К финальной Миссии 10 →',
+    continueLabel: 'Сесть на экспресс «Аврора» →',
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
   },
   defeatScreen: {

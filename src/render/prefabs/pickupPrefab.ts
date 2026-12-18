@@ -10,6 +10,9 @@ export const buildPickupPrefab: PrefabBuilder = (entity, engine) => {
     overdrive: 0xfbbf24,
     'ammo-blaster': 0x38bdf8,
     'ammo-plasma': 0xa855f7,
+    key: 0xfbbf24,
+    fuse: 0xf59e0b,
+    clue: 0xfbbf24,
   }
   const color = entity.color || defaultColors[pickupType] || 0x10b981
 
@@ -48,7 +51,7 @@ export const buildPickupPrefab: PrefabBuilder = (entity, engine) => {
 
   root.add(outerRing, innerRing)
 
-  // 2. Вертикальный полупрозрачный световой маяк (чтобы предмет был виден издали)
+  // 2. Вертикальный полупрозрачный световой маяк
   const beamGeo = new THREE.CylinderGeometry(0.38, 0.56, 1.45, 16, 1, true)
   const beamMat = new THREE.MeshBasicMaterial({
     color,
@@ -63,7 +66,7 @@ export const buildPickupPrefab: PrefabBuilder = (entity, engine) => {
   beam.position.y = 0.74
   root.add(beam)
 
-  // 3. Парящий 3D-объект бонуса
+  // 3. Парящий 3D-объект бонуса или квестового предмета
   const itemGroup = new THREE.Group()
   itemGroup.position.y = 0.68
   root.add(itemGroup)
@@ -71,7 +74,6 @@ export const buildPickupPrefab: PrefabBuilder = (entity, engine) => {
   let gyroRing: THREE.Mesh | null = null
 
   if (pickupType === 'medkit') {
-    // Белый медицинский контейнер со светящимся изумрудным крестом с обеих сторон
     const caseGeo = new THREE.BoxGeometry(0.54, 0.48, 0.24)
     const handleGeo = new THREE.BoxGeometry(0.24, 0.08, 0.1)
     const crossHGeo = new THREE.BoxGeometry(0.34, 0.11, 0.27)
@@ -86,7 +88,6 @@ export const buildPickupPrefab: PrefabBuilder = (entity, engine) => {
     const crossV = new THREE.Mesh(crossVGeo, glowMat)
     itemGroup.add(medCase, handle, crossH, crossV)
   } else if (pickupType === 'ammo-blaster') {
-    // Тактический боекомплект карабина с тремя светящимися магазинами
     const baseBoxGeo = new THREE.BoxGeometry(0.6, 0.28, 0.42)
     const clipGeo = new THREE.BoxGeometry(0.11, 0.28, 0.26)
     disposables.push(baseBoxGeo, clipGeo)
@@ -102,7 +103,6 @@ export const buildPickupPrefab: PrefabBuilder = (entity, engine) => {
       itemGroup.add(clip)
     }
   } else if (pickupType === 'ammo-plasma') {
-    // Плазменный аккумулятор с двумя светящимися энергоколбами и торцевыми крышками
     const frameGeo = new THREE.BoxGeometry(0.62, 0.22, 0.48)
     const cellGeo = new THREE.CylinderGeometry(0.085, 0.085, 0.46, 12)
     cellGeo.rotateZ(Math.PI / 2)
@@ -128,16 +128,80 @@ export const buildPickupPrefab: PrefabBuilder = (entity, engine) => {
   } else if (pickupType === 'key') {
     const keyMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
     const bow = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.06, 8, 16), keyMat)
-    bow.position.y = 1.15
+    bow.position.y = 0.35
     const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.55, 0.08), keyMat)
-    shaft.position.y = 0.72
+    shaft.position.y = -0.08
     const tooth1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 0.08), keyMat)
-    tooth1.position.set(0.11, 0.52, 0)
+    tooth1.position.set(0.11, -0.28, 0)
     const tooth2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.07, 0.08), keyMat)
-    tooth2.position.set(0.09, 0.66, 0)
-    
+    tooth2.position.set(0.09, -0.14, 0)
+
     itemGroup.add(bow, shaft, tooth1, tooth2)
     disposables.push(keyMat, bow.geometry, shaft.geometry, tooth1.geometry, tooth2.geometry)
+  } else if (pickupType === 'fuse') {
+    // Высоковольтный промышленный предохранитель: медные колпачки + стеклянная колба + светящаяся нить
+    const capMat = new THREE.MeshLambertMaterial({ color: 0xd97706 })
+    const glassMat = new THREE.MeshBasicMaterial({
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.38,
+    })
+    const filamentMat = new THREE.MeshBasicMaterial({ color: 0xfef08a })
+
+    const capGeo = new THREE.CylinderGeometry(0.17, 0.17, 0.15, 12)
+    const ringGeo = new THREE.CylinderGeometry(0.19, 0.19, 0.05, 12)
+    const glassGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.42, 12)
+    const filamentGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.4, 8)
+    const coilGeo = new THREE.TorusGeometry(0.07, 0.018, 6, 12)
+    coilGeo.rotateX(Math.PI / 2)
+
+    disposables.push(capMat, glassMat, filamentMat, capGeo, ringGeo, glassGeo, filamentGeo, coilGeo)
+
+    const fuseGroup = new THREE.Group()
+    fuseGroup.rotation.z = 0.28
+
+    const bottomCap = new THREE.Mesh(capGeo, capMat)
+    bottomCap.position.y = -0.27
+    const bottomRing = new THREE.Mesh(ringGeo, darkMetalMat)
+    bottomRing.position.y = -0.18
+
+    const topCap = new THREE.Mesh(capGeo, capMat)
+    topCap.position.y = 0.27
+    const topRing = new THREE.Mesh(ringGeo, darkMetalMat)
+    topRing.position.y = 0.18
+
+    const glassTube = new THREE.Mesh(glassGeo, glassMat)
+    const filament = new THREE.Mesh(filamentGeo, filamentMat)
+    const coil = new THREE.Mesh(coilGeo, filamentMat)
+
+    fuseGroup.add(bottomCap, bottomRing, topCap, topRing, glassTube, filament, coil)
+    itemGroup.add(fuseGroup)
+  } else if (pickupType === 'clue') {
+    // Детективная улика: золотистая лупа с линзой над документами
+    const brassMat = new THREE.MeshLambertMaterial({ color: 0xf59e0b })
+    const lensMat = new THREE.MeshBasicMaterial({
+      color: 0xbae6fd,
+      transparent: true,
+      opacity: 0.55,
+    })
+    const rimGeo = new THREE.TorusGeometry(0.24, 0.045, 8, 18)
+    const lensGeo = new THREE.CircleGeometry(0.22, 18)
+    const handleGeo = new THREE.CylinderGeometry(0.04, 0.05, 0.34, 8)
+
+    disposables.push(brassMat, lensMat, rimGeo, lensGeo, handleGeo)
+
+    const loupeGroup = new THREE.Group()
+    loupeGroup.rotation.z = -0.35
+
+    const rim = new THREE.Mesh(rimGeo, brassMat)
+    rim.position.y = 0.14
+    const lens = new THREE.Mesh(lensGeo, lensMat)
+    lens.position.y = 0.14
+    const handle = new THREE.Mesh(handleGeo, darkMetalMat)
+    handle.position.y = -0.24
+
+    loupeGroup.add(rim, lens, handle)
+    itemGroup.add(loupeGroup)
   } else {
     // Модуль OVERDRIVE: золотой энергокристалл внутри вращающегося гироскопа
     const crystalGeo = new THREE.OctahedronGeometry(0.34, 0)
