@@ -13,6 +13,7 @@ export const MISSION_8A: ScenarioDefinition = {
   fogColor: 0x0f1512,
   fogDensity: 0.022,
   ambientLightIntensity: 0.72,
+  skyPreset: 'moonlight',
   victoryScreen: {
     title: 'Ферма и трасса очищены!',
     message: 'Ключ найден, Жнец Полей и его пёс повержены. Путь в центральный мегаполис свободен!',

@@ -81,6 +81,8 @@ export interface MissionDefeatConfig {
   retryLabel?: string
 }
 
+export type SkyPreset = 'night' | 'moonlight' | 'sunset' | 'sunrise'
+
 export interface ScenarioDefinition {
   id: string
   title: string
@@ -109,6 +111,8 @@ export interface ScenarioDefinition {
   fogDensity?: number
   /** Множитель общего освещения уровня (1.0 по умолчанию, 0.55 для мрачных локаций) */
   ambientLightIntensity?: number
+  /** Пресет небесного светила и атмосферного света (луна, вечерняя заря, рассвет) */
+  skyPreset?: SkyPreset
 }
 
 function compareValues(

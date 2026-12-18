@@ -10,6 +10,7 @@ export const MISSION_7B: ScenarioDefinition = {
   timeLimitSec: 360,
   ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/snowy_white_rabbit_bundrick_looking_for_somebody.mp3',
   ambientMusicVolume: 0.28,
+  skyPreset: 'moonlight',
   victoryScreen: {
     title: 'Городской квартал изучен!',
     message: 'Вы осмотрели южный проспект, подземный переход, закрытое кафе и зелёный сквер. Впереди — боевой сектор!',

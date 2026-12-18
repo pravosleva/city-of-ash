@@ -14,6 +14,7 @@ export const MISSION_8: ScenarioDefinition = {
   // Укажите здесь URL трека с нарастающей динамикой на 16-й секунде:
   ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/slaves_sockets.mp3',
   ambientMusicVolume: 0.1,
+  skyPreset: 'moonlight',
   victoryScreen: {
     title: 'Эвакуация успешна!',
     message: 'Вы пережили прорыв орды в мегаполисе, активировали ретрансляторы и добрались до борта!',

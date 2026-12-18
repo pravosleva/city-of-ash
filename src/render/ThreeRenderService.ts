@@ -59,6 +59,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
 
   private bulletGeo: THREE.BufferGeometry | null = null
   private bulletMat: THREE.Material | null = null
+  private celestialDisposables: Array<{ dispose: () => void }> = []
 
   private input = this.engine.inject(InputService)
   private viewmodel: ViewmodelWeaponHandle | null = null
@@ -235,7 +236,107 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.bulletMat = new THREE.MeshBasicMaterial({ color: 0xffffff })
     // const bulletInstanced = new THREE.InstancedMesh(this.bulletGeo, this.bulletMat, MAX_BULLETS)
 
-    
+    // Небесное светило (диск луны или солнца с ореолом на горизонте)
+    // 1. Сначала создаём источники света
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.4)
+    scene.add(ambientLight)
+    const dirLight = new THREE.DirectionalLight(0xffffff, 2.0)
+    dirLight.position.set(10, 20, 12)
+    scene.add(dirLight)
+
+    // 2. Затем создаём небесное светило
+    const celestialGroup = new THREE.Group()
+    const discGeo = new THREE.CircleGeometry(7, 28)
+    const discMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, fog: false })
+    const haloGeo = new THREE.RingGeometry(7, 13.5, 28)
+    const haloMat = new THREE.MeshBasicMaterial({
+      color: 0xf97316,
+      transparent: true,
+      opacity: 0.24,
+      fog: false,
+      side: THREE.DoubleSide,
+    })
+    const discMesh = new THREE.Mesh(discGeo, discMat)
+    const haloMesh = new THREE.Mesh(haloGeo, haloMat)
+    celestialGroup.add(discMesh, haloMesh)
+    scene.add(celestialGroup)
+
+    this.celestialDisposables = [discGeo, discMat, haloGeo, haloMat]
+
+    // 3. И только ПОСЛЕ этого запускаем эффект, который настраивает ambientLight и dirLight
+
+    this.disposeAtmosphereEffect = this.engine.effect(() => {
+      const def = this.scenarios.activeScenario.value
+      const preset = def?.skyPreset ?? 'night'
+      const lightMult = def?.ambientLightIntensity ?? 1
+
+      if (preset === 'moonlight') {
+        // Холодный серебристо-синий свет полной луны
+        const bg = def?.fogColor ?? 0x09111e
+        scene.background = new THREE.Color(bg)
+        scene.fog = new THREE.FogExp2(bg, def?.fogDensity ?? 0.016)
+        ambientLight.color.setHex(0x93c5fd)
+        ambientLight.intensity = 1.05 * lightMult
+        dirLight.color.setHex(0xe0f2fe)
+        dirLight.intensity = 1.85 * lightMult
+        dirLight.position.set(-28, 34, -42)
+
+        celestialGroup.visible = true
+        celestialGroup.position.set(-48, 42, -88)
+        celestialGroup.lookAt(0, 10, 0)
+        discMat.color.setHex(0xf1f5f9)
+        haloMat.color.setHex(0x60a5fa)
+        haloMat.opacity = 0.22
+      } else if (preset === 'sunset') {
+        // Тёплая багряно-золотая вечерняя заря с низким солнцем
+        const bg = def?.fogColor ?? 0x26121b
+        scene.background = new THREE.Color(bg)
+        scene.fog = new THREE.FogExp2(bg, def?.fogDensity ?? 0.014)
+        ambientLight.color.setHex(0xfdba74)
+        ambientLight.intensity = 1.15 * lightMult
+        dirLight.color.setHex(0xf97316)
+        dirLight.intensity = 2.35 * lightMult
+        dirLight.position.set(38, 16, -45)
+
+        celestialGroup.visible = true
+        celestialGroup.position.set(62, 19, -92)
+        celestialGroup.lookAt(0, 8, 0)
+        discMat.color.setHex(0xfbbf24)
+        haloMat.color.setHex(0xe11d48)
+        haloMat.opacity = 0.34
+      } else if (preset === 'sunrise') {
+        // Прохладный персиково-золотой утренний рассвет
+        const bg = def?.fogColor ?? 0x1a202c
+        scene.background = new THREE.Color(bg)
+        scene.fog = new THREE.FogExp2(bg, def?.fogDensity ?? 0.015)
+        ambientLight.color.setHex(0xfef3c7)
+        ambientLight.intensity = 1.25 * lightMult
+        dirLight.color.setHex(0xfde047)
+        dirLight.intensity = 2.2 * lightMult
+        dirLight.position.set(-36, 18, -44)
+
+        celestialGroup.visible = true
+        celestialGroup.position.set(-60, 21, -92)
+        celestialGroup.lookAt(0, 8, 0)
+        discMat.color.setHex(0xfef9c3)
+        haloMat.color.setHex(0xf59e0b)
+        haloMat.opacity = 0.3
+      } else {
+        // Стандартное освещение с опциональным туманом сценария
+        const bg = def?.fogColor ?? 0x0b0f17
+        scene.background = new THREE.Color(bg)
+        scene.fog =
+          def?.fogColor !== undefined && (def.fogDensity ?? 0) > 0
+            ? new THREE.FogExp2(def.fogColor, def.fogDensity)
+            : null
+        ambientLight.color.setHex(0xffffff)
+        ambientLight.intensity = 1.4 * lightMult
+        dirLight.color.setHex(0xffffff)
+        dirLight.intensity = 2.0 * lightMult
+        dirLight.position.set(10, 20, 12)
+        celestialGroup.visible = false
+      }
+    })
 
     try {
       const rawDpr = window.devicePixelRatio || 1
@@ -257,32 +358,100 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       return
     }
 
-    // Освещение и фоновая сетка пустоты
-    // scene.add(new THREE.AmbientLight(0xffffff, 1.4))
-    // Освещение и фоновая сетка пустоты
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.4)
-    scene.add(ambientLight)
-    const dirLight = new THREE.DirectionalLight(0xffffff, 2.0)
-    dirLight.position.set(10, 20, 12)
-    scene.add(dirLight)
-
     // Реактивная настройка атмосферного тумана и освещённости под текущий сценарий
     this.disposeAtmosphereEffect = this.engine.effect(() => {
-      const def = this.scenarios.activeScenario.value
-      if (def?.fogColor !== undefined && (def.fogDensity ?? 0) > 0) {
-        scene.fog = new THREE.FogExp2(def.fogColor, def.fogDensity)
-        scene.background = new THREE.Color(def.fogColor)
-      } else {
-        scene.fog = null
-        scene.background = new THREE.Color(0x0b0f17)
-      }
-
-      const lightMult = def?.ambientLightIntensity ?? 1
-      ambientLight.intensity = 1.4 * lightMult
-      dirLight.intensity = 2.0 * lightMult
+    // Небесное светило (диск луны или солнца с ореолом на горизонте)
+    const celestialGroup = new THREE.Group()
+    const discGeo = new THREE.CircleGeometry(7, 28)
+    const discMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, fog: false })
+    const haloGeo = new THREE.RingGeometry(7, 13.5, 28)
+    const haloMat = new THREE.MeshBasicMaterial({
+      color: 0xf97316,
+      transparent: true,
+      opacity: 0.24,
+      fog: false,
+      side: THREE.DoubleSide,
     })
-    dirLight.position.set(10, 20, 12)
-    scene.add(dirLight)
+    const discMesh = new THREE.Mesh(discGeo, discMat)
+    const haloMesh = new THREE.Mesh(haloGeo, haloMat)
+    celestialGroup.add(discMesh, haloMesh)
+    scene.add(celestialGroup)
+
+    // Сохраняем для очистки в destroy()
+    this.celestialDisposables = [discGeo, discMat, haloGeo, haloMat]
+
+    // Реактивное обновление неба, тумана, направленного света и положения светила при смене миссии
+    this.disposeAtmosphereEffect = this.engine.effect(() => {
+      const def = this.scenarios.activeScenario.value
+      const preset = def?.skyPreset ?? 'night'
+      const lightMult = def?.ambientLightIntensity ?? 1
+
+      if (preset === 'moonlight') {
+        const bg = def?.fogColor ?? 0x09111e
+        scene.background = new THREE.Color(bg)
+        scene.fog = new THREE.FogExp2(bg, def?.fogDensity ?? 0.016)
+        ambientLight.color.setHex(0x93c5fd)
+        ambientLight.intensity = 1.05 * lightMult
+        dirLight.color.setHex(0xe0f2fe)
+        dirLight.intensity = 1.85 * lightMult
+        dirLight.position.set(-28, 34, -42)
+
+        celestialGroup.visible = true
+        celestialGroup.position.set(-48, 42, -88)
+        celestialGroup.lookAt(0, 10, 0)
+        discMat.color.setHex(0xf1f5f9)
+        haloMat.color.setHex(0x60a5fa)
+        haloMat.opacity = 0.22
+      } else if (preset === 'sunset') {
+        const bg = def?.fogColor ?? 0x26121b
+        scene.background = new THREE.Color(bg)
+        scene.fog = new THREE.FogExp2(bg, def?.fogDensity ?? 0.014)
+        ambientLight.color.setHex(0xfdba74)
+        ambientLight.intensity = 1.15 * lightMult
+        dirLight.color.setHex(0xf97316)
+        dirLight.intensity = 2.35 * lightMult
+        dirLight.position.set(38, 16, -45)
+
+        celestialGroup.visible = true
+        celestialGroup.position.set(62, 19, -92)
+        celestialGroup.lookAt(0, 8, 0)
+        discMat.color.setHex(0xfbbf24)
+        haloMat.color.setHex(0xe11d48)
+        haloMat.opacity = 0.34
+      } else if (preset === 'sunrise') {
+        const bg = def?.fogColor ?? 0x1a202c
+        scene.background = new THREE.Color(bg)
+        scene.fog = new THREE.FogExp2(bg, def?.fogDensity ?? 0.015)
+        ambientLight.color.setHex(0xfef3c7)
+        ambientLight.intensity = 1.25 * lightMult
+        dirLight.color.setHex(0xfde047)
+        dirLight.intensity = 2.2 * lightMult
+        dirLight.position.set(-36, 18, -44)
+
+        celestialGroup.visible = true
+        celestialGroup.position.set(-60, 21, -92)
+        celestialGroup.lookAt(0, 8, 0)
+        discMat.color.setHex(0xfef9c3)
+        haloMat.color.setHex(0xf59e0b)
+        haloMat.opacity = 0.3
+      } else {
+        const bg = def?.fogColor ?? 0x0b0f17
+        scene.background = new THREE.Color(bg)
+        scene.fog =
+          def?.fogColor !== undefined && (def.fogDensity ?? 0) > 0
+            ? new THREE.FogExp2(def.fogColor, def.fogDensity)
+            : null
+        ambientLight.color.setHex(0xffffff)
+        ambientLight.intensity = 1.4 * lightMult
+        dirLight.color.setHex(0xffffff)
+        dirLight.intensity = 2.0 * lightMult
+        dirLight.position.set(10, 20, 12)
+        celestialGroup.visible = false
+      }
+    })
+    })
+    // dirLight.position.set(10, 20, 12)
+    // scene.add(dirLight)
 
     const grid = new THREE.GridHelper(60, 30, 0x1e293b, 0x111827)
     grid.position.y = -0.09
@@ -574,6 +743,10 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
   public destroy(): void {
     window.removeEventListener('resize', this.onResize)
     this.disposeAtmosphereEffect?.()
+    for (const item of this.celestialDisposables) {
+      item.dispose()
+    }
+    this.celestialDisposables = []
     this.viewmodel?.dispose()
     this.viewmodel = null
     this.disposeBorderEffect?.()

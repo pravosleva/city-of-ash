@@ -9,6 +9,7 @@ export const MISSION_9: ScenarioDefinition = {
   initialObjective: 'Зайдите в салун «Пыльный каньон» и поговорите с барменом у стойки ([E])',
   timeLimitSec: 210,
   ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/vestern/audio/sound-5-epic-melody.mp3',
+  skyPreset: 'sunrise',
   victoryScreen: {
     title: 'Каньон освобождён!',
     message: 'Банда Красной Кепки и Шериф-ренегат Блэквуд повержены. В таверне снова царит мир!',
