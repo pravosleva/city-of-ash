@@ -14,6 +14,8 @@ export class SoundService extends BaseREServiceEnhanced {
   private isMusicPaused = false
   private fadeTimer: ReturnType<typeof setInterval> | null = null
 
+  private playPromise: Promise<void> | null = null
+
   private clearFadeTimer(): void {
     if (this.fadeTimer !== null) {
       clearInterval(this.fadeTimer)
@@ -589,18 +591,40 @@ export class SoundService extends BaseREServiceEnhanced {
     this.isAmbientLoop = false
   }
 
-  /** Ставит фоновый трек миссии на паузу или возобновляет его */
+  /** Ставит фоновый трек миссии на паузу или возобновляет его безопасно без AbortError */
   public setMusicPaused(paused: boolean): void {
     this.isMusicPaused = paused
-    if (!this.activeMusic || !this.isAmbientLoop) return
+    const track = this.activeMusic
+    if (!track || !this.isAmbientLoop) return
+
     if (paused) {
-      this.activeMusic.pause()
-    } else if (!this.isMuted.value) {
-      this.activeMusic.play().catch((err: unknown) => {
-        this.debugLog.log('AUDIO_ERR', 'resume play() rejected', {
-          name: (err as { name?: string })?.name,
-          msg: (err as { message?: string })?.message,
-        })
+      if (this.playPromise) {
+        this.playPromise
+          .then(() => {
+            if (this.isMusicPaused && this.activeMusic === track) {
+              track.pause()
+            }
+          })
+          .catch(() => {})
+      } else {
+        track.pause()
+      }
+    } else if (!this.isMuted.value && track.paused) {
+      const p = track.play()
+      this.playPromise = p
+      p.then(() => {
+        if (this.playPromise === p) this.playPromise = null
+        if (this.isMusicPaused && this.activeMusic === track) {
+          track.pause()
+        }
+      }).catch((err: unknown) => {
+        if (this.playPromise === p) this.playPromise = null
+        if ((err as { name?: string })?.name !== 'AbortError') {
+          this.debugLog.log('AUDIO_ERR', 'resume play() rejected', {
+            name: (err as { name?: string })?.name,
+            msg: (err as { message?: string })?.message,
+          })
+        }
       })
     }
   }
@@ -650,36 +674,36 @@ export class SoundService extends BaseREServiceEnhanced {
       this.audioCache.set(url, baseAudio)
     }
 
-    const track = baseAudio.cloneNode(true) as HTMLAudioElement
+    let track = this.audioCache.get(url)
+    if (!track) {
+      track = new Audio(url)
+      track.preload = 'auto'
+      this.audioCache.set(url, track)
+    }
+
+    track.currentTime = 0
     track.loop = loop
     track.volume = targetVol
     this.activeMusic = track
     this.activeMusicUrl = url
     this.isAmbientLoop = true
 
-    if (!loop) {
-      track.addEventListener('ended', () => {
-        if (this.activeMusic === track) {
-          this.activeMusic = null
-          this.activeMusicUrl = null
-          this.isAmbientLoop = false
-        }
-      })
-    }
-
-    this.debugLog.log('AUDIO', 'playAmbientMusic', {
-      url: url.split('/').pop(),
-      muted: this.isMuted.value,
-      paused: this.isMusicPaused,
-      volume: targetVol,
-    })
-
     if (!this.isMuted.value && !this.isMusicPaused) {
-      track.play().catch((err: unknown) => {
-        this.debugLog.log('AUDIO_ERR', 'track.play() rejected', {
-          name: (err as { name?: string })?.name,
-          msg: (err as { message?: string })?.message,
-        })
+      const p = track.play()
+      this.playPromise = p
+      p.then(() => {
+        if (this.playPromise === p) this.playPromise = null
+        if (this.isMusicPaused && this.activeMusic === track) {
+          track.pause()
+        }
+      }).catch((err: unknown) => {
+        if (this.playPromise === p) this.playPromise = null
+        if ((err as { name?: string })?.name !== 'AbortError') {
+          this.debugLog.log('AUDIO_ERR', 'track.play() rejected', {
+            name: (err as { name?: string })?.name,
+            msg: (err as { message?: string })?.message,
+          })
+        }
       })
     }
   }

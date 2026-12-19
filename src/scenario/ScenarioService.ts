@@ -1,6 +1,7 @@
 import { BaseREServiceEnhanced, type CleanupFn } from '@pravosleva/reactive-engine'
 import { ArenaBounds, WorldService, type EntitySpec } from '../core/WorldService'
 import { SoundService } from '~/core/SoundService'
+import { ALL_BUILT_IN_MISSIONS } from './ScenarioEditorService'
 
 export type ConditionOperator = 'eq' | 'neq' | 'gt' | 'lt' | 'gte' | 'lte'
 
@@ -364,8 +365,6 @@ export class ScenarioService extends BaseREServiceEnhanced {
     })
 
     // -- Sounds preloading
-    // this.sound.stopMusic()
-
     const soundUrls = new Set<string>()
     if (def.ambientMusicUrl) {
       soundUrls.add(def.ambientMusicUrl)
@@ -391,6 +390,13 @@ export class ScenarioService extends BaseREServiceEnhanced {
         if (action.type === 'completeMission' && action.victoryScreen?.victorySoundUrl) {
           soundUrls.add(action.victoryScreen.victorySoundUrl)
         }
+      }
+    }
+
+    if (def.nextMissionId) {
+      const nextMission = ALL_BUILT_IN_MISSIONS.find((m) => m.id === def.nextMissionId)
+      if (nextMission?.ambientMusicUrl) {
+        soundUrls.add(nextMission.ambientMusicUrl)
       }
     }
 
