@@ -6,6 +6,7 @@ import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEd
 import { SoundService } from './SoundService'
 import { ProgressService } from './ProgressService'
 import { InputService } from './InputService'
+import { PwaService } from './PwaService'
 
 export type ScreenMode = 'menu' | 'playing'
 
@@ -57,6 +58,8 @@ export class MenuService extends BaseREServiceEnhanced {
   private readonly progress = this.engine.inject(ProgressService)
 
   public readonly isVictoryMusicKept = this.engine.signal(false)
+  
+  private readonly pwa = this.engine.inject(PwaService)
 
   public onInit(): void {
     this.loop.isPaused.value = true
@@ -192,7 +195,11 @@ export class MenuService extends BaseREServiceEnhanced {
     }
 
     // -- Авторазворачивание при старте миссии
-    if (this.input.isTouchDevice.value && typeof document !== 'undefined') {
+    if (
+      this.input.isTouchDevice.value &&
+      !this.pwa.isInstalled.value &&
+      typeof document !== 'undefined'
+    ) {
       const el = document.documentElement as unknown as {
         requestFullscreen?: () => Promise<void>
         webkitRequestFullscreen?: () => Promise<void>
@@ -293,6 +300,7 @@ export class MenuService extends BaseREServiceEnhanced {
     // 3. Навигация в меню паузы (4 пункта при доступном Fullscreen или 3 пункта без него)
     if (this.screenMode.value === 'playing' && this.loop.isPaused.value) {
       const canUseFullscreen =
+        !this.pwa.isInstalled.value &&
         typeof document !== 'undefined' &&
         Boolean(
           document.documentElement.requestFullscreen ||

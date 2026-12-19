@@ -10,6 +10,7 @@ import { SoundService } from '../core/SoundService'
 import { InputService } from '~/core/InputService'
 import { CombatService } from '~/core/CombatService'
 import { ThreeRenderService } from '~/render/ThreeRenderService'
+import { PwaService } from '~/core/PwaService'
 
 export const GameHud = () => {
   const engine = useEngine()
@@ -24,6 +25,20 @@ export const GameHud = () => {
   const sound = inject(SoundService)
   const input = inject(InputService)
   const combat = inject(CombatService)
+
+  // -- PWA
+  const pwa = inject(PwaService)
+
+  const isFullscreenSupported =
+    typeof document !== 'undefined' &&
+    Boolean(
+      document.documentElement.requestFullscreen ||
+        (document.documentElement as unknown as { webkitRequestFullscreen?: () => Promise<void> })
+          .webkitRequestFullscreen
+    )
+  const canUseFullscreen = () => isFullscreenSupported && !pwa.isInstalled.value
+  // --
+
   // -- Profiler
   const render = inject(ThreeRenderService)
 
@@ -424,14 +439,6 @@ export const GameHud = () => {
     document.removeEventListener('webkitfullscreenchange', onFullscreenChange)
   })
 
-  const canUseFullscreen =
-    typeof document !== 'undefined' &&
-    Boolean(
-      document.documentElement.requestFullscreen ||
-        (document.documentElement as unknown as { webkitRequestFullscreen?: () => Promise<void> })
-          .webkitRequestFullscreen
-    )
-
   const toggleFullscreen = () => {
     const doc = document as unknown as {
       fullscreenElement?: Element | null
@@ -750,27 +757,27 @@ export const GameHud = () => {
             <button
               type="button"
               class={() =>
-                `menu-item-btn ${menu.pauseCursor.value === (canUseFullscreen ? 2 : 1) ? 'selected' : ''}`
+                `menu-item-btn ${menu.pauseCursor.value === (canUseFullscreen() ? 2 : 1) ? 'selected' : ''}`
               }
               onMouseEnter={() => {
-                menu.pauseCursor.value = canUseFullscreen ? 2 : 1
+                menu.pauseCursor.value = canUseFullscreen() ? 2 : 1
               }}
               onClick={menu.startGame}
             >
-              {() => (menu.pauseCursor.value === (canUseFullscreen ? 2 : 1) ? '▶ ' : '↻ ')}Начать заново
+              {() => (menu.pauseCursor.value === (canUseFullscreen() ? 2 : 1) ? '▶ ' : '↻ ')}Начать заново
             </button>
 
             <button
               type="button"
               class={() =>
-                `menu-item-btn ${menu.pauseCursor.value === (canUseFullscreen ? 3 : 2) ? 'selected' : ''}`
+                `menu-item-btn ${menu.pauseCursor.value === (canUseFullscreen() ? 3 : 2) ? 'selected' : ''}`
               }
               onMouseEnter={() => {
-                menu.pauseCursor.value = canUseFullscreen ? 3 : 2
+                menu.pauseCursor.value = canUseFullscreen() ? 3 : 2
               }}
               onClick={menu.exitToMenu}
             >
-              {() => (menu.pauseCursor.value === (canUseFullscreen ? 3 : 2) ? '▶ ' : '')}Выйти в главное меню
+              {() => (menu.pauseCursor.value === (canUseFullscreen() ? 3 : 2) ? '▶ ' : '')}Выйти в главное меню
             </button>
           </div>
 
