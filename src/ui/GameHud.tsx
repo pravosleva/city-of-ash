@@ -1494,6 +1494,70 @@ export const GameHud = () => {
         </div>
       </Show>
 
+            {/* Модальное окно обновления PWA (показывается в меню или на паузе, чтобы не сорвать активный бой) */}
+      <Show
+        when={() =>
+          pwa.needRefresh.value &&
+          (menu.screenMode.value === 'menu' || loop.isPaused.value)
+        }
+      >
+        <div class="pause-modal" style={{ zIndex: 9998, background: 'rgba(8, 12, 20, 0.92)' }}>
+          <div class="victory-card" style={{ borderColor: '#38bdf8', maxWidth: '420px' }}>
+            <div class="menu-badge" style={{ color: '#38bdf8' }}>
+              🚀 ДОСТУПНО ОБНОВЛЕНИЕ PWA
+            </div>
+
+            <h2 style={{ fontSize: '21px', color: '#f0f6fc' }}>
+              Вышла новая сборка игры
+            </h2>
+
+            <div class="pwa-version-compare">
+              <div class="pwa-ver-box old">
+                <span>Текущая</span>
+                <strong>v{pwa.currentVersion}</strong>
+              </div>
+              <span class="pwa-ver-arrow">→</span>
+              <div class="pwa-ver-box new">
+                <span>Новая версия</span>
+                <strong>
+                  {() =>
+                    pwa.availableVersion.value
+                      ? `v${pwa.availableVersion.value}`
+                      : 'Доступна'
+                  }
+                </strong>
+              </div>
+            </div>
+
+            <p style={{ color: '#94a3b8', fontSize: '13px', lineHeight: '1.45' }}>
+              Обновите приложение, чтобы загрузить исправления, новые сценарии и улучшения интерфейса. Прогресс кампании сохранится.
+            </p>
+
+            <div style={{ display: 'grid', gap: '8px', marginTop: '4px' }}>
+              <button
+                type="button"
+                class="menu-item-btn selected"
+                style={{ textAlign: 'center' }}
+                disabled={() => pwa.isUpdating.value}
+                onClick={() => {
+                  void pwa.confirmUpdate()
+                }}
+              >
+                {() => (pwa.isUpdating.value ? '⏳ Обновление...' : '↻ Обновить сейчас')}
+              </button>
+
+              <button
+                type="button"
+                class="menu-item-btn"
+                style={{ textAlign: 'center', fontSize: '13px', color: '#94a3b8' }}
+                onClick={() => pwa.dismissUpdate()}
+              >
+                Позже
+              </button>
+            </div>
+          </div>
+        </div>
+      </Show>
 
     </div>
   )

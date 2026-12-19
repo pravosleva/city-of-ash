@@ -6,7 +6,7 @@
     "strict": true,
     "jsx": "react-jsx",
     "jsxImportSource": "@pravosleva/reactive-engine/dom",
-    "types": ["vite/client"],
+    "types": ["vite/client", "vite-plugin-pwa/client"],
     "paths": {
       "~/*": ["./src/*"]
     }
