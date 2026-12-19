@@ -17,6 +17,7 @@ import { IS_DEBUG_MODE, syncStorageWithAppVersion } from './core/storageVersion'
 syncStorageWithAppVersion()
 
 import { ReactiveEngine } from '@pravosleva/reactive-engine'
+import { AnalyticsService } from './core/AnalyticsService'
 
 const engine = new ReactiveEngine()
 
@@ -30,6 +31,7 @@ engine.inject(CombatService)
 const menu = engine.inject(MenuService)
 const progress = engine.inject(ProgressService)
 const sound = engine.inject(SoundService)
+const analytics = engine.inject(AnalyticsService)
 
 window.addEventListener('keydown', menu.handleKeyDown)
 

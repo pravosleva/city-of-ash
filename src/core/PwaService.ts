@@ -1,4 +1,5 @@
 import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
+import { AnalyticsService } from './AnalyticsService'
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -9,6 +10,7 @@ export class PwaService extends BaseREServiceEnhanced {
   public readonly canInstall = this.engine.signal<boolean>(false)
   public readonly isInstalled = this.engine.signal<boolean>(false)
   public readonly isIosHintVisible = this.engine.signal<boolean>(false)
+  private readonly analytics = this.engine.inject(AnalyticsService)
 
   private deferredPrompt: BeforeInstallPromptEvent | null = null
 
@@ -33,6 +35,10 @@ export class PwaService extends BaseREServiceEnhanced {
       this.deferredPrompt = null
       this.canInstall.value = false
       this.isInstalled.value = true
+
+      this.analytics.trackEvent('pwa_install', {
+        platform: this.isIosSafari ? 'ios' : 'chromium_or_other',
+      })
     })
   }
 

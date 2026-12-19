@@ -7,6 +7,7 @@ import { SoundService } from './SoundService'
 import { ProgressService } from './ProgressService'
 import { InputService } from './InputService'
 import { PwaService } from './PwaService'
+import { AnalyticsService } from './AnalyticsService'
 
 export type ScreenMode = 'menu' | 'playing'
 
@@ -31,6 +32,7 @@ export class MenuService extends BaseREServiceEnhanced {
   private readonly editor = this.engine.inject(ScenarioEditorService)
   private readonly sound = this.engine.inject(SoundService)
   private readonly input = this.engine.inject(InputService)
+  private readonly analytics = this.engine.inject(AnalyticsService)
 
   public readonly screenMode = this.engine.signal<ScreenMode>('menu')
   public readonly config = this.engine.signal<MainMenuConfig>(this.loadConfig())
@@ -72,8 +74,7 @@ export class MenuService extends BaseREServiceEnhanced {
       }
     })
 
-    // Сбрасываем курсор поражения на первый пункт при смерти игрока
-    // При гибели игрока или истечении времени
+    // [ALALYTICS] 1. Событие поражения (гибель игрока или истечение времени)
     this.engine.effect(() => {
       if (this.isPlayerDead.value && this.screenMode.value === 'playing') {
         this.gameOverCursor.value = 0
@@ -82,9 +83,16 @@ export class MenuService extends BaseREServiceEnhanced {
           this.scenarios.activeDefeatScreen.value?.defeatSoundUrl,
           () => this.sound.playDefeat()
         )
+
+        this.analytics.trackEvent('mission_fail', {
+          mission_id: this.editor.draft.value.id,
+          elapsed_sec: Math.round(this.scenarios.missionElapsedSec.value),
+          reason: this.scenarios.isTimeExpired.value ? 'time_expired' : 'player_died',
+        })
       }
     })
 
+    // [ALALYTICS] 2. Событие успешного завершения миссии
     this.engine.effect(() => {
       if (!this.scenarios.isMissionCompleted.value || this.screenMode.value !== 'playing') return
 
@@ -100,10 +108,14 @@ export class MenuService extends BaseREServiceEnhanced {
           ? BUILT_IN_MISSIONS[currentIdx + 1].id
           : null)
 
-      // Сохраняем победу и открываем следующую миссию в localStorage
       this.progress.markMissionCompleted(currentId, targetNextId)
 
-      // ⬇️ ВСТАВИТЬ ВМЕСТО СТАРОЙ СТРОКИ this.isVictoryMusicKept.value = ...
+      this.analytics.trackEvent('mission_complete', {
+        mission_id: currentId,
+        elapsed_sec: Math.round(this.scenarios.missionElapsedSec.value),
+        is_campaign_end: !targetNextId,
+      })
+
       const keepAmbient = Boolean(this.scenarios.activeScenario.value?.keepAmbientOnVictory)
       this.isVictoryMusicKept.value = keepAmbient
       const victorySoundUrl = this.scenarios.activeVictoryScreen.value?.victorySoundUrl
@@ -208,6 +220,13 @@ export class MenuService extends BaseREServiceEnhanced {
       req?.call(document.documentElement)?.catch?.(() => {})
     }
     // --
+
+    // [ALALYTICS] 3. Событие старта миссии
+    this.analytics.trackEvent('mission_start', {
+      mission_id: targetId,
+      camera_mode: this.input.cameraMode.value,
+      is_touch: this.input.isTouchDevice.value,
+    })
   }
 
   public exitToMenu = (): void => {
