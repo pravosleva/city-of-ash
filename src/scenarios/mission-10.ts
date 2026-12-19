@@ -908,28 +908,28 @@ conditions: [
 actions: [
 // Гасим все 6 мониторов на столе учёного
 { id: 'a-mon-off', type: 'setEntityState', targetId: 'control-monitors-desk', state: 'off' },
-// Музыкальный триггер открытия последнего шлюза
-{
-id: 'a-omega-gate-music',
-type: 'changeMusic',
-musicUrl: 'https://pravosleva.ru',
-loop: false,
-volume: 0.44,
-},
-{
-id: 'a-omega-dlg1',
-type: 'showDialog',
-speaker: 'Доктор Артур Вэнс',
-text: 'Доступ к ИИ потерян, все мониторы погасли! Ну что ж — пусть Нулевой Инкубатор сожжёт тебя дотла!',
-},
-{ id: 'a-omega-wait1', type: 'wait', ms: 2600 },
-{
-id: 'a-open-omega-gate',
-type: 'setEntityState',
-targetId: 'omega-boss-gate',
-state: 'open',
-soundUrl: 'https://pravosleva.pro',
-},
+// Музыкальный триггер открытия последнего шлюза и боя с Химерой-Пиромантом
+      {
+        id: 'a-omega-gate-music',
+        type: 'changeMusic',
+        musicUrl: 'https://pravosleva.ru',
+        loop: true,
+        volume: 0.36,
+      },
+      {
+        id: 'a-omega-dlg1',
+        type: 'showDialog',
+        speaker: 'Доктор Артур Вэнс',
+        text: 'Доступ к ИИ потерян, все мониторы погасли! Ну что ж — пусть Нулевой Инкубатор сожжёт тебя дотла!',
+      },
+      { id: 'a-omega-wait1', type: 'wait', ms: 2600 },
+      {
+        id: 'a-open-omega-gate',
+        type: 'setEntityState',
+        targetId: 'omega-boss-gate',
+        state: 'open',
+        soundUrl: 'https://pravosleva.pro',
+      },
 // Финальный босс с повышенным HP (1650)
 {
 id: 'a-spawn-chimera',

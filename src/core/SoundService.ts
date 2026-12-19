@@ -501,9 +501,11 @@ export class SoundService extends BaseREServiceEnhanced {
     }
   }
 
-  /** Победный трек (внешний файл по URL или процедурный аккорд) */
-  public playVictory(customUrl?: string): void {
-    this.stopMusic()
+  /** Победный трек (если keepAmbient = true и customUrl не задан — не обрываем текущий трек) */
+  public playVictory(customUrl?: string, keepAmbient = false): void {
+    if (!keepAmbient || customUrl) {
+      this.stopMusic()
+    }
     if (this.isMuted.value) return
 
     if (customUrl && typeof Audio !== 'undefined') {
@@ -524,7 +526,9 @@ export class SoundService extends BaseREServiceEnhanced {
       return
     }
 
-    this.playVictorySynth()
+    if (!keepAmbient) {
+      this.playVictorySynth()
+    }
   }
 
   private playVictorySynth(): void {
@@ -574,35 +578,27 @@ export class SoundService extends BaseREServiceEnhanced {
       this.activeMusic.play().catch(() => {})
     }
   }
-
-  /** Запускает зацикленную фоновую музыку миссии */
-  // public playAmbientMusic(url?: string, volume = 0.32): void {
-  //   this.stopMusic()
-  //   if (!url || typeof Audio === 'undefined') return
-
-  //   let baseAudio = this.audioCache.get(url)
-  //   if (!baseAudio) {
-  //     baseAudio = new Audio(url)
-  //     baseAudio.preload = 'auto'
-  //     this.audioCache.set(url, baseAudio)
-  //   }
-
-  //   const track = baseAudio.cloneNode(true) as HTMLAudioElement
-  //   track.loop = true
-  //   track.volume = volume
-  //   this.activeMusic = track
-  //   this.isAmbientLoop = true
-
-  //   if (!this.isMuted.value) {
-  //     track.play().catch(() => {
-  //       // Если браузер ещё ждёт первого клика пользователя, запуск произойдёт при первом взаимодействии
-  //     })
-  //   }
-  // }
   
-  /** Запускает фоновую музыку миссии (с опциональным зацикливанием) */
+  /** Запускает фоновую музыку миссии с плавным затуханием предыдущего трека */
   public playAmbientMusic(url?: string, volume = 0.32, loop = true): void {
-    this.stopMusic()
+    const prevTrack = this.activeMusic
+    if (prevTrack) {
+      this.activeMusic = null
+      this.isAmbientLoop = false
+      const startVol = prevTrack.volume
+      const fadeSteps = 8
+      let step = 0
+      const fadeTimer = setInterval(() => {
+        step += 1
+        prevTrack.volume = Math.max(0, startVol * (1 - step / fadeSteps))
+        if (step >= fadeSteps) {
+          clearInterval(fadeTimer)
+          prevTrack.pause()
+          prevTrack.currentTime = 0
+        }
+      }, 50)
+    }
+
     if (!url || typeof Audio === 'undefined') return
 
     let baseAudio = this.audioCache.get(url)
@@ -628,9 +624,7 @@ export class SoundService extends BaseREServiceEnhanced {
     }
 
     if (!this.isMuted.value) {
-      track.play().catch(() => {
-        // Если браузер ещё ждёт первого клика пользователя, запуск произойдёт при первом взаимодействии
-      })
+      track.play().catch(() => {})
     }
   }
 

@@ -989,8 +989,65 @@ export const GameHud = () => {
             }
           }
 
-          return (
-                            <Show
+                    return (
+            <div class="hud-status-card">
+              {/* Секция здоровья */}
+              <div class="hud-status-section">
+                <div class="hud-hp-header">
+                  <span class="hud-hp-label">✚ ЗДОРОВЬЕ</span>
+                  <span
+                    class="hud-hp-value"
+                    style={{ color: () => getHpState().color }}
+                  >
+                    {() => `${getHpState().hp} / ${getHpState().maxHp}`}
+                  </span>
+                </div>
+                <div class="hud-hp-bar-track">
+                  <div
+                    class="hud-hp-bar-fill"
+                    style={{
+                      width: () => `${getHpState().pct}%`,
+                      background: () => getHpState().color,
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div class="hud-status-divider" />
+
+              {/* Секция оружия и патронов */}
+              <div class="hud-status-section">
+                <Show when={() => !input.isTouchDevice.value}>
+                  <div class="hud-weapon-slots">
+                    <span
+                      class={() =>
+                        `weapon-slot-pill${combat.currentWeapon.value === 'blaster' ? ' active blaster' : ''}`
+                      }
+                    >
+                      [1] Карабин
+                    </span>
+                    <Show when={() => combat.hasPlasmaWeapon.value}>
+                      <span
+                        class={() =>
+                          `weapon-slot-pill${combat.currentWeapon.value === 'plasma' ? ' active plasma' : ''}`
+                        }
+                      >
+                        [2] Плазма
+                      </span>
+                    </Show>
+                    <Show when={() => combat.hasMinigunWeapon.value}>
+                      <span
+                        class={() =>
+                          `weapon-slot-pill${combat.currentWeapon.value === 'minigun' ? ' active minigun' : ''}`
+                        }
+                      >
+                        [3] Minigun
+                      </span>
+                    </Show>
+                  </div>
+                </Show>
+
+                <Show
                   when={() => combat.isWeaponDrawn.value}
                   fallback={
                     <>
@@ -1090,7 +1147,10 @@ export const GameHud = () => {
                     )
                   }}
                 </Show>
+              </div>
+            </div>
           )
+
         }}
       </Show>
 

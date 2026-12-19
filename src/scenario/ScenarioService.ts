@@ -317,6 +317,10 @@ export class ScenarioService extends BaseREServiceEnhanced {
   private dialogToken = 0
 
   public loadScenario(def: ScenarioDefinition): void {
+    const wasPrevMusicKept =
+      Boolean(this.activeScenario.value?.keepAmbientOnVictory) &&
+      this.isMissionCompleted.value
+
     this.scenarioRunId.value += 1
     this.missionElapsedSec.value = 0
     this.stopScenario()
@@ -361,6 +365,9 @@ export class ScenarioService extends BaseREServiceEnhanced {
         if ('soundUrl' in action && typeof action.soundUrl === 'string' && action.soundUrl) {
           soundUrls.add(action.soundUrl)
         }
+        if (action.type === 'changeMusic' && action.musicUrl) {
+          soundUrls.add(action.musicUrl)
+        }
         if (action.type === 'completeMission' && action.victoryScreen?.victorySoundUrl) {
           soundUrls.add(action.victoryScreen.victorySoundUrl)
         }
@@ -371,18 +378,13 @@ export class ScenarioService extends BaseREServiceEnhanced {
       this.sound.preloadAudio(Array.from(soundUrls))
     }
 
-    const shouldKeepPrevMusic =
-      Boolean(this.activeScenario.value?.keepAmbientOnVictory) &&
-      this.isMissionCompleted.value
-
     if (def.ambientMusicUrl) {
-      this.sound.stopMusic()
       this.sound.playAmbientMusic(
         def.ambientMusicUrl,
         def.ambientMusicVolume ?? 0.25,
         def.ambientMusicLoop ?? true
       )
-    } else if (!shouldKeepPrevMusic) {
+    } else if (!wasPrevMusicKept) {
       this.sound.stopMusic()
     }
     // --
