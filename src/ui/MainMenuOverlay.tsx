@@ -211,13 +211,34 @@ export const MainMenuOverlay = () => {
               fallback={
                 <button
                   type="button"
-                  class={() => `menu-item-btn ${menu.menuCursor.value === 0 ? 'selected' : ''}`}
+                  class={() =>
+                    `menu-item-btn ${
+                      progress.isUnlocked(editor.draft.value.id) && menu.menuCursor.value === 0
+                        ? 'selected'
+                        : ''
+                    }`
+                  }
+                  style={{
+                    opacity: () => (progress.isUnlocked(editor.draft.value.id) ? 1 : 0.55),
+                  }}
                   onMouseEnter={() => {
                     menu.menuCursor.value = 0
                   }}
-                  onClick={menu.startGame}
+                  onClick={() => {
+                    if (progress.isUnlocked(editor.draft.value.id)) {
+                      menu.startGame()
+                    } else {
+                      editor.selectMissionById(progress.state.value.lastMissionId)
+                    }
+                  }}
                 >
-                  <span>{() => (menu.menuCursor.value === 0 ? '▶ ' : '')}Начать миссию</span>
+                  <span>
+                    {() =>
+                      progress.isUnlocked(editor.draft.value.id)
+                        ? `${menu.menuCursor.value === 0 ? '▶ ' : ''}Начать миссию`
+                        : '🔒 Пройдите предыдущую миссию'
+                    }
+                  </span>
                 </button>
               }
             >

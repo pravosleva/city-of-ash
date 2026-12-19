@@ -40,20 +40,29 @@ export class ProgressService extends BaseREServiceEnhanced {
     }
   }
 
-    private loadProgress(): CampaignProgressState {
+  private loadProgress(): CampaignProgressState {
     const fallback = this.getDefaultState()
     try {
       const raw = localStorage.getItem(STORAGE_PROGRESS_KEY)
       if (!raw) return fallback
       const parsed = JSON.parse(raw) as Partial<CampaignProgressState>
       const firstId = fallback.unlockedIds[0]
+      const completed = Array.isArray(parsed.completedIds) ? parsed.completedIds : []
 
-      const unlocked = Array.isArray(parsed.unlockedIds)
-        ? Array.from(new Set([firstId, ...parsed.unlockedIds]))
-        : [firstId]
+      const unlockedSet = new Set<string>([
+        firstId,
+        ...(Array.isArray(parsed.unlockedIds) ? parsed.unlockedIds : []),
+      ])
 
-      // Проверяем, что сохранённый lastMissionId существует в актуальном списке BUILT_IN_MISSIONS
-      // и разблокирован (иначе сбрасываем на первую доступную миссию)
+      // Гарантируем, что для каждой пройденной миссии открыта следующая по списку
+      for (const compId of completed) {
+        const idx = BUILT_IN_MISSIONS.findIndex((m) => m.id === compId)
+        if (idx >= 0 && BUILT_IN_MISSIONS.length > idx + 1) {
+          unlockedSet.add(BUILT_IN_MISSIONS[idx + 1].id)
+        }
+      }
+
+      const unlocked = Array.from(unlockedSet)
       const isValidLastMission =
         typeof parsed.lastMissionId === 'string' &&
         parsed.lastMissionId.length > 0 &&
@@ -61,7 +70,7 @@ export class ProgressService extends BaseREServiceEnhanced {
         unlocked.includes(parsed.lastMissionId)
 
       return {
-        completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
+        completedIds: completed,
         unlockedIds: unlocked,
         lastMissionId: isValidLastMission ? parsed.lastMissionId! : firstId,
       }
@@ -123,6 +132,7 @@ export class ProgressService extends BaseREServiceEnhanced {
     } catch {
       // Игнорируем
     }
+    this.saveProgress(this.getDefaultState())
     this.state.value = this.getDefaultState()
   }
 
