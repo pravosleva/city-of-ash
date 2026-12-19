@@ -290,19 +290,54 @@ export class MenuService extends BaseREServiceEnhanced {
       return
     }
 
-    // 3. Навигация в меню паузы (3 пункта: 0, 1, 2)
+    // 3. Навигация в меню паузы (4 пункта при доступном Fullscreen или 3 пункта без него)
     if (this.screenMode.value === 'playing' && this.loop.isPaused.value) {
+      const canUseFullscreen =
+        typeof document !== 'undefined' &&
+        Boolean(
+          document.documentElement.requestFullscreen ||
+            (document.documentElement as unknown as { webkitRequestFullscreen?: () => Promise<void> })
+              .webkitRequestFullscreen
+        )
+      const itemCount = canUseFullscreen ? 4 : 3
+
       if (isUp) {
         e.preventDefault()
-        this.pauseCursor.value = (this.pauseCursor.value + 2) % 3
+        this.pauseCursor.value = (this.pauseCursor.value + itemCount - 1) % itemCount
       } else if (isDown) {
         e.preventDefault()
-        this.pauseCursor.value = (this.pauseCursor.value + 1) % 3
+        this.pauseCursor.value = (this.pauseCursor.value + 1) % itemCount
       } else if (isConfirm) {
         e.preventDefault()
-        if (this.pauseCursor.value === 0) this.loop.isPaused.value = false
-        else if (this.pauseCursor.value === 1) this.startGame()
-        else this.exitToMenu()
+        const idx = this.pauseCursor.value
+        if (idx === 0) {
+          this.loop.isPaused.value = false
+          if (this.input.cameraMode.value === 'fps') {
+            this.input.requestPointerLock()
+          }
+        } else if (canUseFullscreen && idx === 1) {
+          const doc = document as unknown as {
+            fullscreenElement?: Element | null
+            webkitFullscreenElement?: Element | null
+            exitFullscreen?: () => Promise<void>
+            webkitExitFullscreen?: () => Promise<void>
+          }
+          const el = document.documentElement as unknown as {
+            requestFullscreen?: () => Promise<void>
+            webkitRequestFullscreen?: () => Promise<void>
+          }
+          if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+            ;(doc.exitFullscreen || doc.webkitExitFullscreen)?.call(document)?.catch?.(() => {})
+          } else {
+            ;(el.requestFullscreen || el.webkitRequestFullscreen)
+              ?.call(document.documentElement)
+              ?.catch?.(() => {})
+          }
+        } else if (idx === (canUseFullscreen ? 2 : 1)) {
+          this.startGame()
+        } else {
+          this.exitToMenu()
+        }
       }
     }
   }
