@@ -72,9 +72,13 @@ export class MenuService extends BaseREServiceEnhanced {
     // Сбрасываем курсор поражения на первый пункт при смерти игрока
     // При гибели игрока или истечении времени
     this.engine.effect(() => {
-      if (this.isPlayerDead.value) {
+      if (this.isPlayerDead.value && this.screenMode.value === 'playing') {
         this.gameOverCursor.value = 0
         this.input.exitPointerLock() // <-- освобождаем мышь на экране поражения
+        this.sound.playAudioUrl(
+          this.scenarios.activeDefeatScreen.value?.defeatSoundUrl,
+          () => this.sound.playDefeat()
+        )
       }
     })
 
@@ -96,7 +100,11 @@ export class MenuService extends BaseREServiceEnhanced {
       // Сохраняем победу и открываем следующую миссию в localStorage
       this.progress.markMissionCompleted(currentId, targetNextId)
 
-      this.isVictoryMusicKept.value = Boolean(this.scenarios.activeScenario.value?.keepAmbientOnVictory)
+      // ⬇️ ВСТАВИТЬ ВМЕСТО СТАРОЙ СТРОКИ this.isVictoryMusicKept.value = ...
+      const keepAmbient = Boolean(this.scenarios.activeScenario.value?.keepAmbientOnVictory)
+      this.isVictoryMusicKept.value = keepAmbient
+      const victorySoundUrl = this.scenarios.activeVictoryScreen.value?.victorySoundUrl
+      this.sound.playVictory(victorySoundUrl, keepAmbient)
 
       this.loop.isPaused.value = true
       if (targetNextId) {
@@ -187,6 +195,7 @@ export class MenuService extends BaseREServiceEnhanced {
   public exitToMenu = (): void => {
     this.input.exitPointerLock() // <-- освобождаем мышь при выходе в меню
     this.scenarios.stopScenario()
+    this.sound.stopMusic()
     // this.scenarios.isMissionCompleted.value = false
     this.pendingNextMissionId.value = null
     this.isCampaignFinished.value = false
@@ -245,7 +254,7 @@ export class MenuService extends BaseREServiceEnhanced {
         this.editor.selectMissionById(BUILT_IN_MISSIONS[nextIdx].id)
         return
       }
-      
+
       if (isUp || isDown) {
         e.preventDefault()
         this.menuCursor.value = this.menuCursor.value === 0 ? 1 : 0

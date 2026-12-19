@@ -261,7 +261,7 @@ export class SoundService extends BaseREServiceEnhanced {
   }
 
   private getAudioContext(): AudioContext | null {
-    if (this.isMuted.value) return null
+    if (this.isMuted.value || typeof window === 'undefined') return null
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
@@ -355,10 +355,10 @@ export class SoundService extends BaseREServiceEnhanced {
   }
     private readonly audioCache = new Map<string, HTMLAudioElement>()
 
-  /** Проигрывает внешний аудиофайл по URL с кэшированием и фолбэком на процедурный синтез */
+    /** Проигрывает внешний аудиофайл по URL с кэшированием и фолбэком на процедурный синтез */
   public playAudioUrl(url?: string, fallback?: () => void): void {
     if (this.isMuted.value) return
-    if (!url) {
+    if (!url || typeof Audio === 'undefined') {
       fallback?.()
       return
     }

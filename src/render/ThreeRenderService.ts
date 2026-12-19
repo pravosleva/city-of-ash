@@ -67,7 +67,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
   private bulletGeo: THREE.BufferGeometry | null = null
   private bulletMat: THREE.Material | null = null
   private celestialDisposables: Array<{ dispose: () => void }> = []
-    private ashSystem: THREE.Points | null = null
+  private ashSystem: THREE.Points | null = null
   private ashPositions: Float32Array | null = null
   private ashSeeds: Float32Array | null = null
 
@@ -79,6 +79,20 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly nightDirColor = new THREE.Color(0x94a3b8)
   private readonly daySunPos = new THREE.Vector3()
   private readonly nightMoonPos = new THREE.Vector3(-48, 42, -88)
+
+  private disposeExplosionEffect: CleanupFn | null = null
+  private readonly activeDebris: Array<{
+    mesh: THREE.Mesh
+    mat: THREE.MeshBasicMaterial
+    vx: number
+    vy: number
+    vz: number
+    rx: number
+    ry: number
+    life: number
+    maxLife: number
+  }> = []
+  private debrisGeo: THREE.BoxGeometry | null = null
 
   private baseFogDensity = 0
   private baseAmbientIntensity = 1.4
@@ -265,6 +279,48 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.bulletGeo = new THREE.SphereGeometry(0.16, 8, 8)
     this.bulletMat = new THREE.MeshBasicMaterial({ color: 0xffffff })
     // const bulletInstanced = new THREE.InstancedMesh(this.bulletGeo, this.bulletMat, MAX_BULLETS)
+
+    // -- Обломки
+    this.debrisGeo = new THREE.BoxGeometry(0.24, 0.16, 0.24)
+
+    this.disposeExplosionEffect = this.engine.effect(() => {
+      const evt = this.scenarios.lastExplosion.value
+      if (!evt || !this.debrisGeo) return
+
+      // Вспышка и 24 разлетающихся обломка (мониторы, корпус пульта и искры)
+      for (let i = 0; 24 > i; i++) {
+        const isSpark = i % 3 === 0
+        const mat = new THREE.MeshBasicMaterial({
+          color: isSpark ? 0xfbbf24 : i % 2 === 0 ? evt.color : 0x334155,
+          transparent: true,
+          opacity: 1,
+        })
+        const mesh = new THREE.Mesh(this.debrisGeo, mat)
+        const scale = isSpark ? 0.55 : 0.7 + Math.random() * 0.9
+        mesh.scale.set(scale, scale * 0.7, scale)
+        mesh.position.set(
+          evt.x + (Math.random() - 0.5) * 2.4,
+          evt.y + (Math.random() - 0.5) * 0.6,
+          evt.z + (Math.random() - 0.5) * 0.8
+        )
+        scene.add(mesh)
+
+        const angle = Math.random() * Math.PI * 2
+        const speed = 2.5 + Math.random() * 6.5
+        this.activeDebris.push({
+          mesh,
+          mat,
+          vx: Math.cos(angle) * speed,
+          vy: 3.2 + Math.random() * 5.2,
+          vz: Math.sin(angle) * speed,
+          rx: (Math.random() - 0.5) * 14,
+          ry: (Math.random() - 0.5) * 14,
+          life: 0,
+          maxLife: 0.75 + Math.random() * 0.45,
+        })
+      }
+    })
+    // --
 
     // Небесное светило (диск луны или солнца с ореолом на горизонте)
     // 1. Сначала создаём источники света
@@ -842,6 +898,33 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         this.scenarios.isMissionCompleted.value ||
         this.scenarios.isTimeExpired.value
 
+      // -- Обломки
+      // Анимация разлёта обломков от взрыва объектов сценария
+      for (let i = this.activeDebris.length - 1; i >= 0; i--) {
+        const d = this.activeDebris[i]
+        d.life += dt
+        if (d.life >= d.maxLife) {
+          scene.remove(d.mesh)
+          d.mat.dispose()
+          this.activeDebris.splice(i, 1)
+          continue
+        }
+        d.vy -= 16 * dt // гравитация
+        d.mesh.position.x += d.vx * dt
+        d.mesh.position.y += d.vy * dt
+        d.mesh.position.z += d.vz * dt
+        if (0.08 > d.mesh.position.y) {
+          d.mesh.position.y = 0.08
+          d.vy = Math.abs(d.vy) * 0.42
+          d.vx *= 0.75
+          d.vz *= 0.75
+        }
+        d.mesh.rotation.x += d.rx * dt
+        d.mesh.rotation.y += d.ry * dt
+        d.mat.opacity = Math.max(0, 1 - d.life / d.maxLife)
+      }
+      // --
+
       const minInterval = isIdleScreen ? this.idleFrameIntervalMs : this.activeFrameIntervalMs
       if (minInterval - 1.5 > now - this.lastRenderAt) {
         return
@@ -866,6 +949,14 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
   public destroy(): void {
     window.removeEventListener('resize', this.onResize)
     this.disposeAtmosphereEffect?.()
+    this.disposeExplosionEffect?.()
+    for (const d of this.activeDebris) {
+      this.scene?.remove(d.mesh)
+      d.mat.dispose()
+    }
+    this.activeDebris.length = 0
+    this.debrisGeo?.dispose()
+    this.debrisGeo = null
     for (const item of this.celestialDisposables) {
       item.dispose()
     }

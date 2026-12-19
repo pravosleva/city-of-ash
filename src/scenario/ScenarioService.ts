@@ -36,6 +36,7 @@ export type ScenarioAction =
       volume?: number
       loop?: boolean
     }
+  | { id: string; type: 'explodeEntity'; targetId: string; color?: number; soundUrl?: string }
 
 export interface ScenarioContext {
   world: WorldService
@@ -47,9 +48,11 @@ export interface ScenarioContext {
   clearScopedDialog?: (token: number) => void
   playSound?: (url: string) => void
   changeMusic?: (url: string, volume?: number, loop?: boolean) => void
+  explodeEntity?: (targetId: string, color?: number, soundUrl?: string) => void
   wait: (ms: number) => Promise<void>
   completeMission: (nextMissionId?: string, victoryScreen?: MissionVictoryConfig) => void
 }
+
 export interface ScenarioRule {
   id: string
   name?: string
@@ -283,6 +286,10 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         ctx.world.despawn(action.targetId)
         lastActionWasDialog = false
         break
+      case 'explodeEntity':
+        ctx.explodeEntity?.(action.targetId, action.color, action.soundUrl)
+        lastActionWasDialog = false
+        break
       case 'completeMission':
         ctx.completeMission(action.nextMissionId, action.victoryScreen)
         lastActionWasDialog = false
@@ -299,6 +306,13 @@ export class ScenarioService extends BaseREServiceEnhanced {
   public readonly activeScenarioTitle = this.engine.signal<string>('')
   public readonly currentObjective = this.engine.signal<string>('')
   public readonly dialog = this.engine.signal<{ speaker: string; text: string } | null>(null)
+    public readonly lastExplosion = this.engine.signal<{
+    id: string
+    x: number
+    y: number
+    z: number
+    color: number
+  } | null>(null)
   public readonly triggeredRuleIds = this.engine.signal<string[]>([])
   private ruleDisposers: CleanupFn[] = []
   private abortController: AbortController | null = null
@@ -448,21 +462,6 @@ export class ScenarioService extends BaseREServiceEnhanced {
           }
           controller.signal.addEventListener('abort', onAbort, { once: true })
         }),
-      // completeMission: (overrideNextId, overrideVictoryScreen) => {
-      //   if (this.isMissionCompleted.value) return
-      //   this.engine.batch(() => {
-      //     if (overrideNextId !== undefined) {
-      //       this.nextMissionId.value = overrideNextId
-      //     }
-      //     if (overrideVictoryScreen) {
-      //       this.activeVictoryScreen.value = {
-      //         ...(this.activeVictoryScreen.value ?? {}),
-      //         ...overrideVictoryScreen,
-      //       }
-      //     }
-      //     this.isMissionCompleted.value = true
-      //   })
-      // },
       completeMission: (nextId?: string, overrideScreen?: MissionVictoryConfig) => {
         if (controller.signal.aborted) return
         if (nextId) this.nextMissionId.value = nextId
@@ -473,6 +472,25 @@ export class ScenarioService extends BaseREServiceEnhanced {
           }
         }
         this.isMissionCompleted.value = true
+      },
+      explodeEntity: (targetId: string, color = 0x38bdf8, soundUrl?: string) => {
+        if (controller.signal.aborted) return
+        const entity = this.world.getEntity(targetId)
+        if (!entity) return
+        const pos = { x: entity.pos.x, y: entity.pos.y, z: entity.pos.z }
+        if (soundUrl) {
+          this.sound.playAudioUrl(soundUrl)
+        } else {
+          this.sound.playExplosion()
+        }
+        this.lastExplosion.value = {
+          id: `${targetId}-${Date.now()}`,
+          x: pos.x,
+          y: pos.y + 0.9,
+          z: pos.z,
+          color,
+        }
+        this.world.despawn(targetId)
       },
     }
 
