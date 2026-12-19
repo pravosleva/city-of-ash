@@ -6,6 +6,18 @@ export class SoundService extends BaseREServiceEnhanced {
   private ctx: AudioContext | null = null
   private noiseBuffer: AudioBuffer | null = null
 
+  private activeMusic: HTMLAudioElement | null = null
+  private activeMusicUrl: string | null = null
+  private isAmbientLoop = false
+  private fadeTimer: ReturnType<typeof setInterval> | null = null
+
+  private clearFadeTimer(): void {
+    if (this.fadeTimer !== null) {
+      clearInterval(this.fadeTimer)
+      this.fadeTimer = null
+    }
+  }
+
   private ensureContext(): AudioContext | null {
     if (this.isMuted.value || typeof window === 'undefined') return null
 
@@ -557,15 +569,18 @@ export class SoundService extends BaseREServiceEnhanced {
     })
   }
 
-  private activeMusic: HTMLAudioElement | null = null
-  private isAmbientLoop = false
-
   /** Останавливает текущую фоновую музыку или трек конца миссии */
   public stopMusic(): void {
-    if (!this.activeMusic) return
+    this.clearFadeTimer()
+    if (!this.activeMusic) {
+      this.activeMusicUrl = null
+      this.isAmbientLoop = false
+      return
+    }
     this.activeMusic.pause()
     this.activeMusic.currentTime = 0
     this.activeMusic = null
+    this.activeMusicUrl = null
     this.isAmbientLoop = false
   }
 
@@ -579,20 +594,36 @@ export class SoundService extends BaseREServiceEnhanced {
     }
   }
   
-  /** Запускает фоновую музыку миссии с плавным затуханием предыдущего трека */
+  /** Запускает фоновую музыку миссии без дублирования одного и того же трека */
   public playAmbientMusic(url?: string, volume = 0.32, loop = true): void {
+    const targetVol = Math.max(0, Math.min(1, volume))
+
+    // 1. Защита от повторного запуска и наложения того же самого трека
+    if (url && this.activeMusic && this.activeMusicUrl === url && this.isAmbientLoop) {
+      this.clearFadeTimer()
+      this.activeMusic.loop = loop
+      this.activeMusic.volume = targetVol
+      if (!this.isMuted.value && this.activeMusic.paused) {
+        this.activeMusic.play().catch(() => {})
+      }
+      return
+    }
+
+    // 2. Если играет другой трек — отменяем старый таймер затухания и плавно гасим предыдущий трек
+    this.clearFadeTimer()
     const prevTrack = this.activeMusic
     if (prevTrack) {
       this.activeMusic = null
+      this.activeMusicUrl = null
       this.isAmbientLoop = false
       const startVol = prevTrack.volume
       const fadeSteps = 8
       let step = 0
-      const fadeTimer = setInterval(() => {
+      this.fadeTimer = setInterval(() => {
         step += 1
         prevTrack.volume = Math.max(0, startVol * (1 - step / fadeSteps))
         if (step >= fadeSteps) {
-          clearInterval(fadeTimer)
+          this.clearFadeTimer()
           prevTrack.pause()
           prevTrack.currentTime = 0
         }
@@ -610,14 +641,16 @@ export class SoundService extends BaseREServiceEnhanced {
 
     const track = baseAudio.cloneNode(true) as HTMLAudioElement
     track.loop = loop
-    track.volume = Math.max(0, Math.min(1, volume))
+    track.volume = targetVol
     this.activeMusic = track
+    this.activeMusicUrl = url
     this.isAmbientLoop = true
 
     if (!loop) {
       track.addEventListener('ended', () => {
         if (this.activeMusic === track) {
           this.activeMusic = null
+          this.activeMusicUrl = null
           this.isAmbientLoop = false
         }
       })
