@@ -42,6 +42,7 @@ import { buildTrainPassengerPrefab } from './prefabs/trainPassengerPrefab'
 import { buildLabPropPrefab } from './prefabs/labPropPrefab'
 import { buildChimeraBossPrefab } from './prefabs/chimeraBossPrefab'
 import { buildXenAlienPrefab } from './prefabs/xenAlienPrefab'
+import { buildHalfLifePrefab } from './prefabs/halfLifePrefab'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -145,6 +146,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.registerPrefab('lab-prop', buildLabPropPrefab)
     this.registerPrefab('chimera-boss', buildChimeraBossPrefab)
     this.registerPrefab('xen-alien', buildXenAlienPrefab)
+    this.registerPrefab('half-life', buildHalfLifePrefab)
   }
 
   public registerPrefab(name: string, builder: PrefabBuilder): void {

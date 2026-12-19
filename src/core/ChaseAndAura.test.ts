@@ -343,9 +343,6 @@ describe('CombatService — преследование игрока (chaseSpeed)
       meta: { noBulletDamage: true, propStyle: 'alien-mold', spawnZombieOnHit: true },
     })
 
-    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: -1, z: 0 })
-    vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
-
     const combat = engine.inject(CombatService)
     input.cameraMode.value = 'top-down'
     combat.drawWeapon(true)
@@ -356,7 +353,7 @@ describe('CombatService — преследование игрока (chaseSpeed)
     const raf = setupFakeRaf()
     loop.start()
 
-    // Делаем выстрел в плесень и отпускаем кнопки
+    // Делаем первый выстрел в плесень и отпускаем кнопки
     raf.step(20)
     vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
     vi.spyOn(input, 'isPressed').mockReturnValue(false)
@@ -366,15 +363,15 @@ describe('CombatService — преследование игрока (chaseSpeed)
       raf.step(40)
     }
 
-    const spawnedZombie = world.getEntity('mold-hydra-w-zombie')
+    const spawnedZombie = world.getEntity('mold-hydra-w-zombie-1')
     expect(spawnedZombie).toBeDefined()
-    expect(mold.meta.zombieSpawned).toBe(true)
+    expect(mold.meta.zombieSpawnCount).toBe(1)
 
     // Зомби должен появиться внутри границ зала (x > -16) и правее хитбокса плесени (x > -14.5 + 2.4)
     expect(spawnedZombie!.pos.x).toBeGreaterThan(-12.1)
     expect(spawnedZombie!.pos.x).toBeLessThan(16)
 
-    // Даём зомби ещё 1.6 сек на преследование игрока
+    // Даём зомби ещё 1.6 сек на преследование игрока (заодно проходит кулдаун 1.1 сек)
     for (let i = 0; 40 > i; i++) {
       raf.step(40)
     }
@@ -385,6 +382,37 @@ describe('CombatService — преследование игрока (chaseSpeed)
       player.pos.z - spawnedZombie!.pos.z
     )
     expect(distAfterChase).toBeLessThan(2.0)
+
+    // Убираем первого зомби (игрок его победил), чтобы он не перекрывал линию огня
+    world.despawn('mold-hydra-w-zombie-1')
+
+    // Повторный выстрел по той же плесени после кулдауна спавнит второго зомби
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: -1, z: 0 })
+    vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+    raf.step(20)
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+
+    for (let i = 0; 20 > i; i++) {
+      raf.step(40)
+    }
+
+    expect(world.getEntity('mold-hydra-w-zombie-2')).toBeDefined()
+    expect(mold.meta.zombieSpawnCount).toBe(2)
+
+    // Повторный выстрел по той же плесени после кулдауна спавнит второго зомби
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: -1, z: 0 })
+    vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+    raf.step(20)
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+
+    for (let i = 0; 20 > i; i++) {
+      raf.step(40)
+    }
+
+    expect(world.getEntity('mold-hydra-w-zombie-2')).toBeDefined()
+    expect(mold.meta.zombieSpawnCount).toBe(2)
   })
 
 })

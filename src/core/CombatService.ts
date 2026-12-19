@@ -601,56 +601,74 @@ export class CombatService extends BaseREServiceEnhanced {
         const offsetZ = Math.abs(target.pos.z - p.z)
 
         if (halfX >= offsetX && halfZ >= offsetZ) {
-          // Вылезающий зомби при попадании пули в плесень
-          if (target.meta.spawnZombieOnHit && !target.meta.zombieSpawned) {
-            target.meta.zombieSpawned = true
+          // Вылезающий зомби при каждом попадании пули в плесень (с кулдауном от очереди пулемёта)
+          if (target.meta.spawnZombieOnHit) {
+            const now = performance.now()
+            const nextAllowedAt = Number(target.meta.nextZombieSpawnAt ?? 0)
+            const spawnCount = Number(target.meta.zombieSpawnCount ?? 0)
 
-            const player = this.world.getEntity('player')
-            const toPlayerX = player ? player.pos.x - target.pos.x : -target.pos.x
-            const toPlayerZ = player ? player.pos.z - target.pos.z : 0
-            const len = Math.hypot(toPlayerX, toPlayerZ) || 1
-            const dirX = toPlayerX / len
-            const dirZ = toPlayerZ / len
-
-            // Выносим точку спавна строго за пределы хитбокса плесени в сторону игрока/центра зала
-            const clearance = Math.max(target.size.x || 1, target.size.z || 1) * 0.5 + 1.15
-            let spawnX = target.pos.x + dirX * clearance
-            let spawnZ = target.pos.z + dirZ * clearance
-
-            // Проверяем, что точка спавна лежит внутри проходимой зоны
-            const zones = this.world.bounds.value.walkableZones
-            if (zones && zones.length > 0) {
-              const inside = zones.some(
-                (z) =>
-                  z.width * 0.5 - 0.5 >= Math.abs(spawnX - z.x) &&
-                  z.depth * 0.5 - 0.5 >= Math.abs(spawnZ - z.z)
-              )
-              if (!inside) {
-                // Фолбэк: сдвигаем к центру арены по X (x = 0)
-                spawnX = target.pos.x - Math.sign(target.pos.x || 1) * clearance
-                spawnZ = target.pos.z
+            // Считаем, сколько зомби из этого куста сейчас живы, чтобы не перегрузить сцену
+            let aliveFromMold = 0
+            for (const ent of this.world.getAllEntities()) {
+              if (ent.meta.parentMoldId === target.id && ent.isAlive.value) {
+                aliveFromMold += 1
               }
             }
 
-            this.world.spawn({
-              id: `${target.id}-zombie`,
-              kind: 'enemy',
-              prefab: 'zombie',
-              position: { x: spawnX, y: 0, z: spawnZ },
-              hp: 75,
-              size: { x: 0.9, y: 1.7, z: 0.9 },
-              color: 0x3f6212,
-              collisionMode: 'passable',
-              meta: {
-                noShoot: true,
-                chaseSpeed: 5.2,
-                aggroRange: 32,
-                auraRadius: 1.2,
-                auraDamage: 14,
-                auraInterval: 0.75,
-              },
-            })
-            this.sound.playExplosion()
+            if (now >= nextAllowedAt && aliveFromMold < 3) {
+              target.meta.nextZombieSpawnAt = now + 1100
+              target.meta.zombieSpawnCount = spawnCount + 1
+
+              const player = this.world.getEntity('player')
+              const toPlayerX = player ? player.pos.x - target.pos.x : -target.pos.x
+              const toPlayerZ = player ? player.pos.z - target.pos.z : 0
+              const len = Math.hypot(toPlayerX, toPlayerZ) || 1
+              const dirX = toPlayerX / len
+              const dirZ = toPlayerZ / len
+
+              // Лёгкий боковой разброс, чтобы повторные зомби не спавнились строго друг в друге
+              const sideJitter = ((spawnCount % 3) - 1) * 0.75
+              const perpX = -dirZ
+              const perpZ = dirX
+
+              const clearance = Math.max(target.size.x || 1, target.size.z || 1) * 0.5 + 1.15
+              let spawnX = target.pos.x + dirX * clearance + perpX * sideJitter
+              let spawnZ = target.pos.z + dirZ * clearance + perpZ * sideJitter
+
+              const zones = this.world.bounds.value.walkableZones
+              if (zones && zones.length > 0) {
+                const inside = zones.some(
+                  (z) =>
+                    z.width * 0.5 - 0.5 >= Math.abs(spawnX - z.x) &&
+                    z.depth * 0.5 - 0.5 >= Math.abs(spawnZ - z.z)
+                )
+                if (!inside) {
+                  spawnX = target.pos.x - Math.sign(target.pos.x || 1) * clearance
+                  spawnZ = target.pos.z
+                }
+              }
+
+              this.world.spawn({
+                id: `${target.id}-zombie-${spawnCount + 1}`,
+                kind: 'enemy',
+                prefab: 'zombie',
+                position: { x: spawnX, y: 0, z: spawnZ },
+                hp: 75,
+                size: { x: 0.9, y: 1.7, z: 0.9 },
+                color: 0x3f6212,
+                collisionMode: 'passable',
+                meta: {
+                  parentMoldId: target.id,
+                  noShoot: true,
+                  chaseSpeed: 5.2,
+                  aggroRange: 32,
+                  auraRadius: 1.2,
+                  auraDamage: 14,
+                  auraInterval: 0.75,
+                },
+              })
+              this.sound.playExplosion()
+            }
           }
           if (target.kind !== 'door' && target.kind !== 'prop' && !target.meta.noBulletDamage) {
             const wasAlive = target.isAlive.value

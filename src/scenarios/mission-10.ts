@@ -121,12 +121,12 @@ export const MISSION_10: ScenarioDefinition = {
     {
       id: 'chief-engineer-visual',
       kind: 'prop',
-      prefab: 'train-passenger',
+      prefab: 'half-life',
       position: { x: -4.2, y: 0, z: 48 },
       size: { x: 0.9, y: 1.7, z: 0.9 },
       color: 0x0284c7,
       collisionMode: 'solid',
-      meta: { noBulletDamage: true, characterStyle: 'conductor' },
+      meta: { noBulletDamage: true, characterStyle: 'scientist' },
     },
     {
       id: 'engineer-talk-zone',
