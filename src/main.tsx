@@ -227,7 +227,7 @@ console.log('BEFORE LOOP')
 loop.start()
 console.log('AFTER LOOP')
 render.mountCanvas(canvasRoot)
-scenarios.loadScenario(structuredClone(editor.draft.value))
+// scenarios.loadScenario(structuredClone(editor.draft.value))
 editor.selectMissionById(progress.state.value.lastMissionId)
 
 mount(hudRoot, GameHud, engine)
