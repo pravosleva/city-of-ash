@@ -141,15 +141,21 @@ export class CombatService extends BaseREServiceEnhanced {
                   Math.max(enemyZone.z - enemyZone.depth * 0.5, z.z - z.depth * 0.5)
 
                 if (overlapX >= -0.2 && overlapZ >= -0.2 && (overlapX > 0.5 || overlapZ > 0.5)) {
-                  const pX =
+                  const rawPX =
                     (Math.max(enemyZone.x - enemyZone.width * 0.5, z.x - z.width * 0.5) +
                       Math.min(enemyZone.x + enemyZone.width * 0.5, z.x + z.width * 0.5)) *
                     0.5
-                  const pZ =
+                  const rawPZ =
                     (Math.max(enemyZone.z - enemyZone.depth * 0.5, z.z - z.depth * 0.5) +
                       Math.min(enemyZone.z + enemyZone.depth * 0.5, z.z + z.depth * 0.5)) *
                     0.5
 
+                  // Сдвигаем цель на 0.8 ед. внутрь соседней зоны, чтобы враг переступил порог
+                  const toZoneX = z.x - rawPX
+                  const toZoneZ = z.z - rawPZ
+                  const toZoneLen = Math.hypot(toZoneX, toZoneZ) || 1
+                  const pX = rawPX + (toZoneX / toZoneLen) * 0.8
+                  const pZ = rawPZ + (toZoneZ / toZoneLen) * 0.8
                   // Приоритет зоне, в которой уже стоит игрок, иначе — ближайшему к игроку порталу
                   const score =
                     z.id === playerZone.id

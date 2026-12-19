@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { PrefabBuilder } from './types'
+import { WorldService } from '../../core/WorldService'
 
 export const buildLabPropPrefab: PrefabBuilder = (entity, engine) => {
   const root = new THREE.Group()
@@ -311,79 +312,149 @@ export const buildLabPropPrefab: PrefabBuilder = (entity, engine) => {
     radRing.position.y = 0.024
     root.add(radDisc, radRing)
 
-  } else if (style === 'scientist') {
-    // Живой учёный в белом лабораторном халате, очках и с планшетом у пульта
+    } else if (style === 'scientist') {
+    // Учёный в белом халате и очках сидит в командном кресле перед пультом и поворачивает голову к игроку
+    const world = engine.inject(WorldService)
     const rotY = Number(entity.meta.rotY ?? 0)
     const sciGroup = new THREE.Group()
     sciGroup.rotation.y = rotY
     root.add(sciGroup)
 
-    const pantsGeo = new THREE.BoxGeometry(0.18, 0.78, 0.2)
-    const coatBodyGeo = new THREE.BoxGeometry(0.52, 0.86, 0.3)
-    const headGeo = new THREE.BoxGeometry(0.3, 0.32, 0.3)
-    const hairGeo = new THREE.BoxGeometry(0.32, 0.1, 0.32)
-    const glassesGeo = new THREE.BoxGeometry(0.28, 0.07, 0.04)
-    const armGeo = new THREE.BoxGeometry(0.14, 0.56, 0.16)
-    const tabletGeo = new THREE.BoxGeometry(0.28, 0.03, 0.22)
-    const tabletScreenGeo = new THREE.BoxGeometry(0.22, 0.01, 0.16)
+    // --- 1. Командное кресло (крестовина, газлифт, сиденье, спинка, подлокотники) ---
+    const chairBaseGeo = new THREE.CylinderGeometry(0.36, 0.42, 0.08, 12)
+    const chairStemGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.42, 8)
+    const seatGeo = new THREE.BoxGeometry(0.66, 0.1, 0.62)
+    const backrestGeo = new THREE.BoxGeometry(0.62, 0.86, 0.12)
+    const armrestGeo = new THREE.BoxGeometry(0.08, 0.06, 0.48)
+    const armrestPostGeo = new THREE.BoxGeometry(0.06, 0.24, 0.06)
+
+    const chairDarkMat = new THREE.MeshLambertMaterial({ color: 0x0f172a })
+    const chairTrimMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4 })
+    disposables.push(
+      chairBaseGeo,
+      chairStemGeo,
+      seatGeo,
+      backrestGeo,
+      armrestGeo,
+      armrestPostGeo,
+      chairDarkMat,
+      chairTrimMat
+    )
+
+    const chairBase = new THREE.Mesh(chairBaseGeo, metalMat)
+    chairBase.position.set(0, 0.04, -0.06)
+    const chairStem = new THREE.Mesh(chairStemGeo, metalMat)
+    chairStem.position.set(0, 0.26, -0.06)
+    const seat = new THREE.Mesh(seatGeo, chairDarkMat)
+    seat.position.set(0, 0.5, -0.04)
+
+    const backrest = new THREE.Mesh(backrestGeo, chairDarkMat)
+    backrest.position.set(0, 0.96, -0.32)
+    backrest.rotation.x = -0.12
+
+    // Неоновая окантовка спинки кресла
+    const backrestTrim = new THREE.Mesh(backrestGeo, chairTrimMat)
+    backrestTrim.scale.set(1.03, 1.02, 0.4)
+    backrestTrim.position.set(0, 0.96, -0.35)
+    backrestTrim.rotation.x = -0.12
+
+    for (const side of [-0.34, 0.34]) {
+      const post = new THREE.Mesh(armrestPostGeo, metalMat)
+      post.position.set(side, 0.64, -0.06)
+      const pad = new THREE.Mesh(armrestGeo, chairDarkMat)
+      pad.position.set(side, 0.77, -0.02)
+      sciGroup.add(post, pad)
+    }
+
+    sciGroup.add(chairBase, chairStem, seat, backrest, backrestTrim)
+
+    // --- 2. Сидящий учёный ---
+    const thighGeo = new THREE.BoxGeometry(0.18, 0.16, 0.44)
+    const shinGeo = new THREE.BoxGeometry(0.17, 0.48, 0.18)
+    const shoeGeo = new THREE.BoxGeometry(0.18, 0.1, 0.26)
+    const coatBodyGeo = new THREE.BoxGeometry(0.5, 0.76, 0.28)
+    const headGeo = new THREE.BoxGeometry(0.28, 0.3, 0.28)
+    const hairGeo = new THREE.BoxGeometry(0.3, 0.09, 0.3)
+    const glassesGeo = new THREE.BoxGeometry(0.26, 0.065, 0.04)
+    const upperArmGeo = new THREE.BoxGeometry(0.13, 0.34, 0.14)
+    const forearmGeo = new THREE.BoxGeometry(0.12, 0.12, 0.34)
+    const tabletGeo = new THREE.BoxGeometry(0.28, 0.025, 0.2)
+    const tabletScreenGeo = new THREE.BoxGeometry(0.22, 0.01, 0.14)
 
     const hairMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
     const glassesMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
     disposables.push(
-      pantsGeo,
+      thighGeo,
+      shinGeo,
+      shoeGeo,
       coatBodyGeo,
       headGeo,
       hairGeo,
       glassesGeo,
-      armGeo,
+      upperArmGeo,
+      forearmGeo,
       tabletGeo,
       tabletScreenGeo,
       hairMat,
       glassesMat
     )
 
-    // Ноги в тёмных брюках
-    const legL = new THREE.Mesh(pantsGeo, metalMat)
-    legL.position.set(-0.13, 0.39, 0)
-    const legR = new THREE.Mesh(pantsGeo, metalMat)
-    legR.position.set(0.13, 0.39, 0)
+    // Согнутые в коленях ноги и ботинки на полу
+    for (const lx of [-0.13, 0.13]) {
+      const thigh = new THREE.Mesh(thighGeo, metalMat)
+      thigh.position.set(lx, 0.6, 0.16)
+      const shin = new THREE.Mesh(shinGeo, metalMat)
+      shin.position.set(lx, 0.28, 0.34)
+      const shoe = new THREE.Mesh(shoeGeo, chairDarkMat)
+      shoe.position.set(lx, 0.05, 0.38)
+      sciGroup.add(thigh, shin, shoe)
+    }
 
-    // Белый лабораторный халат + голубой бейдж
+    // Торс в белом халате (сидит на сиденье на высоте y = 0.55..1.31)
     const torso = new THREE.Mesh(coatBodyGeo, coatMat)
-    torso.position.set(0, 1.18, 0)
+    torso.position.set(0, 0.93, -0.08)
+    torso.rotation.x = 0.06
 
     const badge = new THREE.Mesh(tabletScreenGeo, glassesMat)
     badge.rotation.x = Math.PI / 2
     badge.scale.set(0.45, 1, 0.55)
-    badge.position.set(0.14, 1.38, 0.155)
+    badge.position.set(0.14, 1.12, 0.07)
 
-    // Голова, седые волосы и очки
-    const head = new THREE.Mesh(headGeo, skinMat)
-    head.position.set(0, 1.78, 0)
-    const hair = new THREE.Mesh(hairGeo, hairMat)
-    hair.position.set(0, 1.94, -0.01)
-    const glasses = new THREE.Mesh(glassesGeo, glassesMat)
-    glasses.position.set(0, 1.8, 0.15)
+    // Плечи и предплечья с планшетом перед собой
+    for (const ax of [-0.31, 0.31]) {
+      const upperArm = new THREE.Mesh(upperArmGeo, coatMat)
+      upperArm.position.set(ax, 1.04, -0.02)
+      upperArm.rotation.x = -0.35
+      const forearm = new THREE.Mesh(forearmGeo, coatMat)
+      forearm.position.set(ax * 0.85, 0.88, 0.2)
+      forearm.rotation.y = ax > 0 ? -0.25 : 0.25
+      sciGroup.add(upperArm, forearm)
+    }
 
-    // Руки вытянуты вперёд к пульту/планшету
-    const armL = new THREE.Mesh(armGeo, coatMat)
-    armL.position.set(-0.33, 1.24, 0.16)
-    armL.rotation.x = -0.85
-    const armR = new THREE.Mesh(armGeo, coatMat)
-    armR.position.set(0.33, 1.24, 0.16)
-    armR.rotation.x = -0.85
-
-    // Светящийся планшет в руках
     const tablet = new THREE.Mesh(tabletGeo, metalMat)
-    tablet.position.set(0, 1.16, 0.38)
-    tablet.rotation.x = 0.35
+    tablet.position.set(0, 0.89, 0.36)
+    tablet.rotation.x = 0.32
     const tabletScreen = new THREE.Mesh(tabletScreenGeo, glassesMat)
-    tabletScreen.position.set(0, 1.178, 0.38)
-    tabletScreen.rotation.x = 0.35
+    tabletScreen.position.set(0, 0.908, 0.36)
+    tabletScreen.rotation.x = 0.32
 
-    sciGroup.add(legL, legR, torso, badge, head, hair, glasses, armL, armR, tablet, tabletScreen)
+    // Поворотная голова на уровне шеи (y = 1.32) для живого слежения за игроком
+    const headPivot = new THREE.Group()
+    headPivot.position.set(0, 1.32, -0.05)
+
+    const head = new THREE.Mesh(headGeo, skinMat)
+    head.position.set(0, 0.15, 0)
+    const hair = new THREE.Mesh(hairGeo, hairMat)
+    hair.position.set(0, 0.3, -0.01)
+    const glasses = new THREE.Mesh(glassesGeo, glassesMat)
+    glasses.position.set(0, 0.17, 0.145)
+
+    headPivot.add(head, hair, glasses)
+    sciGroup.add(torso, badge, tablet, tabletScreen, headPivot)
+
+    // Сохраняем ссылку на шарнир шеи для плавного поворота к игроку в onFrame
+    cameraHead = headPivot
   }
-
 
   disposeBindings.push(
     engine.effect(() => {
@@ -403,7 +474,30 @@ export const buildLabPropPrefab: PrefabBuilder = (entity, engine) => {
         specimenMesh.position.y = 1.45 + Math.sin(elapsed * 2.2 + phase) * 0.12
       }
       if (cameraHead) {
-        cameraHead.rotation.y = Math.sin(elapsed * 1.3 + phase) * 0.65
+        if (style === 'scientist') {
+          const world = engine.inject(WorldService)
+          const player = world.getEntity('player')
+          const rotY = Number(entity.meta.rotY ?? 0)
+          let targetYaw = Math.sin(elapsed * 0.9 + phase) * 0.35
+
+          if (player && player.isAlive.value) {
+            const dx = player.pos.x - entity.pos.x
+            const dz = player.pos.z - entity.pos.z
+            const dist = Math.hypot(dx, dz)
+            if (dist < 18 && dist > 0.1) {
+              // Локальный угол на игрока относительно корпуса учёного, ограниченный анатомией шеи (±1.35 рад)
+              const worldAngle = Math.atan2(dx, dz)
+              let relAngle = worldAngle - rotY
+              while (relAngle > Math.PI) relAngle -= Math.PI * 2
+              while (relAngle < -Math.PI) relAngle += Math.PI * 2
+              targetYaw = Math.max(-1.35, Math.min(1.35, relAngle))
+            }
+          }
+
+          cameraHead.rotation.y += (targetYaw - cameraHead.rotation.y) * Math.min(1, dt * 6)
+        } else {
+          cameraHead.rotation.y = Math.sin(elapsed * 1.3 + phase) * 0.65
+        }
       }
       if (lampRef) {
         const isAlarm = entity.state.value === 'alarm'

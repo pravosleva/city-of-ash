@@ -318,4 +318,73 @@ describe('CombatService — преследование игрока (chaseSpeed)
     expect(Math.hypot(player.pos.x - zombie.pos.x, player.pos.z - zombie.pos.z)).toBeLessThan(9)
   })
 
+  it('регрессия: попадание в плесень у границы walkableZones спавнит зомби вне хитбокса и позволяет ему добежать до игрока', () => {
+    world.setBounds({
+      width: 40,
+      depth: 40,
+      walkableZones: [{ id: 'hydra-chamber', x: 0, z: -12, width: 32, depth: 24 }], // x: -16..+16, z: -24..0
+    })
+
+    // Игрок стоит в центре зала и стреляет строго влево (-X) в плесень у стены
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: -4, y: 0, z: -11 },
+      hp: 100,
+    })
+
+    const mold = world.spawn({
+      id: 'mold-hydra-w',
+      kind: 'prop',
+      prefab: 'lab-prop',
+      position: { x: -14.5, y: 0, z: -11 },
+      size: { x: 4.8, y: 2.6, z: 2.0 },
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'alien-mold', spawnZombieOnHit: true },
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: -1, z: 0 })
+    vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+
+    const combat = engine.inject(CombatService)
+    input.cameraMode.value = 'top-down'
+    combat.drawWeapon(true)
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: -1, z: 0 })
+    vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+
+    const raf = setupFakeRaf()
+    loop.start()
+
+    // Делаем выстрел в плесень и отпускаем кнопки
+    raf.step(20)
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+
+    // Проматываем полёт пули до попадания в плесень (~10 ед. при скорости 18 -> ~0.6 сек)
+    for (let i = 0; 20 > i; i++) {
+      raf.step(40)
+    }
+
+    const spawnedZombie = world.getEntity('mold-hydra-w-zombie')
+    expect(spawnedZombie).toBeDefined()
+    expect(mold.meta.zombieSpawned).toBe(true)
+
+    // Зомби должен появиться внутри границ зала (x > -16) и правее хитбокса плесени (x > -14.5 + 2.4)
+    expect(spawnedZombie!.pos.x).toBeGreaterThan(-12.1)
+    expect(spawnedZombie!.pos.x).toBeLessThan(16)
+
+    // Даём зомби ещё 1.6 сек на преследование игрока
+    for (let i = 0; 40 > i; i++) {
+      raf.step(40)
+    }
+
+    // Зомби не застрял в плесени и вплотную приблизился к игроку
+    const distAfterChase = Math.hypot(
+      player.pos.x - spawnedZombie!.pos.x,
+      player.pos.z - spawnedZombie!.pos.z
+    )
+    expect(distAfterChase).toBeLessThan(2.0)
+  })
+
 })
