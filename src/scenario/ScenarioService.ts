@@ -6,7 +6,7 @@ export type ConditionOperator = 'eq' | 'neq' | 'gt' | 'lt' | 'gte' | 'lte'
 
 export interface ScenarioCondition {
   id: string
-  source: 'entity.hp' | 'entity.isAlive' | 'entity.state' | 'flag' | 'playerZone'
+  source: 'entity.hp' | 'entity.isAlive' | 'entity.state' | 'flag' | 'playerZone' | 'elapsedSec'
   targetId?: string
   operator: ConditionOperator
   value: string | number | boolean
@@ -171,13 +171,17 @@ function compareValues(
 export function evaluateConditions(
   world: WorldService,
   conditions: ScenarioCondition[],
-  logic: 'AND' | 'OR' = 'AND'
+  logic: 'AND' | 'OR' = 'AND',
+  elapsedSec = 0
 ): boolean {
   if (conditions.length === 0) return false
 
   const checkSingle = (cond: ScenarioCondition): boolean => {
     switch (cond.source) {
+      case 'elapsedSec':
+        return compareValues(elapsedSec, cond.operator, cond.value)
       case 'playerZone':
+        return compareValues(world.playerZone.value, cond.operator, cond.value)
         return compareValues(world.playerZone.value, cond.operator, cond.value)
       case 'flag': {
         if (!cond.targetId) return false
@@ -514,7 +518,12 @@ export class ScenarioService extends BaseREServiceEnhanced {
         // 1. Всегда вычисляем условие ДО проверки isRunning, чтобы не терять реактивные подписки!
         const matched = rule.when
           ? rule.when(this.world)
-          : evaluateConditions(this.world, rule.conditions ?? [], rule.logic ?? 'AND')
+          : evaluateConditions(
+              this.world,
+              rule.conditions ?? [],
+              rule.logic ?? 'AND',
+              this.missionElapsedSec.value
+            )
 
         if (!matched || isRunning) return
 
