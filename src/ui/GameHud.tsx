@@ -11,6 +11,7 @@ import { InputService } from '~/core/InputService'
 import { CombatService } from '~/core/CombatService'
 import { ThreeRenderService } from '~/render/ThreeRenderService'
 import { PwaService } from '~/core/PwaService'
+import { APP_VERSION, IS_DEBUG_MODE } from '~/core/storageVersion'
 
 export const GameHud = () => {
   const engine = useEngine()
@@ -731,6 +732,29 @@ export const GameHud = () => {
             </button>
 
             <div class="menu-hint">Нажмите [Enter] или кнопку выше для перехода к следующей миссии</div>
+          </div>
+
+          <div
+            style={{
+              position: 'fixed',
+              right: '16px',
+              bottom: '12px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontSize: '12px',
+              fontFamily: 'monospace',
+              color: 'rgba(148, 163, 184, 0.55)',
+              pointerEvents: 'none',
+              userSelect: 'none',
+            }}
+          >
+            <Show when={() => IS_DEBUG_MODE}>
+              <span class="debug-mode-badge">DEBUG</span>
+            </Show>
+            <span>
+              v{APP_VERSION} {() => (pwa.isInstalled.value ? '(PWA)' : '')}
+            </span>
           </div>
         </div>
       </Show>
