@@ -667,13 +667,6 @@ export class SoundService extends BaseREServiceEnhanced {
 
     if (!url || typeof Audio === 'undefined') return
 
-    let baseAudio = this.audioCache.get(url)
-    if (!baseAudio) {
-      baseAudio = new Audio(url)
-      baseAudio.preload = 'auto'
-      this.audioCache.set(url, baseAudio)
-    }
-
     let track = this.audioCache.get(url)
     if (!track) {
       track = new Audio(url)
