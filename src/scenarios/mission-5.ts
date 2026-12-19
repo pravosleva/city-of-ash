@@ -2,6 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_5: ScenarioDefinition = {
   id: 'core-meltdown',
+  isForDebugMode: true,
   title: 'Миссия 5: Критическая перегрузка',
   nextMissionId: 'omega-sector',
   initialObjective: 'Отразите первую волну защиты и соберите модуль перегрузки',

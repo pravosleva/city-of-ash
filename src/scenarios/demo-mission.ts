@@ -2,6 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const DEMO_MISSION: ScenarioDefinition = {
   id: 'sector-7-breach',
+  isForDebugMode: true,
   title: 'Сектор 7: Прорыв периметра',
   initialObjective: 'Подойдите к турели (WASD) и нейтрализуйте её (клавиша E)',
   victoryScreen: {

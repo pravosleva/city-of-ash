@@ -2,6 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_2: ScenarioDefinition = {
   id: 'sector-7-guards',
+  isForDebugMode: true,
   title: 'Миссия 2: Двойная охрана шлюза',
   initialObjective: 'Нейтрализуйте обоих охранников у шлюза (WASD + Space / E)',
   victoryScreen: {

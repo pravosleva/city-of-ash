@@ -2,6 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_4: ScenarioDefinition = {
   id: 'sector-7-flank',
+  isForDebugMode: true,
   title: 'Миссия 4: Фланговый манёвр',
   nextMissionId: 'core-meltdown',
   ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_limp_bizkit_all_in_the_family.mp3',

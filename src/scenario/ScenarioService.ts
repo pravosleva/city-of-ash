@@ -109,6 +109,8 @@ export interface DayNightTransitionConfig {
 
 export interface ScenarioDefinition {
   id: string
+  /** Если true — миссия отображается в кампании только при активном IS_DEBUG_MODE */
+  isForDebugMode?: boolean
   title: string
   initialObjective: string
   /** Показывать ли тактический радар-миникарту в HUD (по умолчанию true) */

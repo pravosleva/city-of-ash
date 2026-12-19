@@ -22,11 +22,12 @@ import { MISSION_8A } from '~/scenarios/mission-8a'
 import { MISSION_9A } from '~/scenarios/mission-9a'
 import { MISSION_9B } from '~/scenarios/mission-9b'
 import { MISSION_9C } from '~/scenarios/mission-9c'
+import { IS_DEBUG_MODE } from '~/core/storageVersion'
 
 const STORAGE_SCENARIOS_KEY = 're_3d_custom_scenarios_v1'
 const STORAGE_ACTIVE_DRAFT_KEY = 're_3d_active_draft_v1'
 
-export const BUILT_IN_MISSIONS: ScenarioDefinition[] = [
+const ALL_MISSIONS: ScenarioDefinition[] = [
   DEMO_MISSION,
   MISSION_2,
   MISSION_3,
@@ -43,6 +44,10 @@ export const BUILT_IN_MISSIONS: ScenarioDefinition[] = [
   MISSION_9C,
   MISSION_10,
 ]
+
+export const BUILT_IN_MISSIONS: ScenarioDefinition[] = ALL_MISSIONS.filter(
+  (m) => IS_DEBUG_MODE || !m.isForDebugMode
+)
 
 export interface SavedScenarioEntry {
   savedAt: number
@@ -149,10 +154,12 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
         const parsed = JSON.parse(raw)
         // Поддержка нового формата с метаданными
         if (parsed && parsed.scenario && Array.isArray(parsed.scenario.entities)) {
-          return {
-            scenario: parsed.scenario,
-            isModified: Boolean(parsed.isModified),
-            updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : null,
+          if (parsed.scenario.isForDebugMode && !IS_DEBUG_MODE) {
+            return {
+              scenario: structuredClone(BUILT_IN_MISSIONS[0] ?? DEMO_MISSION),
+              isModified: false,
+              updatedAt: null,
+            }
           }
         }
         // Обратная совместимость со старым форматом

@@ -2,6 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_3: ScenarioDefinition = {
   id: 'sector-7-hazard',
+  isForDebugMode: true,
   title: 'Миссия 3: Плазменный барьер',
   initialObjective: 'Уничтожьте генератор с красной зоной издалека ([Space]). Не подходите близко!',
   victoryScreen: {

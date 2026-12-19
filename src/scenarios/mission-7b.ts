@@ -2,7 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_7B: ScenarioDefinition = {
   id: 'city-recon-walk',
-  title: 'Миссия 8: Вечерний мегаполис (Обзор)',
+  title: 'Миссия 7B: Вечерний мегаполис (Обзор)',
   nextMissionId: 'neon-skyscrapers',
   unlockPlasma: true,
   topDownCameraHeight: 21,

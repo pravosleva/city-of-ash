@@ -2,6 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_6: ScenarioDefinition = {
   id: 'omega-sector',
+  isForDebugMode: true,
   title: 'Миссия 6: Сектор Омега',
   nextMissionId: 'titan-protocol',
   unlockPlasma: true,
