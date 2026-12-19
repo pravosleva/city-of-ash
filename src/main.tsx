@@ -41,34 +41,46 @@ debugLog.log('BOOT', `App started v${APP_VERSION}`, {
 })
 
 engine.effect(() => {
-  debugLog.log('SCREEN', `screenMode=${menu.screenMode.value}, paused=${loop.isPaused.value}`, {
-    draftId: editor.draft.value.id,
-    activeId: scenarios.activeScenario.value?.id ?? null,
-    pendingNext: menu.pendingNextMissionId.value,
+  const screenMode = menu.screenMode.value
+  const paused = loop.isPaused.value
+  engine.untrack(() => {
+    debugLog.log('SCREEN', `screenMode=${screenMode}, paused=${paused}`, {
+      draftId: editor.draft.value.id,
+      activeId: scenarios.activeScenario.value?.id ?? null,
+      pendingNext: menu.pendingNextMissionId.value,
+    })
   })
 })
 
 engine.effect(() => {
-  debugLog.log('ZONE', `playerZone="${world.playerZone.value}"`, {
-    activeId: scenarios.activeScenario.value?.id ?? null,
-    playerPos: world.getEntity('player')?.pos ?? null,
+  const zone = world.playerZone.value
+  engine.untrack(() => {
+    debugLog.log('ZONE', `playerZone="${zone}"`, {
+      activeId: scenarios.activeScenario.value?.id ?? null,
+      playerPos: world.getEntity('player')?.pos ?? null,
+    })
   })
 })
 
 engine.effect(() => {
   const rules = scenarios.triggeredRuleIds.value
   if (rules.length > 0) {
-    debugLog.log('RULE', `triggered=${rules[rules.length - 1]}`, {
-      activeId: scenarios.activeScenario.value?.id ?? null,
-      completed: scenarios.isMissionCompleted.value,
+    engine.untrack(() => {
+      debugLog.log('RULE', `triggered=${rules[rules.length - 1]}`, {
+        activeId: scenarios.activeScenario.value?.id ?? null,
+        completed: scenarios.isMissionCompleted.value,
+      })
     })
   }
 })
 
 engine.effect(() => {
-  debugLog.log('COMPLETE', `isMissionCompleted=${scenarios.isMissionCompleted.value}`, {
-    activeId: scenarios.activeScenario.value?.id ?? null,
-    nextMissionId: scenarios.nextMissionId.value,
+  const completed = scenarios.isMissionCompleted.value
+  engine.untrack(() => {
+    debugLog.log('COMPLETE', `isMissionCompleted=${completed}`, {
+      activeId: scenarios.activeScenario.value?.id ?? null,
+      nextMissionId: scenarios.nextMissionId.value,
+    })
   })
 })
 
