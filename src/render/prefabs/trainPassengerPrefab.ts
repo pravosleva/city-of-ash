@@ -154,6 +154,61 @@ export const buildTrainPassengerPrefab: PrefabBuilder = (entity, engine) => {
       cylinder,
       ribbon
     )
+  } else if (style === 'scientist') {
+    // 3. Учёный комплекса «Чёрная Скала»: белый халат, галстук, очки и седые виски
+    const legGeo = new THREE.BoxGeometry(0.18, 0.6, 0.2)
+    const coatGeo = new THREE.BoxGeometry(0.56, 0.92, 0.34)
+    const shirtGeo = new THREE.BoxGeometry(0.18, 0.42, 0.36)
+    const tieGeo = new THREE.BoxGeometry(0.07, 0.32, 0.04)
+    const armGeo = new THREE.BoxGeometry(0.14, 0.5, 0.14)
+    const headGeo = new THREE.BoxGeometry(0.32, 0.34, 0.32)
+    const sideHairGeo = new THREE.BoxGeometry(0.38, 0.16, 0.26)
+    const glassesGeo = new THREE.BoxGeometry(0.28, 0.07, 0.04)
+    const silverHairMat = new THREE.MeshLambertMaterial({ color: 0xcbd5e1 })
+    disposables.push(
+      legGeo,
+      coatGeo,
+      shirtGeo,
+      tieGeo,
+      armGeo,
+      headGeo,
+      sideHairGeo,
+      glassesGeo,
+      silverHairMat
+    )
+
+    const leftLeg = new THREE.Mesh(legGeo, darkMat)
+    leftLeg.position.set(-0.14, 0.3, 0)
+    const rightLeg = new THREE.Mesh(legGeo, darkMat)
+    rightLeg.position.set(0.14, 0.3, 0)
+
+    const coat = new THREE.Mesh(coatGeo, whiteMat)
+    coat.position.y = 0.88
+
+    const shirt = new THREE.Mesh(shirtGeo, accentMat)
+    shirt.position.y = 1.12
+
+    const tie = new THREE.Mesh(tieGeo, darkMat)
+    tie.position.set(0, 1.08, 0.18)
+
+    const leftArm = new THREE.Mesh(armGeo, whiteMat)
+    leftArm.position.set(-0.35, 1.0, 0.08)
+    leftArm.rotation.x = -0.35
+
+    const rightArm = new THREE.Mesh(armGeo, whiteMat)
+    rightArm.position.set(0.35, 1.0, 0.08)
+    rightArm.rotation.x = -0.35
+
+    const head = new THREE.Mesh(headGeo, skinMat)
+    head.position.y = 1.52
+
+    const sideHair = new THREE.Mesh(sideHairGeo, silverHairMat)
+    sideHair.position.set(0, 1.54, -0.04)
+
+    const glasses = new THREE.Mesh(glassesGeo, darkMat)
+    glasses.position.set(0, 1.54, 0.17)
+
+    bodyGroup.add(leftLeg, rightLeg, coat, shirt, tie, leftArm, rightArm, head, sideHair, glasses)
   } else {
     // 3. Человек в белой рубашке и жилетке (Начальник поезда)
     const legGeo = new THREE.BoxGeometry(0.19, 0.62, 0.21)

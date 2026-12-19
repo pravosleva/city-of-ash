@@ -903,3 +903,139 @@ select option:disabled {
   color: #fbbf24;
 }
 
+/* Компактное полноэкранное меню для мобильного ландшафта */
+@media (max-height: 540px) {
+  .main-menu-overlay {
+    padding: 8px 16px;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 12, 20, 0.88);
+    backdrop-filter: blur(8px);
+  }
+
+  .main-menu-modal {
+    width: 100%;
+    max-width: 720px;
+    height: 100%;
+    max-height: 100dvh;
+    padding: 4px 8px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Заголовок меню (если сейчас уходит за верхний край) */
+  .main-menu-title {
+    font-size: 18px;
+    margin: 0;
+  }
+
+  /* Переключатель камеры */
+  .camera-mode-toggle button {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  /* Карточка миссии в слайдере */
+  .mission-slider-card {
+    padding: 8px 12px;
+    min-height: unset;
+  }
+
+  .mission-slider-title {
+    font-size: 14px;
+    line-height: 1.25;
+    margin: 4px 0;
+  }
+
+  .mission-slider-dots {
+    margin-top: 4px;
+  }
+
+  /* Кнопка старта */
+  .start-mission-btn {
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+
+  /* Скрываем подсказку про клавиатуру на тач-устройствах */
+  .menu-keyboard-hint {
+    display: none;
+  }
+}
+/* Компактное прозрачное меню для мобильного ландшафта */
+@media (max-height: 540px) {
+  .main-menu-backdrop {
+    padding: 8px 16px;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 12, 20, 0.88);
+    backdrop-filter: blur(8px);
+  }
+
+  .main-menu-card {
+    width: 100%;
+    max-width: 720px;
+    max-height: 100dvh;
+    padding: 4px 8px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    gap: 8px;
+  }
+
+  /* Кнопки выбора режима камеры */
+  .main-menu-card .hud-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  /* Слайдер миссий */
+  .mission-slider {
+    gap: 8px;
+  }
+
+  .mission-slider-arrow {
+    padding: 8px 10px;
+    align-self: stretch;
+  }
+
+  .mission-slider-card {
+    padding: 8px 12px;
+    gap: 4px;
+  }
+
+  .mission-slider-meta {
+    font-size: 11px;
+  }
+
+  .mission-slider-title {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .mission-slider-dots {
+    margin-top: 2px;
+  }
+
+  /* Кнопка «Начать миссию» / «Продолжить текущий бой» */
+  .menu-actions {
+    margin: 0;
+  }
+
+  .menu-item-btn {
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+
+  /* Скрываем подсказку для клавиатуры на тач-экранах */
+  .menu-hint {
+    display: none;
+  }
+}
