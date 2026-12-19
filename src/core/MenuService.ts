@@ -96,37 +96,39 @@ export class MenuService extends BaseREServiceEnhanced {
     this.engine.effect(() => {
       if (!this.scenarios.isMissionCompleted.value || this.screenMode.value !== 'playing') return
 
-      this.input.exitPointerLock() // <-- освобождаем мышь на экране победы
+      this.engine.untrack(() => {
+        this.input.exitPointerLock()
 
-      const currentId = this.editor.draft.value.id
-      const explicitNextId = this.scenarios.nextMissionId.value
-      const currentIdx = BUILT_IN_MISSIONS.findIndex((m) => m.id === currentId)
+        const currentId = this.editor.draft.value.id
+        const explicitNextId = this.scenarios.nextMissionId.value
+        const currentIdx = BUILT_IN_MISSIONS.findIndex((m) => m.id === currentId)
 
-      const targetNextId =
-        explicitNextId ??
-        (currentIdx >= 0 && BUILT_IN_MISSIONS.length > currentIdx + 1
-          ? BUILT_IN_MISSIONS[currentIdx + 1].id
-          : null)
+        const targetNextId =
+          explicitNextId ??
+          (currentIdx >= 0 && BUILT_IN_MISSIONS.length > currentIdx + 1
+            ? BUILT_IN_MISSIONS[currentIdx + 1].id
+            : null)
 
-      this.progress.markMissionCompleted(currentId, targetNextId)
+        this.progress.markMissionCompleted(currentId, targetNextId)
 
-      this.analytics.trackEvent('mission_complete', {
-        mission_id: currentId,
-        elapsed_sec: Math.round(this.scenarios.missionElapsedSec.value),
-        is_campaign_end: !targetNextId,
+        this.analytics.trackEvent('mission_complete', {
+          mission_id: currentId,
+          elapsed_sec: Math.round(this.scenarios.missionElapsedSec.value),
+          is_campaign_end: !targetNextId,
+        })
+
+        const keepAmbient = Boolean(this.scenarios.activeScenario.value?.keepAmbientOnVictory)
+        this.isVictoryMusicKept.value = keepAmbient
+        const victorySoundUrl = this.scenarios.activeVictoryScreen.value?.victorySoundUrl
+        this.sound.playVictory(victorySoundUrl, keepAmbient)
+
+        this.loop.isPaused.value = true
+        if (targetNextId) {
+          this.pendingNextMissionId.value = targetNextId
+        } else {
+          this.isCampaignFinished.value = true
+        }
       })
-
-      const keepAmbient = Boolean(this.scenarios.activeScenario.value?.keepAmbientOnVictory)
-      this.isVictoryMusicKept.value = keepAmbient
-      const victorySoundUrl = this.scenarios.activeVictoryScreen.value?.victorySoundUrl
-      this.sound.playVictory(victorySoundUrl, keepAmbient)
-
-      this.loop.isPaused.value = true
-      if (targetNextId) {
-        this.pendingNextMissionId.value = targetNextId
-      } else {
-        this.isCampaignFinished.value = true
-      }
     })
 
     let wasPointerLockedInFps = false

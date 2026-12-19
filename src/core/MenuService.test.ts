@@ -161,6 +161,7 @@ describe('MenuService & Campaign Flow', () => {
     // 3. Нажимаем «К Миссии 7b →» (proceedToNextMission)
     const loadSpy = vi.spyOn(scenarios, 'loadScenario')
     menu.proceedToNextMission()
+    expect(menu.pendingNextMissionId.value).toBeNull()
 
     // Сценарий 7B загрузился, игра идёт, ложной мгновенной победы нет
     expect(loadSpy).toHaveBeenCalledTimes(1)
@@ -173,6 +174,7 @@ describe('MenuService & Campaign Flow', () => {
 
     // 4. Быстрый повторный вызов proceedToNextMission() не перезапускает уровень повторно
     menu.proceedToNextMission()
+    expect(menu.pendingNextMissionId.value).toBeNull()
     expect(loadSpy).toHaveBeenCalledTimes(1)
   })
 
