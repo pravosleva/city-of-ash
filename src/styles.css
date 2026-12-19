@@ -1264,8 +1264,9 @@ a.victory-banner img {
     line-height: 1.1;
   }
 
-  /* 5. Левая орбита (200x200px): стик в центре (100, 100), кнопки полукругом справа (+30°, +75°, +120°) */
+    /* 5. Левая орбита: радиус дуги настраивается через --left-orbit-radius */
   .touch-left-cluster {
+    --left-orbit-radius: 86px; /* меняйте это значение для регулировки радиуса */
     position: fixed;
     left: 16px;
     bottom: 16px;
@@ -1306,26 +1307,25 @@ a.victory-banner img {
     transform: translate(-50%, -50%);
   }
 
-  /* Правая дуга радиусом R = 74px вокруг центра (100, 100):
-     +30° -> ⏸ (x: 137, y: 36), +75° -> [V] (x: 171, y: 81), +120° -> [H] (x: 164, y: 137) */
+  /* Автоматический расчёт координат по дуге (+30°, +75°, +120°) от --left-orbit-radius */
   .touch-left-cluster .btn-pause-orbit {
-    left: 137px;
-    top: 36px;
+    left: calc(50% + var(--left-orbit-radius) * 0.5);
+    top: calc(50% - var(--left-orbit-radius) * 0.866);
   }
 
   .touch-left-cluster .btn-v-orbit {
-    left: 171px;
-    top: 81px;
+    left: calc(50% + var(--left-orbit-radius) * 0.966);
+    top: calc(50% - var(--left-orbit-radius) * 0.259);
   }
 
   .touch-left-cluster .btn-h-orbit {
-    left: 164px;
-    top: 137px;
+    left: calc(50% + var(--left-orbit-radius) * 0.866);
+    top: calc(50% + var(--left-orbit-radius) * 0.5);
   }
 
-  /* 6. Правая зеркальная орбита (200x200px): ОГОНЬ в центре (100, 100), кнопки полукругом слева (-30°, -75°, -120°) */
+  /* 6. Правая зеркальная орбита */
   .touch-actions-cluster {
-    right: 76px; /* оставляет справа полосу для поворота камеры */
+    right: 76px;
     bottom: 16px;
     display: block;
     width: 200px;
@@ -1354,54 +1354,13 @@ a.victory-banner img {
     background: radial-gradient(circle at 30% 30%, rgba(239, 68, 68, 0.68), rgba(185, 28, 28, 0.5));
     border: 2px solid rgba(248, 113, 113, 0.85);
     box-shadow: 0 0 22px rgba(239, 68, 68, 0.32);
+    transform: translate(-50%, -50%);
   }
 
-  /* Левая дуга радиусом R = 74px вокруг центра (100, 100) — точное зеркало левой орбиты:
-     -30° -> [Q] (x: 63, y: 36), -75° -> [R] (x: 29, y: 81), -120° -> [E] (x: 36, y: 137) */
-  .touch-actions-cluster .touch-btn.btn-q {
-    left: 63px;
-    top: 36px;
+  /* Сохраняем центрирование translate(-50%, -50%) при нажатии, чтобы кнопка не дёргалась */
+  .touch-actions-cluster .touch-btn.fire:active {
+    background: rgba(239, 68, 68, 0.82);
+    transform: translate(-50%, -50%) scale(0.95);
   }
 
-  .touch-actions-cluster .touch-btn.btn-r {
-    left: 29px;
-    top: 81px;
-  }
-
-  .touch-actions-cluster .touch-btn.btn-e {
-    left: 36px;
-    top: 137px;
-    border-color: rgba(245, 158, 11, 0.8);
-    color: #fbbf24;
-  }
-
-  /* Свободная зона обзора справа + полупрозрачные стрелки */
-  .touch-look-zone {
-    width: 52vw;
-    top: 48px;
-  }
-
-  .touch-look-hint {
-    position: fixed;
-    right: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 8px;
-    border-radius: 999px;
-    background: rgba(13, 19, 31, 0.32);
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    color: rgba(240, 246, 252, 0.38);
-    font-size: 10px;
-    font-weight: 700;
-    pointer-events: none;
-    user-select: none;
-  }
-
-  .touch-look-hint .look-icon {
-    font-size: 12px;
-    color: rgba(56, 189, 248, 0.48);
-  }
 }
