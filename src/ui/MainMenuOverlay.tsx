@@ -8,6 +8,7 @@ import { ScenarioService } from '../scenario/ScenarioService'
 import { WorldService } from '../core/WorldService'
 import { LoopService } from '../core/LoopService'
 import { APP_VERSION, IS_DEBUG_MODE } from '../core/storageVersion'
+import { PwaService } from '~/core/PwaService'
 
 const MissionSlider = () => {
   const editor = inject(ScenarioEditorService)
@@ -103,6 +104,7 @@ export const MainMenuOverlay = () => {
   const scenarios = inject(ScenarioService)
   const world = inject(WorldService)
   const loop = inject(LoopService)
+  const pwa = inject(PwaService)
 
   const canResumeCurrentRun = () => {
     const active = scenarios.activeScenario.value
@@ -242,6 +244,25 @@ export const MainMenuOverlay = () => {
               >
                 <span>{() => (menu.menuCursor.value === 1 ? '▶ ' : '')}↻ Начать заново</span>
               </button> */}
+
+              <Show when={() => !pwa.isInstalled.value && (pwa.canInstall.value || pwa.isIosSafari)}>
+                <button
+                  type="button"
+                  class="hud-btn"
+                  style={{ borderColor: 'rgba(16, 185, 129, 0.5)', color: '#34d399' }}
+                  onClick={() => {
+                    void pwa.promptInstall()
+                  }}
+                >
+                  Установить приложение (PWA)
+                </button>
+              </Show>
+
+              <Show when={() => pwa.isIosHintVisible.value}>
+                <div style={{ fontSize: '12px', color: '#94a3b8', textAlign: 'center' }}>
+                  Нажмите «Поделиться» (□↑) внизу Safari → «На экран „Домой“»
+                </div>
+              </Show>
             </Show>
           </div>
 
@@ -313,7 +334,7 @@ export const MainMenuOverlay = () => {
         }}
       >
         <Show when={() => IS_DEBUG_MODE}>
-          <span class="debug-mode-badge">🛠 DEBUG</span>
+          <span class="debug-mode-badge">DEBUG</span>
         </Show>
         <span>v{APP_VERSION}</span>
       </div>

@@ -9,6 +9,7 @@
     "bench": "NODE_OPTIONS='--expose-gc' tsx scripts/benchmark.ts",
     "bench:render": "tsx scripts/benchmark-render.ts",
     "test": "vitest run",
+    "gen:icons": "tsx scripts/generate-pwa-icons.ts",
     "deploy:dry": "bash ./deploy.sh --dry-run",
     "deploy": "bash ./deploy.sh"
   },
@@ -19,9 +20,11 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/three": "^0.185.1",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.16",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^3.2.4"
   }
 }

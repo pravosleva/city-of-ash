@@ -631,16 +631,6 @@ export const GameHud = () => {
               }
             </h2>
 
-            <Show when={() => canUseFullscreen}>
-              <button
-                type="button"
-                class="menu-item-btn"
-                onClick={toggleFullscreen}
-              >
-                {() => (isFullscreen.value ? '🗗 Выйти из полного экрана' : '⛶ На весь экран')}
-              </button>
-            </Show>
-
             <Show when={() => Boolean(scenarios.activeVictoryScreen.value?.bannerUrl)}>
               <Show
                 when={() => Boolean(scenarios.activeVictoryScreen.value?.bannerLinkUrl)}
@@ -704,7 +694,7 @@ export const GameHud = () => {
               style={{ textAlign: 'center', marginTop: '6px' }}
               onClick={menu.proceedToNextMission}
             >
-              ▶ {() => scenarios.activeVictoryScreen.value?.continueLabel ?? 'Продолжить'}
+              {() => scenarios.activeVictoryScreen.value?.continueLabel ?? 'Продолжить'}
             </button>
 
             <div class="menu-hint">Нажмите [Enter] или кнопку выше для перехода к следующей миссии</div>
@@ -741,26 +731,46 @@ export const GameHud = () => {
               {() => (menu.pauseCursor.value === 0 ? '▶ ' : '')}Вернуться в игру
             </button>
 
+            <Show when={() => canUseFullscreen}>
+              <button
+                type="button"
+                class={() =>
+                  `menu-item-btn menu-item-btn-icon ${menu.pauseCursor.value === 1 ? 'selected' : ''}`
+                }
+                onMouseEnter={() => {
+                  menu.pauseCursor.value = 1
+                }}
+                onClick={toggleFullscreen}
+              >
+                <span>{() => (isFullscreen.value ? '🗗' : '⛶')}</span>
+                <span>{() => (isFullscreen.value ? 'Выйти из полного экрана' : 'На весь экран')}</span>
+              </button>
+            </Show>
+
             <button
               type="button"
-              class={() => `menu-item-btn ${menu.pauseCursor.value === 1 ? 'selected' : ''}`}
+              class={() =>
+                `menu-item-btn ${menu.pauseCursor.value === (canUseFullscreen ? 2 : 1) ? 'selected' : ''}`
+              }
               onMouseEnter={() => {
-                menu.pauseCursor.value = 1
+                menu.pauseCursor.value = canUseFullscreen ? 2 : 1
               }}
               onClick={menu.startGame}
             >
-              {() => (menu.pauseCursor.value === 1 ? '▶ ' : '↻ ')}Начать заново
+              {() => (menu.pauseCursor.value === (canUseFullscreen ? 2 : 1) ? '▶ ' : '↻ ')}Начать заново
             </button>
 
             <button
               type="button"
-              class={() => `menu-item-btn ${menu.pauseCursor.value === 2 ? 'selected' : ''}`}
+              class={() =>
+                `menu-item-btn ${menu.pauseCursor.value === (canUseFullscreen ? 3 : 2) ? 'selected' : ''}`
+              }
               onMouseEnter={() => {
-                menu.pauseCursor.value = 2
+                menu.pauseCursor.value = canUseFullscreen ? 3 : 2
               }}
               onClick={menu.exitToMenu}
             >
-              {() => (menu.pauseCursor.value === 2 ? '▶ ' : '')}Выйти в главное меню
+              {() => (menu.pauseCursor.value === (canUseFullscreen ? 3 : 2) ? '▶ ' : '')}Выйти в главное меню
             </button>
           </div>
 
@@ -790,7 +800,7 @@ export const GameHud = () => {
               }}
               onClick={menu.startGame}
             >
-              {() => (menu.gameOverCursor.value === 0 ? '▶ ' : '')}↻ Попробовать снова
+              ↻ Попробовать снова
             </button>
 
             <button
@@ -801,7 +811,7 @@ export const GameHud = () => {
               }}
               onClick={menu.exitToMenu}
             >
-              {() => (menu.gameOverCursor.value === 1 ? '▶ ' : '')}Выйти в главное меню
+              {() => (menu.gameOverCursor.value === 1 ? '' : '')}Выйти в главное меню
             </button>
           </div>
           <div class="menu-hint">Используйте [↑ / ↓] и [Enter]</div>
@@ -863,7 +873,7 @@ export const GameHud = () => {
               menu.exitToMenu()
             }}
           >
-            ▶ Вернуться в главное меню
+            Вернуться в главное меню
           </button>
         </div>
       </Show>
