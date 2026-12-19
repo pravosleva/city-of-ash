@@ -111,7 +111,8 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
   /** Сбрасывает локальные правки текущей миссии к исходному встроенному шаблону */
   public resetCurrentToBuiltIn = (): void => {
     const currentId = this.draft.value.id
-    const sourceTemplate = BUILT_IN_MISSIONS.find((m) => m.id === currentId) ?? DEMO_MISSION
+    const sourceTemplate =
+      BUILT_IN_MISSIONS.find((m) => m.id === currentId) ?? BUILT_IN_MISSIONS[0] ?? DEMO_MISSION
 
     localStorage.removeItem(STORAGE_ACTIVE_DRAFT_KEY)
     this.isDraftModified.value = false
@@ -361,7 +362,7 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
 
   public resetToDefault = (): void => {
     localStorage.removeItem(STORAGE_ACTIVE_DRAFT_KEY)
-    this.syncJsonFromDraft(structuredClone(DEMO_MISSION))
+    this.syncJsonFromDraft(structuredClone(BUILT_IN_MISSIONS[0] ?? DEMO_MISSION))
   }
 
   public applyAndRun = (): void => {
