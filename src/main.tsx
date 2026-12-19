@@ -117,19 +117,7 @@ engine.effect(() => {
   prevObjective = obj
 })
 
-// 3. Победный трек или продолжение фоновой музыки миссии
-engine.effect(() => {
-  if (scenarios.isMissionCompleted.value) {
-    if (scenarios.activeScenario.value?.keepAmbientOnVictory) {
-      sound.setMusicPaused(false)
-      return
-    }
-    const victoryUrl = scenarios.activeVictoryScreen.value?.victorySoundUrl
-    sound.playVictory(victoryUrl)
-  }
-})
-
-// 4. Пауза / возобновление фоновой музыки миссии
+// 3. Пауза / возобновление фоновой музыки миссии
 engine.effect(() => {
   // На экране победы музыка играет ТОЛЬКО если у пройденной миссии явно включён keepAmbientOnVictory
   if (scenarios.isMissionCompleted.value) {
@@ -142,6 +130,9 @@ engine.effect(() => {
     menu.screenMode.value !== 'playing'
   sound.setMusicPaused(paused)
 })
+
+// const victoryUrl = scenarios.activeVictoryScreen.value?.victorySoundUrl
+// sound.playVictory(victoryUrl)
 
 // 5. Звук провала при гибели игрока или истечении таймера
 engine.effect(() => {

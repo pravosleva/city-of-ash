@@ -335,7 +335,9 @@ export const MainMenuOverlay = () => {
         <Show when={() => IS_DEBUG_MODE}>
           <span class="debug-mode-badge">DEBUG</span>
         </Show>
-        <span>v{APP_VERSION}</span>
+        <span>
+          v{APP_VERSION} {() => (pwa.isInstalled.value ? '(PWA)' : '')}
+        </span>
       </div>
     </Show>
   )

@@ -268,6 +268,7 @@ export class SoundService extends BaseREServiceEnhanced {
   }
 
   public destroy(): void {
+    this.stopMusic()
     this.ctx?.close().catch(() => {})
     this.ctx = null
   }
