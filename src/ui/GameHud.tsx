@@ -961,17 +961,19 @@ export const GameHud = () => {
           >
             🖱 Кликните по экрану, чтобы захватить мышь (ЛКМ — огонь, WASD — движение)
           </div>
-          <button
-            type="button"
-            class="hud-btn secondary"
-            style={{ padding: '2px 7px', fontSize: '11px', pointerEvents: 'auto' }}
-            onClick={() => {
-              debugLog.isModalOpen.value = true
-            }}
-          >
-            📋 Логи ({() => debugLog.entries.value.length})
-          </button>
+          
         </Show>
+
+        <button
+          type="button"
+          class="hud-btn secondary"
+          style={{ padding: '2px 7px', fontSize: '11px', pointerEvents: 'auto' }}
+          onClick={() => {
+            debugLog.isModalOpen.value = true
+          }}
+        >
+          📋 Логи ({() => debugLog.entries.value.length})
+        </button>
       </Show>
 
       

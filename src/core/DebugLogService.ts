@@ -21,8 +21,11 @@ export class DebugLogService extends BaseREServiceEnhanced {
       tag,
       msg: `${msg}${suffix}`,
     }
-    const list = this.entries.value
-    this.entries.value = list.length >= 120 ? [...list.slice(-119), next] : [...list, next]
+
+    this.engine.untrack(() => {
+      const list = this.entries.value
+      this.entries.value = list.length >= 120 ? [...list.slice(-119), next] : [...list, next]
+    })
   }
 
   public formatAll(): string {
