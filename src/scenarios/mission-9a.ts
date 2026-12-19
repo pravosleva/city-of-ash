@@ -43,11 +43,10 @@ export const MISSION_9A: ScenarioDefinition = {
     {
       id: 'player',
       kind: 'player',
-      position: { x: 1.0, y: 0, z: 12.2 },
+      position: { x: 0.6, y: 0, z: 14.0 },
       hp: 100,
       color: 0x38bdf8,
     },
-
     // === РЕЛЬСЫ СЗАДИ ЗА КОРМОЙ И СПЕРЕДИ ПЕРЕД ЛОКОМОТИВОМ ===
     {
       id: 'aurora-railway-rear',
@@ -449,6 +448,16 @@ actionLabel: 'разговора с Начальником поезда',
         actionLabel: 'опроса Доктора Штерна',
       },
     },
+    // Тело убитого курьера рядом с Доктором Штерном (место осмотра)
+    {
+      id: 'murdered-courier-body',
+      kind: 'prop',
+      prefab: 'lab-prop',
+      position: { x: -1.35, y: 0, z: -2.45 },
+      collisionMode: 'passable',
+      meta: { noBulletDamage: true, propStyle: 'fallen-scientist', rotY: 0.65 },
+    },
+
 
     // === 4. ПОСЛЕДНЕЕ КУПЕ ДЛЯ ПОЛКОВНИКА ВЭНСА (СЛЕВА) ===
     {
