@@ -27,7 +27,7 @@ import { IS_DEBUG_MODE } from '~/core/storageVersion'
 const STORAGE_SCENARIOS_KEY = 're_3d_custom_scenarios_v1'
 const STORAGE_ACTIVE_DRAFT_KEY = 're_3d_active_draft_v1'
 
-const ALL_MISSIONS: ScenarioDefinition[] = [
+export const ALL_BUILT_IN_MISSIONS: ScenarioDefinition[] = [
   DEMO_MISSION,
   MISSION_2,
   MISSION_3,
@@ -45,7 +45,7 @@ const ALL_MISSIONS: ScenarioDefinition[] = [
   MISSION_10,
 ]
 
-export const BUILT_IN_MISSIONS: ScenarioDefinition[] = ALL_MISSIONS.filter(
+export const BUILT_IN_MISSIONS: ScenarioDefinition[] = ALL_BUILT_IN_MISSIONS.filter(
   (m) => IS_DEBUG_MODE || !m.isForDebugMode
 )
 
@@ -148,6 +148,8 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
   }
 
   private loadInitialDraft(): { scenario: ScenarioDefinition; isModified: boolean; updatedAt: number | null } {
+    const fallbackScenario = structuredClone(BUILT_IN_MISSIONS[0] ?? DEMO_MISSION)
+
     try {
       const raw = localStorage.getItem(STORAGE_ACTIVE_DRAFT_KEY)
       if (raw) {
@@ -156,21 +158,33 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
         if (parsed && parsed.scenario && Array.isArray(parsed.scenario.entities)) {
           if (parsed.scenario.isForDebugMode && !IS_DEBUG_MODE) {
             return {
-              scenario: structuredClone(BUILT_IN_MISSIONS[0] ?? DEMO_MISSION),
+              scenario: fallbackScenario,
               isModified: false,
               updatedAt: null,
             }
           }
+          return {
+            scenario: parsed.scenario,
+            isModified: Boolean(parsed.isModified),
+            updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : null,
+          }
         }
         // Обратная совместимость со старым форматом
         if (parsed && Array.isArray(parsed.entities) && Array.isArray(parsed.rules)) {
+          if (parsed.isForDebugMode && !IS_DEBUG_MODE) {
+            return {
+              scenario: fallbackScenario,
+              isModified: false,
+              updatedAt: null,
+            }
+          }
           return { scenario: parsed, isModified: true, updatedAt: Date.now() }
         }
       }
     } catch {
       // Fallback
     }
-    return { scenario: structuredClone(DEMO_MISSION), isModified: false, updatedAt: null }
+    return { scenario: fallbackScenario, isModified: false, updatedAt: null }
   }
 
   private loadSavedList(): SavedScenarioEntry[] {

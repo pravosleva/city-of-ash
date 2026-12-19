@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { WalkableZone } from '../core/WorldService'
-import { BUILT_IN_MISSIONS } from './ScenarioEditorService'
+import { ALL_BUILT_IN_MISSIONS, BUILT_IN_MISSIONS } from './ScenarioEditorService'
+import { IS_DEBUG_MODE } from '~/core/storageVersion'
 
 function isPointInZone(x: number, z: number, zone: WalkableZone): boolean {
   return (
@@ -31,13 +32,58 @@ function areZonesConnected(a: WalkableZone, b: WalkableZone): boolean {
 }
 
 describe('BUILT_IN_MISSIONS — целостность геометрии, спавнов и правил всех миссий', () => {
-  it('содержит все 10 встроенных миссий с уникальными ID', () => {
-    expect(BUILT_IN_MISSIONS.length).toBeGreaterThanOrEqual(10)
-    const ids = new Set(BUILT_IN_MISSIONS.map((m) => m.id))
-    expect(ids.size).toBe(BUILT_IN_MISSIONS.length)
+  it('содержит все встроенные миссии с уникальными ID и корректно фильтрует дебаг-миссии', () => {
+    expect(ALL_BUILT_IN_MISSIONS.length).toBeGreaterThanOrEqual(10)
+    expect(BUILT_IN_MISSIONS.length).toBeGreaterThan(0)
+
+    const allIds = new Set(ALL_BUILT_IN_MISSIONS.map((m) => m.id))
+    expect(allIds.size).toBe(ALL_BUILT_IN_MISSIONS.length)
+
+    // В обычной сборке в BUILT_IN_MISSIONS не должно быть миссий с isForDebugMode: true
+    for (const mission of BUILT_IN_MISSIONS) {
+      expect(IS_DEBUG_MODE || !mission.isForDebugMode).toBe(true)
+    }
   })
 
-  for (const mission of BUILT_IN_MISSIONS) {
+  for (const mission of ALL_BUILT_IN_MISSIONS) {
+    describe(`Миссия "${mission.title}" (${mission.id})`, () => {
+      
+      it('все targetId в условиях и действиях правил ссылаются на существующие или спавнящиеся сущности', () => {
+        const knownIds = new Set<string>(mission.entities.map((e) => e.id))
+        for (const rule of mission.rules) {
+          for (const act of rule.actions ?? []) {
+            if (act.type === 'spawnEntity') {
+              knownIds.add(act.spec.id)
+            }
+          }
+        }
+
+        for (const rule of mission.rules) {
+          for (const cond of rule.conditions ?? []) {
+            if (
+              cond.targetId &&
+              (cond.source === 'entity.hp' ||
+                cond.source === 'entity.isAlive' ||
+                cond.source === 'entity.state')
+            ) {
+              expect(knownIds.has(cond.targetId)).toBe(true)
+            }
+          }
+          for (const act of rule.actions ?? []) {
+            if (
+              act.type === 'setEntityState' ||
+              act.type === 'despawnEntity' ||
+              act.type === 'explodeEntity'
+            ) {
+              expect(knownIds.has(act.targetId)).toBe(true)
+            }
+          }
+        }
+      })
+    })
+  }
+  
+  for (const mission of ALL_BUILT_IN_MISSIONS) {
     describe(`Миссия "${mission.title}" (${mission.id})`, () => {
       it('имеет корректную стартовую позицию игрока внутри проходимой зоны', () => {
         const player = mission.entities.find((e) => e.id === 'player')
