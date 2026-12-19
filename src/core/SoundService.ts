@@ -1,6 +1,8 @@
 import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
+import { DebugLogService } from './DebugLogService'
 
 export class SoundService extends BaseREServiceEnhanced {
+  private readonly debugLog = this.engine.inject(DebugLogService)
   public readonly isMuted = this.engine.signal<boolean>(false)
 
   private ctx: AudioContext | null = null
@@ -594,7 +596,12 @@ export class SoundService extends BaseREServiceEnhanced {
     if (paused) {
       this.activeMusic.pause()
     } else if (!this.isMuted.value) {
-      this.activeMusic.play().catch(() => {})
+      this.activeMusic.play().catch((err: unknown) => {
+        this.debugLog.log('AUDIO_ERR', 'resume play() rejected', {
+          name: (err as { name?: string })?.name,
+          msg: (err as { message?: string })?.message,
+        })
+      })
     }
   }
   
@@ -644,6 +651,21 @@ export class SoundService extends BaseREServiceEnhanced {
     }
 
     const track = baseAudio.cloneNode(true) as HTMLAudioElement
+    this.debugLog.log('AUDIO', 'playAmbientMusic', {
+      url: url.split('/').pop(),
+      muted: this.isMuted.value,
+      paused: this.isMusicPaused,
+      volume: targetVol,
+    })
+
+    if (!this.isMuted.value && !this.isMusicPaused) {
+      track.play().catch((err: unknown) => {
+        this.debugLog.log('AUDIO_ERR', 'track.play() rejected', {
+          name: (err as { name?: string })?.name,
+          msg: (err as { message?: string })?.message,
+        })
+      })
+    }
     track.loop = loop
     track.volume = targetVol
     this.activeMusic = track

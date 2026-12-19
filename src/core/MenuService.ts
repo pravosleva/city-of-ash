@@ -201,14 +201,14 @@ export class MenuService extends BaseREServiceEnhanced {
     this.isCampaignFinished.value = false
     this.pendingNextMissionId.value = null
 
-    // Мгновенно гасим саундтрек победы предыдущей миссии перед стартом новой
+    // Мгновенно гасим саундтрек победы предыдущей миссии и снимаем паузу звука ДО загрузки новой
     this.sound.stopMusic()
+    this.sound.setMusicPaused(false)
 
-    // 1. Загружаем новый сценарий (сбрасывает isMissionCompleted = false и ставит ambient трек)
+    // 1. Загружаем новый сценарий (сбрасывает isMissionCompleted = false и сразу запускает ambient трек)
     this.scenarios.loadScenario(structuredClone(this.editor.draft.value))
 
-
-    // 2. Затем переключаем режим экрана в 'playing' и снимаем паузу цикла и музыки
+    // 2. Переключаем режим экрана в 'playing' и снимаем паузу цикла
     this.loop.isPaused.value = false
     this.input.resetLook()
     this.screenMode.value = 'playing'

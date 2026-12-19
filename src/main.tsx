@@ -92,6 +92,18 @@ document.addEventListener('visibilitychange', () => {
   }
 })
 
+const unlockMobileAudio = () => {
+  if (
+    menu.screenMode.value === 'playing' &&
+    !loop.isPaused.value &&
+    !scenarios.isMissionCompleted.value
+  ) {
+    sound.setMusicPaused(false)
+  }
+}
+window.addEventListener('touchstart', unlockMobileAudio, { passive: true })
+window.addEventListener('pointerdown', unlockMobileAudio, { passive: true })
+
 const combat = engine.inject(CombatService)
 
 engine.effect(() => {
