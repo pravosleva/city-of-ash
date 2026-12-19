@@ -1120,7 +1120,7 @@ export const GameHud = () => {
         }
       >
         <div class="touch-controls-layer">
-          {/* Правая зона свайпа для поворота камеры в FPS */}
+          {/* Правая зона свайпа для поворота камеры в FPS + полупрозрачные стрелки-подсказки */}
           <div
             class="touch-look-zone"
             onTouchStart={(e: TouchEvent) => {
@@ -1140,82 +1140,121 @@ export const GameHud = () => {
             onTouchEnd={() => {
               lookTouchRef = null
             }}
-          />
-
-          {/* Левый виртуальный стик движения */}
-          <div
-            class="touch-joystick-base"
-            onTouchStart={(e: TouchEvent) => {
-              const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
-              const t = e.changedTouches[0]
-              if (!t) return
-              const dx = t.clientX - (rect.left + rect.width * 0.5)
-              const dy = t.clientY - (rect.top + rect.height * 0.5)
-              const maxR = 38
-              const dist = Math.min(maxR, Math.hypot(dx, dy))
-              const ang = Math.atan2(dy, dx)
-              const kx = Math.cos(ang) * dist
-              const ky = Math.sin(ang) * dist
-              knobOffset.value = { x: kx, y: ky }
-              input.setTouchMove(kx / maxR, ky / maxR)
-            }}
-            onTouchMove={(e: TouchEvent) => {
-              const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
-              const t = e.changedTouches[0]
-              if (!t) return
-              const dx = t.clientX - (rect.left + rect.width * 0.5)
-              const dy = t.clientY - (rect.top + rect.height * 0.5)
-              const maxR = 38
-              const dist = Math.min(maxR, Math.hypot(dx, dy))
-              const ang = Math.atan2(dy, dx)
-              const kx = Math.cos(ang) * dist
-              const ky = Math.sin(ang) * dist
-              knobOffset.value = { x: kx, y: ky }
-              input.setTouchMove(kx / maxR, ky / maxR)
-            }}
-            onTouchEnd={() => {
-              knobOffset.value = { x: 0, y: 0 }
-              input.setTouchMove(0, 0)
-            }}
           >
-            <div
-              class="touch-joystick-knob"
-              style={{
-                transform: () =>
-                  `translate(${knobOffset.value.x}px, ${knobOffset.value.y}px)`,
-              }}
-            />
+            <Show when={() => input.cameraMode.value === 'fps'}>
+              <div class="touch-look-hint">
+                <span>◀</span>
+                <span class="look-icon">↻</span>
+                <span>▶</span>
+              </div>
+            </Show>
           </div>
 
-          {/* Кнопки стрельбы, действия [E], перезарядки [R] и смены оружия [Q] */}
+          {/* Левая симметричная орбита: стик в центре + ⏸, [V], [H] полукругом справа */}
+          <div class="touch-left-cluster">
+            <button
+              type="button"
+              class="touch-btn btn-pause-orbit"
+              title="Пауза"
+              onTouchStart={(e: TouchEvent) => {
+                e.stopPropagation()
+                loop.isPaused.value = true
+              }}
+            >
+              ⏸
+            </button>
+
+            <button
+              type="button"
+              class="touch-btn btn-v-orbit"
+              title="Сменить камеру [V]"
+              onTouchStart={(e: TouchEvent) => {
+                e.stopPropagation()
+                input.toggleCameraMode()
+              }}
+            >
+              [V]
+            </button>
+
+            <button
+              type="button"
+              class="touch-btn btn-h-orbit"
+              title="Убрать/достать оружие [H]"
+              onTouchStart={(e: TouchEvent) => {
+                e.stopPropagation()
+                input.triggerVirtualAction('KeyH')
+              }}
+            >
+              [H]
+            </button>
+
+            <div
+              class="touch-joystick-base"
+              onTouchStart={(e: TouchEvent) => {
+                const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+                const t = e.changedTouches[0]
+                if (!t) return
+                const dx = t.clientX - (rect.left + rect.width * 0.5)
+                const dy = t.clientY - (rect.top + rect.height * 0.5)
+                const maxR = 42
+                const dist = Math.min(maxR, Math.hypot(dx, dy))
+                const ang = Math.atan2(dy, dx)
+                const kx = Math.cos(ang) * dist
+                const ky = Math.sin(ang) * dist
+                knobOffset.value = { x: kx, y: ky }
+                input.setTouchMove(kx / maxR, ky / maxR)
+              }}
+              onTouchMove={(e: TouchEvent) => {
+                const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+                const t = e.changedTouches[0]
+                if (!t) return
+                const dx = t.clientX - (rect.left + rect.width * 0.5)
+                const dy = t.clientY - (rect.top + rect.height * 0.5)
+                const maxR = 42
+                const dist = Math.min(maxR, Math.hypot(dx, dy))
+                const ang = Math.atan2(dy, dx)
+                const kx = Math.cos(ang) * dist
+                const ky = Math.sin(ang) * dist
+                knobOffset.value = { x: kx, y: ky }
+                input.setTouchMove(kx / maxR, ky / maxR)
+              }}
+              onTouchEnd={() => {
+                knobOffset.value = { x: 0, y: 0 }
+                input.setTouchMove(0, 0)
+              }}
+            >
+              <div
+                class="touch-joystick-knob"
+                style={{
+                  transform: () =>
+                    `translate(${knobOffset.value.x}px, ${knobOffset.value.y}px)`,
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Правая зеркальная орбита: [Q], [R], [E] полукругом слева от кнопки ОГОНЬ */}
           <div class="touch-actions-cluster">
             <button
               type="button"
-              class="touch-btn"
+              class="touch-btn btn-q"
               onTouchStart={() => input.triggerVirtualAction('KeyQ')}
             >
               [Q]
             </button>
             <button
               type="button"
-              class="touch-btn"
+              class="touch-btn btn-r"
               onTouchStart={() => input.triggerVirtualAction('KeyR')}
             >
               [R]
             </button>
             <button
               type="button"
-              class="touch-btn interact"
+              class="touch-btn interact btn-e"
               onTouchStart={() => input.triggerVirtualAction('KeyE')}
             >
               [E]
-            </button>
-            <button
-              type="button"
-              class="touch-btn"
-              onTouchStart={() => input.toggleCameraMode()}
-            >
-              [V]
             </button>
             <button
               type="button"
@@ -1229,6 +1268,7 @@ export const GameHud = () => {
           </div>
         </div>
       </Show>
+
 
     </div>
   )
