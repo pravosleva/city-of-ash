@@ -20,6 +20,8 @@ export const MISSION_8: ScenarioDefinition = {
     message: 'Вы пережили прорыв орды в мегаполисе, активировали ретрансляторы и добрались до борта!',
     continueLabel: 'К Миссии 9 →',
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
+    bannerUrl: 'https://pravosleva.pro/static/img/blog/2026-10-escape-to-angular-preview.webp',
+    bannerLinkUrl: 'https://habr.com/ru/articles/1114418/',
   },
   defeatScreen: {
     title: '☣️ Орда настигла вас',

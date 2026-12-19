@@ -2,6 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_9C: ScenarioDefinition = {
   id: 'black-mesa-resonance',
+  isForDebugMode: true,
   title: 'Миссия 9C: Комплекс «Чёрная Скала» (Каскадный резонанс)',
   nextMissionId: 'orbital-zenith',
   unlockPlasma: true,

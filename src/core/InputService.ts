@@ -1,4 +1,5 @@
 import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
+import { AnalyticsService } from './AnalyticsService'
 
 export type CameraMode = 'top-down' | 'fps'
 
@@ -10,6 +11,7 @@ const detectMobileTouch = (): boolean => {
 }
 
 export class InputService extends BaseREServiceEnhanced {
+  private readonly analytics = this.engine.inject(AnalyticsService)
   private readonly pressedKeys = new Set<string>()
   public readonly lastActionKey = this.engine.signal<string | null>(null)
 
@@ -184,7 +186,7 @@ export class InputService extends BaseREServiceEnhanced {
     window.removeEventListener('blur', this.onBlur)
     document.removeEventListener('pointerlockchange', this.onPointerLockChange)
   }
-  
+
   public toggleCameraMode(): void {
     const nextMode: CameraMode = this.cameraMode.value === 'fps' ? 'top-down' : 'fps'
     this.cameraMode.value = nextMode
@@ -192,6 +194,11 @@ export class InputService extends BaseREServiceEnhanced {
     if (nextMode === 'top-down') {
       this.exitPointerLock()
     }
+
+    this.analytics.trackEvent('camera_mode_change', {
+      mode: nextMode,
+      is_touch: this.isTouchDevice.value,
+    })
   }
 
   /** Аналоговый вектор виртуального стика (-1..1) и флаг удержания кнопки огня на тач-экране */
