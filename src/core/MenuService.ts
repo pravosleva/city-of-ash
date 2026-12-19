@@ -188,7 +188,7 @@ export class MenuService extends BaseREServiceEnhanced {
     this.config.value = { ...this.config.value, ...patch }
   }
 
-  public startGame = (): void => {
+    public startGame = (): void => {
     this.isVictoryMusicKept.value = false
     const targetId = this.editor.draft.value.id
     if (!this.progress.isUnlocked(targetId)) return
@@ -201,19 +201,21 @@ export class MenuService extends BaseREServiceEnhanced {
     this.isCampaignFinished.value = false
     this.pendingNextMissionId.value = null
 
-    // Мгновенно гасим саундтрек победы предыдущей миссии и снимаем паузу звука ДО загрузки новой
+    // 1. Мгновенно гасим саундтрек победы предыдущей миссии
     this.sound.stopMusic()
+
+    // 2. Переводим цикл и экран в активный режим 'playing' ДО загрузки сценария,
+    // чтобы эффект в main.tsx не поставил музыку на паузу внутри батча loadScenario
+    this.engine.batch(() => {
+      this.loop.isPaused.value = false
+      this.screenMode.value = 'playing'
+      this.gameOverCursor.value = 0
+    })
     this.sound.setMusicPaused(false)
-
-    // 1. Загружаем новый сценарий (сбрасывает isMissionCompleted = false и сразу запускает ambient трек)
-    this.scenarios.loadScenario(structuredClone(this.editor.draft.value))
-
-    // 2. Переключаем режим экрана в 'playing' и снимаем паузу цикла
-    this.loop.isPaused.value = false
     this.input.resetLook()
-    this.screenMode.value = 'playing'
-    this.gameOverCursor.value = 0
-    this.sound.setMusicPaused(false)
+
+    // 3. Загружаем новый сценарий — playAmbientMusic увидит paused=false и запустит трек внутри клика
+    this.scenarios.loadScenario(structuredClone(this.editor.draft.value))
 
     if (this.input.cameraMode.value === 'fps') {
       this.input.requestPointerLock()
@@ -233,7 +235,7 @@ export class MenuService extends BaseREServiceEnhanced {
       req?.call(document.documentElement)?.catch?.(() => {})
     }
 
-    // [ANALYTICS] 3. Старт миссии
+    // [ANALYTICS] Старт миссии
     this.analytics.trackEvent('mission_start', {
       mission_id: targetId,
       camera_mode: this.input.cameraMode.value,
