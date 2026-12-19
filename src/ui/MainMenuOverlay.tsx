@@ -9,10 +9,12 @@ import { WorldService } from '../core/WorldService'
 import { LoopService } from '../core/LoopService'
 import { APP_VERSION, IS_DEBUG_MODE } from '../core/storageVersion'
 import { PwaService } from '~/core/PwaService'
+import { DebugLogService } from '~/core/DebugLogService'
 
 const MissionSlider = () => {
   const editor = inject(ScenarioEditorService)
   const progress = inject(ProgressService)
+  
   let touchStartX = 0
 
   const stepMission = (delta: number) => {
@@ -105,6 +107,7 @@ export const MainMenuOverlay = () => {
   const world = inject(WorldService)
   const loop = inject(LoopService)
   const pwa = inject(PwaService)
+  const debugLog = inject(DebugLogService)
 
   const canResumeCurrentRun = () => {
     const active = scenarios.activeScenario.value
@@ -342,16 +345,27 @@ export const MainMenuOverlay = () => {
           position: 'fixed',
           right: '16px',
           bottom: '12px',
+          zIndex: 30,
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
           fontSize: '12px',
           fontFamily: 'monospace',
           color: '#6e7681',
-          pointerEvents: 'none',
+          pointerEvents: 'auto',
           userSelect: 'none',
         }}
       >
+        <button
+          type="button"
+          class="hud-btn secondary"
+          style={{ padding: '2px 7px', fontSize: '11px' }}
+          onClick={() => {
+            debugLog.isModalOpen.value = true
+          }}
+        >
+          📋 Логи ({() => debugLog.entries.value.length})
+        </button>
         <Show when={() => IS_DEBUG_MODE}>
           <span class="debug-mode-badge">DEBUG</span>
         </Show>
@@ -359,6 +373,7 @@ export const MainMenuOverlay = () => {
           v{APP_VERSION} {() => (pwa.isInstalled.value ? '(PWA)' : '')}
         </span>
       </div>
+
     </Show>
   )
 }

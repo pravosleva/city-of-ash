@@ -233,6 +233,9 @@ select option:disabled {
   border-radius: 12px;
   border: 1px solid #30363d;
 }
+.victory-banner[style*="display: none"] {
+  display: none !important;
+}
 
 a.victory-banner {
   display: block;
