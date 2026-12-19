@@ -126,30 +126,47 @@ export class CombatService extends BaseREServiceEnhanced {
                 z.depth * 0.5 >= Math.abs(player.pos.z - z.z)
             )
 
-            if (enemyZone && playerZone && enemyZone.id !== playerZone.id) {
-              // Ищем смежную зону ближе к игроку и берём центр их общей границы (портала)
-              const adj = zones.find((z) => {
-                if (z.id === enemyZone.id) return false
+                        if (enemyZone && playerZone && enemyZone.id !== playerZone.id) {
+              let bestPortalX = player.pos.x
+              let bestPortalZ = player.pos.z
+              let bestDistToPlayer = Infinity
+
+              for (const z of zones) {
+                if (z.id === enemyZone.id) continue
                 const overlapX =
                   Math.min(enemyZone.x + enemyZone.width * 0.5, z.x + z.width * 0.5) -
                   Math.max(enemyZone.x - enemyZone.width * 0.5, z.x - z.width * 0.5)
                 const overlapZ =
                   Math.min(enemyZone.z + enemyZone.depth * 0.5, z.z + z.depth * 0.5) -
                   Math.max(enemyZone.z - enemyZone.depth * 0.5, z.z - z.depth * 0.5)
-                return overlapX >= -0.2 && overlapZ >= -0.2 && (overlapX > 0.5 || overlapZ > 0.5)
-              })
 
-              if (adj) {
-                const portalX =
-                  (Math.max(enemyZone.x - enemyZone.width * 0.5, adj.x - adj.width * 0.5) +
-                    Math.min(enemyZone.x + enemyZone.width * 0.5, adj.x + adj.width * 0.5)) *
-                  0.5
-                const portalZ =
-                  (Math.max(enemyZone.z - enemyZone.depth * 0.5, adj.z - adj.depth * 0.5) +
-                    Math.min(enemyZone.z + enemyZone.depth * 0.5, adj.z + adj.depth * 0.5)) *
-                  0.5
-                targetX = portalX
-                targetZ = portalZ
+                if (overlapX >= -0.2 && overlapZ >= -0.2 && (overlapX > 0.5 || overlapZ > 0.5)) {
+                  const pX =
+                    (Math.max(enemyZone.x - enemyZone.width * 0.5, z.x - z.width * 0.5) +
+                      Math.min(enemyZone.x + enemyZone.width * 0.5, z.x + z.width * 0.5)) *
+                    0.5
+                  const pZ =
+                    (Math.max(enemyZone.z - enemyZone.depth * 0.5, z.z - z.depth * 0.5) +
+                      Math.min(enemyZone.z + enemyZone.depth * 0.5, z.z + z.depth * 0.5)) *
+                    0.5
+
+                  // Приоритет зоне, в которой уже стоит игрок, иначе — ближайшему к игроку порталу
+                  const score =
+                    z.id === playerZone.id
+                      ? -1
+                      : Math.hypot(player.pos.x - pX, player.pos.z - pZ)
+
+                  if (score < bestDistToPlayer) {
+                    bestDistToPlayer = score
+                    bestPortalX = pX
+                    bestPortalZ = pZ
+                  }
+                }
+              }
+
+              if (bestDistToPlayer < Infinity) {
+                targetX = bestPortalX
+                targetZ = bestPortalZ
               }
             }
           }

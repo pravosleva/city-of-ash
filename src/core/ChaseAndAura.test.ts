@@ -225,4 +225,97 @@ describe('CombatService — преследование игрока (chaseSpeed)
     expect(dog.pos.z).toBeGreaterThan(0)
   })
 
+  it('регрессия: зомби на перекрёстке walkableZones выбирает портал в сторону игрока, а не убегает в дальний зал', () => {
+    world.setBounds({
+      width: 60,
+      depth: 80,
+      walkableZones: [
+        { id: 'genesis-biolab', x: 0, z: 32, width: 32, depth: 20 },   // z: 22..42
+        { id: 'reactor-corridor', x: 0, z: 11, width: 14, depth: 22 }, // z: 0..22 (4 соседа!)
+        { id: 'west-isolator', x: -17, z: 11, width: 20, depth: 14 },
+        { id: 'east-isolator', x: 17, z: 11, width: 20, depth: 14 },
+        { id: 'hydra-chamber', x: 0, z: -12, width: 32, depth: 24 },   // z: -24..0
+      ],
+    })
+
+    // Игрок стоит в северной лаборатории (z = 28)
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 28 },
+      hp: 100,
+    })
+
+    // Зомби стоит в центральном коридоре (z = 10), откуда есть выходы во все 4 стороны
+    const zombie = world.spawn({
+      id: 'corridor-zombie',
+      kind: 'enemy',
+      prefab: 'zombie',
+      position: { x: 0, y: 0, z: 10 },
+      hp: 80,
+      collisionMode: 'passable',
+      meta: {
+        noShoot: true,
+        chaseSpeed: 6,
+        aggroRange: 30,
+      },
+    })
+
+    const raf = setupFakeRaf()
+    loop.start()
+
+    for (let i = 0; 20 > i; i++) {
+      raf.step(40)
+    }
+
+    // Зомби должен двигаться строго на север к игроку (z > 10), а не на юг к hydra-chamber
+    expect(zombie.pos.z).toBeGreaterThan(14)
+    expect(Math.hypot(player.pos.x - zombie.pos.x, player.pos.z - zombie.pos.z)).toBeLessThan(15)
+  })
+
+  it('регрессия: зомби из угла широкого зала выходит через узкий центральный проём коридора без застревания', () => {
+    world.setBounds({
+      width: 60,
+      depth: 80,
+      walkableZones: [
+        { id: 'reactor-corridor', x: 0, z: 11, width: 14, depth: 22 }, // x: -7..+7, z: 0..22
+        { id: 'hydra-chamber', x: 0, z: -12, width: 32, depth: 24 },   // x: -16..+16, z: -24..0
+      ],
+    })
+
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 8 },
+      hp: 100,
+    })
+
+    // Зомби спавнится у боковой стены широкого зала (x = -12, z = -4), за пределами ширины коридора
+    const zombie = world.spawn({
+      id: 'corner-zombie',
+      kind: 'enemy',
+      prefab: 'zombie',
+      position: { x: -12, y: 0, z: -4 },
+      hp: 80,
+      collisionMode: 'passable',
+      meta: {
+        noShoot: true,
+        chaseSpeed: 6,
+        aggroRange: 35,
+      },
+    })
+
+    const raf = setupFakeRaf()
+    loop.start()
+
+    for (let i = 0; 50 > i; i++) {
+      raf.step(40)
+    }
+
+    // Зомби сместился к центру проёма (x ближе к 0) и успешно перешёл в коридор (z > 0)
+    expect(zombie.pos.x).toBeGreaterThan(-7)
+    expect(zombie.pos.z).toBeGreaterThan(0)
+    expect(Math.hypot(player.pos.x - zombie.pos.x, player.pos.z - zombie.pos.z)).toBeLessThan(9)
+  })
+
 })
