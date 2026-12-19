@@ -295,21 +295,6 @@ export const MainMenuOverlay = () => {
             В бою: [V] — сменить камеру | В меню: [↑ / ↓] — выбор, [Enter] — подтвердить
           </div>
         </div>
-
-        <div
-          style={{
-            position: 'fixed',
-            right: '16px',
-            bottom: '12px',
-            fontSize: '12px',
-            fontFamily: 'monospace',
-            color: '#6e7681',
-            pointerEvents: 'none',
-            userSelect: 'none',
-          }}
-        >
-          v{APP_VERSION}
-        </div>
       </div>
 
       <div

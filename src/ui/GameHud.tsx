@@ -834,43 +834,7 @@ export const GameHud = () => {
         </Show>
       </Show>
 
-      {/* Виджет здоровья игрока (HP) в левом нижнем углу */}
-      <Show when={() => menu.screenMode.value === 'playing'}>
-        {() => {
-          const getHpState = () => {
-            void world.entityIds.value
-            const p = world.getEntity('player')
-            const hp = p ? Math.max(0, Math.round(p.hp.value)) : 0
-            const maxHp = p?.maxHp ?? 100
-            const pct = Math.min(100, Math.round((hp / maxHp) * 100))
-            const color = pct > 50 ? '#10b981' : pct > 25 ? '#f59e0b' : '#ef4444'
-            return { hp, maxHp, pct, color }
-          }
-
-          return (
-            <div class="hud-hp-corner">
-              <div class="hud-hp-header">
-                <span class="hud-hp-label">✚ ЗДОРОВЬЕ</span>
-                <span
-                  class="hud-hp-value"
-                  style={{ color: () => getHpState().color }}
-                >
-                  {() => `${getHpState().hp} / ${getHpState().maxHp}`}
-                </span>
-              </div>
-              <div class="hud-hp-bar-track">
-                <div
-                  class="hud-hp-bar-fill"
-                  style={{
-                    width: () => `${getHpState().pct}%`,
-                    background: () => getHpState().color,
-                  }}
-                />
-              </div>
-            </div>
-          )
-        }}
-      </Show>
+      
 
       <MainMenuOverlay />
 
@@ -979,9 +943,19 @@ export const GameHud = () => {
         </div>
       </Show>
 
-      {/* Виджет арсенала, патронов и перезарядки [R] рядом с HP */}
-      <Show when={() => menu.screenMode.value === 'playing' && !input.isTouchDevice.value}>
+            {/* Единый блок здоровья и активного оружия в левом нижнем углу */}
+      <Show when={() => menu.screenMode.value === 'playing'}>
         {() => {
+          const getHpState = () => {
+            void world.entityIds.value
+            const p = world.getEntity('player')
+            const hp = p ? Math.max(0, Math.round(p.hp.value)) : 0
+            const maxHp = p?.maxHp ?? 100
+            const pct = Math.min(100, Math.round((hp / maxHp) * 100))
+            const color = pct > 50 ? '#10b981' : pct > 25 ? '#f59e0b' : '#ef4444'
+            return { hp, maxHp, pct, color }
+          }
+
           const getWeaponHudState = () => {
             const w = combat.currentWeapon.value
             const isPlasma = w === 'plasma'
@@ -1003,13 +977,9 @@ export const GameHud = () => {
             const isLow = !reloading && clip <= Math.ceil(clipSize * 0.25)
 
             return {
-              w,
-              isPlasma,
-              isMinigun,
               label: combat.WEAPON_SPECS[w].label,
               clip,
               reserve,
-              clipSize,
               reloading,
               progressPct,
               accent,
@@ -1018,13 +988,68 @@ export const GameHud = () => {
           }
 
           return (
-            <div class="hud-weapon-corner">
-              <div class="hud-weapon-slots">
+            <div class="hud-status-card">
+              {/* Секция здоровья */}
+              <div class="hud-status-section">
+                <div class="hud-hp-header">
+                  <span class="hud-hp-label">✚ ЗДОРОВЬЕ</span>
+                  <span
+                    class="hud-hp-value"
+                    style={{ color: () => getHpState().color }}
+                  >
+                    {() => `${getHpState().hp} / ${getHpState().maxHp}`}
+                  </span>
+                </div>
+                <div class="hud-hp-bar-track">
+                  <div
+                    class="hud-hp-bar-fill"
+                    style={{
+                      width: () => `${getHpState().pct}%`,
+                      background: () => getHpState().color,
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div class="hud-status-divider" />
+
+              {/* Секция оружия и патронов */}
+              <div class="hud-status-section">
+                <Show when={() => !input.isTouchDevice.value}>
+                  <div class="hud-weapon-slots">
+                    <span
+                      class={() =>
+                        `weapon-slot-pill${combat.currentWeapon.value === 'blaster' ? ' active blaster' : ''}`
+                      }
+                    >
+                      [1] Карабин
+                    </span>
+                    <Show when={() => combat.hasPlasmaWeapon.value}>
+                      <span
+                        class={() =>
+                          `weapon-slot-pill${combat.currentWeapon.value === 'plasma' ? ' active plasma' : ''}`
+                        }
+                      >
+                        [2] Плазма
+                      </span>
+                    </Show>
+                    <Show when={() => combat.hasMinigunWeapon.value}>
+                      <span
+                        class={() =>
+                          `weapon-slot-pill${combat.currentWeapon.value === 'minigun' ? ' active minigun' : ''}`
+                        }
+                      >
+                        [3] Minigun
+                      </span>
+                    </Show>
+                  </div>
+                </Show>
+
                 <Show
                   when={() => combat.isWeaponDrawn.value}
                   fallback={
-                    <div class="hud-reload-hint" style={{ color: '#94a3b8', marginTop: '4px' }}>
-                      🕊 Оружие убрано ([1] / [2] — достать)
+                    <div class="hud-reload-hint" style={{ color: '#94a3b8' }}>
+                      🕊 Оружие убрано
                     </div>
                   }
                 >
@@ -1046,72 +1071,29 @@ export const GameHud = () => {
                   </div>
                 </Show>
 
-                <span
-                  class={() =>
-                    `weapon-slot-pill${combat.currentWeapon.value === 'blaster' ? ' active blaster' : ''}`
-                  }
-                >
-                  [1] Карабин
-                </span>
-                <Show when={() => combat.hasPlasmaWeapon.value}>
-                  <span
-                    class={() =>
-                      `weapon-slot-pill${combat.currentWeapon.value === 'plasma' ? ' active plasma' : ''}`
-                    }
-                  >
-                    [2] Плазма
-                  </span>
-                </Show>
-                <Show when={() => combat.hasMinigunWeapon.value}>
-                  <span
-                    class={() =>
-                      `weapon-slot-pill${combat.currentWeapon.value === 'minigun' ? ' active minigun' : ''}`
-                    }
-                  >
-                    [3] Minigun
-                  </span>
-                </Show>
-              </div>
-
-              <div class="hud-weapon-main">
-                <span
-                  class="hud-weapon-title"
-                  style={{ color: () => getWeaponHudState().accent }}
-                >
-                  {() => getWeaponHudState().label.toUpperCase()}
-                </span>
-                <span
-                  class="hud-ammo-counter"
-                  style={{
-                    color: () => (getWeaponHudState().isLow ? '#f59e0b' : '#f0f6fc'),
-                  }}
-                >
-                  {() => `${getWeaponHudState().clip} / ${getWeaponHudState().reserve}`}
-                </span>
-              </div>
-
-              <Show when={() => combat.isReloading.value}>
-                <div class="hud-reload-wrap">
-                  <div class="hud-reload-label">ПЕРЕЗАРЯДКА...</div>
-                  <div class="hud-hp-bar-track">
-                    <div
-                      class="hud-hp-bar-fill"
-                      style={{
-                        width: () => `${getWeaponHudState().progressPct}%`,
-                        background: () => getWeaponHudState().accent,
-                      }}
-                    />
+                <Show when={() => combat.isReloading.value}>
+                  <div class="hud-reload-wrap">
+                    <div class="hud-reload-label">ПЕРЕЗАРЯДКА...</div>
+                    <div class="hud-hp-bar-track">
+                      <div
+                        class="hud-hp-bar-fill"
+                        style={{
+                          width: () => `${getWeaponHudState().progressPct}%`,
+                          background: () => getWeaponHudState().accent,
+                        }}
+                      />
+                    </div>
                   </div>
-                </div>
-              </Show>
+                </Show>
 
-              <Show when={() => !combat.isReloading.value && getWeaponHudState().isLow && getWeaponHudState().reserve > 0}>
-                <div class="hud-reload-hint">Нажмите [R] для перезарядки</div>
-              </Show>
+                <Show when={() => !combat.isReloading.value && getWeaponHudState().isLow && getWeaponHudState().reserve > 0}>
+                  <div class="hud-reload-hint">Нажмите [R] для перезарядки</div>
+                </Show>
 
-              <Show when={() => !combat.isReloading.value && getWeaponHudState().clip === 0 && getWeaponHudState().reserve === 0}>
-                <div class="hud-reload-hint empty">НЕТ ПАТРОНОВ (смените оружие [Q])</div>
-              </Show>
+                <Show when={() => !combat.isReloading.value && getWeaponHudState().clip === 0 && getWeaponHudState().reserve === 0}>
+                  <div class="hud-reload-hint empty">НЕТ ПАТРОНОВ ([Q])</div>
+                </Show>
+              </div>
             </div>
           )
         }}

@@ -230,58 +230,6 @@ a.victory-banner img {
   cursor: grabbing !important;
 }
 
-/* Виджет здоровья игрока в левом нижнем углу */
-.hud-hp-corner {
-  position: fixed;
-  left: 20px;
-  bottom: 20px;
-  z-index: 15;
-  pointer-events: none;
-  min-width: 190px;
-  background: rgba(13, 17, 23, 0.88);
-  backdrop-filter: blur(8px);
-  border: 1px solid #30363d;
-  border-radius: 10px;
-  padding: 10px 14px;
-  display: grid;
-  gap: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-}
-
-.hud-hp-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-}
-
-.hud-hp-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #8b949e;
-}
-
-.hud-hp-value {
-  font-size: 16px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.hud-hp-bar-track {
-  width: 100%;
-  height: 7px;
-  background: #21262d;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.hud-hp-bar-fill {
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.15s ease-out, background-color 0.2s ease;
-}
-
 /* Красная виньетка по краям экрана при уроне и низком HP */
 .damage-vignette {
   position: fixed;
@@ -370,90 +318,34 @@ a.victory-banner img {
   border: 1px solid #21262d;
 }
 
-/* Виджет оружия и патронов в нижней панели */
-.hud-weapon-corner {
+/* Единый блок здоровья и оружия в левом нижнем углу */
+.hud-status-card {
   position: fixed;
   left: 20px;
-  bottom: 90px;
+  bottom: 20px;
   z-index: 15;
   pointer-events: none;
-  min-width: 215px;
-  background: rgba(13, 17, 23, 0.88);
+  background: rgba(13, 17, 23, 0.85);
   backdrop-filter: blur(8px);
-  border: 1px solid #30363d;
-  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 12px;
   padding: 10px 14px;
-  display: grid;
-  gap: 6px;
+  min-width: 230px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-}
-
-.hud-weapon-slots {
   display: flex;
-  gap: 6px;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.weapon-slot-pill {
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: #161b22;
-  color: #6e7681;
-  border: 1px solid #21262d;
-}
-
-.weapon-slot-pill.active.blaster {
-  color: #38bdf8;
-  border-color: rgba(56, 189, 248, 0.5);
-  background: rgba(56, 189, 248, 0.14);
-}
-
-.weapon-slot-pill.active.plasma {
-  color: #c084fc;
-  border-color: rgba(168, 85, 247, 0.55);
-  background: rgba(168, 85, 247, 0.16);
-}
-
-.hud-weapon-main {
+.hud-status-section {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
+  flex-direction: column;
+  gap: 5px;
 }
 
-.hud-weapon-title {
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-}
-
-.hud-ammo-counter {
-  font-size: 16px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.hud-reload-wrap {
-  display: grid;
-  gap: 4px;
-}
-
-.hud-reload-label {
-  font-size: 10px;
-  font-weight: 700;
-  color: #8b949e;
-  letter-spacing: 0.06em;
-}
-
-.hud-reload-hint {
-  font-size: 10.5px;
-  font-weight: 600;
-  color: #fbbf24;
-}
-
-.hud-reload-hint.empty {
-  color: #f87171;
+.hud-status-divider {
+  height: 1px;
+  background: rgba(148, 163, 184, 0.16);
 }
 
 /* Карточки итоговой статистики на экране победы */
@@ -844,13 +736,21 @@ a.victory-banner img {
 }
 
 /* Мобильное тач-управление (показывается на сенсорных экранах в ландшафте) */
+/* По умолчанию скрываем тач-контролы на десктопе (включая ноутбуки с тачскрином) */
 .touch-controls-layer {
+  display: none;
   position: fixed;
   inset: 0;
   z-index: 18;
   pointer-events: none;
   user-select: none;
   touch-action: none;
+}
+
+@media (pointer: coarse) and (max-width: 1024px) {
+  .touch-controls-layer {
+    display: block;
+  }
 }
 
 .touch-joystick-base {
@@ -1169,79 +1069,6 @@ a.victory-banner img {
     padding: 6px 12px;
   }
 
-    /* Единый верхний контейнер для босс-бара и диалогов */
-  .hud-top-stack {
-    position: fixed;
-    top: 10px;
-    left: 60px; /* место под кнопку паузы слева */
-    right: 14px;
-    z-index: 22;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    pointer-events: none;
-  }
-
-  /* Компактный босс-бар вверху */
-  .hud-boss-bar {
-    position: static;
-    transform: none;
-    width: 100%;
-    max-width: 540px;
-    padding: 5px 10px;
-    gap: 8px;
-    border-radius: 9px;
-  }
-
-  .hud-boss-avatar {
-    width: 28px;
-    height: 28px;
-    border-width: 1.5px;
-  }
-
-  .hud-boss-body {
-    gap: 3px;
-  }
-
-  .hud-boss-name {
-    font-size: 10.5px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .hud-boss-hp {
-    font-size: 11px;
-    flex-shrink: 0;
-  }
-
-  .hud-boss-track {
-    height: 6px;
-  }
-
-  /* Диалог идёт сразу под босс-баром в том же верхнем блоке */
-  .hud-dialog {
-    position: static;
-    transform: none;
-    width: 100%;
-    max-width: 540px;
-    padding: 6px 10px;
-    border-radius: 8px;
-    border-left-width: 3px;
-    background: rgba(13, 17, 23, 0.88);
-  }
-
-  .hud-dialog-speaker {
-    font-size: 10px;
-    margin-bottom: 1px;
-  }
-
-  .hud-dialog-text {
-    font-size: 11.5px;
-    line-height: 1.3;
-  }
-
   /* Компактное меню паузы на мобильных, чтобы все 3 кнопки влезали без обрезки */
   .pause-modal h2 {
     font-size: 20px !important;
@@ -1255,7 +1082,7 @@ a.victory-banner img {
   .pause-modal .menu-actions {
     gap: 6px;
   }
-
+  
 }
 
 /* Кнопка паузы в левом верхнем углу */
@@ -1286,3 +1113,402 @@ a.victory-banner img {
   border-color: #38bdf8;
   background: rgba(30, 41, 59, 0.92);
 }
+
+/* ==========================================================================
+   МОБИЛЬНЫЙ ЛАНДШАФТ: КОМПАКТНЫЕ МЕНЮ И МАКСИМУМ ОБЗОРА В БОЮ
+   ========================================================================== */
+@media (max-height: 540px) {
+  /* 1. Оверлеи меню и победы */
+  .main-menu-backdrop,
+  .pause-modal {
+    padding: 8px 16px;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 12, 20, 0.88);
+    backdrop-filter: blur(8px);
+    z-index: 25;
+  }
+
+  /* Главное меню (прозрачное, без рамок) */
+  .main-menu-card {
+    width: 100%;
+    max-width: 720px;
+    max-height: 100dvh;
+    padding: 4px 8px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    gap: 8px;
+  }
+
+  .main-menu-card .hud-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .mission-slider {
+    gap: 8px;
+  }
+
+  .mission-slider-arrow {
+    height: auto;
+    min-height: 56px;
+    padding: 6px 10px;
+  }
+
+  .mission-slider-card {
+    padding: 8px 12px;
+    gap: 4px;
+  }
+
+  .mission-slider-meta {
+    font-size: 11px;
+  }
+
+  .mission-slider-title {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .mission-slider-dots {
+    margin-top: 2px;
+  }
+
+  .menu-actions {
+    margin: 0;
+  }
+
+  .menu-item-btn {
+    line-height: 36px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  .menu-hint {
+    display: none;
+  }
+
+  /* 2. Экран окончания миссии (баннер слева, статистика и кнопка справа) */
+  .victory-card {
+    width: min(740px, 96vw);
+    max-height: 100dvh;
+    padding: 12px 16px;
+    border-radius: 16px;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    column-gap: 16px;
+    row-gap: 6px;
+    align-items: center;
+    text-align: left;
+  }
+
+  .victory-card > * {
+    grid-column: 2;
+  }
+
+  .victory-banner {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    width: 100%;
+    height: 100%;
+    max-height: 210px;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+
+  .victory-card:not(:has(.victory-banner)) {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .victory-card:not(:has(.victory-banner)) > * {
+    grid-column: 1;
+  }
+
+  .victory-card h2 {
+    font-size: 18px !important;
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  .victory-card p {
+    font-size: 12.5px !important;
+    line-height: 1.35 !important;
+    margin: 0;
+  }
+
+  .victory-stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 2px 0;
+  }
+
+  .victory-stat-cell {
+    padding: 5px 6px;
+    gap: 1px;
+  }
+
+  .victory-stat-label {
+    font-size: 10px;
+  }
+
+  .victory-stat-val {
+    font-size: 14px;
+  }
+
+  .victory-card .menu-item-btn {
+    margin-top: 2px !important;
+    line-height: 36px;
+    font-size: 14px;
+  }
+
+  .credits-viewport {
+    height: 180px;
+  }
+
+  /* 3. Компактное меню паузы */
+  .pause-modal h2 {
+    font-size: 20px !important;
+  }
+
+  .pause-modal p,
+  .pause-modal .menu-hint {
+    display: none;
+  }
+
+  .pause-modal .menu-actions {
+    gap: 6px;
+  }
+
+    /* 4. Боевой HUD: левая зона (пауза + радар + HP/оружие + крупный стик) и правая зона (крупные кнопки) */
+  .hud-pause-btn {
+    top: 10px;
+    left: 10px;
+    width: 38px;
+    height: 38px;
+    font-size: 14px;
+  }
+
+  /* Мини-карта в левом верхнем углу сразу правее кнопки паузы */
+  .hud-radar-corner {
+    top: 10px;
+    left: 56px;
+    right: auto;
+    bottom: auto;
+    gap: 0;
+  }
+
+  .hud-radar-corner canvas {
+    width: 92px !important;
+    height: 92px !important;
+    opacity: 0.86;
+  }
+
+  .hud-radar-legend {
+    display: none;
+  }
+
+  /* Верхний стек (босс-бар + диалог) смещается правее радара и занимает всю свободную ширину */
+  .hud-top-stack {
+    position: fixed;
+    top: 10px;
+    left: 158px;
+    right: 16px;
+    z-index: 22;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    pointer-events: none;
+  }
+
+  .hud-boss-bar {
+    position: static;
+    transform: none;
+    width: 100%;
+    max-width: 520px;
+    padding: 4px 10px;
+    gap: 8px;
+    border-radius: 8px;
+    background: rgba(15, 10, 14, 0.84);
+  }
+
+  .hud-boss-avatar {
+    width: 26px;
+    height: 26px;
+    border-width: 1.5px;
+  }
+
+  .hud-boss-body {
+    gap: 2px;
+  }
+
+  .hud-boss-name {
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-boss-hp {
+    font-size: 10.5px;
+    flex-shrink: 0;
+  }
+
+  .hud-boss-track {
+    height: 5px;
+  }
+
+  .hud-dialog {
+    position: static;
+    transform: none;
+    width: 100%;
+    max-width: 520px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border-left-width: 3px;
+    background: rgba(13, 17, 23, 0.82);
+  }
+
+  .hud-dialog.dialog-enter {
+    animation: mobileDialogSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .hud-dialog.dialog-exit {
+    animation: mobileDialogSlideOut 0.2s ease-in forwards;
+  }
+
+  .hud-dialog-speaker {
+    font-size: 9.5px;
+    margin-bottom: 1px;
+  }
+
+  .hud-dialog-text {
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+
+  /* Компактная объединённая карточка здоровья и оружия внизу слева */
+  .hud-status-card {
+    left: 10px;
+    bottom: 10px;
+    min-width: unset;
+    padding: 5px 10px;
+    border-radius: 9px;
+    background: rgba(13, 17, 23, 0.72);
+    backdrop-filter: blur(4px);
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hud-status-section {
+    min-width: 118px;
+    gap: 3px;
+  }
+
+  .hud-status-divider {
+    width: 1px;
+    height: 24px;
+  }
+
+  .hud-hp-label,
+  .hud-weapon-title {
+    font-size: 9.5px;
+  }
+
+  .hud-hp-value,
+  .hud-ammo-counter {
+    font-size: 12.5px;
+  }
+
+  .hud-hp-bar-track {
+    height: 4px;
+  }
+
+  .hud-reload-hint {
+    font-size: 9px;
+  }
+
+  /* Увеличенный виртуальный стик для левой руки */
+  .touch-joystick-base {
+    left: 18px;
+    bottom: 58px;
+    width: 122px;
+    height: 122px;
+    background: rgba(15, 23, 42, 0.36);
+    border: 2px solid rgba(56, 189, 248, 0.38);
+  }
+
+  .touch-joystick-knob {
+    width: 48px;
+    height: 48px;
+    margin-left: -24px;
+    margin-top: -24px;
+    background: rgba(56, 189, 248, 0.68);
+  }
+
+  /* Правая зона: крупные кнопки с удобным интервалом (дугой вокруг кнопки ОГОНЬ) */
+  .touch-actions-cluster {
+    right: 16px;
+    bottom: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 56px);
+    grid-template-rows: repeat(2, 56px);
+    gap: 12px;
+    align-items: center;
+    justify-items: center;
+  }
+
+  .touch-btn {
+    width: 56px;
+    height: 56px;
+    font-size: 13px;
+    background: rgba(15, 23, 42, 0.58);
+    border: 1.5px solid rgba(148, 163, 184, 0.42);
+  }
+
+  /* Расставляем кнопки эргономично: верхний ряд [Q] [R] [V], нижний ряд [E] + большая кнопка ОГОНЬ */
+  .touch-btn.fire {
+    width: 78px;
+    height: 78px;
+    grid-column: 2 / span 2;
+    grid-row: 2;
+    justify-self: end;
+    font-size: 14px;
+    background: rgba(220, 38, 38, 0.48);
+    border-color: rgba(248, 113, 113, 0.8);
+  }
+}
+
+/* Единый блок здоровья и оружия в левом нижнем углу */
+.hud-status-card {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 15;
+  pointer-events: none;
+  background: rgba(13, 17, 23, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-width: 230px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud-status-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hud-status-divider {
+  height: 1px;
+  background: rgba(148, 163, 184, 0.16);
+}
+

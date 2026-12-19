@@ -2,6 +2,13 @@ import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
 
 export type CameraMode = 'top-down' | 'fps'
 
+const detectMobileTouch = (): boolean => {
+  if (typeof window === 'undefined') return false
+  const hasCoarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false
+  const isMobileViewport = Math.min(window.innerWidth, window.innerHeight) <= 900
+  return hasCoarsePointer && isMobileViewport
+}
+
 export class InputService extends BaseREServiceEnhanced {
   private readonly pressedKeys = new Set<string>()
   public readonly lastActionKey = this.engine.signal<string | null>(null)
@@ -132,6 +139,7 @@ export class InputService extends BaseREServiceEnhanced {
     window.addEventListener('mousedown', this.onMouseDown)
     window.addEventListener('mouseup', this.onMouseUp)
     window.addEventListener('mousemove', this.onMouseMove)
+    window.addEventListener('pointerdown', this.onPointerDown)
     window.addEventListener('blur', this.onBlur)
     document.addEventListener('pointerlockchange', this.onPointerLockChange)
   }
@@ -172,10 +180,11 @@ export class InputService extends BaseREServiceEnhanced {
     window.removeEventListener('mousedown', this.onMouseDown)
     window.removeEventListener('mouseup', this.onMouseUp)
     window.removeEventListener('mousemove', this.onMouseMove)
+    window.removeEventListener('pointerdown', this.onPointerDown)
     window.removeEventListener('blur', this.onBlur)
     document.removeEventListener('pointerlockchange', this.onPointerLockChange)
   }
-
+  
   public toggleCameraMode(): void {
     const nextMode: CameraMode = this.cameraMode.value === 'fps' ? 'top-down' : 'fps'
     this.cameraMode.value = nextMode
@@ -188,10 +197,15 @@ export class InputService extends BaseREServiceEnhanced {
   /** Аналоговый вектор виртуального стика (-1..1) и флаг удержания кнопки огня на тач-экране */
   private touchMove = { x: 0, z: 0 }
   public isTouchFireDown = false
-  public readonly isTouchDevice = this.engine.signal<boolean>(
-    typeof window !== 'undefined' &&
-      ('ontouchstart' in window || navigator.maxTouchPoints > 0)
-  )
+  public readonly isTouchDevice = this.engine.signal<boolean>(detectMobileTouch())
+
+  private readonly onPointerDown = (e: PointerEvent): void => {
+    if (e.pointerType === 'touch') {
+      if (!this.isTouchDevice.value) this.isTouchDevice.value = true
+    } else if (e.pointerType === 'mouse') {
+      if (this.isTouchDevice.value) this.isTouchDevice.value = false
+    }
+  }
 
   public setTouchMove(x: number, z: number): void {
     this.touchMove.x = Math.max(-1, Math.min(1, x))
