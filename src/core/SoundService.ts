@@ -651,21 +651,6 @@ export class SoundService extends BaseREServiceEnhanced {
     }
 
     const track = baseAudio.cloneNode(true) as HTMLAudioElement
-    this.debugLog.log('AUDIO', 'playAmbientMusic', {
-      url: url.split('/').pop(),
-      muted: this.isMuted.value,
-      paused: this.isMusicPaused,
-      volume: targetVol,
-    })
-
-    if (!this.isMuted.value && !this.isMusicPaused) {
-      track.play().catch((err: unknown) => {
-        this.debugLog.log('AUDIO_ERR', 'track.play() rejected', {
-          name: (err as { name?: string })?.name,
-          msg: (err as { message?: string })?.message,
-        })
-      })
-    }
     track.loop = loop
     track.volume = targetVol
     this.activeMusic = track
@@ -682,8 +667,20 @@ export class SoundService extends BaseREServiceEnhanced {
       })
     }
 
+    this.debugLog.log('AUDIO', 'playAmbientMusic', {
+      url: url.split('/').pop(),
+      muted: this.isMuted.value,
+      paused: this.isMusicPaused,
+      volume: targetVol,
+    })
+
     if (!this.isMuted.value && !this.isMusicPaused) {
-      track.play().catch(() => {})
+      track.play().catch((err: unknown) => {
+        this.debugLog.log('AUDIO_ERR', 'track.play() rejected', {
+          name: (err as { name?: string })?.name,
+          msg: (err as { message?: string })?.message,
+        })
+      })
     }
   }
 
