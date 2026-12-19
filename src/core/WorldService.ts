@@ -226,6 +226,8 @@ export class WorldService extends BaseREServiceEnhanced {
       this.playerZone.value = 'spawn'
       this.interactTargetId.value = null
     })
+    this.playerZone.value = ''
+    this.interactTargetId.value = null
   }
 
 }

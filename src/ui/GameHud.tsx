@@ -665,30 +665,27 @@ export const GameHud = () => {
               }
             </h2>
 
-            <Show when={() => Boolean(scenarios.activeVictoryScreen.value?.bannerUrl?.trim())}>
-              <Show
-                when={() => Boolean(scenarios.activeVictoryScreen.value?.bannerLinkUrl)}
-                fallback={
-                  <img
+            {() => {
+              const vs = scenarios.activeVictoryScreen.value
+              const bannerUrl = vs?.bannerUrl?.trim()
+              if (!bannerUrl) return null
+
+              const linkUrl = vs?.bannerLinkUrl?.trim()
+              if (linkUrl) {
+                return (
+                  <a
                     class="victory-banner"
-                    src={() => scenarios.activeVictoryScreen.value?.bannerUrl ?? ''}
-                    alt="Mission Banner"
-                  />
-                }
-              >
-                <a
-                  class="victory-banner"
-                  href={() => scenarios.activeVictoryScreen.value?.bannerLinkUrl ?? '#'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <img
-                    src={() => scenarios.activeVictoryScreen.value?.bannerUrl ?? ''}
-                    alt="Mission Banner"
-                  />
-                </a>
-              </Show>
-            </Show>
+                    href={linkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <img src={bannerUrl} alt="Mission Banner" />
+                  </a>
+                )
+              }
+
+              return <img class="victory-banner" src={bannerUrl} alt="Mission Banner" />
+            }}
 
             <p style={{ color: '#c9d1d9', fontSize: '14.5px', lineHeight: '1.5' }}>
               {() =>
