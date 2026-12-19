@@ -81,4 +81,21 @@ describe('SoundService — защита от наложения ambient-трек
     expect(playingTracks.length).toBe(1)
     expect(playingTracks[0]?.src).toBe('https://example.com')
   })
+
+  it('не возобновляет одноразовый победный звук после сворачивания/возврата окна', () => {
+    const gongUrl = 'https://example.com'
+    sound.playVictory(gongUrl, false)
+
+    const gongInstance = FakeAudio.instances.find((a) => a.play.mock.calls.length > 0)!
+    expect(gongInstance).toBeDefined()
+    expect(gongInstance.play).toHaveBeenCalledTimes(1)
+
+    // Имитируем уход на баннер (пауза) и возврат на экран победы
+    sound.setMusicPaused(true)
+    sound.setMusicPaused(false)
+
+    // Одноразовый победный звук не должен запускаться повторно
+    expect(gongInstance.play).toHaveBeenCalledTimes(1)
+  })
+
 })
