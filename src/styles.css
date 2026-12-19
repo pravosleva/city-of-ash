@@ -1195,37 +1195,42 @@ a.victory-banner img {
     line-height: 1.3;
   }
 
-  /* 4. Нижняя док-панель здоровья и оружия строго по центру, прижата к нижнему краю */
+    /* 4. Нижняя док-панель: жёсткие размеры без скачков ширины и высоты */
   .hud-status-card {
     left: 50%;
     right: auto;
     bottom: 0;
     transform: translateX(-50%);
+    width: 294px; /* фиксированная ширина всей капсулы */
     min-width: unset;
-    padding: 5px 16px 6px;
-    border-radius: 12px 12px 0 0; /* только верхние скругления */
+    height: 36px; /* фиксированная высота всей капсулы */
+    padding: 0 14px;
+    border-radius: 12px 12px 0 0;
     background: linear-gradient(180deg, rgba(13, 19, 31, 0.88) 0%, rgba(10, 15, 25, 0.94) 100%);
     backdrop-filter: blur(8px);
     border: none;
-    border-top: 1px solid rgba(56, 189, 248, 0.28); /* убран левый бордер, оставлена тонкая верхняя грань */
+    border-top: 1px solid rgba(56, 189, 248, 0.28);
     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.45);
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 14px;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .hud-status-section {
-    min-width: 104px;
+    width: 124px; /* обе секции одинаковой фиксированной ширины */
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 3px;
+    gap: 4px;
   }
 
   .hud-status-divider {
     width: 1px;
-    height: 22px;
+    height: 20px;
+    flex-shrink: 0;
     align-self: center;
     background: linear-gradient(to bottom, transparent, rgba(148, 163, 184, 0.35), transparent);
   }
@@ -1235,36 +1240,42 @@ a.victory-banner img {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    line-height: 1.1;
+    gap: 4px;
+    height: 14px;
+    line-height: 1;
+    white-space: nowrap;
   }
 
   .hud-hp-label,
   .hud-weapon-title {
+    display: inline-flex;
+    align-items: center;
     font-size: 9px;
     font-weight: 700;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .hud-hp-value,
   .hud-ammo-counter {
-    font-size: 11.5px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
   }
 
   .hud-hp-bar-track {
+    width: 100%;
     height: 4px;
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.9);
+    overflow: hidden;
   }
 
-  .hud-reload-hint {
-    font-size: 8.5px;
-    line-height: 1.1;
-  }
-
-    /* 5. Левая орбита: радиус дуги настраивается через --left-orbit-radius */
+  /* 5. Левая орбита: радиус дуги настраивается через --left-orbit-radius */
   .touch-left-cluster {
     --left-orbit-radius: 86px; /* меняйте это значение для регулировки радиуса */
     position: fixed;
@@ -1323,9 +1334,10 @@ a.victory-banner img {
     top: calc(50% + var(--left-orbit-radius) * 0.5);
   }
 
-  /* 6. Правая зеркальная орбита */
+  /* 6. Правая зеркальная орбита: радиус дуги настраивается через --right-orbit-radius */
   .touch-actions-cluster {
-    right: 76px;
+    --right-orbit-radius: 76px;
+    right: 76px; /* оставляет справа полосу для поворота камеры */
     bottom: 16px;
     display: block;
     width: 200px;
@@ -1357,10 +1369,201 @@ a.victory-banner img {
     transform: translate(-50%, -50%);
   }
 
-  /* Сохраняем центрирование translate(-50%, -50%) при нажатии, чтобы кнопка не дёргалась */
   .touch-actions-cluster .touch-btn.fire:active {
     background: rgba(239, 68, 68, 0.82);
     transform: translate(-50%, -50%) scale(0.95);
   }
 
+  /* Левая дуга (-30°, -75°, -120°) от --right-orbit-radius — точное зеркало левой орбиты */
+  .touch-actions-cluster .touch-btn.btn-q {
+    left: calc(50% - var(--right-orbit-radius) * 0.5);
+    top: calc(50% - var(--right-orbit-radius) * 0.866);
+  }
+
+  .touch-actions-cluster .touch-btn.btn-r {
+    left: calc(50% - var(--right-orbit-radius) * 0.966);
+    top: calc(50% - var(--right-orbit-radius) * 0.259);
+  }
+
+  .touch-actions-cluster .touch-btn.btn-e {
+    left: calc(50% - var(--right-orbit-radius) * 0.866);
+    top: calc(50% + var(--right-orbit-radius) * 0.5);
+    border-color: rgba(245, 158, 11, 0.8);
+    color: #fbbf24;
+  }
+
+  /* Свободная зона обзора справа + полупрозрачные стрелки в правом нижнем углу */
+  .touch-look-zone {
+    width: 52vw;
+    top: 48px;
+  }
+
+  .touch-look-hint {
+    position: fixed;
+    right: 12px;
+    bottom: 89px; /* центр (89 + 27 = 116px) на одной линии со стиком и кнопкой ОГОНЬ */
+    top: auto;
+    transform: none;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: rgba(13, 19, 31, 0.34);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    place-items: center;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .touch-look-hint .look-arrow {
+    font-size: 8px;
+    line-height: 1;
+    color: rgba(240, 246, 252, 0.46);
+  }
+
+  .touch-look-hint .look-arrow.up {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .touch-look-hint .look-arrow.left {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .touch-look-hint .look-arrow.right {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .touch-look-hint .look-arrow.down {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .touch-look-hint .look-icon {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 12px;
+    line-height: 1;
+    color: rgba(56, 189, 248, 0.56);
+  }
+
+}
+
+@keyframes reloadBtnPulse {
+  0%, 100% {
+    border-color: rgba(245, 158, 11, 0.55);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(245, 158, 11, 0.45);
+  }
+  50% {
+    border-color: #fbbf24;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 14px 3px rgba(245, 158, 11, 0.55);
+  }
+}
+
+.touch-btn.btn-r.low-ammo {
+  color: #fbbf24;
+  background: rgba(120, 53, 15, 0.42);
+  animation: reloadBtnPulse 1.1s infinite ease-in-out;
+}
+
+/* Внутренняя типографика и шкала единого блока статуса на десктопе */
+.hud-status-card .hud-hp-header,
+.hud-status-card .hud-weapon-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 18px;
+  line-height: 1;
+}
+
+.hud-status-card .hud-hp-label,
+.hud-status-card .hud-weapon-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.hud-status-card .hud-hp-value,
+.hud-status-card .hud-ammo-counter {
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-status-card .hud-hp-bar-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  overflow: hidden;
+}
+
+.hud-status-card .hud-hp-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.14s ease-out, background 0.14s ease-out;
+}
+
+.hud-status-card .hud-weapon-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 2px;
+}
+
+.hud-status-card .weapon-slot-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #64748b;
+}
+
+.hud-status-card .weapon-slot-pill.active.blaster {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.hud-status-card .weapon-slot-pill.active.plasma {
+  color: #c084fc;
+  border-color: rgba(168, 85, 247, 0.55);
+  background: rgba(168, 85, 247, 0.14);
+}
+
+.hud-status-card .weapon-slot-pill.active.minigun {
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+/* Подсветка кнопки [Q]: янтарная при наличии патронов в другом слоте и красная при полном отсутствии */
+@keyframes emptyAmmoPulse {
+  0%, 100% {
+    border-color: rgba(239, 68, 68, 0.55);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(239, 68, 68, 0.45);
+  }
+  50% {
+    border-color: #f87171;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 14px 3px rgba(239, 68, 68, 0.55);
+  }
+}
+
+.touch-btn.btn-q.switch-ammo {
+  color: #fbbf24;
+  background: rgba(120, 53, 15, 0.42);
+  animation: reloadBtnPulse 1.1s infinite ease-in-out;
+}
+
+.touch-btn.btn-q.no-ammo {
+  color: #fca5a5;
+  background: rgba(127, 29, 29, 0.48);
+  animation: emptyAmmoPulse 1.1s infinite ease-in-out;
 }
