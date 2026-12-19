@@ -196,8 +196,10 @@ export class MenuService extends BaseREServiceEnhanced {
     this.progress.setLastMission(targetId)
     this.isCampaignFinished.value = false
     this.pendingNextMissionId.value = null
-    this.scenarios.loadScenario(structuredClone(this.editor.draft.value))
     this.loop.isPaused.value = false
+    this.screenMode.value = 'playing'
+    this.gameOverCursor.value = 0
+    this.scenarios.loadScenario(structuredClone(this.editor.draft.value))
     this.input.resetLook()
     this.screenMode.value = 'playing'
     this.gameOverCursor.value = 0

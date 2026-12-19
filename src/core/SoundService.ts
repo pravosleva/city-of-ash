@@ -9,6 +9,7 @@ export class SoundService extends BaseREServiceEnhanced {
   private activeMusic: HTMLAudioElement | null = null
   private activeMusicUrl: string | null = null
   private isAmbientLoop = false
+  private isMusicPaused = false
   private fadeTimer: ReturnType<typeof setInterval> | null = null
 
   private clearFadeTimer(): void {
@@ -587,6 +588,7 @@ export class SoundService extends BaseREServiceEnhanced {
 
   /** Ставит фоновый трек миссии на паузу или возобновляет его */
   public setMusicPaused(paused: boolean): void {
+    this.isMusicPaused = paused
     if (!this.activeMusic || !this.isAmbientLoop) return
     if (paused) {
       this.activeMusic.pause()
@@ -657,7 +659,7 @@ export class SoundService extends BaseREServiceEnhanced {
       })
     }
 
-    if (!this.isMuted.value) {
+    if (!this.isMuted.value && !this.isMusicPaused) {
       track.play().catch(() => {})
     }
   }

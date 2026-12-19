@@ -119,7 +119,6 @@ engine.effect(() => {
 
 // 3. Пауза / возобновление фоновой музыки миссии
 engine.effect(() => {
-  // На экране победы музыка играет ТОЛЬКО если у пройденной миссии явно включён keepAmbientOnVictory
   if (scenarios.isMissionCompleted.value) {
     sound.setMusicPaused(!scenarios.activeScenario.value?.keepAmbientOnVictory)
     return
