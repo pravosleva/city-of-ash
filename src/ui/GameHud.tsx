@@ -413,6 +413,27 @@ export const GameHud = () => {
   // --
 
   const knobOffset = engine.signal({ x: 0, y: 0 })
+  const isVictoryInteractive = engine.signal(false)
+  let victoryInteractTimer: ReturnType<typeof setTimeout> | null = null
+
+  domEffect(() => {
+    if (victoryInteractTimer) {
+      clearTimeout(victoryInteractTimer)
+      victoryInteractTimer = null
+    }
+    if (menu.pendingNextMissionId.value) {
+      isVictoryInteractive.value = false
+      victoryInteractTimer = setTimeout(() => {
+        isVictoryInteractive.value = true
+      }, 450)
+    } else {
+      isVictoryInteractive.value = false
+    }
+  })
+
+  onCleanup(() => {
+    if (victoryInteractTimer) clearTimeout(victoryInteractTimer)
+  })
   let lookTouchRef: { id: number; x: number; y: number } | null = null
 
   // -- Fullscreen
@@ -626,7 +647,12 @@ export const GameHud = () => {
       {/* Промежуточный экран успеха между миссиями */}
       <Show when={() => Boolean(menu.pendingNextMissionId.value)}>
         <div class="pause-modal" style={{ background: 'rgba(11, 15, 23, 0.88)' }}>
-          <div class="victory-card">
+          <div
+            class="victory-card"
+            style={{
+              pointerEvents: () => (isVictoryInteractive.value ? 'auto' : 'none'),
+            }}
+          >
             <div class="menu-badge" style={{ color: '#34d399' }}>
               ✔ МИССИЯ ВЫПОЛНЕНА
             </div>
