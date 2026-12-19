@@ -400,6 +400,60 @@ export const GameHud = () => {
   const knobOffset = engine.signal({ x: 0, y: 0 })
   let lookTouchRef: { id: number; x: number; y: number } | null = null
 
+  // -- Fullscreen
+    const isFullscreen = engine.signal<boolean>(
+    typeof document !== 'undefined' &&
+      Boolean(
+        document.fullscreenElement ||
+          (document as unknown as { webkitFullscreenElement?: Element }).webkitFullscreenElement
+      )
+  )
+
+  const onFullscreenChange = () => {
+    const doc = document as unknown as {
+      fullscreenElement?: Element | null
+      webkitFullscreenElement?: Element | null
+    }
+    isFullscreen.value = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement)
+  }
+
+  document.addEventListener('fullscreenchange', onFullscreenChange)
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange)
+  onCleanup(() => {
+    document.removeEventListener('fullscreenchange', onFullscreenChange)
+    document.removeEventListener('webkitfullscreenchange', onFullscreenChange)
+  })
+
+  const canUseFullscreen =
+    typeof document !== 'undefined' &&
+    Boolean(
+      document.documentElement.requestFullscreen ||
+        (document.documentElement as unknown as { webkitRequestFullscreen?: () => Promise<void> })
+          .webkitRequestFullscreen
+    )
+
+  const toggleFullscreen = () => {
+    const doc = document as unknown as {
+      fullscreenElement?: Element | null
+      webkitFullscreenElement?: Element | null
+      exitFullscreen?: () => Promise<void>
+      webkitExitFullscreen?: () => Promise<void>
+    }
+    const el = document.documentElement as unknown as {
+      requestFullscreen?: () => Promise<void>
+      webkitRequestFullscreen?: () => Promise<void>
+    }
+
+    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+      const exit = doc.exitFullscreen || doc.webkitExitFullscreen
+      exit?.call(document)?.catch?.(() => {})
+    } else {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen
+      req?.call(document.documentElement)?.catch?.(() => {})
+    }
+  }
+  // --
+
   return (
     <div
       class="hud-overlay"
@@ -576,6 +630,16 @@ export const GameHud = () => {
                 `Этап «${scenarios.activeScenarioTitle.value}» завершён`
               }
             </h2>
+
+            <Show when={() => canUseFullscreen}>
+              <button
+                type="button"
+                class="menu-item-btn"
+                onClick={toggleFullscreen}
+              >
+                {() => (isFullscreen.value ? '🗗 Выйти из полного экрана' : '⛶ На весь экран')}
+              </button>
+            </Show>
 
             <Show when={() => Boolean(scenarios.activeVictoryScreen.value?.bannerUrl)}>
               <Show
@@ -994,7 +1058,7 @@ export const GameHud = () => {
               {/* Секция здоровья */}
               <div class="hud-status-section">
                 <div class="hud-hp-header">
-                  <span class="hud-hp-label">✚ ЗДОРОВЬЕ</span>
+                  <span class="hud-hp-label">✚ HP</span>
                   <span
                     class="hud-hp-value"
                     style={{ color: () => getHpState().color }}
@@ -1210,6 +1274,20 @@ export const GameHud = () => {
 
           {/* Левая симметричная орбита: стик в центре + ⏸, [V], [H] полукругом справа */}
           <div class="touch-left-cluster">
+            <Show when={() => canUseFullscreen}>
+              <button
+                type="button"
+                class={() => `touch-btn btn-fs-orbit${isFullscreen.value ? ' active' : ''}`}
+                title="Полный экран"
+                onTouchStart={(e: TouchEvent) => {
+                  e.stopPropagation()
+                  toggleFullscreen()
+                }}
+              >
+                {() => (isFullscreen.value ? '🗗' : '⛶')}
+              </button>
+            </Show>
+
             <button
               type="button"
               class="touch-btn btn-pause-orbit"

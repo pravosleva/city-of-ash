@@ -1334,6 +1334,19 @@ a.victory-banner img {
     top: calc(50% + var(--left-orbit-radius) * 0.5);
   }
 
+  /* Кнопка Fullscreen ⛶ на левой орбите (-15°: слева-сверху от центра стика) */
+  .touch-left-cluster .btn-fs-orbit {
+    left: calc(50% - var(--left-orbit-radius) * 0.259);
+    top: calc(50% - var(--left-orbit-radius) * 0.966);
+    font-size: 13px;
+  }
+
+  .touch-left-cluster .btn-fs-orbit.active {
+    border-color: rgba(56, 189, 248, 0.75);
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.16);
+  }
+
   /* 6. Правая зеркальная орбита: радиус дуги настраивается через --right-orbit-radius */
   .touch-actions-cluster {
     --right-orbit-radius: 76px;

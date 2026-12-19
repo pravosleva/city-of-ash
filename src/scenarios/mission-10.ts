@@ -596,6 +596,72 @@ meta: { pickupType: 'ammo-minigun', ammoAmount: 120 },
 },
 ],
 rules: [
+// === СОБЫТИЕ НА 10-Й СЕКУНДЕ: РАЗРУШЕНИЕ КРИОКАПСУЛЫ №1 И ПОЯВЛЕНИЕ ЗОМБИ-ЛАБОРАНТА ===
+{
+  id: 'bio-tank-1-breach-at-10s',
+  name: 'Прорыв криокапсулы №1 через 10 секунд после старта',
+  once: true,
+  logic: 'AND',
+  conditions: [
+    { id: 'c-start-zone', source: 'playerZone', operator: 'eq', value: 'docking-bay' },
+  ],
+  actions: [
+    { id: 'a-tank1-wait-10s', type: 'wait', ms: 10000 },
+    // Взрыв и разлёт осколков криокапсулы bio-tank-1 (x: -11, z: 37)
+    {
+      id: 'a-tank1-explode',
+      type: 'explodeEntity',
+      targetId: 'bio-tank-1',
+      color: 0xa855f7,
+      soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-23-energy-ringing.mp3',
+    },
+    // На месте целой капсулы остаётся разбитая оболочка с вытекшим биогелем
+    {
+      id: 'a-tank1-spawn-broken',
+      type: 'spawnEntity',
+      spec: {
+        id: 'bio-tank-1-broken',
+        kind: 'prop',
+        prefab: 'lab-prop',
+        position: { x: -11, y: 0, z: 37 },
+        size: { x: 1.7, y: 2.9, z: 1.7 },
+        color: 0xa855f7,
+        collisionMode: 'solid',
+        meta: { noBulletDamage: true, propStyle: 'bio-tank', broken: true },
+      },
+    },
+    // Из разбитой капсулы вырывается агрессивный зомби и устремляется к игроку
+    {
+      id: 'a-tank1-spawn-zombie',
+      type: 'spawnEntity',
+      spec: {
+        id: 'bio-tank-1-escapee',
+        kind: 'enemy',
+        prefab: 'ash-nurse',
+        position: { x: -9.4, y: 0, z: 37 },
+        hp: 115,
+        size: { x: 0.85, y: 1.75, z: 0.85 },
+        collisionMode: 'passable',
+        meta: {
+          noShoot: true,
+          chaseSpeed: 5.8,
+          aggroRange: 38,
+          auraRadius: 1.3,
+          auraDamage: 15,
+          auraInterval: 0.7,
+        },
+      },
+    },
+    {
+      id: 'a-tank1-dlg',
+      type: 'showDialog',
+      speaker: 'ТРЕВОГА БИОЛАБОРАТОРИИ',
+      text: '⚠️ Внимание! Криокапсула №1 в секторе «Генезис» разгерметизирована — подопытный вырвался наружу!',
+    },
+    { id: 'a-tank1-dlg-wait', type: 'wait', ms: 3400 },
+    { id: 'a-tank1-dlg-clear', type: 'clearDialog' },
+  ],
+},
 // Шаг 1: Повторяемый брифинг Главного инженера
 {
 id: 'engineer-briefing-quest',

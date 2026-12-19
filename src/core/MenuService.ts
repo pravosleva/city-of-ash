@@ -190,6 +190,17 @@ export class MenuService extends BaseREServiceEnhanced {
     if (this.input.cameraMode.value === 'fps') {
       this.input.requestPointerLock()
     }
+
+    // -- Авторазворачивание при старте миссии
+    if (this.input.isTouchDevice.value && typeof document !== 'undefined') {
+      const el = document.documentElement as unknown as {
+        requestFullscreen?: () => Promise<void>
+        webkitRequestFullscreen?: () => Promise<void>
+      }
+      const req = el.requestFullscreen || el.webkitRequestFullscreen
+      req?.call(document.documentElement)?.catch?.(() => {})
+    }
+    // --
   }
 
   public exitToMenu = (): void => {
