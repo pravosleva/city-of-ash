@@ -2,6 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_8: ScenarioDefinition = {
   id: 'neon-skyscrapers',
+  isForDebugMode: true,
   title: 'Миссия 8: Неоновый проспект',
   nextMissionId: 'western-saloon',
   unlockPlasma: true,

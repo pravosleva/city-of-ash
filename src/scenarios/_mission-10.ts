@@ -2,6 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_10: ScenarioDefinition = {
   id: 'orbital-zenith',
+  isForDebugMode: true,
   title: 'Миссия 10: Орбитальная станция «Зенит-9»',
   unlockPlasma: true,
   topDownCameraHeight: 19,
