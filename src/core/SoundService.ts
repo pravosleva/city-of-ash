@@ -517,6 +517,7 @@ export class SoundService extends BaseREServiceEnhanced {
 
   /** Победный трек (если keepAmbient = true и customUrl не задан — не обрываем текущий трек) */
   public playVictory(customUrl?: string, keepAmbient = false): void {
+    this.clearFadeTimer()
     if (!keepAmbient || customUrl) {
       this.stopMusic()
     }

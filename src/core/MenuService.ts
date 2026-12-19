@@ -168,6 +168,7 @@ export class MenuService extends BaseREServiceEnhanced {
   public proceedToNextMission = (): void => {
     const nextId = this.pendingNextMissionId.value
     if (!nextId) return
+    this.pendingNextMissionId.value = null
     this.editor.selectMissionById(nextId)
     this.startGame()
   }
@@ -193,22 +194,30 @@ export class MenuService extends BaseREServiceEnhanced {
     if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
       document.activeElement.blur()
     }
+
     this.progress.setLastMission(targetId)
     this.isCampaignFinished.value = false
     this.pendingNextMissionId.value = null
-    this.loop.isPaused.value = false
-    this.screenMode.value = 'playing'
-    this.gameOverCursor.value = 0
+
+    // Мгновенно гасим саундтрек победы предыдущей миссии перед стартом новой
+    this.sound.stopMusic()
+
+    // 1. Загружаем новый сценарий (сбрасывает isMissionCompleted = false и ставит ambient трек)
     this.scenarios.loadScenario(structuredClone(this.editor.draft.value))
+
+
+    // 2. Затем переключаем режим экрана в 'playing' и снимаем паузу цикла и музыки
+    this.loop.isPaused.value = false
     this.input.resetLook()
     this.screenMode.value = 'playing'
     this.gameOverCursor.value = 0
+    this.sound.setMusicPaused(false)
 
     if (this.input.cameraMode.value === 'fps') {
       this.input.requestPointerLock()
     }
 
-    // -- Авторазворачивание при старте миссии
+    // Авторазворачивание на весь экран для мобильного браузера (если ещё не установлено PWA)
     if (
       this.input.isTouchDevice.value &&
       !this.pwa.isInstalled.value &&
@@ -221,9 +230,8 @@ export class MenuService extends BaseREServiceEnhanced {
       const req = el.requestFullscreen || el.webkitRequestFullscreen
       req?.call(document.documentElement)?.catch?.(() => {})
     }
-    // --
 
-    // [ALALYTICS] 3. Событие старта миссии
+    // [ANALYTICS] 3. Старт миссии
     this.analytics.trackEvent('mission_start', {
       mission_id: targetId,
       camera_mode: this.input.cameraMode.value,

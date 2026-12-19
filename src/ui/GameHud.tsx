@@ -665,7 +665,7 @@ export const GameHud = () => {
               }
             </h2>
 
-            <Show when={() => Boolean(scenarios.activeVictoryScreen.value?.bannerUrl)}>
+            <Show when={() => Boolean(scenarios.activeVictoryScreen.value?.bannerUrl?.trim())}>
               <Show
                 when={() => Boolean(scenarios.activeVictoryScreen.value?.bannerLinkUrl)}
                 fallback={
