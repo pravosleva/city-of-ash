@@ -409,37 +409,73 @@ export const GameHud = () => {
         transition: 'box-shadow 0.12s ease-out',
       }}
     >
+      {/* Компактная кнопка паузы в левом верхнем углу */}
+      <Show
+        when={() =>
+          menu.screenMode.value === 'playing' &&
+          !loop.isPaused.value &&
+          !menu.isPlayerDead.value &&
+          !menu.pendingNextMissionId.value &&
+          !menu.isCampaignFinished.value
+        }
+      >
+        <button
+          type="button"
+          class="hud-pause-btn"
+          title="Пауза [Esc]"
+          onClick={() => {
+            loop.isPaused.value = true
+          }}
+        >
+          ⏸
+        </button>
+      </Show>
+
       {/* Полоска здоровья босса в верхней части экрана */}
-      <Show when={() => getActiveBoss() !== null}>
-        <div class="hud-boss-bar">
-          <Show when={() => Boolean(getActiveBoss()?.avatarUrl)}>
-            <img
-              class="hud-boss-avatar"
-              src={() => getActiveBoss()?.avatarUrl ?? ''}
-              alt="Boss avatar"
-            />
-          </Show>
-          <div class="hud-boss-body">
-            <div class="hud-boss-header">
-              <span class="hud-boss-name">⚠️ {() => getActiveBoss()?.title ?? ''}</span>
-              <span class="hud-boss-hp">
-                {() => {
-                  const b = getActiveBoss()
-                  return b ? `${b.hp} / ${b.maxHp}` : ''
-                }}
-              </span>
-            </div>
-            <div class="hud-boss-track">
-              <div
-                class="hud-boss-fill"
-                style={{
-                  width: () => `${getActiveBoss()?.pct ?? 0}%`,
-                }}
+            {/* Единый верхний стек: полоска босса + диалоги */}
+      <div class="hud-top-stack">
+        <Show when={() => !loop.isPaused.value && getActiveBoss() !== null}>
+          <div class="hud-boss-bar">
+            <Show when={() => Boolean(getActiveBoss()?.avatarUrl)}>
+              <img
+                class="hud-boss-avatar"
+                src={() => getActiveBoss()?.avatarUrl ?? ''}
+                alt="Boss avatar"
               />
+            </Show>
+            <div class="hud-boss-body">
+              <div class="hud-boss-header">
+                <span class="hud-boss-name">⚠️ {() => getActiveBoss()?.title ?? ''}</span>
+                <span class="hud-boss-hp">
+                  {() => {
+                    const b = getActiveBoss()
+                    return b ? `${b.hp} / ${b.maxHp}` : ''
+                  }}
+                </span>
+              </div>
+              <div class="hud-boss-track">
+                <div
+                  class="hud-boss-fill"
+                  style={{
+                    width: () => `${getActiveBoss()?.pct ?? 0}%`,
+                  }}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </Show>
+        </Show>
+
+        <Show when={() => !loop.isPaused.value && displayedDialog.value !== null}>
+          <div
+            class={() =>
+              `hud-dialog ${isDialogClosing.value ? 'dialog-exit' : 'dialog-enter'}`
+            }
+          >
+            <div class="hud-dialog-speaker">{() => displayedDialog.value?.speaker ?? ''}</div>
+            <div class="hud-dialog-text">{() => displayedDialog.value?.text ?? ''}</div>
+          </div>
+        </Show>
+      </div>
 
       {/* Верхняя панель телеметрии и цели миссии */}
       {/* <header class="hud-top">
@@ -515,7 +551,7 @@ export const GameHud = () => {
       </Show>
 
       {/* Диалоговое окно сценария */}
-      <Show when={() => displayedDialog.value !== null}>
+      {/* <Show when={() => displayedDialog.value !== null}>
         <div
           class={() =>
             `hud-dialog ${isDialogClosing.value ? 'dialog-exit' : 'dialog-enter'}`
@@ -524,7 +560,7 @@ export const GameHud = () => {
           <div class="hud-dialog-speaker">{() => displayedDialog.value?.speaker ?? ''}</div>
           <div class="hud-dialog-text">{() => displayedDialog.value?.text ?? ''}</div>
         </div>
-      </Show>
+      </Show> */}
 
       {/* Промежуточный экран успеха между миссиями */}
       <Show when={() => Boolean(menu.pendingNextMissionId.value)}>
@@ -542,11 +578,28 @@ export const GameHud = () => {
             </h2>
 
             <Show when={() => Boolean(scenarios.activeVictoryScreen.value?.bannerUrl)}>
-              <img
-                class="victory-banner"
-                src={() => scenarios.activeVictoryScreen.value?.bannerUrl ?? ''}
-                alt="Mission Banner"
-              />
+              <Show
+                when={() => Boolean(scenarios.activeVictoryScreen.value?.bannerLinkUrl)}
+                fallback={
+                  <img
+                    class="victory-banner"
+                    src={() => scenarios.activeVictoryScreen.value?.bannerUrl ?? ''}
+                    alt="Mission Banner"
+                  />
+                }
+              >
+                <a
+                  class="victory-banner"
+                  href={() => scenarios.activeVictoryScreen.value?.bannerLinkUrl ?? '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <img
+                    src={() => scenarios.activeVictoryScreen.value?.bannerUrl ?? ''}
+                    alt="Mission Banner"
+                  />
+                </a>
+              </Show>
             </Show>
 
             <p style={{ color: '#c9d1d9', fontSize: '14.5px', lineHeight: '1.5' }}>

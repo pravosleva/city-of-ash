@@ -24,3 +24,5 @@ export function syncStorageWithAppVersion(): boolean {
 
   return false
 }
+
+export const IS_DEBUG_MODE = import.meta.env.VITE_DEBUG_MODE_ENABLED === '1'

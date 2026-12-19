@@ -11,7 +11,7 @@ import { CombatService } from './core/CombatService'
 import { MenuService } from './core/MenuService'
 import { ProgressService } from './core/ProgressService'
 import { SoundService } from './core/SoundService'
-import { syncStorageWithAppVersion } from './core/storageVersion'
+import { IS_DEBUG_MODE, syncStorageWithAppVersion } from './core/storageVersion'
 
 // Принудительно сбрасываем localStorage при изменении версии в package.json
 syncStorageWithAppVersion()
@@ -32,6 +32,12 @@ const progress = engine.inject(ProgressService)
 const sound = engine.inject(SoundService)
 
 window.addEventListener('keydown', menu.handleKeyDown)
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && !IS_DEBUG_MODE) {
+    loop.isPaused.value = true
+  }
+})
 
 const combat = engine.inject(CombatService)
 

@@ -72,6 +72,8 @@ export interface MissionVictoryConfig {
   message?: string
   /** Опциональный URL изображения для баннера */
   bannerUrl?: string
+  /** Целевой URL для перехода в новой вкладке при клике на баннер */
+  bannerLinkUrl?: string
   /** Текст на кнопке перехода дальше (по умолчанию «Продолжить →») */
   continueLabel?: string
   victorySoundUrl?: string

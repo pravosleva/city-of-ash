@@ -7,7 +7,7 @@ import { InputService } from '~/core/InputService'
 import { ScenarioService } from '../scenario/ScenarioService'
 import { WorldService } from '../core/WorldService'
 import { LoopService } from '../core/LoopService'
-import { APP_VERSION } from '../core/storageVersion'
+import { APP_VERSION, IS_DEBUG_MODE } from '../core/storageVersion'
 
 const MissionSlider = () => {
   const editor = inject(ScenarioEditorService)
@@ -176,7 +176,7 @@ export const MainMenuOverlay = () => {
             </Show>
           </div> */}
 
-          <div style={{ display: 'flex', gap: '8px' }}>
+          {/* <div style={{ display: 'flex', gap: '8px' }}>
             <button
               type="button"
               class={() => `hud-btn ${input.cameraMode.value === 'top-down' ? '' : 'secondary'}`}
@@ -197,7 +197,7 @@ export const MainMenuOverlay = () => {
             >
               Шутер (1-е лицо)
             </button>
-          </div>
+          </div> */}
 
           {/* Селектор миссии перед стартом */}
           <MissionSlider />
@@ -310,6 +310,27 @@ export const MainMenuOverlay = () => {
         >
           v{APP_VERSION}
         </div>
+      </div>
+
+      <div
+        style={{
+          position: 'fixed',
+          right: '16px',
+          bottom: '12px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          fontSize: '12px',
+          fontFamily: 'monospace',
+          color: '#6e7681',
+          pointerEvents: 'none',
+          userSelect: 'none',
+        }}
+      >
+        <Show when={() => IS_DEBUG_MODE}>
+          <span class="debug-mode-badge">🛠 DEBUG</span>
+        </Show>
+        <span>v{APP_VERSION}</span>
       </div>
     </Show>
   )
