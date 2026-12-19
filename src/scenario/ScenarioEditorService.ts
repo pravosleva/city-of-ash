@@ -147,7 +147,7 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
     })
   }
 
-    private loadInitialDraft(): { scenario: ScenarioDefinition; isModified: boolean; updatedAt: number | null } {
+  private loadInitialDraft(): { scenario: ScenarioDefinition; isModified: boolean; updatedAt: number | null } {
     const fallbackScenario = structuredClone(BUILT_IN_MISSIONS[0] ?? DEMO_MISSION)
 
     const isForbiddenDebugMission = (sc: ScenarioDefinition): boolean => {
