@@ -12,6 +12,7 @@ import { CombatService } from '~/core/CombatService'
 import { ThreeRenderService } from '~/render/ThreeRenderService'
 import { PwaService } from '~/core/PwaService'
 import { APP_VERSION, IS_DEBUG_MODE } from '~/core/storageVersion'
+import { DebugLogService } from '~/core/DebugLogService'
 
 export const GameHud = () => {
   const engine = useEngine()
@@ -26,6 +27,7 @@ export const GameHud = () => {
   const sound = inject(SoundService)
   const input = inject(InputService)
   const combat = inject(CombatService)
+  const debugLog = inject(DebugLogService)
 
   // -- PWA
   const pwa = inject(PwaService)
@@ -959,6 +961,16 @@ export const GameHud = () => {
           >
             🖱 Кликните по экрану, чтобы захватить мышь (ЛКМ — огонь, WASD — движение)
           </div>
+          <button
+            type="button"
+            class="hud-btn secondary"
+            style={{ padding: '2px 7px', fontSize: '11px', pointerEvents: 'auto' }}
+            onClick={() => {
+              debugLog.isModalOpen.value = true
+            }}
+          >
+            📋 Логи ({() => debugLog.entries.value.length})
+          </button>
         </Show>
       </Show>
 
@@ -1580,6 +1592,54 @@ export const GameHud = () => {
         </div>
       </Show>
 
+      <Show when={() => debugLog.isModalOpen.value}>
+        <div class="pause-modal" style={{ zIndex: 9999, background: 'rgba(6, 10, 18, 0.96)', padding: '16px' }}>
+          <div style={{ width: 'min(680px, 95vw)', display: 'grid', gap: '10px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong style={{ color: '#38bdf8', fontSize: '15px' }}>📋 Журнал событий (v{APP_VERSION})</strong>
+              <button
+                type="button"
+                class="hud-btn secondary"
+                onClick={() => {
+                  debugLog.isModalOpen.value = false
+                }}
+              >
+                ✕ Закрыть
+              </button>
+            </div>
+
+            <pre
+              style={{
+                background: '#0d1117',
+                border: '1px solid #30363d',
+                borderRadius: '10px',
+                padding: '10px',
+                maxHeight: '55vh',
+                overflow: 'auto',
+                fontSize: '11px',
+                lineHeight: '1.45',
+                color: '#c9d1d9',
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
+                margin: 0,
+              }}
+            >
+              {() => debugLog.formatAll() || 'Событий пока нет'}
+            </pre>
+
+            <button
+              type="button"
+              class="menu-item-btn selected"
+              style={{ textAlign: 'center' }}
+              onClick={() => {
+                void debugLog.copyToClipboard()
+              }}
+            >
+              {() => debugLog.copyStatus.value || '📋 Скопировать логи в буфер обмена'}
+            </button>
+          </div>
+        </div>
+      </Show>
     </div>
   )
 }

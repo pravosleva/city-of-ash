@@ -11,13 +11,14 @@ import { CombatService } from './core/CombatService'
 import { MenuService } from './core/MenuService'
 import { ProgressService } from './core/ProgressService'
 import { SoundService } from './core/SoundService'
-import { IS_DEBUG_MODE, syncStorageWithAppVersion } from './core/storageVersion'
+import { APP_VERSION, IS_DEBUG_MODE, syncStorageWithAppVersion } from './core/storageVersion'
 
 // Принудительно сбрасываем localStorage при изменении версии в package.json
 syncStorageWithAppVersion()
 
 import { ReactiveEngine } from '@pravosleva/reactive-engine'
 import { AnalyticsService } from './core/AnalyticsService'
+import { DebugLogService } from './core/DebugLogService'
 
 const engine = new ReactiveEngine()
 
@@ -32,6 +33,44 @@ const menu = engine.inject(MenuService)
 const progress = engine.inject(ProgressService)
 const sound = engine.inject(SoundService)
 const analytics = engine.inject(AnalyticsService)
+const debugLog = engine.inject(DebugLogService)
+
+debugLog.log('BOOT', `App started v${APP_VERSION}`, {
+  debug: IS_DEBUG_MODE,
+  lastMissionId: progress.state.value.lastMissionId,
+})
+
+engine.effect(() => {
+  debugLog.log('SCREEN', `screenMode=${menu.screenMode.value}, paused=${loop.isPaused.value}`, {
+    draftId: editor.draft.value.id,
+    activeId: scenarios.activeScenario.value?.id ?? null,
+    pendingNext: menu.pendingNextMissionId.value,
+  })
+})
+
+engine.effect(() => {
+  debugLog.log('ZONE', `playerZone="${world.playerZone.value}"`, {
+    activeId: scenarios.activeScenario.value?.id ?? null,
+    playerPos: world.getEntity('player')?.pos ?? null,
+  })
+})
+
+engine.effect(() => {
+  const rules = scenarios.triggeredRuleIds.value
+  if (rules.length > 0) {
+    debugLog.log('RULE', `triggered=${rules[rules.length - 1]}`, {
+      activeId: scenarios.activeScenario.value?.id ?? null,
+      completed: scenarios.isMissionCompleted.value,
+    })
+  }
+})
+
+engine.effect(() => {
+  debugLog.log('COMPLETE', `isMissionCompleted=${scenarios.isMissionCompleted.value}`, {
+    activeId: scenarios.activeScenario.value?.id ?? null,
+    nextMissionId: scenarios.nextMissionId.value,
+  })
+})
 
 window.addEventListener('keydown', menu.handleKeyDown)
 
