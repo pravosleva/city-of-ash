@@ -2,7 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_7: ScenarioDefinition = {
   id: 'titan-protocol',
-  isForDebugMode: true,
+  isForDebugMode: false,
   title: 'Миссия 7: Протокол «Титан»',
   nextMissionId: 'city-recon-walk',
   unlockPlasma: true,

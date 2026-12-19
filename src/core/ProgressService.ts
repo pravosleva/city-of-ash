@@ -40,7 +40,7 @@ export class ProgressService extends BaseREServiceEnhanced {
     }
   }
 
-  private loadProgress(): CampaignProgressState {
+    private loadProgress(): CampaignProgressState {
     const fallback = this.getDefaultState()
     try {
       const raw = localStorage.getItem(STORAGE_PROGRESS_KEY)
@@ -52,13 +52,18 @@ export class ProgressService extends BaseREServiceEnhanced {
         ? Array.from(new Set([firstId, ...parsed.unlockedIds]))
         : [firstId]
 
+      // Проверяем, что сохранённый lastMissionId существует в актуальном списке BUILT_IN_MISSIONS
+      // и разблокирован (иначе сбрасываем на первую доступную миссию)
+      const isValidLastMission =
+        typeof parsed.lastMissionId === 'string' &&
+        parsed.lastMissionId.length > 0 &&
+        BUILT_IN_MISSIONS.some((m) => m.id === parsed.lastMissionId) &&
+        unlocked.includes(parsed.lastMissionId)
+
       return {
         completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
         unlockedIds: unlocked,
-        lastMissionId:
-          typeof parsed.lastMissionId === 'string' && parsed.lastMissionId
-            ? parsed.lastMissionId
-            : firstId,
+        lastMissionId: isValidLastMission ? parsed.lastMissionId! : firstId,
       }
     } catch {
       return fallback

@@ -147,21 +147,24 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
     })
   }
 
-  private loadInitialDraft(): { scenario: ScenarioDefinition; isModified: boolean; updatedAt: number | null } {
+    private loadInitialDraft(): { scenario: ScenarioDefinition; isModified: boolean; updatedAt: number | null } {
     const fallbackScenario = structuredClone(BUILT_IN_MISSIONS[0] ?? DEMO_MISSION)
+
+    const isForbiddenDebugMission = (sc: ScenarioDefinition): boolean => {
+      if (IS_DEBUG_MODE) return false
+      if (sc.isForDebugMode) return true
+      const template = ALL_BUILT_IN_MISSIONS.find((m) => m.id === sc.id)
+      return Boolean(template?.isForDebugMode)
+    }
 
     try {
       const raw = localStorage.getItem(STORAGE_ACTIVE_DRAFT_KEY)
       if (raw) {
         const parsed = JSON.parse(raw)
-        // Поддержка нового формата с метаданными
         if (parsed && parsed.scenario && Array.isArray(parsed.scenario.entities)) {
-          if (parsed.scenario.isForDebugMode && !IS_DEBUG_MODE) {
-            return {
-              scenario: fallbackScenario,
-              isModified: false,
-              updatedAt: null,
-            }
+          if (isForbiddenDebugMission(parsed.scenario)) {
+            localStorage.removeItem(STORAGE_ACTIVE_DRAFT_KEY)
+            return { scenario: fallbackScenario, isModified: false, updatedAt: null }
           }
           return {
             scenario: parsed.scenario,
@@ -169,14 +172,10 @@ export class ScenarioEditorService extends BaseREServiceEnhanced {
             updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : null,
           }
         }
-        // Обратная совместимость со старым форматом
         if (parsed && Array.isArray(parsed.entities) && Array.isArray(parsed.rules)) {
-          if (parsed.isForDebugMode && !IS_DEBUG_MODE) {
-            return {
-              scenario: fallbackScenario,
-              isModified: false,
-              updatedAt: null,
-            }
+          if (isForbiddenDebugMission(parsed)) {
+            localStorage.removeItem(STORAGE_ACTIVE_DRAFT_KEY)
+            return { scenario: fallbackScenario, isModified: false, updatedAt: null }
           }
           return { scenario: parsed, isModified: true, updatedAt: Date.now() }
         }
