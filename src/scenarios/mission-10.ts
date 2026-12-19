@@ -776,8 +776,9 @@ soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transi
 {
 id: 'a-hydra-music',
 type: 'changeMusic',
-musicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_falling_away_from_me.mp3',
-volume: 0.34,
+// musicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_falling_away_from_me.mp3',
+musicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-17-the-sound-of-an-electronic-device-in-the-laboratory.mp3',
+volume: 0.2,
 },
 {
 id: 'a-hydra-obj',
@@ -1025,7 +1026,7 @@ text: '🚨 Доступ к ИИ потерян! Все стабилизатор
           type: 'explodeEntity',
           targetId: 'control-monitors-desk',
           color: 0x38bdf8,
-          soundUrl: 'https://pravosleva.pro',
+          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-10.mp3',
         },
         // Учёный отброшен взрывной волной в сторону и лежит на полу
         { id: 'a-kill-sci-npc', type: 'despawnEntity', targetId: 'lead-scientist-npc' },

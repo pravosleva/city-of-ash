@@ -79,10 +79,10 @@ export class ProgressService extends BaseREServiceEnhanced {
 
   public setLastMission(missionId: string): void {
     if (this.state.value.lastMissionId === missionId) return
-    this.state.value = {
+    this.saveProgress({
       ...this.state.value,
       lastMissionId: missionId,
-    }
+    })
   }
 
   /** Фиксирует победу в миссии и разблокирует следующую */
@@ -94,7 +94,6 @@ export class ProgressService extends BaseREServiceEnhanced {
     const unlockedSet = new Set(current.unlockedIds)
     unlockedSet.add(missionId)
 
-    // Определяем следующую миссию для разблокировки
     const currentIdx = BUILT_IN_MISSIONS.findIndex((m) => m.id === missionId)
     const resolvedNextId =
       nextMissionId ??
@@ -106,11 +105,11 @@ export class ProgressService extends BaseREServiceEnhanced {
       unlockedSet.add(resolvedNextId)
     }
 
-    this.state.value = {
+    this.saveProgress({
       completedIds: Array.from(completedSet),
       unlockedIds: Array.from(unlockedSet),
       lastMissionId: resolvedNextId ?? missionId,
-    }
+    })
   }
 
   public resetProgress = (): void => {
@@ -120,5 +119,14 @@ export class ProgressService extends BaseREServiceEnhanced {
       // Игнорируем
     }
     this.state.value = this.getDefaultState()
+  }
+
+  private saveProgress(nextState: CampaignProgressState): void {
+    this.state.value = nextState
+    try {
+      localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(nextState))
+    } catch {
+      // Игнорируем ошибки квоты localStorage
+    }
   }
 }
