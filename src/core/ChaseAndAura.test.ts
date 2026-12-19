@@ -206,13 +206,23 @@ describe('CombatService — преследование игрока (chaseSpeed)
     const raf = setupFakeRaf()
     loop.start()
 
-    for (let i = 0; 25 > i; i++) {
+    for (let i = 0; 10 > i; i++) {
       raf.step(40)
     }
 
-    // Пёс сместился вправо вдоль стены в сторону открытого прохода и не прошёл сквозь стену
+    // На промежуточном этапе (пока x левее края стены -1) пёс скользит вправо и не проходит сквозь стену
     expect(dog.pos.x).toBeGreaterThan(-4)
-    expect(dog.pos.z).toBeLessThan(0)
+    if (dog.pos.x <= -1) {
+      expect(dog.pos.z).toBeLessThan(0)
+    }
+
+    for (let i = 0; 15 > i; i++) {
+      raf.step(40)
+    }
+
+    // За полный цикл пёс обогнул стену справа (x > -1) и приблизился к игроку
+    expect(dog.pos.x).toBeGreaterThan(-1)
+    expect(dog.pos.z).toBeGreaterThan(0)
   })
 
 })

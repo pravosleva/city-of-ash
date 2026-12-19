@@ -448,17 +448,18 @@ unbreakable: true,
 deniedMessage: 'Шлюз в Центр Управления Экспериментом «Омега» откроется после победы над Гидра-Архонтом!',
 },
 },
-// Главный куратор эксперимента Доктор Артур Вэнс стоит лицом к столу с 6 мониторами
-{
-id: 'lead-scientist-npc',
-kind: 'prop',
-prefab: 'train-passenger',
-position: { x: 0, y: 0, z: -36.6 },
-size: { x: 0.9, y: 1.7, z: 0.9 },
-color: 0xf8fafc,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, characterStyle: 'top-hat' },
-},
+  // Главный куратор эксперимента Доктор Артур Вэнс стоит лицом к столу с 6 мониторами
+  {
+    id: 'lead-scientist-npc',
+    kind: 'prop',
+    prefab: 'lab-prop',
+    position: { x: 0, y: 0, z: -36.6 },
+    size: { x: 0.9, y: 1.95, z: 0.9 },
+    color: 0xf8fafc,
+    collisionMode: 'solid',
+    meta: { noBulletDamage: true, propStyle: 'scientist', rotY: 0 },
+  },
+
 // Один стол с 6 мониторами в 2 горизонтальных ряда (повернуты экранами к учёному, rotY: Math.PI)
 {
 id: 'control-monitors-desk',

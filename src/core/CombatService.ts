@@ -96,18 +96,9 @@ export class CombatService extends BaseREServiceEnhanced {
       const chaseSpeed = Number(entity.meta.chaseSpeed ?? 0)
       const aggroRange = Number(entity.meta.aggroRange ?? 14)
       if (chaseSpeed > 0) {
-        const dx = player.pos.x - entity.pos.x
-        const dz = player.pos.z - entity.pos.z
-        const distToPlayer = Math.hypot(dx, dz)
+        const distToPlayer = Math.hypot(player.pos.x - entity.pos.x, player.pos.z - entity.pos.z)
 
         if (aggroRange >= distToPlayer && distToPlayer > 0.9) {
-          const strafe = Math.sin(performance.now() * 0.006) * 0.35
-          const nx = dx / distToPlayer
-          const nz = dz / distToPlayer
-
-          const stepX = (nx - nz * strafe) * chaseSpeed * dt
-          const stepZ = (nz + nx * strafe) * chaseSpeed * dt
-
           const b = this.world.bounds.value
           const zones = b.walkableZones
           const isInsideZones = (px: number, pz: number) =>
@@ -119,17 +110,90 @@ export class CombatService extends BaseREServiceEnhanced {
                 z.depth * 0.5 >= Math.abs(pz - z.z)
             )
 
-          const entityRadius = Math.max(0.45, Math.min(entity.size.x || 1, entity.size.z || 1) * 0.45)
+          // Определяем целевую точку: если враг и игрок в разных зонах, ведём врага к центру стыка зон
+          let targetX = player.pos.x
+          let targetZ = player.pos.z
 
-          // Пробуем шаг с раздельным скольжением по осям X и Z вдоль машин и стен
-          const candX = entity.pos.x + stepX
-          if (isInsideZones(candX, entity.pos.z) && !this.isBlockedByObstacle(candX, entity.pos.z, entityRadius)) {
-            entity.pos.x = candX
+          if (zones && zones.length > 1) {
+            const enemyZone = zones.find(
+              (z) =>
+                z.width * 0.5 >= Math.abs(entity.pos.x - z.x) &&
+                z.depth * 0.5 >= Math.abs(entity.pos.z - z.z)
+            )
+            const playerZone = zones.find(
+              (z) =>
+                z.width * 0.5 >= Math.abs(player.pos.x - z.x) &&
+                z.depth * 0.5 >= Math.abs(player.pos.z - z.z)
+            )
+
+            if (enemyZone && playerZone && enemyZone.id !== playerZone.id) {
+              // Ищем смежную зону ближе к игроку и берём центр их общей границы (портала)
+              const adj = zones.find((z) => {
+                if (z.id === enemyZone.id) return false
+                const overlapX =
+                  Math.min(enemyZone.x + enemyZone.width * 0.5, z.x + z.width * 0.5) -
+                  Math.max(enemyZone.x - enemyZone.width * 0.5, z.x - z.width * 0.5)
+                const overlapZ =
+                  Math.min(enemyZone.z + enemyZone.depth * 0.5, z.z + z.depth * 0.5) -
+                  Math.max(enemyZone.z - enemyZone.depth * 0.5, z.z - z.depth * 0.5)
+                return overlapX >= -0.2 && overlapZ >= -0.2 && (overlapX > 0.5 || overlapZ > 0.5)
+              })
+
+              if (adj) {
+                const portalX =
+                  (Math.max(enemyZone.x - enemyZone.width * 0.5, adj.x - adj.width * 0.5) +
+                    Math.min(enemyZone.x + enemyZone.width * 0.5, adj.x + adj.width * 0.5)) *
+                  0.5
+                const portalZ =
+                  (Math.max(enemyZone.z - enemyZone.depth * 0.5, adj.z - adj.depth * 0.5) +
+                    Math.min(enemyZone.z + enemyZone.depth * 0.5, adj.z + adj.depth * 0.5)) *
+                  0.5
+                targetX = portalX
+                targetZ = portalZ
+              }
+            }
           }
 
-          const candZ = entity.pos.z + stepZ
-          if (isInsideZones(entity.pos.x, candZ) && !this.isBlockedByObstacle(entity.pos.x, candZ, entityRadius)) {
-            entity.pos.z = candZ
+          const dx = targetX - entity.pos.x
+          const dz = targetZ - entity.pos.z
+          const dist = Math.hypot(dx, dz) || 1
+          const nx = dx / dist
+          const nz = dz / dist
+
+          const entityRadius = Math.max(0.42, Math.min(entity.size.x || 1, entity.size.z || 1) * 0.42)
+          const moveDist = chaseSpeed * dt
+
+          // Пробуем 5 углов отклонения (0°, ±35°, ±70°), чтобы зомби легко огибал плесень и колонны
+          const angles = [0, 0.6, -0.6, 1.2, -1.2]
+          let moved = false
+
+          for (const ang of angles) {
+            const cos = Math.cos(ang)
+            const sin = Math.sin(ang)
+            const dirX = nx * cos - nz * sin
+            const dirZ = nx * sin + nz * cos
+
+            const candX = entity.pos.x + dirX * moveDist
+            const candZ = entity.pos.z + dirZ * moveDist
+
+            if (isInsideZones(candX, candZ) && !this.isBlockedByObstacle(candX, candZ, entityRadius)) {
+              entity.pos.x = candX
+              entity.pos.z = candZ
+              moved = true
+              break
+            }
+          }
+
+          // Запасное раздельное скольжение вдоль стен по осям X и Z
+          if (!moved) {
+            const candX = entity.pos.x + Math.sign(nx) * moveDist * 0.85
+            if (isInsideZones(candX, entity.pos.z) && !this.isBlockedByObstacle(candX, entity.pos.z, entityRadius)) {
+              entity.pos.x = candX
+            }
+            const candZ = entity.pos.z + Math.sign(nz) * moveDist * 0.85
+            if (isInsideZones(entity.pos.x, candZ) && !this.isBlockedByObstacle(entity.pos.x, candZ, entityRadius)) {
+              entity.pos.z = candZ
+            }
           }
         }
       }
@@ -517,8 +581,34 @@ export class CombatService extends BaseREServiceEnhanced {
           // Вылезающий зомби при попадании пули в плесень
           if (target.meta.spawnZombieOnHit && !target.meta.zombieSpawned) {
             target.meta.zombieSpawned = true
-            const spawnX = target.pos.x + (Math.random() - 0.5) * 0.8
-            const spawnZ = target.pos.z + (target.pos.z < 0 ? 1.2 : -1.2)
+
+            const player = this.world.getEntity('player')
+            const toPlayerX = player ? player.pos.x - target.pos.x : -target.pos.x
+            const toPlayerZ = player ? player.pos.z - target.pos.z : 0
+            const len = Math.hypot(toPlayerX, toPlayerZ) || 1
+            const dirX = toPlayerX / len
+            const dirZ = toPlayerZ / len
+
+            // Выносим точку спавна строго за пределы хитбокса плесени в сторону игрока/центра зала
+            const clearance = Math.max(target.size.x || 1, target.size.z || 1) * 0.5 + 1.15
+            let spawnX = target.pos.x + dirX * clearance
+            let spawnZ = target.pos.z + dirZ * clearance
+
+            // Проверяем, что точка спавна лежит внутри проходимой зоны
+            const zones = this.world.bounds.value.walkableZones
+            if (zones && zones.length > 0) {
+              const inside = zones.some(
+                (z) =>
+                  z.width * 0.5 - 0.5 >= Math.abs(spawnX - z.x) &&
+                  z.depth * 0.5 - 0.5 >= Math.abs(spawnZ - z.z)
+              )
+              if (!inside) {
+                // Фолбэк: сдвигаем к центру арены по X (x = 0)
+                spawnX = target.pos.x - Math.sign(target.pos.x || 1) * clearance
+                spawnZ = target.pos.z
+              }
+            }
+
             this.world.spawn({
               id: `${target.id}-zombie`,
               kind: 'enemy',
@@ -531,7 +621,7 @@ export class CombatService extends BaseREServiceEnhanced {
               meta: {
                 noShoot: true,
                 chaseSpeed: 5.2,
-                aggroRange: 26,
+                aggroRange: 32,
                 auraRadius: 1.2,
                 auraDamage: 14,
                 auraInterval: 0.75,

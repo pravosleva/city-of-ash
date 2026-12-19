@@ -311,6 +311,77 @@ export const buildLabPropPrefab: PrefabBuilder = (entity, engine) => {
     radRing.position.y = 0.024
     root.add(radDisc, radRing)
 
+  } else if (style === 'scientist') {
+    // Живой учёный в белом лабораторном халате, очках и с планшетом у пульта
+    const rotY = Number(entity.meta.rotY ?? 0)
+    const sciGroup = new THREE.Group()
+    sciGroup.rotation.y = rotY
+    root.add(sciGroup)
+
+    const pantsGeo = new THREE.BoxGeometry(0.18, 0.78, 0.2)
+    const coatBodyGeo = new THREE.BoxGeometry(0.52, 0.86, 0.3)
+    const headGeo = new THREE.BoxGeometry(0.3, 0.32, 0.3)
+    const hairGeo = new THREE.BoxGeometry(0.32, 0.1, 0.32)
+    const glassesGeo = new THREE.BoxGeometry(0.28, 0.07, 0.04)
+    const armGeo = new THREE.BoxGeometry(0.14, 0.56, 0.16)
+    const tabletGeo = new THREE.BoxGeometry(0.28, 0.03, 0.22)
+    const tabletScreenGeo = new THREE.BoxGeometry(0.22, 0.01, 0.16)
+
+    const hairMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
+    const glassesMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    disposables.push(
+      pantsGeo,
+      coatBodyGeo,
+      headGeo,
+      hairGeo,
+      glassesGeo,
+      armGeo,
+      tabletGeo,
+      tabletScreenGeo,
+      hairMat,
+      glassesMat
+    )
+
+    // Ноги в тёмных брюках
+    const legL = new THREE.Mesh(pantsGeo, metalMat)
+    legL.position.set(-0.13, 0.39, 0)
+    const legR = new THREE.Mesh(pantsGeo, metalMat)
+    legR.position.set(0.13, 0.39, 0)
+
+    // Белый лабораторный халат + голубой бейдж
+    const torso = new THREE.Mesh(coatBodyGeo, coatMat)
+    torso.position.set(0, 1.18, 0)
+
+    const badge = new THREE.Mesh(tabletScreenGeo, glassesMat)
+    badge.rotation.x = Math.PI / 2
+    badge.scale.set(0.45, 1, 0.55)
+    badge.position.set(0.14, 1.38, 0.155)
+
+    // Голова, седые волосы и очки
+    const head = new THREE.Mesh(headGeo, skinMat)
+    head.position.set(0, 1.78, 0)
+    const hair = new THREE.Mesh(hairGeo, hairMat)
+    hair.position.set(0, 1.94, -0.01)
+    const glasses = new THREE.Mesh(glassesGeo, glassesMat)
+    glasses.position.set(0, 1.8, 0.15)
+
+    // Руки вытянуты вперёд к пульту/планшету
+    const armL = new THREE.Mesh(armGeo, coatMat)
+    armL.position.set(-0.33, 1.24, 0.16)
+    armL.rotation.x = -0.85
+    const armR = new THREE.Mesh(armGeo, coatMat)
+    armR.position.set(0.33, 1.24, 0.16)
+    armR.rotation.x = -0.85
+
+    // Светящийся планшет в руках
+    const tablet = new THREE.Mesh(tabletGeo, metalMat)
+    tablet.position.set(0, 1.16, 0.38)
+    tablet.rotation.x = 0.35
+    const tabletScreen = new THREE.Mesh(tabletScreenGeo, glassesMat)
+    tabletScreen.position.set(0, 1.178, 0.38)
+    tabletScreen.rotation.x = 0.35
+
+    sciGroup.add(legL, legR, torso, badge, head, hair, glasses, armL, armR, tablet, tabletScreen)
   }
 
 
