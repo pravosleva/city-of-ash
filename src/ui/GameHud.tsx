@@ -785,7 +785,7 @@ export const GameHud = () => {
               {() => (menu.pauseCursor.value === 0 ? '▶ ' : '')}Вернуться в игру
             </button>
 
-            <Show when={() => canUseFullscreen}>
+            <Show when={() => canUseFullscreen()}>
               <button
                 type="button"
                 class={() =>
@@ -1338,7 +1338,7 @@ export const GameHud = () => {
 
           {/* Левая симметричная орбита: стик в центре + ⏸, [V], [H] полукругом справа */}
           <div class="touch-left-cluster">
-            <Show when={() => canUseFullscreen}>
+            <Show when={() => canUseFullscreen()}>
               <button
                 type="button"
                 class={() => `touch-btn btn-fs-orbit${isFullscreen.value ? ' active' : ''}`}

@@ -127,8 +127,6 @@ export class MenuService extends BaseREServiceEnhanced {
       } else {
         this.isCampaignFinished.value = true
       }
-
-      this.pendingNextMissionId.value = targetNextId
     })
 
     let wasPointerLockedInFps = false

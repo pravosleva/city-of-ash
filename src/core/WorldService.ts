@@ -223,11 +223,8 @@ export class WorldService extends BaseREServiceEnhanced {
     this.flags.clear()
     this.engine.batch(() => {
       this.entityIds.value = []
-      this.playerZone.value = 'spawn'
+      this.playerZone.value = ''
       this.interactTargetId.value = null
     })
-    this.playerZone.value = ''
-    this.interactTargetId.value = null
   }
-
 }
