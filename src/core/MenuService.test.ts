@@ -15,6 +15,7 @@ describe('MenuService & Campaign Flow', () => {
   let editor: ScenarioEditorService
   let menu: MenuService
   let storageMap: Map<string, string>
+  let progress: ProgressService
 
   beforeEach(async () => {
     vi.useFakeTimers()
@@ -39,6 +40,7 @@ describe('MenuService & Campaign Flow', () => {
     scenarios = engine.inject(ScenarioService)
     editor = engine.inject(ScenarioEditorService)
     menu = engine.inject(MenuService)
+    progress = engine.inject(ProgressService)
 
     // Дожидаемся выполнения onInit() сервисов
     await vi.advanceTimersByTimeAsync(0)
@@ -137,4 +139,41 @@ describe('MenuService & Campaign Flow', () => {
     expect(menu.isCampaignFinished.value).toBe(true)
     expect(loop.isPaused.value).toBe(true)
   })
+
+  it('регрессия: переход из Миссии 7 в Миссию 7B сбрасывает playerZone, не засчитывает ложную мгновенную победу и защищён от двойного клика', () => {
+    // 1. Выбираем и запускаем Миссию 7 (titan-protocol)
+    editor.selectMissionById('titan-protocol')
+    menu.startGame()
+
+    expect(menu.screenMode.value).toBe('playing')
+    expect(scenarios.activeScenario.value?.id).toBe('titan-protocol')
+
+    // Имитируем остаточное значение зоны выхода от прошлой сессии в 7B
+    world.playerZone.value = 'city-recon-exit'
+
+    // 2. Завершаем Миссию 7
+    scenarios.isMissionCompleted.value = true
+
+    expect(menu.pendingNextMissionId.value).toBe('city-recon-walk')
+    expect(loop.isPaused.value).toBe(true)
+    expect(progress.isUnlocked('city-recon-walk')).toBe(true)
+
+    // 3. Нажимаем «К Миссии 7b →» (proceedToNextMission)
+    const loadSpy = vi.spyOn(scenarios, 'loadScenario')
+    menu.proceedToNextMission()
+
+    // Сценарий 7B загрузился, игра идёт, ложной мгновенной победы нет
+    expect(loadSpy).toHaveBeenCalledTimes(1)
+    expect(scenarios.activeScenario.value?.id).toBe('city-recon-walk')
+    expect(scenarios.isMissionCompleted.value).toBe(false)
+    expect(menu.pendingNextMissionId.value).toBeNull()
+    expect(menu.screenMode.value).toBe('playing')
+    expect(loop.isPaused.value).toBe(false)
+    expect(world.playerZone.value).toBe('')
+
+    // 4. Быстрый повторный вызов proceedToNextMission() не перезапускает уровень повторно
+    menu.proceedToNextMission()
+    expect(loadSpy).toHaveBeenCalledTimes(1)
+  })
+
 })

@@ -133,7 +133,6 @@ export class ProgressService extends BaseREServiceEnhanced {
       // Игнорируем
     }
     this.saveProgress(this.getDefaultState())
-    this.state.value = this.getDefaultState()
   }
 
   private saveProgress(nextState: CampaignProgressState): void {

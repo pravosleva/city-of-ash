@@ -265,12 +265,11 @@ export const MainMenuOverlay = () => {
               >
                 <span>{() => (menu.menuCursor.value === 1 ? '▶ ' : '')}↻ Начать заново</span>
               </button> */}
-
-              <Show when={() => pwa.isIosHintVisible.value}>
-                <div style={{ fontSize: '12px', color: '#94a3b8', textAlign: 'center' }}>
-                  Нажмите «Поделиться» (□↑) внизу Safari → «На экран „Домой“»
-                </div>
-              </Show>
+            </Show>
+            <Show when={() => pwa.isIosHintVisible.value}>
+              <div style={{ fontSize: '12px', color: '#94a3b8', textAlign: 'center' }}>
+                Нажмите «Поделиться» (□↑) внизу Safari → «На экран „Домой“»
+              </div>
             </Show>
             <Show when={() => !pwa.isInstalled.value && (pwa.canInstall.value || pwa.isIosSafari)}>
               <button
