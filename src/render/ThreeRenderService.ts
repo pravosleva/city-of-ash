@@ -287,36 +287,45 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       const evt = this.scenarios.lastExplosion.value
       if (!evt || !this.debrisGeo) return
 
-      // Вспышка и 24 разлетающихся обломка (мониторы, корпус пульта и искры)
-      for (let i = 0; 24 > i; i++) {
+      // Яркая вспышка света в точке взрыва (затухает за 350 мс)
+      const flashLight = new THREE.PointLight(evt.color, 14, 18, 1.5)
+      flashLight.position.set(evt.x, evt.y + 0.8, evt.z)
+      scene.add(flashLight)
+      setTimeout(() => {
+        scene.remove(flashLight)
+        flashLight.dispose()
+      }, 350)
+
+      // 36 крупных осколков стекла, металла и искр по всей высоте объекта
+      for (let i = 0; 36 > i; i++) {
         const isSpark = i % 3 === 0
         const mat = new THREE.MeshBasicMaterial({
-          color: isSpark ? 0xfbbf24 : i % 2 === 0 ? evt.color : 0x334155,
+          color: isSpark ? 0xfbbf24 : i % 2 === 0 ? evt.color : 0x94a3b8,
           transparent: true,
           opacity: 1,
         })
         const mesh = new THREE.Mesh(this.debrisGeo, mat)
-        const scale = isSpark ? 0.55 : 0.7 + Math.random() * 0.9
-        mesh.scale.set(scale, scale * 0.7, scale)
+        const scale = isSpark ? 0.75 : 1.0 + Math.random() * 1.25
+        mesh.scale.set(scale, scale * 0.8, scale)
         mesh.position.set(
-          evt.x + (Math.random() - 0.5) * 2.4,
-          evt.y + (Math.random() - 0.5) * 0.6,
-          evt.z + (Math.random() - 0.5) * 0.8
+          evt.x + (Math.random() - 0.5) * 2.2,
+          evt.y + Math.random() * 1.8,
+          evt.z + (Math.random() - 0.5) * 1.4
         )
         scene.add(mesh)
 
         const angle = Math.random() * Math.PI * 2
-        const speed = 2.5 + Math.random() * 6.5
+        const speed = 3.2 + Math.random() * 7.5
         this.activeDebris.push({
           mesh,
           mat,
           vx: Math.cos(angle) * speed,
-          vy: 3.2 + Math.random() * 5.2,
+          vy: 4.0 + Math.random() * 6.0,
           vz: Math.sin(angle) * speed,
-          rx: (Math.random() - 0.5) * 14,
-          ry: (Math.random() - 0.5) * 14,
+          rx: (Math.random() - 0.5) * 16,
+          ry: (Math.random() - 0.5) * 16,
           life: 0,
-          maxLife: 0.75 + Math.random() * 0.45,
+          maxLife: 1.0 + Math.random() * 0.55,
         })
       }
     })

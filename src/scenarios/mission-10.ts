@@ -10,7 +10,7 @@ export const MISSION_10: ScenarioDefinition = {
   ambientLightIntensity: 0.9,
   initialObjective: 'Поговорите с Главным инженером в стыковочном шлюзе ([E])',
   timeLimitSec: 540,
-  ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_falling_away_from_me.mp3',
+  ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/load/audio/load-36-detective.mp3',
   ambientMusicVolume: 0.24,
   keepAmbientOnVictory: true,
   victoryScreen: {
@@ -596,7 +596,8 @@ meta: { pickupType: 'ammo-minigun', ammoAmount: 120 },
 },
 ],
 rules: [
-// === СОБЫТИЕ НА 5-Й СЕКУНДЕ: РАЗРУШЕНИЕ КРИОКАПСУЛЫ №1 И ПОЯВЛЕНИЕ ЗОМБИ-ЛАБОРАНТА ===
+  // soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-23-energy-ringing.mp3',
+//     // === СОБЫТИЕ НА 5-Й СЕКУНДЕ: РАЗРУШЕНИЕ КРИОКАПСУЛЫ №1 И ПОЯВЛЕНИЕ ЗОМБИ-ЛАБОРАНТА ===
     {
       id: 'bio-tank-1-breach-at-5s',
       name: 'Прорыв криокапсулы №1 через 5 секунд после старта',
@@ -612,7 +613,7 @@ rules: [
           type: 'explodeEntity',
           targetId: 'bio-tank-1',
           color: 0xa855f7,
-          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-23-energy-ringing.mp3',
+          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/load/audio/load-15.mp3',
         },
         // На месте целой капсулы остаётся разбитая оболочка с вытекшим биогелем
         {
@@ -774,7 +775,7 @@ soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transi
 {
 id: 'a-hydra-music',
 type: 'changeMusic',
-musicUrl: 'https://pravosleva.ru/docs/_exp/music/birth_of_the_dragon_ost2017_h_scott_salinas_feat_reza_safinia_dining_room_fight.mp3',
+musicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_falling_away_from_me.mp3',
 volume: 0.34,
 },
 {
@@ -808,7 +809,7 @@ id: 'a-open-sci-gate',
 type: 'setEntityState',
 targetId: 'scientist-sector-gate',
 state: 'open',
-soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-13-hit-for-horror-movie-trailer-2.mp3',
+soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-6.mp3',
 },
 // {
 // id: 'a-sci-music',
@@ -816,8 +817,6 @@ soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/trille
 // musicUrl: 'https://pravosleva.ru',
 // volume: 0.32,
 // },
-
-// soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-6.mp3',
 
 {
 id: 'a-sci-obj',
@@ -970,22 +969,16 @@ text: '🚨 Доступ к ИИ потерян! Все стабилизатор
         { id: 'c-og4', source: 'entity.isAlive', targetId: 'omega-gen-4', operator: 'eq', value: false },
         { id: 'c-og5', source: 'entity.isAlive', targetId: 'omega-gen-5', operator: 'eq', value: false },
       ],
-      actions: [
+            actions: [
         // Гасим экраны на пульте за долю секунды до прорыва
         { id: 'a-mon-off', type: 'setEntityState', targetId: 'control-monitors-desk', state: 'off' },
         // Запускаем финальный зацикленный трек босса
         {
           id: 'a-omega-gate-music',
           type: 'changeMusic',
-          musicUrl: 'https://pravosleva.ru',
+          musicUrl: 'https://pravosleva.ru/docs/_exp/music/birth_of_the_dragon_ost2017_h_scott_salinas_feat_reza_safinia_dining_room_fight.mp3',
           loop: true,
           volume: 0.36,
-        },
-        {
-          id: 'a-omega-dlg1',
-          type: 'showDialog',
-          speaker: 'Доктор Артур Вэнс',
-          text: 'Питание стабилизаторов на нуле! Мониторы погасли — гермозатвор Нулевого Инкубатора больше не держит!... ЧТО ЭТО ЗА РЁВ?!',
         },
         // Открываем последний шлюз со звуком тяжёлого механизма
         {
@@ -993,9 +986,9 @@ text: '🚨 Доступ к ИИ потерян! Все стабилизатор
           type: 'setEntityState',
           targetId: 'omega-boss-gate',
           state: 'open',
-          soundUrl: 'https://pravosleva.pro',
+          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
         },
-        // Спавним Химеру сразу за открывшимся шлюзом — она устремляется прямо через пульт учёного!
+        // Спавним Химеру сразу за открывшимся шлюзом
         {
           id: 'a-spawn-chimera',
           type: 'spawnEntity',
@@ -1023,18 +1016,19 @@ text: '🚨 Доступ к ИИ потерян! Все стабилизатор
             },
           },
         },
-        // Короткая пауза (1.1 сек), пока Химера добегает от шлюза (-47.5) до стола учёного (-35.0)
-        { id: 'a-chimera-charge-wait', type: 'wait', ms: 1100 },
-        // Звук сокрушительного удара и взрыва аппаратуры!
+        // Короткая пауза (700 мс — так как перед ней НЕ было showDialog, она не растягивается до 4200 мс!)
+        { id: 'a-chimera-charge-wait', type: 'wait', ms: 700 },
+        // Сокрушительный взрыв стола с 6 мониторами с разлётом обломков и искрами!
         {
-          id: 'a-desk-smash-sfx',
-          type: 'playSound',
+          id: 'a-destroy-monitors-desk',
+          type: 'explodeEntity',
+          targetId: 'control-monitors-desk',
+          color: 0x38bdf8,
           soundUrl: 'https://pravosleva.pro',
         },
-        // Полностью убираем стол с мониторами с пути Химеры (чтобы босс свободно шёл к игроку)
-        { id: 'a-destroy-monitors-desk', type: 'despawnEntity', targetId: 'control-monitors-desk' },
-        // Учёный отброшен ударом в сторону и лежит на полу
+        // Учёный отброшен взрывной волной в сторону и лежит на полу
         { id: 'a-kill-sci-npc', type: 'despawnEntity', targetId: 'lead-scientist-npc' },
+
         {
           id: 'a-spawn-dead-sci',
           type: 'spawnEntity',
