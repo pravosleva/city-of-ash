@@ -20,6 +20,8 @@ export const MISSION_9A: ScenarioDefinition = {
     message: 'Полковник Вэнс разоблачён и обезврежен. Поезд экстренно остановился у заваленного туннеля перед пепельным городком Сайлент-Ридж!',
     continueLabel: 'Выйти к Сайлент-Ридж',
     // victorySoundUrl: 'https://pravosleva.pro',
+    bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
+    bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
   },
   defeatScreen: {
     title: '🚂 Заговорщики захватили состав',

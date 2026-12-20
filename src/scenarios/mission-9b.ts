@@ -29,6 +29,8 @@ export const MISSION_9B: ScenarioDefinition = {
     message: 'Предохранители установлены, Палач с Пирамидой повержен. Челнок «Зенит-Шаттл» уносит вас на орбиту!',
     continueLabel: 'К следующей миссии',
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-11.mp3',
+    bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
+    bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
   },
   defeatScreen: {
     title: 'Тьма поглотила Сайлент-Ридж',

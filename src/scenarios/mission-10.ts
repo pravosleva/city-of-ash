@@ -19,7 +19,9 @@ export const MISSION_10: ScenarioDefinition = {
     message: 'Гидра-Архонт и Химера-Пиромант (Нулевой Инкубатор) уничтожены, орбита станции «Зенит-9» стабилизирована!',
     continueLabel: 'В главное меню',
     // victorySoundUrl: 'https://pravosleva.ru/docs/_exp/music/limp_bizkit_gold_cobra_instrumental.mp3',
-    bannerUrl: 'https://pravosleva.pro/static/img/blog/2026-10-escape-to-angular-preview.webp',
+    // bannerUrl: 'https://pravosleva.pro/static/img/blog/2026-10-escape-to-angular-preview.webp',
+    bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
+    bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
   },
   defeatScreen: {
     title: '⚠️ Эксперимент «Омега» вышел из-под контроля',
