@@ -89,6 +89,64 @@ function formatDiff(current: number, previous: number, unit: string): string {
   return `(${sign}${diff.toFixed(4)} ${unit})`
 }
 
+function printAnalyticalSummary(history: BenchmarkRecord[], current: BenchmarkRecord): void {
+  const prevOtherVersion = [...history]
+    .reverse()
+    .find((r) => r.version !== current.version)
+
+  const frameBudgetMs = 16.67 // 60 FPS
+  const budgetUsagePct = ((current.frames.avgMs / frameBudgetMs) * 100).toFixed(2)
+  const safetyFactor = current.frames.avgMs > 0 ? Math.round(frameBudgetMs / current.frames.avgMs) : 9999
+
+  console.log('\n=== Аналитические выводы (CPU & Memory) ===')
+
+  // 1. Оценка CPU и запаса производительности
+  if (0.05 >= current.frames.avgMs) {
+    console.log(
+      `✔ CPU / Симуляция боя: отлично (${current.frames.avgMs.toFixed(4)} мс, ~${current.frames.theoreticalFps} FPS) — занимает ${budgetUsagePct}% от бюджета 60 FPS (запас ×${safetyFactor}).`
+    )
+  } else if (0.5 >= current.frames.avgMs) {
+    console.log(
+      `⚠️ CPU / Симуляция боя: умеренная нагрузка (${current.frames.avgMs.toFixed(4)} мс, ~${current.frames.theoreticalFps} FPS) — занимает ${budgetUsagePct}% от бюджета 60 FPS.`
+    )
+  } else {
+    console.log(
+      `❌ CPU / Симуляция боя: высокая нагрузка (${current.frames.avgMs.toFixed(4)} мс) — проверьте циклы поиска пути и коллизий.`
+    )
+  }
+
+  // 2. Сравнение с предыдущей версией
+  if (prevOtherVersion) {
+    const deltaMs = current.frames.avgMs - prevOtherVersion.frames.avgMs
+    const sign = deltaMs >= 0 ? '+' : ''
+    const verdict =
+      Math.abs(deltaMs) < 0.005
+        ? 'без значимых изменений'
+        : deltaMs > 0
+          ? 'небольшое замедление из-за новой логики'
+          : 'ускорение по сравнению с прошлой версией'
+    console.log(
+      `• Динамика vs v${prevOtherVersion.version}: ${sign}${deltaMs.toFixed(4)} мс (${verdict}).`
+    )
+  }
+
+  // 3. Оценка утечек памяти
+  const leakKb = current.leakCheck.kbPerCycle
+  if (0.15 >= leakKb) {
+    console.log(
+      `✔ Память / Очистка мира: утечек нет (${leakKb.toFixed(2)} KB / цикл за ${current.leakCheck.cycles} перезагрузок).`
+    )
+  } else if (1.0 >= leakKb) {
+    console.log(
+      `⚠️ Память / Очистка мира: незначительный рост кучи (${leakKb.toFixed(2)} KB / цикл) — проверьте dispose() у новых префабов.`
+    )
+  } else {
+    console.log(
+      `❌ Память / Очистка мира: обнаружена утечка (${leakKb.toFixed(2)} KB / цикл)!`
+    )
+  }
+}
+
 function printSummaries(history: BenchmarkRecord[], current: BenchmarkRecord): void {
   const sameVersionRuns = history.filter((r) => r.version === current.version)
   const prevSameVersion = sameVersionRuns.length > 1 ? sameVersionRuns[sameVersionRuns.length - 2] : null
@@ -142,6 +200,8 @@ function printSummaries(history: BenchmarkRecord[], current: BenchmarkRecord): v
     }
   }
   console.table(tableRows)
+
+  printAnalyticalSummary(history, current)
 }
 
 async function runBenchmark() {

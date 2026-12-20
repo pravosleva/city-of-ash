@@ -44,6 +44,7 @@ import { buildChimeraBossPrefab } from './prefabs/chimeraBossPrefab'
 import { buildXenAlienPrefab } from './prefabs/xenAlienPrefab'
 import { buildHalfLifePrefab } from './prefabs/halfLifePrefab'
 import { buildHalfLifeEnemyPrefab } from './prefabs/halfLifeEnemyPrefab'
+import { DebugLogService } from '~/core/DebugLogService'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -117,6 +118,9 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly topDownTarget = new THREE.Vector3()
   private readonly cameraUp = new THREE.Vector3(0, 1, 0)
   private readonly fpsEuler = new THREE.Euler(0, 0, 0, 'YXZ')
+
+  private readonly debugLog = this.engine.inject(DebugLogService)
+  private hasLoggedRenderError = false
 
   public onInit(): void {
     this.registerPrefab('turret', buildTurretPrefab)
@@ -466,85 +470,33 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       container.appendChild(renderer.domElement)
       this.input.setPointerTarget(renderer.domElement)
       this.renderer = renderer
+
+      const canvas = renderer.domElement
+      canvas.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault()
+        this.debugLog.log('WEBGL_LOST', 'WebGL context lost!')
+      })
+      canvas.addEventListener('webglcontextrestored', () => {
+        this.hasLoggedRenderError = false
+        this.debugLog.log('WEBGL_RESTORED', 'WebGL context restored')
+      })
+
+      const gl = renderer.getContext()
+      this.debugLog.log('WEBGL_INIT', 'Renderer mounted', {
+        w: width,
+        h: height,
+        dpr: cappedDpr,
+        contextLost: gl.isContextLost(),
+      })
     } catch (err) {
-      this.debugStatus.value = `ERROR: ${(err as Error).message}`
+      const msg = (err as Error).message
+      this.debugStatus.value = `ERROR: ${msg}`
+      this.debugLog.log('WEBGL_ERR', msg || 'Failed to init WebGLRenderer')
       return
     }
 
     // Сохраняем для очистки в destroy()
     this.celestialDisposables = [discGeo, discMat, haloGeo, haloMat]
-
-    // Реактивное обновление неба, тумана, направленного света и положения светила при смене миссии
-    this.disposeAtmosphereEffect = this.engine.effect(() => {
-      const def = this.scenarios.activeScenario.value
-      const preset = def?.skyPreset ?? 'night'
-      const lightMult = def?.ambientLightIntensity ?? 1
-
-      if (preset === 'moonlight') {
-        const bg = def?.fogColor ?? 0x09111e
-        scene.background = new THREE.Color(bg)
-        scene.fog = new THREE.FogExp2(bg, def?.fogDensity ?? 0.016)
-        ambientLight.color.setHex(0x93c5fd)
-        ambientLight.intensity = 1.05 * lightMult
-        dirLight.color.setHex(0xe0f2fe)
-        dirLight.intensity = 1.85 * lightMult
-        dirLight.position.set(-28, 34, -42)
-
-        celestialGroup.visible = true
-        celestialGroup.position.set(-48, 42, -88)
-        celestialGroup.lookAt(0, 10, 0)
-        discMat.color.setHex(0xf1f5f9)
-        haloMat.color.setHex(0x60a5fa)
-        haloMat.opacity = 0.22
-      } else if (preset === 'sunset') {
-        const bg = def?.fogColor ?? 0x26121b
-        scene.background = new THREE.Color(bg)
-        scene.fog = new THREE.FogExp2(bg, def?.fogDensity ?? 0.014)
-        ambientLight.color.setHex(0xfdba74)
-        ambientLight.intensity = 1.15 * lightMult
-        dirLight.color.setHex(0xf97316)
-        dirLight.intensity = 2.35 * lightMult
-        dirLight.position.set(38, 16, -45)
-
-        celestialGroup.visible = true
-        celestialGroup.position.set(62, 19, -92)
-        celestialGroup.lookAt(0, 8, 0)
-        discMat.color.setHex(0xfbbf24)
-        haloMat.color.setHex(0xe11d48)
-        haloMat.opacity = 0.34
-      } else if (preset === 'sunrise') {
-        const bg = def?.fogColor ?? 0x1a202c
-        scene.background = new THREE.Color(bg)
-        scene.fog = new THREE.FogExp2(bg, def?.fogDensity ?? 0.015)
-        ambientLight.color.setHex(0xfef3c7)
-        ambientLight.intensity = 1.25 * lightMult
-        dirLight.color.setHex(0xfde047)
-        dirLight.intensity = 2.2 * lightMult
-        dirLight.position.set(-36, 18, -44)
-
-        celestialGroup.visible = true
-        celestialGroup.position.set(-60, 21, -92)
-        celestialGroup.lookAt(0, 8, 0)
-        discMat.color.setHex(0xfef9c3)
-        haloMat.color.setHex(0xf59e0b)
-        haloMat.opacity = 0.3
-      } else {
-        const bg = def?.fogColor ?? 0x0b0f17
-        scene.background = new THREE.Color(bg)
-        scene.fog =
-          def?.fogColor !== undefined && (def.fogDensity ?? 0) > 0
-            ? new THREE.FogExp2(def.fogColor, def.fogDensity)
-            : null
-        ambientLight.color.setHex(0xffffff)
-        ambientLight.intensity = 1.4 * lightMult
-        dirLight.color.setHex(0xffffff)
-        dirLight.intensity = 2.0 * lightMult
-        dirLight.position.set(10, 20, 12)
-        celestialGroup.visible = false
-      }
-    })
-    // dirLight.position.set(10, 20, 12)
-    // scene.add(dirLight)
 
     // 4. Система падающего пепла (180 лёгких хлопьев вокруг камеры, zero-allocation)
     const ASH_COUNT = 180
@@ -944,7 +896,23 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       }
       this.lastRenderAt = now
 
-      this.renderer?.render(scene, camera)
+      try {
+        this.renderer?.render(scene, camera)
+      } catch (err: unknown) {
+        if (!this.hasLoggedRenderError) {
+          this.hasLoggedRenderError = true
+          const e = err as { name?: string; message?: string }
+          this.debugLog.log('RENDER_ERR', e?.message || 'Render failed', {
+            name: e?.name,
+            camPos: {
+              x: +camera.position.x.toFixed(2),
+              y: +camera.position.y.toFixed(2),
+              z: +camera.position.z.toFixed(2),
+            },
+          })
+        }
+      }
+
     })
 
     window.addEventListener('resize', this.onResize)

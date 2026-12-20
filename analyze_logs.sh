@@ -136,6 +136,11 @@ for (let i = 0; i < entries.length; i++) {
   if (prev && e.t - prev.t > 120 && prev.msg.includes("paused=false")) {
     addAnomaly("INFO", e, `Долгая пауза/разрыв лога: +${(e.t - prev.t).toFixed(1)}с`, `После: ${prev.raw}`);
   }
+
+  // 7. Ошибки рендера, WebGL и неперехваченные исключения JS
+  if (["WEBGL_LOST", "WEBGL_ERR", "RENDER_ERR", "JS_ERR", "PROMISE_ERR"].includes(e.tag)) {
+    addAnomaly("CRITICAL", e, `Сбой графики/JS [${e.tag}]: ${e.msg}`, JSON.stringify(e.data));
+  }
 }
 
 // 1. Сводка проверок

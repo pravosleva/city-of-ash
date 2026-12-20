@@ -27,8 +27,9 @@ export class PwaService extends BaseREServiceEnhanced {
     if (typeof window === 'undefined') return
 
     const isStandalone =
-      window.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen)').matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true
+      (typeof window.matchMedia === 'function' &&
+        window.matchMedia('(display-mode: standalone)').matches) ||
+      (window.navigator as unknown as { standalone?: boolean } | undefined)?.standalone === true
 
     this.isInstalled.value = Boolean(isStandalone)
 

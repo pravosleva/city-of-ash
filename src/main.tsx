@@ -220,6 +220,22 @@ const ensureRoot = (id: string): HTMLElement => {
   return el
 }
 
+window.addEventListener('error', (event) => {
+  debugLog.log('JS_ERR', event.message || 'Uncaught error', {
+    file: event.filename?.split('/').pop(),
+    line: event.lineno,
+    col: event.colno,
+  })
+})
+
+window.addEventListener('unhandledrejection', (event) => {
+  const reason = event.reason as { name?: string; message?: string } | undefined
+  debugLog.log('PROMISE_ERR', reason?.message || String(event.reason), {
+    name: reason?.name,
+  })
+})
+
+
 const canvasRoot = ensureRoot('canvas-root')
 const hudRoot = ensureRoot('hud-root')
 

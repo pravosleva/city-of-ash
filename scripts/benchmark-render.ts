@@ -100,6 +100,8 @@ const createGlMock = (antialiasFlag: boolean) =>
   devicePixelRatio: SIM_RAW_DPR,
   innerWidth: SIM_WIDTH,
   innerHeight: SIM_HEIGHT,
+  navigator: {},
+  matchMedia: () => ({ matches: false }),
   addEventListener: () => {},
   removeEventListener: () => {},
 }
@@ -299,7 +301,7 @@ async function runRenderBenchmark() {
       byVersion.set(item.version, item)
     }
 
-    console.log('=== История GPU-нагрузки между версиями ===')
+        console.log('=== История GPU-нагрузки между версиями ===')
     const tableRows: Record<string, Record<string, string | number>> = {}
     for (const [ver, item] of byVersion.entries()) {
       tableRows[`v${ver}`] = {
@@ -313,10 +315,41 @@ async function runRenderBenchmark() {
       }
     }
     console.table(tableRows)
+
+    const prevRender = history.slice().reverse().find((r) => r.version !== record.version)
+    const idleSavingPct =
+      record.activePixelLoadMPixSec > 0
+        ? Math.round((1 - record.idlePixelLoadMPixSec / record.activePixelLoadMPixSec) * 100)
+        : 0
+
+    console.log('\n=== Аналитические выводы (GPU & Троттлинг) ===')
+    console.log(
+      `• Режим боя: ${record.activeRendersPerSec} FPS (${record.activePixelLoadMPixSec} MPix/с при DPR=${record.appliedDpr}, MSAA=${record.antialiasEnabled ? 'вкл' : 'выкл'}).`
+    )
+    console.log(
+      `✔ Экономия ресурса GPU в меню/паузе: снижение нагрузки на ${idleSavingPct}% (${record.idleRendersPerSec} FPS, ${record.idlePixelLoadMPixSec} MPix/с).`
+    )
+
+    if (record.activePixelLoadMPixSec > 550) {
+      console.log(
+        '⚠️ Высокий филлрейт (> 550 MPix/с) — на бюджетных мобильных GPU возможен нагрев или WEBGL_LOST.'
+      )
+    } else {
+      console.log('✔ Филлрейт в безопасной зоне для мобильных GPU (< 550 MPix/с).')
+    }
+
+    if (prevRender) {
+      const mpixDiff = record.activePixelLoadMPixSec - prevRender.activePixelLoadMPixSec
+      const sign = mpixDiff >= 0 ? '+' : ''
+      console.log(
+        `• Динамика GPU vs v${prevRender.version}: ${sign}${mpixDiff.toFixed(1)} MPix/с в бою.`
+      )
+    }
   } finally {
     THREE.WebGLRenderer.prototype.setPixelRatio = origSetPixelRatio
     THREE.WebGLRenderer.prototype.render = origRender
   }
+
 }
 
 runRenderBenchmark().catch((err) => {

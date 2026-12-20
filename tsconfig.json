@@ -6,10 +6,10 @@
     "strict": true,
     "jsx": "react-jsx",
     "jsxImportSource": "@pravosleva/reactive-engine/dom",
-    "types": ["vite/client", "vite-plugin-pwa/client"],
+    "types": ["node", "vite/client", "vite-plugin-pwa/client"],
     "paths": {
       "~/*": ["./src/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "scripts"]
 }
