@@ -754,3 +754,68 @@ select,
     padding: 6px 8px;
   }
 }
+
+/* ==========================================================================
+   PIXEL / MATERIAL YOU: НИЖНЯЯ ПАНЕЛЬ СТАТУСА (HP + ОРУЖИЕ)
+   ========================================================================== */
+
+.hud-status-card {
+  background: rgba(31, 27, 24, 0.9);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44);
+}
+
+.hud-status-card .hud-hp-label,
+.hud-status-card .hud-weapon-title {
+  color: var(--md-on-surface-variant);
+  font-weight: 600;
+}
+
+.hud-status-card .hud-hp-bar-track {
+  background: var(--md-surface-container-high);
+}
+
+.hud-status-divider {
+  background: var(--md-outline-variant);
+}
+
+@media (max-height: 540px) {
+  .hud-status-card {
+    width: 312px;
+    height: auto;
+    min-height: 40px;
+    bottom: 4px;
+    padding: 6px 14px 7px;
+    border-radius: 16px;
+    background: rgba(31, 27, 24, 0.92);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--md-outline-variant);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    gap: 10px;
+  }
+
+  .hud-status-section {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    gap: 4px;
+  }
+
+  .hud-status-divider {
+    height: 22px;
+    background: var(--md-outline-variant);
+  }
+
+  .hud-hp-header,
+  .hud-weapon-main {
+    height: 14px;
+    gap: 6px;
+  }
+
+  .hud-hp-bar-track {
+    height: 4px;
+    background: var(--md-surface-container-high);
+  }
+}

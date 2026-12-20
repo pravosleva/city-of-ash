@@ -1019,20 +1019,7 @@ export const GameHud = () => {
           </div>
           
         </Show>
-
-        <button
-          type="button"
-          class="hud-btn secondary"
-          style={{ padding: '2px 7px', fontSize: '11px', pointerEvents: 'auto' }}
-          onClick={() => {
-            debugLog.isModalOpen.value = true
-          }}
-        >
-          📋 Логи ({() => debugLog.entries.value.length})
-        </button>
       </Show>
-
-      
 
       <MainMenuOverlay />
 
