@@ -1,4 +1,5 @@
 import './styles.css'
+import './theme-pixel.css'
 import { mount } from '@pravosleva/reactive-engine/dom'
 import { InputService } from './core/InputService'
 import { LoopService } from './core/LoopService'

@@ -22,9 +22,9 @@ describe('buildZombiePrefab (Зомби)', () => {
     built.root.position.set(zombie.pos.x, zombie.pos.y, zombie.pos.z)
     scene.add(built.root)
 
-    // 1. Наносим урон и дожидаемся приземления 5 капель
+    // 1. Наносим урон и дожидаемся приземления всех 5 капель (~1.2 сек)
     world.damage('zombie-test-1', 25)
-    for (let i = 0; 20 > i; i++) {
+    for (let i = 0; 30 > i; i++) {
       built.onFrame?.(0.04, i * 0.04)
     }
 

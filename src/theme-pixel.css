@@ -1,0 +1,277 @@
+:root {
+  /* Material You Warm Dark Surface Tones (Pixel 6/7 Warm Palette) */
+  --md-bg: #141210;
+  --md-surface: #1F1B18;
+  --md-surface-container: #28231F;
+  --md-surface-container-high: #332C27;
+  --md-outline: rgba(160, 142, 130, 0.28);
+  --md-outline-variant: rgba(160, 142, 130, 0.16);
+
+  /* Warm Amber / Terracotta Accent */
+  --md-primary: #FFB784;
+  --md-on-primary: #4D2600;
+  --md-secondary-container: #523A28;
+  --md-on-secondary-container: #FFDCBE;
+
+  /* Semantic Tones */
+  --md-success: #9AD49B;
+  --md-warning: #FFD97D;
+  --md-error: #F28B82;
+  --md-on-surface: #EDE0D9;
+  --md-on-surface-variant: #D5C3B8;
+}
+
+html,
+body {
+  background: var(--md-bg);
+  color: var(--md-on-surface);
+  font-family: 'Google Sans', 'Roboto', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Оверлеи и диалоговые карточки Pixel */
+.main-menu-backdrop,
+.pause-modal {
+  background: rgba(20, 18, 16, 0.84) !important;
+  backdrop-filter: blur(12px);
+}
+
+.main-menu-card,
+.victory-card {
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 28px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+/* Единое центрирование всех кнопок-капсул и обрезка в многоточие при нехватке места */
+.menu-item-btn,
+.menu-item-btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  line-height: 1.2;
+  padding: 0 20px;
+  border-radius: 9999px;
+  border: 1px solid var(--md-outline);
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-item-btn > span,
+.menu-item-btn-icon > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-item-btn > span:first-child:not(:only-child) {
+  flex-shrink: 0;
+}
+
+.menu-item-btn:hover {
+  background: var(--md-surface-container-high);
+  border-color: rgba(255, 183, 132, 0.48);
+  color: var(--md-on-surface);
+}
+
+/* Главное выбранное действие — тёплая залитая таблетка */
+.menu-item-btn.selected {
+  border-color: transparent;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(255, 183, 132, 0.25);
+}
+
+.menu-item-btn.selected:hover {
+  background: #FFC69E;
+  color: var(--md-on-primary);
+}
+
+.menu-item-btn.danger-opt.selected {
+  border-color: transparent;
+  background: var(--md-error);
+  color: #3B0907;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 9999px;
+}
+
+/* Слайдер миссий и селекты в тёплом стиле Pixel */
+.mission-slider-arrow,
+.mission-slider-card {
+  border-radius: 20px;
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container);
+}
+
+.mission-slider-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--md-primary);
+}
+
+.mission-slider-arrow:hover {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+
+.mission-dot.active {
+  width: 20px;
+  background: var(--md-primary);
+}
+
+select,
+.menu-select,
+.editor-select {
+  background-color: var(--md-surface-container);
+  border-color: var(--md-outline);
+  color: var(--md-on-surface);
+}
+
+/* Плитки статистики на экране победы */
+.victory-banner {
+  border-radius: 18px;
+  border: 1px solid var(--md-outline-variant);
+}
+
+.victory-stat-cell {
+  background: var(--md-surface-container);
+  border: none;
+  border-radius: 16px;
+}
+
+.victory-stat-label {
+  color: var(--md-on-surface-variant);
+}
+
+/* Боевой HUD-блок здоровья и оружия + диалоги */
+.hud-status-card {
+  background: rgba(31, 27, 24, 0.9);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 20px;
+}
+
+.hud-dialog {
+  background: rgba(31, 27, 24, 0.94);
+  border: 1px solid var(--md-outline-variant);
+  border-left: 4px solid var(--md-primary);
+  border-radius: 16px;
+}
+
+.hud-dialog-speaker {
+  color: var(--md-primary);
+}
+
+/* Сравнение версий в окне обновления PWA */
+.pwa-ver-box {
+  background: var(--md-surface-container);
+  border-color: var(--md-outline-variant);
+  border-radius: 14px;
+}
+
+.pwa-ver-box.new {
+  border-color: rgba(154, 212, 155, 0.45);
+  background: rgba(154, 212, 155, 0.12);
+}
+
+.pwa-ver-box.new strong {
+  color: var(--md-success);
+}
+
+.pwa-ver-arrow {
+  color: var(--md-primary);
+}
+
+@media (max-height: 540px) {
+  .main-menu-card {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .menu-item-btn,
+  .menu-item-btn-icon {
+    height: 38px;
+    line-height: 1.2;
+  }
+
+  .victory-card {
+    border-radius: 22px;
+  }
+
+  .hud-status-card {
+    border-radius: 16px 16px 0 0;
+  }
+}
+
+/* Две кнопки в одной строке 50/50 (высота блока кнопок всегда равна одной строке) */
+.menu-primary-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+/* Превью-изображение внутри карточки миссии в слайдере */
+.mission-slider-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.mission-slider-thumb {
+  width: 84px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface);
+}
+
+.mission-slider-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mission-slider-body .mission-slider-dots {
+  justify-content: flex-start;
+}
+
+/* Если у миссии нет картинки — центрируем текст как раньше */
+.mission-slider-card:not(:has(.mission-slider-thumb)) {
+  text-align: center;
+}
+
+.mission-slider-card:not(:has(.mission-slider-thumb)) .mission-slider-dots {
+  justify-content: center;
+}

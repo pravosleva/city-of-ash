@@ -2,6 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_9A: ScenarioDefinition = {
   id: 'aurora-express-mystery',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
   title: 'Миссия 9A: Экспресс «Аврора» (Дело в вагоне-ресторане)',
   nextMissionId: 'silent-ridge',
   unlockPlasma: true,

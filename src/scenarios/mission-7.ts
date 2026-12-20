@@ -2,6 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_7: ScenarioDefinition = {
   id: 'titan-protocol',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
   isForDebugMode: false,
   title: 'Миссия 7: Протокол «Титан»',
   nextMissionId: 'city-recon-walk',

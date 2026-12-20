@@ -844,7 +844,7 @@ export const GameHud = () => {
                 input.requestPointerLock()
               }}
             >
-              {() => (menu.pauseCursor.value === 0 ? '▶ ' : '')}Вернуться в игру
+              Вернуться в игру
             </button>
 
             <Show when={() => canUseFullscreen()}>
@@ -873,7 +873,7 @@ export const GameHud = () => {
               }}
               onClick={menu.startGame}
             >
-              {() => (menu.pauseCursor.value === (canUseFullscreen() ? 2 : 1) ? '▶ ' : '↻ ')}Начать заново
+              Начать заново
             </button>
 
             <button
@@ -886,7 +886,7 @@ export const GameHud = () => {
               }}
               onClick={menu.exitToMenu}
             >
-              {() => (menu.pauseCursor.value === (canUseFullscreen() ? 3 : 2) ? '▶ ' : '')}Выйти в главное меню
+              {() => (menu.pauseCursor.value === (canUseFullscreen() ? 3 : 2) ? '' : '')}Выйти в главное меню
             </button>
           </div>
 

@@ -243,6 +243,7 @@ describe('CombatService', () => {
 
     scenarios.loadScenario({
       id: 'stats-persistence-test',
+      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
       title: 'Тест статистики боя',
       initialObjective: 'Зачистить сектор',
       entities: [
@@ -277,6 +278,7 @@ describe('CombatService', () => {
     // При запуске следующей миссии через loadScenario статистика чисто обнуляется
     scenarios.loadScenario({
       id: 'next-mission',
+      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
       title: 'Следующая миссия',
       initialObjective: 'Старт',
       entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 }],

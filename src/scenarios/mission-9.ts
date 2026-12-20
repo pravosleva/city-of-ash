@@ -2,6 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_9: ScenarioDefinition = {
   id: 'western-saloon',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
   title: 'Миссия 9: Салун «Пыльный каньон»',
   nextMissionId: 'aurora-express-mystery',
   unlockPlasma: true,

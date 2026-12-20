@@ -50,45 +50,69 @@ const MissionSlider = () => {
       </button>
 
       <div class="mission-slider-card">
-        <div class="mission-slider-meta">
-          <span>
-            {() => {
-              const idx = BUILT_IN_MISSIONS.findIndex((m) => m.id === editor.draft.value.id)
-              return `МИССИЯ ${idx + 1} ИЗ ${BUILT_IN_MISSIONS.length}`
-            }}
-          </span>
-          <span
-            style={{
-              color: () =>
-                progress.isUnlocked(editor.draft.value.id) ? '#34d399' : '#f87171',
-            }}
-          >
-            {() =>
-              progress.isUnlocked(editor.draft.value.id) ? '✔ ДОСТУПНА' : '🔒 ЗАБЛОКИРОВАНА'
+        <Show
+          when={() =>
+            Boolean(
+              (
+                editor.draft.value.previewBannerUrl ??
+                editor.draft.value.victoryScreen?.bannerUrl
+              )?.trim()
+            )
+          }
+        >
+          <img
+            class="mission-slider-thumb"
+            src={() =>
+              (
+                editor.draft.value.previewBannerUrl ??
+                editor.draft.value.victoryScreen?.bannerUrl
+              )?.trim() ?? ''
             }
-          </span>
-        </div>
+            alt="Mission preview"
+          />
+        </Show>
 
-        <div class="mission-slider-title">{() => editor.draft.value.title}</div>
-
-        <div class="mission-slider-dots">
-          {BUILT_IN_MISSIONS.map((m) => (
-            <button
-              type="button"
-              class={() =>
-                `mission-dot${editor.draft.value.id === m.id ? ' active' : ''}`
+        <div class="mission-slider-body">
+          <div class="mission-slider-meta">
+            <span>
+              {() => {
+                const idx = BUILT_IN_MISSIONS.findIndex((m) => m.id === editor.draft.value.id)
+                return `МИССИЯ ${idx + 1} ИЗ ${BUILT_IN_MISSIONS.length}`
+              }}
+            </span>
+            <span
+              style={{
+                color: () =>
+                  progress.isUnlocked(editor.draft.value.id) ? '#34d399' : '#f87171',
+              }}
+            >
+              {() =>
+                progress.isUnlocked(editor.draft.value.id) ? '✔ ДОСТУПНА' : '🔒 ЗАБЛОКИРОВАНА'
               }
-              title={m.title}
-              onClick={() => editor.selectMissionById(m.id)}
-            />
-          ))}
+            </span>
+          </div>
+
+          <div class="mission-slider-title">{() => editor.draft.value.title}</div>
+
+          <div class="mission-slider-dots">
+            {BUILT_IN_MISSIONS.map((m) => (
+              <button
+                type="button"
+                class={() =>
+                  `mission-dot${editor.draft.value.id === m.id ? ' active' : ''}`
+                }
+                title={m.title}
+                onClick={() => editor.selectMissionById(m.id)}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
       <button
         type="button"
         class="mission-slider-arrow"
-        title="Следующая миссия (→)"
+        title="Следующая миссия"
         onClick={() => stepMission(1)}
       >
         ▶
@@ -245,30 +269,33 @@ export const MainMenuOverlay = () => {
                 </button>
               }
             >
-              <button
-                type="button"
-                class={() => `menu-item-btn ${menu.menuCursor.value === 0 ? 'selected' : ''}`}
-                onMouseEnter={() => {
-                  menu.menuCursor.value = 0
-                }}
-                onClick={resumeCurrentRun}
-              >
-                <span>
-                  {() => (menu.menuCursor.value === 0 ? '▶ ' : '')}Продолжить текущий бой
-                </span>
-              </button>
+              <div class="menu-primary-row">
+                <button
+                  type="button"
+                  class={() => `menu-item-btn ${menu.menuCursor.value === 0 ? 'selected' : ''}`}
+                  onMouseEnter={() => {
+                    menu.menuCursor.value = 0
+                  }}
+                  onClick={resumeCurrentRun}
+                >
+                  <span>
+                    Продолжить бой
+                  </span>
+                </button>
 
-              <button
-                type="button"
-                class={() => `menu-item-btn ${menu.menuCursor.value === 1 ? 'selected' : ''}`}
-                onMouseEnter={() => {
-                  menu.menuCursor.value = 1
-                }}
-                onClick={menu.startGame}
-              >
-                <span>{() => (menu.menuCursor.value === 1 ? '▶ ' : '')}↻ Начать заново</span>
-              </button>
+                <button
+                  type="button"
+                  class={() => `menu-item-btn ${menu.menuCursor.value === 1 ? 'selected' : ''}`}
+                  onMouseEnter={() => {
+                    menu.menuCursor.value = 1
+                  }}
+                  onClick={menu.startGame}
+                >
+                  <span>↻ Начать заново</span>
+                </button>
+              </div>
             </Show>
+
             <Show when={() => pwa.isIosHintVisible.value}>
               <div style={{ fontSize: '12px', color: '#94a3b8', textAlign: 'center' }}>
                 Нажмите «Поделиться» (□↑) внизу Safari → «На экран „Домой“»
