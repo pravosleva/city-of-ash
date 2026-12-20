@@ -1208,7 +1208,7 @@ export const GameHud = () => {
             <Show
               when={() => combat.isWeaponDrawn.value}
               fallback={
-                <>
+                <div style={{ display: 'contents' }}>
                   <div class="hud-weapon-main">
                     <span class="hud-weapon-title" style={{ color: '#94a3b8' }}>
                       🕊 ОРУЖИЕ
@@ -1226,10 +1226,10 @@ export const GameHud = () => {
                       }}
                     />
                   </div>
-                </>
+                </div>
               }
             >
-              <>
+              <div style={{ display: 'contents' }}>
                 <div class="hud-weapon-main">
                   <span
                     class="hud-weapon-title"
@@ -1285,8 +1285,9 @@ export const GameHud = () => {
                     }}
                   />
                 </div>
-              </>
+              </div>
             </Show>
+
           </div>
         </div>
 
