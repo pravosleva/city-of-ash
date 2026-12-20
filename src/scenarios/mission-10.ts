@@ -631,28 +631,39 @@ rules: [
             meta: { noBulletDamage: true, propStyle: 'bio-tank', broken: true },
           },
         },
-        // Из разбитой капсулы вырывается агрессивный зомби и устремляется к игроку
+        // Из разбитой капсулы вырывается инопланетный Хаундай с звуковой ударной волной!
         {
           id: 'a-tank1-spawn-zombie',
           type: 'spawnEntity',
           spec: {
             id: 'bio-tank-1-escapee',
             kind: 'enemy',
-            prefab: 'ash-nurse',
+            prefab: 'hl-enemy',
             position: { x: -9.4, y: 0, z: 37 },
-            hp: 115,
-            size: { x: 0.85, y: 1.75, z: 0.85 },
+            hp: 120,
+            size: { x: 0.95, y: 1.15, z: 1.15 },
+            color: 0xeab308,
             collisionMode: 'passable',
             meta: {
+              enemyStyle: 'houndeye',
               noShoot: true,
-              chaseSpeed: 5.8,
+              chaseSpeed: 6.1,
               aggroRange: 38,
-              auraRadius: 1.3,
-              auraDamage: 15,
-              auraInterval: 0.7,
+              sonicAttack: true,
+              sonicTriggerDist: 3.1,
+              sonicRadius: 3.7,
+              sonicDamage: 22,
+              sonicChargeSec: 0.65,
+              sonicCooldownSec: 1.25,
             },
           },
         },
+        // Заготовка под озвучку диктора станции с эффектом эхо (раскомментировать после записи mp3)
+        // {
+        //   id: 'a-tank1-voice',
+        //   type: 'playSound',
+        //   soundUrl: 'https://pravosleva.pro',
+        // },
         {
           id: 'a-tank1-dlg',
           type: 'showDialog',

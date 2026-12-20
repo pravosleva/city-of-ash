@@ -795,4 +795,47 @@ export class SoundService extends BaseREServiceEnhanced {
     osc.stop(now + 0.035)
   }
 
+  /** HL_ENEMY Нарастающий ультразвуковой писк зарядки волны Хаундая */
+  public playHoundeyeCharge(): void {
+    const ctx = this.ensureContext()
+    if (!ctx) return
+    const now = ctx.currentTime
+
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(320, now)
+    osc.frequency.exponentialRampToValueAtTime(1480, now + 0.6)
+
+    gain.gain.setValueAtTime(0.01, now)
+    gain.gain.linearRampToValueAtTime(0.14, now + 0.52)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.62)
+
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start(now)
+    osc.stop(now + 0.64)
+  }
+
+  /** HL_ENEMY Выброс звуковой ударной волны Хаундая */
+  public playHoundeyeBlast(): void {
+    const ctx = this.ensureContext()
+    if (!ctx) return
+    const now = ctx.currentTime
+
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'triangle'
+    osc.frequency.setValueAtTime(980, now)
+    osc.frequency.exponentialRampToValueAtTime(52, now + 0.34)
+
+    gain.gain.setValueAtTime(0.28, now)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36)
+
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start(now)
+    osc.stop(now + 0.38)
+  }
+
 }

@@ -469,4 +469,116 @@ describe('CombatService — преследование игрока (chaseSpeed)
     expect(Math.hypot(player.pos.x - crossZombie.pos.x, player.pos.z - crossZombie.pos.z)).toBeLessThan(15)
   })
 
+  it('Хаундай (sonicAttack) останавливается на дистанции атаки, заряжает волну и наносит урон с отбрасыванием', () => {
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 0 },
+      hp: 100,
+    })
+
+    const houndeye = world.spawn({
+      id: 'houndeye-1',
+      kind: 'enemy',
+      prefab: 'hl-enemy',
+      position: { x: 0, y: 0, z: 5.0 },
+      hp: 120,
+      collisionMode: 'passable',
+      meta: {
+        enemyStyle: 'houndeye',
+        noShoot: true,
+        chaseSpeed: 6.0,
+        aggroRange: 20,
+        sonicAttack: true,
+        sonicTriggerDist: 3.1,
+        sonicRadius: 3.7,
+        sonicDamage: 22,
+        sonicChargeSec: 0.65,
+        sonicCooldownSec: 1.25,
+      },
+    })
+
+    const combat = engine.inject(CombatService)
+    const raf = setupFakeRaf()
+    loop.start()
+
+    // 1. За первые ~0.4 сек (10 кадров по 40 мс) Хаундай добегает с z=5.0 до дистанции <= 3.1 м
+    for (let i = 0; 10 > i; i++) {
+      raf.step(40)
+    }
+
+    expect(houndeye.pos.z).toBeLessThanOrEqual(3.1)
+    const stoppedZ = houndeye.pos.z
+    // Началась фаза зарядки звуковой волны, урон ещё не нанесён
+    expect(Number(houndeye.meta.sonicCharge ?? 0)).toBeGreaterThan(0)
+    expect(player.hp.value).toBe(100)
+
+    // 2. В течение следующих 0.4 сек зарядки Хаундай стоит на месте и не подбегает ближе
+    for (let i = 0; 10 > i; i++) {
+      raf.step(40)
+    }
+    expect(Math.abs(houndeye.pos.z - stoppedZ)).toBeLessThan(0.05)
+
+    // 3. Доводим зарядку до завершения (ещё 0.35 сек) — срабатывает ударная волна!
+    for (let i = 0; 9 > i; i++) {
+      raf.step(40)
+    }
+
+    expect(player.hp.value).toBe(78) // 100 - 22 урона
+    expect(Number(houndeye.meta.sonicCharge ?? 0)).toBe(0)
+    expect(Number(houndeye.meta.sonicCooldown ?? 0)).toBeGreaterThan(0)
+    // Игрока отбросило ударной волной в направлении -Z
+    expect(player.pos.z).toBeLessThan(0)
+  })
+
+  it('игрок может увернуться от звуковой волны Хаундая, выбежав за радиус sonicRadius во время зарядки', () => {
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 0 },
+      hp: 100,
+    })
+
+    const houndeye = world.spawn({
+      id: 'houndeye-dodge',
+      kind: 'enemy',
+      prefab: 'hl-enemy',
+      position: { x: 0, y: 0, z: 2.5 },
+      hp: 120,
+      collisionMode: 'passable',
+      meta: {
+        enemyStyle: 'houndeye',
+        noShoot: true,
+        chaseSpeed: 6.0,
+        aggroRange: 20,
+        sonicAttack: true,
+        sonicTriggerDist: 3.1,
+        sonicRadius: 3.7,
+        sonicDamage: 22,
+        sonicChargeSec: 0.65,
+        sonicCooldownSec: 1.25,
+      },
+    })
+
+    engine.inject(CombatService)
+    const raf = setupFakeRaf()
+    loop.start()
+
+    // Первый шаг запускает зарядку волны
+    raf.step(40)
+    expect(Number(houndeye.meta.sonicCharge ?? 0)).toBeGreaterThan(0)
+
+    // Игрок отбегает на безопасную дистанцию 5.0 м (> sonicRadius 3.7 м)
+    player.pos.z = -5.0
+
+    // Доигрываем остаток зарядки (0.7 сек)
+    for (let i = 0; 18 > i; i++) {
+      raf.step(40)
+    }
+
+    // Ударная волна сработала, но урон не прошёл
+    expect(Number(houndeye.meta.sonicCooldown ?? 0)).toBeGreaterThan(0)
+    expect(player.hp.value).toBe(100)
+  })
+
 })

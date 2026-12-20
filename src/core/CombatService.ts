@@ -94,12 +94,58 @@ export class CombatService extends BaseREServiceEnhanced {
     for (const entity of this.world.getAllEntities()) {
       if (entity.kind !== 'enemy' || !entity.isAlive.value || !entity.isActive.value) continue
 
-      // Преследование игрока быстрыми врагами (зомби, сторожевые собаки)
+      const distToPlayer = Math.hypot(player.pos.x - entity.pos.x, player.pos.z - entity.pos.z)
+
+      // 1. Специальная звуковая атака по площади для Хаундая (останавливается, заряжает и бьёт волной)
+      const hasSonicAttack = Boolean(entity.meta.sonicAttack)
+      if (hasSonicAttack) {
+        const triggerDist = Number(entity.meta.sonicTriggerDist ?? 3.1)
+        const blastRadius = Number(entity.meta.sonicRadius ?? 3.7)
+        const blastDamage = Number(entity.meta.sonicDamage ?? 22)
+        const chargeDuration = Number(entity.meta.sonicChargeSec ?? 0.65)
+        const cooldownDuration = Number(entity.meta.sonicCooldownSec ?? 1.25)
+
+        let cd = Number(entity.meta.sonicCooldown ?? 0)
+        let charge = Number(entity.meta.sonicCharge ?? 0)
+
+        if (cd > 0) {
+          cd = Math.max(0, cd - dt)
+          entity.meta.sonicCooldown = cd
+          entity.meta.sonicCharge = 0
+        } else if (charge > 0 || triggerDist >= distToPlayer) {
+          if (charge === 0) {
+            this.sound.playHoundeyeCharge?.()
+          }
+
+          charge += dt / chargeDuration
+          entity.meta.sonicCharge = Math.min(1, charge)
+
+          if (charge >= 1) {
+            entity.meta.sonicCharge = 0
+            entity.meta.sonicCooldown = cooldownDuration
+            entity.meta.sonicBlastAt = performance.now()
+            this.sound.playHoundeyeBlast?.()
+
+            if (blastRadius >= distToPlayer) {
+              this.world.damage('player', blastDamage, {
+                x: (player.pos.x - entity.pos.x) * 2.2,
+                z: (player.pos.z - entity.pos.z) * 2.2,
+              })
+              this.sound.playHit(true)
+            }
+          }
+        }
+      }
+
+      // 2. Преследование игрока быстрыми врагами (зомби, сторожевые собаки, Хаундай вне фазы зарядки волны)
       const chaseSpeed = Number(entity.meta.chaseSpeed ?? 0)
       const aggroRange = Number(entity.meta.aggroRange ?? 14)
-      if (chaseSpeed > 0) {
-        const distToPlayer = Math.hypot(player.pos.x - entity.pos.x, player.pos.z - entity.pos.z)
+      const isChargingSonic =
+        hasSonicAttack &&
+        (Number(entity.meta.sonicCharge ?? 0) > 0 ||
+          (Number(entity.meta.sonicCooldown ?? 0) > 0 && 2.6 >= distToPlayer))
 
+      if (chaseSpeed > 0 && !isChargingSonic) {
         if (aggroRange >= distToPlayer && distToPlayer > 0.9) {
           const b = this.world.bounds.value
           const zones = b.walkableZones
@@ -116,13 +162,11 @@ export class CombatService extends BaseREServiceEnhanced {
           let targetX = player.pos.x
           let targetZ = player.pos.z
 
-          // Поиск портала другой зоны
-                    if (zones && zones.length > 1) {
+          if (zones && zones.length > 1) {
             const isInZone = (px: number, pz: number, z: (typeof zones)[number]) =>
               z.width * 0.5 >= Math.abs(px - z.x) && z.depth * 0.5 >= Math.abs(pz - z.z)
 
             const playerZone = zones.find((z) => isInZone(player.pos.x, player.pos.z, z))
-            // Если враг уже находится в той же зоне (или на пересечении с зоной игрока), идём напрямую!
             const alreadyInPlayerZone =
               playerZone ? isInZone(entity.pos.x, entity.pos.z, playerZone) : false
 
@@ -146,7 +190,6 @@ export class CombatService extends BaseREServiceEnhanced {
                 const overlapZ = maxZ - minZ
 
                 if (overlapX >= -0.25 && overlapZ >= -0.25 && (overlapX > 0.5 || overlapZ > 0.5)) {
-                  // Выбираем точку на линии стыка, ближайшую к игроку (с безопасным отступом 0.7 от углов стен)
                   const padX = Math.min(0.7, Math.max(0, overlapX * 0.35))
                   const padZ = Math.min(0.7, Math.max(0, overlapZ * 0.35))
 
@@ -159,14 +202,10 @@ export class CombatService extends BaseREServiceEnhanced {
                       ? Math.max(minZ + padZ, Math.min(maxZ - padZ, player.pos.z))
                       : (minZ + maxZ) * 0.5
 
-                  // Сдвигаем цель на 1.2 ед. перпендикулярно линии стыка внутрь соседней зоны z,
-                  // чтобы враг гарантированно перешагнул границу зоны
                   if (overlapX >= overlapZ) {
-                    // Горизонтальный стык (переход по оси Z)
                     const dirZ = Math.sign(z.z - enemyZone.z) || 1
                     pZ += dirZ * 1.2
                   } else {
-                    // Вертикальный стык (переход по оси X)
                     const dirX = Math.sign(z.x - enemyZone.x) || 1
                     pX += dirX * 1.2
                   }
@@ -201,14 +240,12 @@ export class CombatService extends BaseREServiceEnhanced {
           const moveDist = chaseSpeed * dt
           const nowSec = performance.now() * 0.001
 
-          // Приоритетная сторона обхода (держим 0.85 сек, чтобы исключить дёрганье влево-вправо)
           const avoidUntil = Number(entity.meta.avoidUntil ?? 0)
           const preferredSide =
             avoidUntil > nowSec ? Number(entity.meta.avoidSide ?? 1) : 1
           const s1 = preferredSide >= 0 ? 1 : -1
           const s2 = -s1
 
-          // Расширенный веер углов от 0° до ±140° с приоритетом выбранной стороны обхода
           const angles = [
             0,
             0.55 * s1,
@@ -241,13 +278,12 @@ export class CombatService extends BaseREServiceEnhanced {
 
               if (ang !== 0) {
                 entity.meta.avoidSide = ang > 0 ? 1 : -1
-                entity.meta.avoidUntil = nowSec + 1.4 // HAZARD_DEV_NOTE 1/2: время удержания стороны обхода avoidUntil (0.85 → 1.4)
+                entity.meta.avoidUntil = nowSec + 1.4
               }
               break
             }
           }
 
-          // Запасное раздельное скольжение вдоль стен по осям X и Z
           if (!moved) {
             const candX = entity.pos.x + Math.sign(nx) * moveDist * 0.85
             if (isInsideZones(candX, entity.pos.z) && !this.isBlockedByObstacle(candX, entity.pos.z, entityRadius)) {
@@ -259,7 +295,7 @@ export class CombatService extends BaseREServiceEnhanced {
             }
           }
 
-          // Детектор застревания (если за 1.0 сек преследователь сместился меньше чем на 35% нормы)
+          // Детектор застревания
           const checkStart = Number(entity.meta.stuckCheckTime ?? 0)
           if (checkStart === 0) {
             entity.meta.stuckCheckTime = nowSec
@@ -270,8 +306,7 @@ export class CombatService extends BaseREServiceEnhanced {
               entity.pos.x - Number(entity.meta.stuckCheckX ?? entity.pos.x),
               entity.pos.z - Number(entity.meta.stuckCheckZ ?? entity.pos.z)
             )
-            const expectedMin = chaseSpeed * 0.18 // HAZARD_DEV_NOTE 2/2: порог детектора реального застревания expectedMin (0.35 → 0.18)
-            // Вдоль длинных препятствий (11-метровых небоскрёбов в Миссии 8 или вагонов в Миссии 9A) враг сохраняет выбранную сторону обхода до полного выхода из-за угла.
+            const expectedMin = chaseSpeed * 0.18
 
             if (expectedMin > movedDist && !entity.meta.stuckLogged) {
               entity.meta.stuckLogged = true
@@ -298,19 +333,16 @@ export class CombatService extends BaseREServiceEnhanced {
             } else if (movedDist >= expectedMin) {
               entity.meta.stuckLogged = false
             }
-
             entity.meta.stuckCheckTime = nowSec
             entity.meta.stuckCheckX = entity.pos.x
             entity.meta.stuckCheckZ = entity.pos.z
           }
         }
       }
-
+      // 3. Контактная аура урона (для обычных зомби и генераторов)
       const auraRadius = Number(entity.meta.auraRadius ?? 0)
       if (0 >= auraRadius) continue
-
-      const dist = Math.hypot(player.pos.x - entity.pos.x, player.pos.z - entity.pos.z)
-      if (auraRadius >= dist) {
+      if (auraRadius >= distToPlayer) {
         const cd = (this.auraCooldowns.get(entity.id) ?? 0) - dt
         if (0 >= cd) {
           this.auraCooldowns.set(entity.id, Number(entity.meta.auraInterval ?? 0.65))
@@ -328,7 +360,6 @@ export class CombatService extends BaseREServiceEnhanced {
       }
     }
   }
-
 
   public getProjectiles(): readonly Projectile[] {
     return this.projectiles
