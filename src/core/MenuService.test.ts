@@ -6,6 +6,7 @@ import { WorldService } from './WorldService'
 import { ScenarioService } from '../scenario/ScenarioService'
 import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEditorService'
 import { ProgressService } from './ProgressService'
+import { SoundService } from './SoundService'
 
 describe('MenuService & Campaign Flow', () => {
   let engine: ReactiveEngine
@@ -16,6 +17,7 @@ describe('MenuService & Campaign Flow', () => {
   let menu: MenuService
   let storageMap: Map<string, string>
   let progress: ProgressService
+  let sound: SoundService
 
   beforeEach(async () => {
     vi.useFakeTimers()
@@ -41,6 +43,7 @@ describe('MenuService & Campaign Flow', () => {
     editor = engine.inject(ScenarioEditorService)
     menu = engine.inject(MenuService)
     progress = engine.inject(ProgressService)
+    sound = engine.inject(SoundService)
 
     // Дожидаемся выполнения onInit() сервисов
     await vi.advanceTimersByTimeAsync(0)
@@ -176,6 +179,33 @@ describe('MenuService & Campaign Flow', () => {
     menu.proceedToNextMission()
     expect(menu.pendingNextMissionId.value).toBeNull()
     expect(loadSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('регрессия: при переходе через proceedToNextMission смена editor.draft не перезапускает эффект победы старой миссии', () => {
+    const stopSpy = vi.spyOn(sound, 'stopMusic')
+    const victorySpy = vi.spyOn(sound, 'playVictory')
+
+    editor.selectMissionById('titan-protocol')
+    menu.startGame()
+
+    // Побеждаем в Миссии 7
+    scenarios.isMissionCompleted.value = true
+    expect(victorySpy).toHaveBeenCalledTimes(1)
+    expect(menu.pendingNextMissionId.value).toBe('city-recon-walk')
+
+    stopSpy.mockClear()
+    victorySpy.mockClear()
+
+    // Нажимаем «К Миссии 7b →»
+    menu.proceedToNextMission()
+
+    // Старый трек победы остановлен, повторный победный звук не сработал, Миссия 7B активна
+    expect(stopSpy).toHaveBeenCalled()
+    expect(victorySpy).not.toHaveBeenCalled()
+    expect(scenarios.activeScenario.value?.id).toBe('city-recon-walk')
+    expect(menu.pendingNextMissionId.value).toBeNull()
+    expect(menu.screenMode.value).toBe('playing')
+    expect(loop.isPaused.value).toBe(false)
   })
 
 })

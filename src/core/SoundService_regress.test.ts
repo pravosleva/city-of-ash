@@ -4,6 +4,8 @@ import { SoundService } from './SoundService'
 
 class FakeAudio {
   public static instances: FakeAudio[] = []
+  public static nextPlayPromise: Promise<void> | null = null
+
   public src: string
   public preload = ''
   public loop = false
@@ -23,8 +25,16 @@ class FakeAudio {
     return new FakeAudio(this.src)
   }
 
-  public play = vi.fn(async () => {
+  public play = vi.fn((): Promise<void> => {
+    if (FakeAudio.nextPlayPromise) {
+      const custom = FakeAudio.nextPlayPromise
+      FakeAudio.nextPlayPromise = null
+      return custom.then(() => {
+        this.paused = false
+      })
+    }
     this.paused = false
+    return Promise.resolve()
   })
 
   public pause = vi.fn(() => {
@@ -45,6 +55,7 @@ describe('SoundService — защита от наложения ambient-трек
   beforeEach(() => {
     vi.useFakeTimers()
     FakeAudio.instances = []
+    FakeAudio.nextPlayPromise = null
     vi.stubGlobal('Audio', FakeAudio)
     engine = new ReactiveEngine()
     sound = engine.inject(SoundService)
@@ -62,14 +73,15 @@ describe('SoundService — защита от наложения ambient-трек
     sound.playAmbientMusic(trackUrl, 0.25, true)
     await Promise.resolve()
 
-    // Имитируем паузу при уходе на баннер и повторный запуск того же трека при возврате
+    // Имитируем паузу при уходе на баннер и возврат в игру с повторным вызовом того же трека
     sound.setMusicPaused(true)
     await Promise.resolve()
 
+    sound.setMusicPaused(false)
     sound.playAmbientMusic(trackUrl, 0.28, true)
     await Promise.resolve()
 
-    // Фильтруем только реально запущенные (play) экземпляры Audio
+    // Создан ровно один экземпляр Audio без дублирования
     const playingTracks = FakeAudio.instances.filter((a) => a.play.mock.calls.length > 0 && !a.paused)
     expect(playingTracks.length).toBe(1)
     expect(playingTracks[0]?.volume).toBe(0.28)
@@ -98,12 +110,36 @@ describe('SoundService — защита от наложения ambient-трек
     expect(gongInstance).toBeDefined()
     expect(gongInstance.play).toHaveBeenCalledTimes(1)
 
-    // Имитируем уход на баннер (пауза) и возврат на экран победы
     sound.setMusicPaused(true)
     sound.setMusicPaused(false)
 
-    // Одноразовый победный звук не должен запускаться повторно
     expect(gongInstance.play).toHaveBeenCalledTimes(1)
   })
 
+  it('не вызывает pause() до разрешения промиса play() и исключает AbortError при быстрой паузе', async () => {
+    let resolvePlay!: () => void
+    FakeAudio.nextPlayPromise = new Promise<void>((res) => {
+      resolvePlay = res
+    })
+
+    // 1. Запускаем трек (промис play() ещё не разрешён — файл скачивается)
+    sound.playAmbientMusic('https://example.com', 0.3, true)
+
+    const instance = FakeAudio.instances[0]!
+    expect(instance.play).toHaveBeenCalledTimes(1)
+    instance.pause.mockClear()
+
+    // 2. Имитируем быстрое нажатие паузы во время загрузки файла
+    sound.setMusicPaused(true)
+    expect(instance.pause).not.toHaveBeenCalled()
+
+    // 3. Браузер завершает загрузку и разрешает play() — трек безопасно ставится на паузу без AbortError
+    resolvePlay()
+    await Promise.resolve()
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(instance.pause).toHaveBeenCalledTimes(1)
+    expect(instance.paused).toBe(true)
+  })
 })

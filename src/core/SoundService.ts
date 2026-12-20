@@ -601,12 +601,12 @@ export class SoundService extends BaseREServiceEnhanced {
       if (this.playPromise) {
         this.playPromise
           .then(() => {
-            if (this.isMusicPaused && this.activeMusic === track) {
+            if (this.isMusicPaused && this.activeMusic === track && !track.paused) {
               track.pause()
             }
           })
           .catch(() => {})
-      } else {
+      } else if (!track.paused) {
         track.pause()
       }
     } else if (!this.isMuted.value && track.paused) {
@@ -636,10 +636,20 @@ export class SoundService extends BaseREServiceEnhanced {
     // 1. Защита от повторного запуска и наложения того же самого трека
     if (url && this.activeMusic && this.activeMusicUrl === url && this.isAmbientLoop) {
       this.clearFadeTimer()
-      this.activeMusic.loop = loop
-      this.activeMusic.volume = targetVol
-      if (!this.isMuted.value && this.activeMusic.paused) {
-        this.activeMusic.play().catch(() => {})
+      const track = this.activeMusic
+      track.loop = loop
+      track.volume = targetVol
+      if (!this.isMuted.value && !this.isMusicPaused && track.paused) {
+        const p = track.play()
+        this.playPromise = p
+        p.then(() => {
+          if (this.playPromise === p) this.playPromise = null
+          if (this.isMusicPaused && this.activeMusic === track) {
+            track.pause()
+          }
+        }).catch(() => {
+          if (this.playPromise === p) this.playPromise = null
+        })
       }
       return
     }

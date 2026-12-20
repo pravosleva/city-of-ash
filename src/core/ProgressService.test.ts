@@ -91,3 +91,65 @@ describe('ProgressService', () => {
     expect(progress.state.value.lastMissionId).toBe(firstId)
   })
 })
+
+describe('ProgressService — сохранение и валидация прогресса кампании', () => {
+  let store: Map<string, string>
+
+  beforeEach(() => {
+    store = new Map()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, val: string) => {
+        store.set(key, val)
+      },
+      removeItem: (key: string) => {
+        store.delete(key)
+      },
+      clear: () => {
+        store.clear()
+      },
+    })
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('транзитивно разблокирует следующую миссию и откатывает невалидный lastMissionId на первую доступную', () => {
+    const firstId = BUILT_IN_MISSIONS[0]!.id
+    const secondId = BUILT_IN_MISSIONS[1]!.id
+
+    localStorage.setItem(
+      're_3d_campaign_progress_v1',
+      JSON.stringify({
+        completedIds: [firstId],
+        unlockedIds: [firstId],
+        lastMissionId: 'hidden-debug-mission-id',
+      })
+    )
+
+    const engine = new ReactiveEngine()
+    const progress = engine.inject(ProgressService)
+
+    expect(progress.isUnlocked(firstId)).toBe(true)
+    expect(progress.isUnlocked(secondId)).toBe(true)
+    expect(progress.state.value.lastMissionId).toBe(firstId)
+  })
+
+  it('синхронно сохраняет прогресс в localStorage сразу при вызове markMissionCompleted', () => {
+    const firstId = BUILT_IN_MISSIONS[0]!.id
+    const secondId = BUILT_IN_MISSIONS[1]!.id
+
+    const engine = new ReactiveEngine()
+    const progress = engine.inject(ProgressService)
+
+    progress.markMissionCompleted(firstId, secondId)
+
+    const raw = localStorage.getItem('re_3d_campaign_progress_v1')
+    expect(raw).not.toBeNull()
+    const saved = JSON.parse(raw!)
+    expect(saved.completedIds).toContain(firstId)
+    expect(saved.unlockedIds).toContain(secondId)
+    expect(saved.lastMissionId).toBe(secondId)
+  })
+})
