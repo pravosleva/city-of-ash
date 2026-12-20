@@ -11,8 +11,8 @@ export const MISSION_7: ScenarioDefinition = {
   timeLimitSec: 180,
   victoryScreen: {
     title: 'Титан повержен!',
-    message: 'Тяжёлый экзо-страж «Титан-01» уничтожен, главный реактор комплекса полностью под контролем.',
-    continueLabel: 'К Миссии 7b →',
+    message: 'Экзо-страж «Титан-01» уничтожен, реактор комплекса разгерметизирован. Вы выбираетесь через аварийный шлюз НИИ на улицы вечернего города!',
+    continueLabel: 'Выйти в город (Миссия 7b)',
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
     bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
@@ -192,6 +192,48 @@ export const MISSION_7: ScenarioDefinition = {
       color: 0xa855f7,
       meta: { pickupType: 'ammo-plasma', ammoAmount: 12 },
     },
+
+    // Декоративные крио-колбы комплекса по флангам зала и арены Титана
+    {
+      id: 'titan-bio-tank-nw',
+      kind: 'prop',
+      prefab: 'lab-prop',
+      position: { x: -11.2, y: 0, z: -8.5 },
+      size: { x: 1.5, y: 3.1, z: 1.5 },
+      color: 0x06b6d4,
+      collisionMode: 'solid',
+      meta: { propStyle: 'bio-tank', specimenType: 'alien' },
+    },
+    {
+      id: 'titan-bio-tank-ne',
+      kind: 'prop',
+      prefab: 'lab-prop',
+      position: { x: 11.2, y: 0, z: -8.5 },
+      size: { x: 1.5, y: 3.1, z: 1.5 },
+      color: 0x06b6d4,
+      collisionMode: 'solid',
+      meta: { propStyle: 'bio-tank', specimenType: 'specimen' },
+    },
+    {
+      id: 'titan-bio-tank-sw',
+      kind: 'prop',
+      prefab: 'lab-prop',
+      position: { x: -10.5, y: 0, z: 10.2 },
+      size: { x: 1.5, y: 3.1, z: 1.5 },
+      color: 0x06b6d4,
+      collisionMode: 'solid',
+      meta: { propStyle: 'bio-tank', specimenType: 'alien' },
+    },
+    {
+      id: 'titan-bio-tank-se',
+      kind: 'prop',
+      prefab: 'lab-prop',
+      position: { x: 10.5, y: 0, z: 10.2 },
+      size: { x: 1.5, y: 3.1, z: 1.5 },
+      color: 0x06b6d4,
+      collisionMode: 'solid',
+      meta: { propStyle: 'bio-tank', specimenType: 'specimen' },
+    },
   ],
   rules: [
     {
@@ -302,6 +344,8 @@ export const MISSION_7: ScenarioDefinition = {
         { id: 'c-boss-dead', source: 'entity.isAlive', targetId: 'boss-titan', operator: 'eq', value: false },
       ],
       actions: [
+        { id: 'a-despawn-escort-l', type: 'despawnEntity', targetId: 'titan-escort-left' },
+        { id: 'a-despawn-escort-r', type: 'despawnEntity', targetId: 'titan-escort-right' },
         { id: 'a-win-obj', type: 'setObjective', text: 'Протокол «Титан» нейтрализован!' },
         { id: 'a-win-end', type: 'completeMission' },
       ],

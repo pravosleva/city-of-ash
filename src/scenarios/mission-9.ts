@@ -25,7 +25,7 @@ export const MISSION_9: ScenarioDefinition = {
   victoryScreen: {
     title: 'Каньон освобождён!',
     message: 'Банда Красной Кепки и Шериф-ренегат Блэквуд повержены. В таверне снова царит мир!',
-    continueLabel: 'Сесть на экспресс «Аврора» →',
+    continueLabel: 'Сесть на экспресс «Аврора»',
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
   },
   defeatScreen: {

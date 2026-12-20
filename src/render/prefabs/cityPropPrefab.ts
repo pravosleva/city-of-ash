@@ -275,6 +275,142 @@ export const buildCityPropPrefab: PrefabBuilder = (entity, engine) => {
     }
 
     rig.add(wallL, wallR, pillarL, pillarR, archSign, pit)
+  } else if (style === 'soviet-nii') {
+    const concreteMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
+    const darkConcreteMat = new THREE.MeshLambertMaterial({ color: 0x475569 })
+    const graniteMat = new THREE.MeshLambertMaterial({ color: 0x334155 })
+    const doorMat = new THREE.MeshLambertMaterial({ color: 0x7f1d1d })
+    const glassMat = new THREE.MeshLambertMaterial({
+      color: 0x1e293b,
+      emissive: 0x0f172a,
+      emissiveIntensity: 0.4,
+    })
+    const beaconMat = new THREE.MeshBasicMaterial({ color: 0xef4444 })
+
+    disposables.push(concreteMat, darkConcreteMat, graniteMat, doorMat, glassMat, beaconMat)
+
+    // 1. Основной бетонный корпус НИИ с рифлёными панелями
+    const bodyGeo = new THREE.BoxGeometry(14, 7.2, 4.4)
+    const bodyMesh = new THREE.Mesh(bodyGeo, concreteMat)
+    bodyMesh.position.set(0, 3.6, 0)
+    root.add(bodyMesh)
+    disposables.push(bodyGeo)
+
+    // Вертикальные бетонные пилоны-рёбра на фасаде
+    const ribGeo = new THREE.BoxGeometry(0.45, 6.8, 0.35)
+    disposables.push(ribGeo)
+    for (const rx of [-5.8, -3.8, 3.8, 5.8]) {
+      const rib = new THREE.Mesh(ribGeo, darkConcreteMat)
+      rib.position.set(rx, 3.5, 2.25)
+      root.add(rib)
+    }
+
+    // 2. Монументальный входной портик (козырёк + 4 колонны + гранитные ступени)
+    const canopyGeo = new THREE.BoxGeometry(7.6, 0.65, 2.6)
+    const canopy = new THREE.Mesh(canopyGeo, darkConcreteMat)
+    canopy.position.set(0, 3.6, 3.1)
+    root.add(canopy)
+    disposables.push(canopyGeo)
+
+    const colGeo = new THREE.BoxGeometry(0.55, 3.3, 0.55)
+    disposables.push(colGeo)
+    for (const cx of [-3.2, -1.6, 1.6, 3.2]) {
+      const col = new THREE.Mesh(colGeo, concreteMat)
+      col.position.set(cx, 1.85, 4.0)
+      root.add(col)
+    }
+
+    // Гранитные ступени
+    const step1Geo = new THREE.BoxGeometry(6.8, 0.16, 2.2)
+    const step2Geo = new THREE.BoxGeometry(6.2, 0.16, 1.5)
+    const step1 = new THREE.Mesh(step1Geo, graniteMat)
+    step1.position.set(0, 0.08, 3.2)
+    const step2 = new THREE.Mesh(step2Geo, graniteMat)
+    step2.position.set(0, 0.24, 2.85)
+    root.add(step1, step2)
+    disposables.push(step1Geo, step2Geo)
+
+    // 3. Гермодвери шлюза НИИ и тревожный маячок над входом
+    const doorGeo = new THREE.BoxGeometry(2.8, 2.6, 0.3)
+    const doorMesh = new THREE.Mesh(doorGeo, doorMat)
+    doorMesh.position.set(0, 1.55, 2.22)
+    root.add(doorMesh)
+    disposables.push(doorGeo)
+
+    const beaconGeo = new THREE.SphereGeometry(0.2, 10, 10)
+    const beacon = new THREE.Mesh(beaconGeo, beaconMat)
+    beacon.position.set(0, 3.1, 2.45)
+    root.add(beacon)
+    disposables.push(beaconGeo)
+
+    // 4. Вывеска в советском стиле на козырьке («НИИ "ТИТАН-7"»)
+    if (typeof document !== 'undefined') {
+      const canvas = document.createElement('canvas')
+      canvas.width = 512
+      canvas.height = 96
+      const ctx = canvas.getContext('2d')
+      if (ctx) {
+        ctx.fillStyle = '#7f1d1d'
+        ctx.fillRect(0, 0, 512, 96)
+        ctx.strokeStyle = '#fbbf24'
+        ctx.lineWidth = 6
+        ctx.strokeRect(4, 4, 504, 88)
+        ctx.fillStyle = '#fef3c7'
+        ctx.font = 'bold 34px sans-serif'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText('НИИ «ТИТАН-7» • СЕКТОР Б', 256, 49)
+
+        const tex = new THREE.CanvasTexture(canvas)
+        const signMat = new THREE.MeshBasicMaterial({ map: tex })
+        const signGeo = new THREE.PlaneGeometry(5.6, 0.95)
+        const signMesh = new THREE.Mesh(signGeo, signMat)
+        signMesh.position.set(0, 4.45, 2.35)
+        root.add(signMesh)
+        disposables.push(tex, signMat, signGeo)
+      }
+    }
+
+    root.rotation.y = Number(entity.meta.rotY ?? 0)
+  } else if (style === 'road-segment') {
+    const w = entity.size.x || 8
+    const d = entity.size.z || 24
+    const asphaltMat = new THREE.MeshLambertMaterial({ color: 0x0f172a })
+    const curbMat = new THREE.MeshLambertMaterial({ color: 0x475569 })
+    const zebraMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 })
+    disposables.push(asphaltMat, curbMat, zebraMat)
+
+    // Асфальтовое полотно
+    const roadGeo = new THREE.BoxGeometry(w, 0.03, d)
+    const roadMesh = new THREE.Mesh(roadGeo, asphaltMat)
+    roadMesh.position.y = 0.015
+    root.add(roadMesh)
+    disposables.push(roadGeo)
+
+    // Бордюры по краям дороги
+    const curbGeo = new THREE.BoxGeometry(0.22, 0.09, d)
+    const curbL = new THREE.Mesh(curbGeo, curbMat)
+    curbL.position.set(-w * 0.5 + 0.11, 0.045, 0)
+    const curbR = new THREE.Mesh(curbGeo, curbMat)
+    curbR.position.set(w * 0.5 - 0.11, 0.045, 0)
+    root.add(curbL, curbR)
+    disposables.push(curbGeo)
+
+    // Пешеходный переход («зебра» поперёк проезжей части)
+    const stripeCount = Math.max(4, Math.floor((w - 0.8) / 0.85))
+    const stripeGeo = new THREE.BoxGeometry(0.45, 0.035, 2.2)
+    disposables.push(stripeGeo)
+    const totalSpan = (stripeCount - 1) * 0.85
+    const crosswalkZ = Number(entity.meta.crosswalkZ ?? 0)
+
+    for (let i = 0; stripeCount > i; i++) {
+      const xOff = -totalSpan * 0.5 + i * 0.85
+      const stripe = new THREE.Mesh(stripeGeo, zebraMat)
+      stripe.position.set(xOff, 0.02, crosswalkZ)
+      root.add(stripe)
+    }
+
+    root.rotation.y = Number(entity.meta.rotY ?? 0)
   } else if (style === 'tree') {
     const planterGeo = new THREE.CylinderGeometry(0.95, 1.05, 0.24, 14)
     const trunkGeo = new THREE.CylinderGeometry(0.18, 0.26, 1.5, 8)
@@ -460,6 +596,7 @@ item.dispose()
 }
 },
 ]
+
 return {
 root,
 disposeBindings,

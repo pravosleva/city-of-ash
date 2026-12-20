@@ -5,6 +5,8 @@ import { LoopService } from './LoopService'
 import { CombatService } from './CombatService'
 import { SoundService } from './SoundService'
 import { InputService } from './InputService'
+import { ScenarioService } from '../scenario/ScenarioService'
+import { MISSION_8 } from '../scenarios/mission-8'
 
 function setupFakeRaf() {
   let currentTime = 1000
@@ -33,6 +35,7 @@ describe('CombatService — преследование игрока (chaseSpeed)
   let loop: LoopService
   let sound: SoundService
   let input: InputService
+  let scenarios: ScenarioService
 
   beforeEach(() => {
     engine = new ReactiveEngine()
@@ -40,6 +43,7 @@ describe('CombatService — преследование игрока (chaseSpeed)
     loop = engine.inject(LoopService)
     sound = engine.inject(SoundService)
     input = engine.inject(InputService)
+    scenarios = engine.inject(ScenarioService)
 
     vi.spyOn(sound, 'playHit').mockImplementation(() => {})
     engine.inject(CombatService)
@@ -630,6 +634,35 @@ describe('CombatService — преследование игрока (chaseSpeed)
     expect(trappedZombie.pos.x).toBeGreaterThan(-10)
     expect(trappedZombie.pos.z).toBeGreaterThan(6)
     expect(Math.hypot(player.pos.x - trappedZombie.pos.x, player.pos.z - trappedZombie.pos.z)).toBeLessThan(26)
+  })
+
+  it('регрессия (лог Миссии 8, восточный тупик): зомби horde-z-6 из (24.5, 4.3) переходит на север в восточный переулок к игроку (23.58, 19.05)', () => {
+    const scenarios = engine.inject(ScenarioService)
+    scenarios.loadScenario(MISSION_8)
+
+    const player = world.getEntity('player')!
+    player.pos.x = 23.58
+    player.pos.z = 19.05
+
+    const eastZombie = world.spawn({
+      id: 'horde-z-6-test',
+      kind: 'enemy',
+      prefab: 'zombie',
+      position: { x: 24.5, y: 0, z: 4.3 },
+      hp: 80,
+      collisionMode: 'passable',
+      meta: { noShoot: true, chaseSpeed: 5.5, aggroRange: 50 },
+    })
+
+    const raf = setupFakeRaf()
+    loop.start()
+
+    for (let i = 0; 100 > i; i++) {
+      raf.step(40)
+    }
+
+    expect(eastZombie.pos.z).toBeGreaterThan(10)
+    expect(Math.hypot(player.pos.x - eastZombie.pos.x, player.pos.z - eastZombie.pos.z)).toBeLessThan(8)
   })
 
 })

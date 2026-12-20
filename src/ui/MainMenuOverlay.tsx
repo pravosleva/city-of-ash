@@ -141,7 +141,7 @@ const MissionSlider = () => {
       <button
         type="button"
         class="mission-slider-arrow next"
-        title="Следующая миссия (→)"
+        title="Следующая миссия"
         aria-label="Следующая миссия"
         onClick={() => stepMission(1)}
       >

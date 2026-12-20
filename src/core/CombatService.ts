@@ -166,13 +166,26 @@ export class CombatService extends BaseREServiceEnhanced {
             const isInZone = (px: number, pz: number, z: (typeof zones)[number]) =>
               z.width * 0.5 >= Math.abs(px - z.x) && z.depth * 0.5 >= Math.abs(pz - z.z)
 
+            const zonesOverlap = (a: (typeof zones)[number], b: (typeof zones)[number]) => {
+              const ox =
+                Math.min(a.x + a.width * 0.5, b.x + b.width * 0.5) -
+                Math.max(a.x - a.width * 0.5, b.x - b.width * 0.5)
+              const oz =
+                Math.min(a.z + a.depth * 0.5, b.z + b.depth * 0.5) -
+                Math.max(a.z - a.depth * 0.5, b.z - b.depth * 0.5)
+              return ox >= -0.25 && oz >= -0.25 && (ox > 0.5 || oz > 0.5)
+            }
+
             const playerZone = zones.find((z) => isInZone(player.pos.x, player.pos.z, z))
             const alreadyInPlayerZone =
               playerZone ? isInZone(entity.pos.x, entity.pos.z, playerZone) : false
 
+            const candidateEnemyZones = zones.filter((z) => isInZone(entity.pos.x, entity.pos.z, z))
             const enemyZone = alreadyInPlayerZone
               ? playerZone
-              : zones.find((z) => isInZone(entity.pos.x, entity.pos.z, z))
+              : (playerZone
+                  ? candidateEnemyZones.find((z) => zonesOverlap(z, playerZone))
+                  : undefined) ?? candidateEnemyZones[0]
 
             if (enemyZone && playerZone && enemyZone.id !== playerZone.id) {
               let bestPortalX = player.pos.x

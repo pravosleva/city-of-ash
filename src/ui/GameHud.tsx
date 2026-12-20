@@ -1519,7 +1519,7 @@ export const GameHud = () => {
         <div class="pause-modal" style={{ zIndex: 9998, background: 'rgba(8, 12, 20, 0.92)' }}>
           <div class="victory-card" style={{ borderColor: '#38bdf8', maxWidth: '420px' }}>
             <div class="menu-badge" style={{ color: '#38bdf8' }}>
-              🚀 ДОСТУПНО ОБНОВЛЕНИЕ PWA
+              ДОСТУПНО ОБНОВЛЕНИЕ PWA
             </div>
 
             <h2 style={{ fontSize: '21px', color: '#f0f6fc' }}>

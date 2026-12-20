@@ -18,7 +18,7 @@ export const MISSION_9A: ScenarioDefinition = {
   victoryScreen: {
     title: 'Дело раскрыто, Крио-ключ у вас!',
     message: 'Полковник Вэнс разоблачён и обезврежен. Поезд экстренно остановился у заваленного туннеля перед пепельным городком Сайлент-Ридж!',
-    continueLabel: 'Выйти к Сайлент-Ридж →',
+    continueLabel: 'Выйти к Сайлент-Ридж',
     // victorySoundUrl: 'https://pravosleva.pro',
   },
   defeatScreen: {

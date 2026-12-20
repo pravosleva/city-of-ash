@@ -27,7 +27,7 @@ export const MISSION_9B: ScenarioDefinition = {
   victoryScreen: {
     title: 'Космодром запущен!',
     message: 'Предохранители установлены, Палач с Пирамидой повержен. Челнок «Зенит-Шаттл» уносит вас на орбиту!',
-    continueLabel: 'К финальной Миссии 10 (Орбита) →',
+    continueLabel: 'К следующей миссии',
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-11.mp3',
   },
   defeatScreen: {

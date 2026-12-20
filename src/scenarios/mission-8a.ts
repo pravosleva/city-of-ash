@@ -18,7 +18,7 @@ export const MISSION_8A: ScenarioDefinition = {
   victoryScreen: {
     title: 'Ферма и трасса очищены!',
     message: 'Ключ найден, Жнец Полей и его пёс повержены. Путь в центральный мегаполис свободен!',
-    continueLabel: 'К штурму проспекта →',
+    continueLabel: 'К штурму проспекта',
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
   },
   defeatScreen: {

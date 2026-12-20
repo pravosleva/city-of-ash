@@ -18,7 +18,7 @@ export const MISSION_9C: ScenarioDefinition = {
   victoryScreen: {
     title: 'Стартовая шахта заряжена!',
     message: 'Вы пережили Каскадный резонанс и прорвались сквозь зачистку HECU. Ракета-носитель «Зенит» выводит вас на орбиту!',
-    continueLabel: 'К финальной Миссии 10 («Зенит-9») →',
+    continueLabel: 'К следующей миссии',
     victorySoundUrl: 'https://pravosleva.pro',
   },
   defeatScreen: {
