@@ -497,15 +497,16 @@ export class ScenarioService extends BaseREServiceEnhanced {
             }
           })
 
-          // 2. Резервный режим (для юнит-тестов без LoopService): если missionElapsedSec не менялся, тикаем по setInterval
+          // 2. Резервный режим (только для юнит-тестов без LoopService, когда missionElapsedSec === 0)
           const fallbackTimer = setInterval(() => {
             if (settled) return
             const now = Date.now()
             const dtMs = now - lastTickMs
             lastTickMs = now
 
-            // Если игровой цикл активен (missionElapsedSec сдвинулся), отдаём приоритет ему и не тикаем на паузе
-            if (this.missionElapsedSec.value > startElapsed) return
+            // Если игровой цикл уже отсчитывал игровое время (missionElapsedSec > 0),
+            // значит время управляется только через missionElapsedSec и останавливается на паузе
+            if (this.missionElapsedSec.value > 0) return
 
             fallbackAccumulatedMs += dtMs
             if (fallbackAccumulatedMs >= ms) {

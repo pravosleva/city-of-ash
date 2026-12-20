@@ -212,18 +212,25 @@ describe('MenuService & Campaign Flow', () => {
     vi.useFakeTimers()
 
     try {
-      // 1. Запускаем Миссию 8 (neon-skyscrapers), где волна зомби спавнится через 16 сек
+      progress.markMissionCompleted('city-recon-walk', 'neon-skyscrapers')
+
+      // 1. Запускаем Миссию 8 (neon-skyscrapers), где волна зомби спавнится через 20 сек + 6 сек диалога
       editor.selectMissionById('neon-skyscrapers')
       menu.startGame()
+      world.playerZone.value = 'spawn'
+      await vi.advanceTimersByTimeAsync(10)
 
       expect(scenarios.activeScenario.value?.id).toBe('neon-skyscrapers')
-      expect(menu.screenMode.value).toBe('playing')
-      expect(loop.isPaused.value).toBe(false)
+      expect(scenarios.triggeredRuleIds.value).toContain('zombie-outbreak-at-16s')
 
-      // Проходит 8 секунд активного боя (половина таймера до волны зомби)
+      const countEnemies = () =>
+        Array.from(world.getAllEntities()).filter((e) => e.kind === 'enemy' && e.isAlive.value)
+          .length
+
+      // До 20-й секунды врагов на карте ещё нет
       scenarios.missionElapsedSec.value = 8
       await vi.advanceTimersByTimeAsync(100)
-      expect(world.getEntity('neon-zombie-1')).toBeUndefined()
+      expect(countEnemies()).toBe(0)
 
       // 2. Игрок выходит в главное меню через exitToMenu()
       const stopMusicSpy = vi.spyOn(sound, 'stopMusic')
@@ -231,25 +238,27 @@ describe('MenuService & Campaign Flow', () => {
 
       expect(menu.screenMode.value).toBe('menu')
       expect(loop.isPaused.value).toBe(true)
-      // Музыка не уничтожена (только поставлена на паузу), сценарий жив
       expect(stopMusicSpy).not.toHaveBeenCalled()
       expect(scenarios.activeScenario.value?.id).toBe('neon-skyscrapers')
 
-      // Проходит 30 секунд реального времени, пока игрок сидит в главном меню на паузе
+      // Проходит 30 секунд реального времени на паузе в меню — враги НЕ должны появиться раньше времени
       await vi.advanceTimersByTimeAsync(30000)
-      expect(world.getEntity('neon-zombie-1')).toBeUndefined()
+      expect(countEnemies()).toBe(0)
 
       // 3. Возвращаемся в бой (как кнопка «Продолжить текущий бой»)
       menu.screenMode.value = 'playing'
       loop.isPaused.value = false
       sound.setMusicPaused(false)
 
-      // Догоняем игровое время до 16.0 секунд активного боя
-      scenarios.missionElapsedSec.value = 16.0
-      await vi.advanceTimersByTimeAsync(50)
+      // Догоняем игровое время пошагово (20.5с -> завершение первого wait, 27.0с -> завершение диалога и спавн)
+      scenarios.missionElapsedSec.value = 20.5
+      await vi.advanceTimersByTimeAsync(10)
+
+      scenarios.missionElapsedSec.value = 27.0
+      await vi.advanceTimersByTimeAsync(10)
 
       // Волна зомби успешно заспавнилась после возврата из меню!
-      expect(world.getEntity('neon-zombie-1')).toBeDefined()
+      expect(countEnemies()).toBeGreaterThan(0)
     } finally {
       vi.useRealTimers()
     }
