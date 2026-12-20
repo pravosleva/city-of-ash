@@ -276,96 +276,223 @@ export const buildCityPropPrefab: PrefabBuilder = (entity, engine) => {
 
     rig.add(wallL, wallR, pillarL, pillarR, archSign, pit)
   } else if (style === 'soviet-nii') {
-    const concreteMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
-    const darkConcreteMat = new THREE.MeshLambertMaterial({ color: 0x475569 })
-    const graniteMat = new THREE.MeshLambertMaterial({ color: 0x334155 })
-    const doorMat = new THREE.MeshLambertMaterial({ color: 0x7f1d1d })
-    const glassMat = new THREE.MeshLambertMaterial({
+    const travertineMat = new THREE.MeshLambertMaterial({ color: 0xc9c2b6 }) // Светло-бежевый травертин
+    const darkConcreteMat = new THREE.MeshLambertMaterial({ color: 0x64748b })
+    const friezeMat = new THREE.MeshLambertMaterial({ color: 0x3b2d24 }) // Тёмно-коричневый фриз портика
+    const soffitMat = new THREE.MeshLambertMaterial({ color: 0x292524 }) // Подшивка козырька
+    const yellowFrameMat = new THREE.MeshLambertMaterial({ color: 0xd97706 }) // Охристо-жёлтые оконные рамы
+    const darkGlassMat = new THREE.MeshLambertMaterial({
       color: 0x1e293b,
       emissive: 0x0f172a,
-      emissiveIntensity: 0.4,
+      emissiveIntensity: 0.45,
     })
-    const beaconMat = new THREE.MeshBasicMaterial({ color: 0xef4444 })
+    const towerWindowMat = new THREE.MeshLambertMaterial({
+      color: 0x334155,
+      emissive: 0x1e293b,
+      emissiveIntensity: 0.35,
+    })
+    const graniteMat = new THREE.MeshLambertMaterial({ color: 0x475569 })
+    const railMat = new THREE.MeshLambertMaterial({ color: 0xcbd5e1 }) // Хромированные перила
+    const bronzeDoorMat = new THREE.MeshLambertMaterial({ color: 0x451a03 })
+    const spotLightMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7 })
 
-    disposables.push(concreteMat, darkConcreteMat, graniteMat, doorMat, glassMat, beaconMat)
+    disposables.push(
+      travertineMat,
+      darkConcreteMat,
+      friezeMat,
+      soffitMat,
+      yellowFrameMat,
+      darkGlassMat,
+      towerWindowMat,
+      graniteMat,
+      railMat,
+      bronzeDoorMat,
+      spotLightMat
+    )
 
-    // 1. Основной бетонный корпус НИИ с рифлёными панелями
-    const bodyGeo = new THREE.BoxGeometry(14, 7.2, 4.4)
-    const bodyMesh = new THREE.Mesh(bodyGeo, concreteMat)
-    bodyMesh.position.set(0, 3.6, 0)
-    root.add(bodyMesh)
-    disposables.push(bodyGeo)
+    // 1. Нижний двухэтажный стилобат (ширина 18м, высота 6.6м, глубина 5.4м)
+    const stylobateGeo = new THREE.BoxGeometry(18, 6.6, 5.4)
+    const stylobate = new THREE.Mesh(stylobateGeo, travertineMat)
+    stylobate.position.set(0, 3.3, 0)
+    root.add(stylobate)
+    disposables.push(stylobateGeo)
 
-    // Вертикальные бетонные пилоны-рёбра на фасаде
-    const ribGeo = new THREE.BoxGeometry(0.45, 6.8, 0.35)
-    disposables.push(ribGeo)
-    for (const rx of [-5.8, -3.8, 3.8, 5.8]) {
-      const rib = new THREE.Mesh(ribGeo, darkConcreteMat)
-      rib.position.set(rx, 3.5, 2.25)
-      root.add(rib)
+    // Межэтажный пояс из травертина и ленточное остекление 2-го этажа с жёлтыми рамами
+    const winBandGeo = new THREE.BoxGeometry(17.6, 1.35, 0.22)
+    const winBand = new THREE.Mesh(winBandGeo, darkGlassMat)
+    winBand.position.set(0, 5.15, 2.66)
+    root.add(winBand)
+    disposables.push(winBandGeo)
+
+    const hFrameGeo = new THREE.BoxGeometry(17.7, 0.12, 0.28)
+    const vFrameGeo = new THREE.BoxGeometry(0.11, 1.42, 0.28)
+    disposables.push(hFrameGeo, vFrameGeo)
+
+    for (const fy of [4.48, 5.82]) {
+      const hBar = new THREE.Mesh(hFrameGeo, yellowFrameMat)
+      hBar.position.set(0, fy, 2.68)
+      root.add(hBar)
+    }
+    for (let fx = -8.4; 8.5 >= fx; fx += 1.4) {
+      const vBar = new THREE.Mesh(vFrameGeo, yellowFrameMat)
+      vBar.position.set(fx, 5.15, 2.68)
+      root.add(vBar)
     }
 
-    // 2. Монументальный входной портик (козырёк + 4 колонны + гранитные ступени)
-    const canopyGeo = new THREE.BoxGeometry(7.6, 0.65, 2.6)
-    const canopy = new THREE.Mesh(canopyGeo, darkConcreteMat)
-    canopy.position.set(0, 3.6, 3.1)
-    root.add(canopy)
-    disposables.push(canopyGeo)
+    // Витражи 1-го этажа по бокам от центрального входа
+    const sideGlassGeo = new THREE.BoxGeometry(4.4, 3.1, 0.2)
+    const sideMullionGeo = new THREE.BoxGeometry(0.1, 3.2, 0.25)
+    disposables.push(sideGlassGeo, sideMullionGeo)
 
-    const colGeo = new THREE.BoxGeometry(0.55, 3.3, 0.55)
-    disposables.push(colGeo)
-    for (const cx of [-3.2, -1.6, 1.6, 3.2]) {
-      const col = new THREE.Mesh(colGeo, concreteMat)
-      col.position.set(cx, 1.85, 4.0)
-      root.add(col)
+    for (const side of [-1, 1]) {
+      const glass = new THREE.Mesh(sideGlassGeo, darkGlassMat)
+      glass.position.set(side * 6.2, 1.85, 2.65)
+      root.add(glass)
+
+      for (const mOff of [-1.5, 0, 1.5]) {
+        const mullion = new THREE.Mesh(sideMullionGeo, friezeMat)
+        mullion.position.set(side * 6.2 + mOff, 1.85, 2.68)
+        root.add(mullion)
+      }
     }
 
-    // Гранитные ступени
-    const step1Geo = new THREE.BoxGeometry(6.8, 0.16, 2.2)
-    const step2Geo = new THREE.BoxGeometry(6.2, 0.16, 1.5)
-    const step1 = new THREE.Mesh(step1Geo, graniteMat)
-    step1.position.set(0, 0.08, 3.2)
-    const step2 = new THREE.Mesh(step2Geo, graniteMat)
-    step2.position.set(0, 0.24, 2.85)
-    root.add(step1, step2)
-    disposables.push(step1Geo, step2Geo)
+    // 2. Высотный 12-этажный главный корпус сзади (ступенькой вверх, как на фото Склифосовского)
+    const towerGeo = new THREE.BoxGeometry(16.8, 13.5, 4.2)
+    const tower = new THREE.Mesh(towerGeo, travertineMat)
+    tower.position.set(0, 13.35, -0.9)
+    root.add(tower)
+    disposables.push(towerGeo)
 
-    // 3. Гермодвери шлюза НИИ и тревожный маячок над входом
-    const doorGeo = new THREE.BoxGeometry(2.8, 2.6, 0.3)
-    const doorMesh = new THREE.Mesh(doorGeo, doorMat)
-    doorMesh.position.set(0, 1.55, 2.22)
-    root.add(doorMesh)
-    disposables.push(doorGeo)
+    // Ритмичная сетка квадратных окон в ячеистом фасаде высотного корпуса
+    const cellWinGeo = new THREE.BoxGeometry(0.95, 0.95, 0.16)
+    disposables.push(cellWinGeo)
+    for (let row = 0; 7 > row; row++) {
+      const wy = 7.7 + row * 1.65
+      for (let col = 0; 11 > col; col++) {
+        const wx = -7.2 + col * 1.44
+        const wMesh = new THREE.Mesh(cellWinGeo, towerWindowMat)
+        wMesh.position.set(wx, wy, 1.18)
+        root.add(wMesh)
+      }
+    }
 
-    const beaconGeo = new THREE.SphereGeometry(0.2, 10, 10)
-    const beacon = new THREE.Mesh(beaconGeo, beaconMat)
-    beacon.position.set(0, 3.1, 2.45)
-    root.add(beacon)
-    disposables.push(beaconGeo)
+    // 3. Выступающий тёмно-коричневый входной портик (козырёк-фриз + 2 опоры + светильники)
+    const porticoCeilingGeo = new THREE.BoxGeometry(7.8, 0.35, 3.2)
+    const porticoCeiling = new THREE.Mesh(porticoCeilingGeo, soffitMat)
+    porticoCeiling.position.set(0, 3.55, 4.1)
+    root.add(porticoCeiling)
 
-    // 4. Вывеска в советском стиле на козырьке («НИИ "ТИТАН-7"»)
+    const friezeFrontGeo = new THREE.BoxGeometry(7.9, 1.65, 0.26)
+    const friezeFront = new THREE.Mesh(friezeFrontGeo, friezeMat)
+    friezeFront.position.set(0, 4.35, 5.62)
+    root.add(friezeFront)
+
+    const friezeSideGeo = new THREE.BoxGeometry(0.24, 1.65, 3.25)
+    const friezeLeft = new THREE.Mesh(friezeSideGeo, friezeMat)
+    friezeLeft.position.set(-3.83, 4.35, 4.1)
+    const friezeRight = new THREE.Mesh(friezeSideGeo, friezeMat)
+    friezeRight.position.set(3.83, 4.35, 4.1)
+    root.add(friezeLeft, friezeRight)
+    disposables.push(porticoCeilingGeo, friezeFrontGeo, friezeSideGeo)
+
+    // Две коричневые металлические опоры козырька
+    const postGeo = new THREE.BoxGeometry(0.24, 3.4, 0.24)
+    disposables.push(postGeo)
+    for (const px of [-2.45, 2.45]) {
+      const post = new THREE.Mesh(postGeo, friezeMat)
+      post.position.set(px, 1.85, 5.1)
+      root.add(post)
+    }
+
+    // Точечные светильники под козырьком
+    const spotGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.05, 10)
+    disposables.push(spotGeo)
+    for (const sx of [-2.6, -1.3, 0, 1.3, 2.6]) {
+      for (const sz of [3.5, 4.7]) {
+        const spot = new THREE.Mesh(spotGeo, spotLightMat)
+        spot.position.set(sx, 3.36, sz)
+        root.add(spot)
+      }
+    }
+
+    // Входная группа (4 стеклянные двери в коричневых рамах)
+    const entryFrameGeo = new THREE.BoxGeometry(5.6, 3.2, 0.28)
+    const entryFrame = new THREE.Mesh(entryFrameGeo, bronzeDoorMat)
+    entryFrame.position.set(0, 1.8, 2.72)
+    root.add(entryFrame)
+    disposables.push(entryFrameGeo)
+
+    // 4. Широкая гранитная лестница (4 ступени) + хромированные поручни по бокам
+    const stepHeights = [0.12, 0.24, 0.36, 0.48]
+    for (let s = 0; 4 > s; s++) {
+      const sGeo = new THREE.BoxGeometry(8.2, 0.13, 3.6 - s * 0.55)
+      const sMesh = new THREE.Mesh(sGeo, graniteMat)
+      sMesh.position.set(0, stepHeights[s] - 0.06, 4.4 - s * 0.28)
+      root.add(sMesh)
+      disposables.push(sGeo)
+    }
+
+    const railPostGeo = new THREE.CylinderGeometry(0.035, 0.035, 0.9, 8)
+    const railBarGeo = new THREE.BoxGeometry(0.05, 0.05, 2.5)
+    disposables.push(railPostGeo, railBarGeo)
+    for (const rx of [-3.85, -2.55, 2.55, 3.85]) {
+      const pFront = new THREE.Mesh(railPostGeo, railMat)
+      pFront.position.set(rx, 0.5, 5.95)
+      const pBack = new THREE.Mesh(railPostGeo, railMat)
+      pBack.position.set(rx, 0.85, 3.7)
+      const bar = new THREE.Mesh(railBarGeo, railMat)
+      bar.position.set(rx, 0.98, 4.82)
+      bar.rotation.x = 0.18
+      root.add(pFront, pBack, bar)
+    }
+
+    // 5. Тёмно-коричневая вывеска на фризе с двумя орденами и объёмными буквами (как на фото)
     if (typeof document !== 'undefined') {
       const canvas = document.createElement('canvas')
-      canvas.width = 512
-      canvas.height = 96
+      canvas.width = 768
+      canvas.height = 160
       const ctx = canvas.getContext('2d')
       if (ctx) {
-        ctx.fillStyle = '#7f1d1d'
-        ctx.fillRect(0, 0, 512, 96)
-        ctx.strokeStyle = '#fbbf24'
-        ctx.lineWidth = 6
-        ctx.strokeRect(4, 4, 504, 88)
-        ctx.fillStyle = '#fef3c7'
-        ctx.font = 'bold 34px sans-serif'
-        ctx.textAlign = 'center'
+        ctx.fillStyle = '#3b2d24'
+        ctx.fillRect(0, 0, 768, 160)
+
+                // Два советских ордена слева от текста (красно-золотые медальоны)
+        const medalXList = [58, 114]
+        for (const ox of medalXList) {
+          ctx.beginPath()
+          ctx.arc(ox, 80, 21, 0, Math.PI * 2)
+          ctx.fillStyle = '#b91c1c'
+          ctx.fill()
+          ctx.lineWidth = 4
+          ctx.strokeStyle = '#fbbf24'
+          ctx.stroke()
+
+          ctx.beginPath()
+          ctx.arc(ox, 80, 8, 0, Math.PI * 2)
+          ctx.fillStyle = '#fef08a'
+          ctx.fill()
+        }
+
+        // Светлые объёмные буквы с тенью
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)'
+        ctx.font = 'bold 31px sans-serif'
+        ctx.textAlign = 'left'
         ctx.textBaseline = 'middle'
-        ctx.fillText('НИИ «ТИТАН-7» • СЕКТОР Б', 256, 49)
+        ctx.fillText('НИИ СКОРОЙ ПОМОЩИ И НИИ-7', 182, 62)
+        ctx.font = 'bold 26px sans-serif'
+        ctx.fillText('им. Н. В. СКЛИФОСОВСКОГО • ТИТАН', 182, 106)
+
+        ctx.fillStyle = '#e7e5e4'
+        ctx.font = 'bold 31px sans-serif'
+        ctx.fillText('НИИ СКОРОЙ ПОМОЩИ И НИИ-7', 180, 60)
+        ctx.font = 'bold 26px sans-serif'
+        ctx.fillText('им. Н. В. СКЛИФОСОВСКОГО • ТИТАН', 180, 104)
 
         const tex = new THREE.CanvasTexture(canvas)
         const signMat = new THREE.MeshBasicMaterial({ map: tex })
-        const signGeo = new THREE.PlaneGeometry(5.6, 0.95)
+        const signGeo = new THREE.PlaneGeometry(7.5, 1.48)
         const signMesh = new THREE.Mesh(signGeo, signMat)
-        signMesh.position.set(0, 4.45, 2.35)
+        signMesh.position.set(0, 4.35, 5.76)
         root.add(signMesh)
         disposables.push(tex, signMat, signGeo)
       }
