@@ -39,7 +39,20 @@ export const GameHud = () => {
         (document.documentElement as unknown as { webkitRequestFullscreen?: () => Promise<void> })
           .webkitRequestFullscreen
     )
-  const canUseFullscreen = () => isFullscreenSupported && !pwa.isInstalled.value
+  const isStandaloneOrPwa = () => {
+    if (pwa.isInstalled.value) return true
+    if (typeof window === 'undefined') return false
+    const mqStandalone =
+      typeof window.matchMedia === 'function' &&
+      (window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches)
+    const iosStandalone =
+      (window.navigator as unknown as { standalone?: boolean } | undefined)?.standalone === true
+    return mqStandalone || iosStandalone
+  }
+
+  const canUseFullscreen = () => isFullscreenSupported && !isStandaloneOrPwa()
   // --
 
   // -- Profiler
