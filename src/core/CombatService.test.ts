@@ -243,7 +243,7 @@ describe('CombatService', () => {
 
     scenarios.loadScenario({
       id: 'stats-persistence-test',
-      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
       title: 'Тест статистики боя',
       initialObjective: 'Зачистить сектор',
       entities: [
@@ -278,7 +278,7 @@ describe('CombatService', () => {
     // При запуске следующей миссии через loadScenario статистика чисто обнуляется
     scenarios.loadScenario({
       id: 'next-mission',
-      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
       title: 'Следующая миссия',
       initialObjective: 'Старт',
       entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 }],
@@ -370,9 +370,10 @@ describe('CombatService', () => {
       stepFrame(t)
     }
 
-    // Зомби не прошёл сквозь коллайдер повёрнутой на 90° машины и начал огибать её сбоку
-    expect(zombie.pos.x).toBeLessThanOrEqual(-2.11)
-    expect(Math.abs(zombie.pos.z)).toBeGreaterThan(0)
+    // Зомби не прошёл сквозь коллайдер повёрнутой на 90° машины (|x| < 2.12 и |z| < 1.32)
+    const insideCarHitbox = Math.abs(zombie.pos.x) < 2.11 && Math.abs(zombie.pos.z) < 1.31
+    expect(insideCarHitbox).toBe(false)
+    expect(Math.abs(zombie.pos.z)).toBeGreaterThan(1.2)
   })
 
 })

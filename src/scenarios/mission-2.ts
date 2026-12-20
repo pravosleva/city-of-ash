@@ -2,14 +2,15 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_2: ScenarioDefinition = {
   id: 'sector-7-guards',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webpp',
   isForDebugMode: true,
-  title: 'Миссия 2: Двойная охрана шлюза',
+  title: '[PRIMARY=Миссия 2: Двойная охрана шлюза]',
   initialObjective: 'Нейтрализуйте обоих охранников у шлюза (WASD + Space / E)',
   victoryScreen: {
     title: 'The End!',
     message: 'Конец.',
     continueLabel: 'Продолжить →',
-    bannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
+    bannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webpp',
   },
   bounds: {
     width: 24,

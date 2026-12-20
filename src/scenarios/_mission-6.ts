@@ -2,9 +2,9 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_6: ScenarioDefinition = {
   id: 'omega-sector',
-  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   isForDebugMode: true,
-  title: 'Миссия 6: Сектор Омега',
+  title: '[PRIMARY=Миссия 6: Сектор Омега][SECONDARY=Demo]',
   nextMissionId: 'titan-protocol',
   initialObjective: 'Взломайте терминалы Западного и Восточного крыльев ([E]), чтобы снять блокировку Цитадели',
   timeLimitSec: 150,

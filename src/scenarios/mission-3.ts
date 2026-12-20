@@ -2,9 +2,9 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_3: ScenarioDefinition = {
   id: 'sector-7-hazard',
-  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   isForDebugMode: true,
-  title: 'Миссия 3: Плазменный барьер',
+  title: '[PRIMARY=Миссия 3: Плазменный барьер]',
   initialObjective: 'Уничтожьте генератор с красной зоной издалека ([Space]). Не подходите близко!',
   victoryScreen: {
     title: 'Плазменный генератор подавлен!',

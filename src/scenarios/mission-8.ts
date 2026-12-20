@@ -2,8 +2,8 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_8: ScenarioDefinition = {
   id: 'neon-skyscrapers',
-  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
-  title: 'Миссия 8: Неоновый проспект',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
+  title: '[PRIMARY=Миссия 8: Неоновый проспект]',
   nextMissionId: 'haunted-farm',
   unlockPlasma: true,
   topDownCameraHeight: 19,

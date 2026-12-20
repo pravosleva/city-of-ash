@@ -35,7 +35,7 @@ describe('ScenarioService', () => {
 
     const mission: ScenarioDefinition = {
       id: 'reactor-breach',
-      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
       title: 'Операция: Реактор',
       initialObjective: 'Уничтожьте турель у входа',
       entities: [
@@ -89,7 +89,7 @@ describe('ScenarioService', () => {
 
     scenarios.loadScenario({
       id: 'abort-test',
-      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
       title: 'Тест отмены',
       initialObjective: 'Старт',
       entities: [],
@@ -124,7 +124,7 @@ describe('ScenarioService', () => {
   it('должен фиксировать поражение при гибели игрока', () => {
     scenarios.loadScenario({
       id: 'death-test',
-      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
       title: 'Тест поражения',
       initialObjective: 'Выжить',
       entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 30 }],
@@ -147,7 +147,7 @@ describe('ScenarioService', () => {
   it('должен локально переопределять victoryScreen и nextMissionId при срабатывании правила completeMission', () => {
     scenarios.loadScenario({
       id: 'branching-mission',
-      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
       title: 'Выбор тактики',
       initialObjective: 'Проникните в реактор',
       nextMissionId: 'default-next',
@@ -204,7 +204,7 @@ describe('ScenarioService', () => {
   it('должен отслеживать динамически заспавненный терминал (spawnEntity) и открывать шлюз после его взлома (state === hacked)', () => {
     const def: ScenarioDefinition = {
       id: 'test-dynamic-spawn',
-      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
       title: 'Тест динамического спавна',
       initialObjective: 'Уничтожьте стража',
       entities: [
@@ -287,7 +287,7 @@ describe('ScenarioService', () => {
   it('должен поддерживать декларативную логику OR и установку флагов (setFlag)', () => {
     scenarios.loadScenario({
       id: 'test-or-flags',
-      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+      previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
       title: 'Тест OR и флагов',
       initialObjective: 'Активируйте любой контур',
       entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 }],
@@ -315,7 +315,7 @@ expect(scenarios.currentObjective.value).toBe('Контур активирова
 it('должен предзагружать аудиофайлы сценария, запускать фоновую музыку и проигрывать playSound', () => {
 scenarios.loadScenario({
 id: 'test-audio-preload',
-previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
 title: 'Тест аудио в сценарии',
 initialObjective: 'Старт',
 ambientMusicUrl: 'https://example.com',
@@ -357,7 +357,7 @@ expect(sound.playAudioUrl).toHaveBeenCalledWith('https://example.com')
 it('должен предзагружать треки из changeMusic и переключать фоновую музыку с учётом флага loop', () => {
 scenarios.loadScenario({
 id: 'test-change-music',
-previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
 title: 'Тест смены музыки',
 initialObjective: 'Старт',
 ambientMusicUrl: 'https://example.com',
@@ -430,7 +430,7 @@ const loop = engine.inject(LoopService)
 loop.isPaused.value = false
 scenarios.loadScenario({
 id: 'repeatable-npc-dialogue-test',
-previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
 title: 'Тест повторяемых диалогов',
 initialObjective: 'Поговорите с персонажем',
 entities: [
@@ -509,7 +509,7 @@ vi.useRealTimers()
     try {
       scenarios.loadScenario({
         id: 'dialog-overlap-test',
-        previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+        previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
         title: 'Тест перекрытия диалогов',
         initialObjective: 'Опросите свидетелей',
         entities: [

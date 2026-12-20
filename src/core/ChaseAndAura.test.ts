@@ -581,4 +581,55 @@ describe('CombatService — преследование игрока (chaseSpeed)
     expect(player.hp.value).toBe(100)
   })
 
+  it('регрессия (лог Миссии 8, карман у небоскрёба): зомби в (-17.21, 4.87) обходит южный угол tower-block-sw1 и выходит на проспект к игроку', () => {
+    world.setBounds({
+      width: 68,
+      depth: 74,
+      walkableZones: [
+        { id: 'avenue-main', x: 0, z: 0, width: 12, depth: 72 },
+        { id: 'cross-street', x: 0, z: 0, width: 64, depth: 12 }, // z: -6..+6
+      ],
+    })
+
+    // Небоскрёб, перекрывающий северную половину cross-street от x=-16.75 до x=-10.25 и z=2.7..13.7
+    world.spawn({
+      id: 'tower-block-sw1',
+      kind: 'prop',
+      position: { x: -13.5, y: 0, z: 8.2 },
+      size: { x: 11, y: 12, z: 6.5 },
+      collisionMode: 'solid',
+      meta: { rotY: Math.PI / 2 },
+    })
+
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: -7, y: 0, z: 32 },
+      hp: 100,
+    })
+
+    const trappedZombie = world.spawn({
+      id: 'horde-z-5',
+      kind: 'enemy',
+      prefab: 'zombie',
+      position: { x: -17.21, y: 0, z: 4.87 },
+      hp: 80,
+      collisionMode: 'passable',
+      meta: { noShoot: true, chaseSpeed: 5.5, aggroRange: 60 },
+    })
+
+    const raf = setupFakeRaf()
+    loop.start()
+
+    // Симулируем 4.5 секунды погони (112 кадров по 40 мс)
+    for (let i = 0; 112 > i; i++) {
+      raf.step(40)
+    }
+
+    // Зомби должен обогнуть южный край небоскрёба (z < 2.7), выйти на проспект (x > -10) и пойти на север к игроку
+    expect(trappedZombie.pos.x).toBeGreaterThan(-10)
+    expect(trappedZombie.pos.z).toBeGreaterThan(6)
+    expect(Math.hypot(player.pos.x - trappedZombie.pos.x, player.pos.z - trappedZombie.pos.z)).toBeLessThan(26)
+  })
+
 })

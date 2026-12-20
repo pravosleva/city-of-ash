@@ -2,9 +2,9 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_7B: ScenarioDefinition = {
   id: 'city-recon-walk',
-  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   // isForDebugMode: false,
-  title: 'Миссия 7B: Вечерний мегаполис (Обзор)',
+  title: '[PRIMARY=Миссия 7B: Вечерний мегаполис][SECONDARY=Обзор]',
   nextMissionId: 'neon-skyscrapers',
   unlockPlasma: true,
   topDownCameraHeight: 21,
@@ -17,7 +17,7 @@ export const MISSION_7B: ScenarioDefinition = {
     title: 'Городской квартал изучен!',
     // bannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-5.webp',
     // bannerLinkUrl: 'https://pravosleva.pro/p/reactive-engine-ru/',
-    bannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+    bannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
     bannerLinkUrl: 'https://pravosleva.pro/reactive-engine/',
     message: 'Вы осмотрели южный проспект, подземный переход, закрытое кафе и зелёный сквер. Впереди — боевой сектор!',
     continueLabel: 'К штурму проспекта →',

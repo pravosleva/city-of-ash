@@ -121,9 +121,14 @@ body {
 /* Слайдер миссий и селекты в тёплом стиле Pixel */
 .mission-slider-arrow,
 .mission-slider-card {
-  border-radius: 20px;
-  border: 1px solid var(--md-outline-variant);
-  background: var(--md-surface-container);
+  height: 108px;
+  padding: 12px 18px;
+  border-radius: 24px;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  overflow: hidden;
 }
 
 .mission-slider-arrow {
@@ -237,18 +242,234 @@ select,
   width: 100%;
 }
 
-/* Превью-изображение внутри карточки миссии в слайдере */
-.mission-slider-card {
-  flex-direction: row;
+/* Если у миссии нет картинки — центрируем текст как раньше */
+.mission-slider-card:not(:has(.mission-slider-thumb)) {
+  text-align: center;
+}
+
+.mission-slider-card:not(:has(.mission-slider-thumb)) .mission-slider-dots {
+  justify-content: center;
+}
+
+/* ==========================================================================
+   PIXEL / MATERIAL YOU: ЕДИНЫЙ ДИЗАЙН ВЕРХНИХ ПЛАШЕК (БОСС, ДИАЛОГИ, ПОДСКАЗКИ)
+   ========================================================================== */
+
+/* 1. Плашка здоровья босса в стиле Pixel Live Activity / Alert Pill */
+.hud-boss-bar {
+  background: rgba(31, 27, 24, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(242, 139, 130, 0.34);
+  border-radius: 20px;
+  padding: 8px 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+}
+
+.hud-boss-avatar {
+  border: 2px solid var(--md-primary);
+  background: var(--md-surface-container);
+  box-shadow: 0 2px 10px rgba(255, 183, 132, 0.25);
+}
+
+.hud-boss-name {
+  color: var(--md-on-surface);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.hud-boss-hp {
+  color: var(--md-error);
+  font-weight: 700;
+}
+
+.hud-boss-track {
+  height: 7px;
+  background: var(--md-surface-container-high);
+  border: none;
+  border-radius: 9999px;
+}
+
+.hud-boss-fill {
+  background: linear-gradient(90deg, var(--md-error) 0%, var(--md-primary) 100%);
+  border-radius: 9999px;
+}
+
+/* 2. Диалоговое окно в духе уведомления Pixel (симметричная карточка без резкой левой полосы) */
+.hud-dialog {
+  background: rgba(31, 27, 24, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--md-outline);
+  border-left: 1px solid var(--md-outline);
+  border-radius: 20px;
+  padding: 10px 16px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.hud-dialog-speaker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.hud-dialog-text {
+  color: var(--md-on-surface);
+  font-weight: 400;
+}
+
+/* 3. Центральная плашка-подсказка взаимодействия ([E]) в виде тональной капсулы */
+.interact-prompt {
+  background: rgba(31, 27, 24, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 183, 132, 0.45);
+  color: var(--md-on-surface);
+  padding: 8px 18px;
+  border-radius: 9999px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+}
+
+.interact-prompt strong {
+  display: inline-block;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  padding: 1px 8px;
+  border-radius: 9999px;
+  font-weight: 700;
+  margin: 0 3px;
+}
+
+/* 4. Кнопка паузы и оверлей профайлера F3 в том же графитовом тоне */
+.hud-pause-btn {
+  background: rgba(31, 27, 24, 0.88);
+  border: 1px solid var(--md-outline);
+  border-radius: 14px;
+  color: var(--md-on-surface);
+}
+
+.hud-pause-btn:hover,
+.hud-pause-btn:active {
+  border-color: var(--md-primary);
+  background: var(--md-surface-container-high);
+}
+
+/* 5. Адаптация верхнего стека под мобильный ландшафт */
+@media (max-height: 540px) {
+  .hud-boss-bar {
+    border-radius: 16px;
+    padding: 5px 12px;
+    background: rgba(31, 27, 24, 0.9);
+  }
+
+  .hud-boss-track {
+    height: 5px;
+  }
+
+  .hud-dialog {
+    border-radius: 16px;
+    padding: 6px 12px;
+    background: rgba(31, 27, 24, 0.88);
+  }
+
+  .hud-dialog-speaker {
+    padding: 1px 8px;
+    font-size: 9.5px;
+    margin-bottom: 3px;
+  }
+}
+
+/* Чип журнала событий (Material 3 Assistive Chip) */
+.pixel-log-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--md-outline-variant);
+  background: rgba(40, 35, 31, 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--md-on-surface-variant);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.pixel-log-chip:hover {
+  background: var(--md-secondary-container);
+  border-color: rgba(255, 183, 132, 0.45);
+  color: var(--md-on-secondary-container);
+}
+
+.pixel-log-chip:active {
+  transform: scale(0.97);
+}
+
+.pixel-log-chip-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--md-primary);
+  font-weight: 700;
+}
+
+.pixel-version-bar {
+  position: fixed;
+  right: 16px;
+  bottom: 12px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-family: 'Roboto Mono', monospace;
+  color: rgba(213, 195, 184, 0.52);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Стабильная высота карточки слайдера без прыжков и симметричные круглые стрелки */
+.mission-slider {
   align-items: center;
   gap: 12px;
+}
+
+.mission-slider-arrow {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.mission-slider-card {
+  height: 92px;
+  padding: 12px 16px;
+  border-radius: 24px;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
   text-align: left;
+  overflow: hidden;
 }
 
 .mission-slider-thumb {
-  width: 84px;
-  height: 56px;
-  border-radius: 12px;
+  width: 96px;
+  height: 64px;
+  border-radius: 14px;
   object-fit: cover;
   flex-shrink: 0;
   border: 1px solid var(--md-outline-variant);
@@ -258,20 +479,278 @@ select,
 .mission-slider-body {
   flex: 1;
   min-width: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  justify-content: space-between;
+}
+
+.mission-slider-card {
+  height: 108px;
+  padding: 12px 18px;
+  border-radius: 24px;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  overflow: hidden;
+}
+
+.mission-slider-thumb {
+  width: 104px;
+  height: 76px;
+  border-radius: 14px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface);
+}
+
+.mission-slider-body {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.mission-slider-title {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--md-on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.35;
+  padding-bottom: 1px;
+}
+
+.mission-slider-subtitle {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--md-on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.35;
+  padding-bottom: 1px;
 }
 
 .mission-slider-body .mission-slider-dots {
   justify-content: flex-start;
+  margin-top: 3px;
 }
 
-/* Если у миссии нет картинки — центрируем текст как раньше */
-.mission-slider-card:not(:has(.mission-slider-thumb)) {
-  text-align: center;
+@media (max-height: 540px) {
+  .mission-slider-card {
+    height: 98px;
+    padding: 10px 14px;
+    border-radius: 22px;
+  }
+
+  .mission-slider-thumb {
+    width: 92px;
+    height: 70px;
+    border-radius: 14px;
+  }
 }
 
-.mission-slider-card:not(:has(.mission-slider-thumb)) .mission-slider-dots {
+/* Лаконичные стрелки слайдера в единой тёплой палитре без синей рамки фокуса */
+.mission-slider-arrow {
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+  outline: none;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.12s ease;
+}
+
+.mission-slider-arrow:hover {
+  background: var(--md-secondary-container);
+  border-color: rgba(255, 183, 132, 0.38);
+  color: var(--md-on-secondary-container);
+}
+
+.mission-slider-arrow:focus-visible {
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 2px rgba(255, 183, 132, 0.25);
+}
+
+.mission-slider-arrow:active {
+  transform: scale(0.94);
+}
+
+/* Консистентная тёплая гамма внутри карточки слайдера */
+.mission-slider-card {
+  background: var(--md-surface-container);
+  border: 1px solid var(--md-outline-variant);
+}
+
+.mission-slider-thumb {
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-outline-variant);
+}
+
+.mission-slider-meta {
+  color: var(--md-on-surface-variant);
+  opacity: 0.85;
+}
+
+.mission-dot {
+  background: rgba(213, 195, 184, 0.24);
+}
+
+.mission-dot:hover {
+  background: rgba(255, 183, 132, 0.55);
+}
+
+.mission-dot.active {
+  width: 20px;
+  background: var(--md-primary);
+}
+
+/* controls imgs */
+.mission-slider-arrow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+}
+
+.mission-slider-arrow::before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  border-radius: 1px;
+}
+
+.mission-slider-arrow.prev::before {
+  transform: translateX(2px) rotate(-135deg);
+}
+
+.mission-slider-arrow.next::before {
+  transform: translateX(-2px) rotate(45deg);
+}
+
+/* ==========================================================================
+   PIXEL / MATERIAL YOU: ЭКРАН ПОБЕДЫ (.victory-card)
+   ========================================================================== */
+
+.victory-card {
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 28px;
+  padding: 20px 24px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.56);
+}
+
+/* Тональный бейдж статуса в духе Material 3 Chip */
+.victory-card .menu-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  justify-self: start;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: rgba(154, 212, 155, 0.14);
+  border: 1px solid rgba(154, 212, 155, 0.32);
+  color: var(--md-success) !important;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.victory-card:not(:has(.victory-banner)) .menu-badge {
+  justify-self: center;
+}
+
+/* Баннер слева в едином тёплом графитовом контейнере */
+.victory-banner {
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 20px;
+}
+
+/* Крупный заголовок миссии в стиле Pixel Display */
+.victory-card h2 {
+  color: var(--md-on-surface) !important;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.victory-card p {
+  color: var(--md-on-surface-variant) !important;
+}
+
+/* Плитки итоговой статистики: единая тёплая поверхность и пастельные тона */
+.victory-stats-grid {
+  gap: 8px;
+}
+
+.victory-stat-cell {
+  background: var(--md-surface-container);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 18px;
+  padding: 8px 10px;
+}
+
+.victory-stat-label {
+  color: var(--md-on-surface-variant);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.victory-stat-val {
+  color: var(--md-on-surface);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Переопределяем старые неоновые цвета цифр на мягкую пастельную палитру Pixel */
+.victory-stat-cell:nth-child(2) .victory-stat-val {
+  color: var(--md-primary) !important;
+}
+
+.victory-stat-cell:nth-child(3) .victory-stat-val {
+  color: var(--md-error) !important;
+}
+
+.victory-stat-cell:nth-child(4) .victory-stat-val {
+  color: var(--md-warning) !important;
+}
+
+@media (max-height: 540px) {
+  .victory-card {
+    border-radius: 24px;
+    padding: 14px 18px;
+    column-gap: 18px;
+    row-gap: 8px;
+  }
+
+  .victory-banner {
+    border-radius: 18px;
+    max-height: 196px;
+  }
+
+  .victory-stat-cell {
+    border-radius: 14px;
+    padding: 6px 8px;
+  }
 }

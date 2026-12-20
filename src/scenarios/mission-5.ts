@@ -2,9 +2,9 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_5: ScenarioDefinition = {
   id: 'core-meltdown',
-  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   isForDebugMode: true,
-  title: 'Миссия 5: Критическая перегрузка',
+  title: '[PRIMARY=Миссия 5: Критическая перегрузка]',
   nextMissionId: 'omega-sector',
   initialObjective: 'Отразите первую волну защиты и соберите модуль перегрузки',
   timeLimitSec: 90,

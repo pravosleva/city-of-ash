@@ -87,7 +87,7 @@ export class CombatService extends BaseREServiceEnhanced {
     }
   }
 
-    private updateHazardAuras(dt: number): void {
+  private updateHazardAuras(dt: number): void {
     const player = this.world.getEntity('player')
     if (!player || !player.isAlive.value) return
 
@@ -236,28 +236,60 @@ export class CombatService extends BaseREServiceEnhanced {
           const nx = dx / dist
           const nz = dz / dist
 
-          const entityRadius = Math.max(0.42, Math.min(entity.size.x || 1, entity.size.z || 1) * 0.42)
+                    const entityRadius = Math.max(0.42, Math.min(entity.size.x || 1, entity.size.z || 1) * 0.42)
           const moveDist = chaseSpeed * dt
           const nowSec = performance.now() * 0.001
 
+          const isStepFree = (px: number, pz: number) =>
+            isInsideZones(px, pz) && !this.isBlockedByObstacle(px, pz, entityRadius)
+
+          // Определяем сторону обхода: если память истекла, зондируем оба фланга (+90° и -90°),
+          // чтобы сразу выбрать открытый проход, а не глухой карман у границы зоны
           const avoidUntil = Number(entity.meta.avoidUntil ?? 0)
-          const preferredSide =
-            avoidUntil > nowSec ? Number(entity.meta.avoidSide ?? 1) : 1
+          let preferredSide = avoidUntil > nowSec ? Number(entity.meta.avoidSide ?? 1) : 0
+
+          if (preferredSide === 0) {
+            if (isStepFree(entity.pos.x + nx * moveDist, entity.pos.z + nz * moveDist)) {
+              preferredSide = 1
+            } else {
+              // Проверяем свободу прохода слева (+90°) и справа (-90°) от вектора на цель
+              const leftX = -nz
+              const leftZ = nx
+              const rightX = nz
+              const rightZ = -nx
+
+              let leftClear = 0
+              let rightClear = 0
+              for (let step = 1; 6 >= step; step++) {
+                const probe = Math.max(0.45, moveDist * 2.5) * step
+                if (leftClear === step - 1 && isStepFree(entity.pos.x + leftX * probe, entity.pos.z + leftZ * probe)) {
+                  leftClear = step
+                }
+                if (rightClear === step - 1 && isStepFree(entity.pos.x + rightX * probe, entity.pos.z + rightZ * probe)) {
+                  rightClear = step
+                }
+              }
+              preferredSide = leftClear >= rightClear ? 1 : -1
+            }
+          }
+
           const s1 = preferredSide >= 0 ? 1 : -1
           const s2 = -s1
 
+          // Веер углов от 0° до ±155° с приоритетом выбранного открытого фланга
           const angles = [
             0,
-            0.55 * s1,
-            0.55 * s2,
-            1.1 * s1,
-            1.1 * s2,
-            1.65 * s1,
-            1.65 * s2,
-            2.2 * s1,
-            2.2 * s2,
-            2.45 * s1,
-            2.45 * s2,
+            0.5 * s1,
+            0.95 * s1,
+            1.45 * s1,
+            1.95 * s1,
+            2.4 * s1,
+            2.7 * s1,
+            0.5 * s2,
+            0.95 * s2,
+            1.45 * s2,
+            1.95 * s2,
+            2.4 * s2,
           ]
 
           let moved = false
@@ -271,14 +303,14 @@ export class CombatService extends BaseREServiceEnhanced {
             const candX = entity.pos.x + dirX * moveDist
             const candZ = entity.pos.z + dirZ * moveDist
 
-            if (isInsideZones(candX, candZ) && !this.isBlockedByObstacle(candX, candZ, entityRadius)) {
+            if (isStepFree(candX, candZ)) {
               entity.pos.x = candX
               entity.pos.z = candZ
               moved = true
 
               if (ang !== 0) {
                 entity.meta.avoidSide = ang > 0 ? 1 : -1
-                entity.meta.avoidUntil = nowSec + 1.4
+                entity.meta.avoidUntil = nowSec + 1.5
               }
               break
             }

@@ -2,9 +2,9 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_4: ScenarioDefinition = {
   id: 'sector-7-flank',
-  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   isForDebugMode: true,
-  title: 'Миссия 4: Фланговый манёвр',
+  title: '[PRIMARY=Миссия 4: Фланговый манёвр]',
   nextMissionId: 'core-meltdown',
   ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_limp_bizkit_all_in_the_family.mp3',
   ambientMusicVolume: 0.3,

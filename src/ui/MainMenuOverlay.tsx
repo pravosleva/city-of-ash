@@ -11,6 +11,26 @@ import { APP_VERSION, IS_DEBUG_MODE } from '../core/storageVersion'
 import { PwaService } from '~/core/PwaService'
 import { DebugLogService } from '~/core/DebugLogService'
 
+export const parseMissionTitle = (rawTitle: string): { main: string; sub: string | null } => {
+  const primaryMatch = rawTitle.match(/\[PRIMARY=([^\]]+)\]/)
+  const secondaryMatch = rawTitle.match(/\[SECONDARY=([^\]]+)\]/)
+
+  if (primaryMatch) {
+    return {
+      main: primaryMatch[1].trim(),
+      sub: secondaryMatch ? secondaryMatch[1].trim() : null,
+    }
+  }
+
+  // Обратная совместимость для миссий без тегов [PRIMARY=...]
+  const parenMatch = rawTitle.match(/^([^(]+?)\s*\(([^)]+)\)\s*$/)
+  if (parenMatch) {
+    return { main: parenMatch[1].trim(), sub: parenMatch[2].trim() }
+  }
+
+  return { main: rawTitle.trim(), sub: null }
+}
+
 const MissionSlider = () => {
   const editor = inject(ScenarioEditorService)
   const progress = inject(ProgressService)
@@ -42,11 +62,11 @@ const MissionSlider = () => {
     >
       <button
         type="button"
-        class="mission-slider-arrow"
+        class="mission-slider-arrow prev"
         title="Предыдущая миссия (←)"
+        aria-label="Предыдущая миссия"
         onClick={() => stepMission(-1)}
       >
-        ◀
       </button>
 
       <div class="mission-slider-card">
@@ -72,7 +92,7 @@ const MissionSlider = () => {
           />
         </Show>
 
-        <div class="mission-slider-body">
+                <div class="mission-slider-body">
           <div class="mission-slider-meta">
             <span>
               {() => {
@@ -83,7 +103,7 @@ const MissionSlider = () => {
             <span
               style={{
                 color: () =>
-                  progress.isUnlocked(editor.draft.value.id) ? '#34d399' : '#f87171',
+                  progress.isUnlocked(editor.draft.value.id) ? 'var(--md-success)' : 'var(--md-error)',
               }}
             >
               {() =>
@@ -92,7 +112,15 @@ const MissionSlider = () => {
             </span>
           </div>
 
-          <div class="mission-slider-title">{() => editor.draft.value.title}</div>
+          <div class="mission-slider-title">
+            {() => parseMissionTitle(editor.draft.value.title).main}
+          </div>
+
+          <Show when={() => parseMissionTitle(editor.draft.value.title).sub !== null}>
+            <div class="mission-slider-subtitle">
+              {() => parseMissionTitle(editor.draft.value.title).sub ?? ''}
+            </div>
+          </Show>
 
           <div class="mission-slider-dots">
             {BUILT_IN_MISSIONS.map((m) => (
@@ -107,15 +135,19 @@ const MissionSlider = () => {
             ))}
           </div>
         </div>
+
       </div>
 
       <button
         type="button"
-        class="mission-slider-arrow"
-        title="Следующая миссия"
+        class="mission-slider-arrow next"
+        title="Следующая миссия (→)"
+        aria-label="Следующая миссия"
         onClick={() => stepMission(1)}
       >
-        ▶
+        {/* <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6" />
+        </svg> */}
       </button>
     </div>
   )
@@ -362,36 +394,21 @@ export const MainMenuOverlay = () => {
           </Show> */}
 
           <div class="menu-hint">
-            В бою: [V] — сменить камеру | В меню: [↑ / ↓] — выбор, [Enter] — подтвердить
+            В бою: [ V ] — сменить камеру | В меню: [ ↑ / ↓ ] — выбор, [ Enter ] — подтвердить
           </div>
         </div>
       </div>
 
-      <div
-        style={{
-          position: 'fixed',
-          right: '16px',
-          bottom: '12px',
-          zIndex: 30,
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          fontSize: '12px',
-          fontFamily: 'monospace',
-          color: '#6e7681',
-          pointerEvents: 'auto',
-          userSelect: 'none',
-        }}
-      >
+      <div class="pixel-version-bar">
         <button
           type="button"
-          class="hud-btn secondary"
-          style={{ padding: '2px 7px', fontSize: '11px' }}
+          class="pixel-log-chip"
           onClick={() => {
             debugLog.isModalOpen.value = true
           }}
         >
-          📋 Логи ({() => debugLog.entries.value.length})
+          <span>Логи</span>
+          <span class="pixel-log-chip-count">{() => debugLog.entries.value.length}</span>
         </button>
         <Show when={() => IS_DEBUG_MODE}>
           <span class="debug-mode-badge">DEBUG</span>

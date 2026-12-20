@@ -2,7 +2,7 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const DEMO_MISSION: ScenarioDefinition = {
   id: 'sector-7-breach',
-  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   isForDebugMode: true,
   title: 'Сектор 7: Прорыв периметра',
   initialObjective: 'Подойдите к турели (WASD) и нейтрализуйте её (клавиша E)',

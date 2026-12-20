@@ -352,8 +352,13 @@ export class ScenarioService extends BaseREServiceEnhanced {
 
     this.world.clearWorld()
     this.engine.batch(() => {
+      const cleanTitle = def.title
+        .replace(/\[PRIMARY=([^\]]+)\]/g, '$1')
+        .replace(/\[SECONDARY=([^\]]+)\]/g, ' ($1)')
+        .trim()
+
       this.activeScenario.value = def
-      this.activeScenarioTitle.value = def.title
+      this.activeScenarioTitle.value = cleanTitle
       this.currentObjective.value = def.initialObjective
       this.dialog.value = null
       this.triggeredRuleIds.value = []

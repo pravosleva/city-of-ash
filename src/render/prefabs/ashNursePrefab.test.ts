@@ -22,11 +22,11 @@ describe('buildAshNursePrefab (Медсестра)', () => {
     built.root.position.set(nurse.pos.x, nurse.pos.y, nurse.pos.z)
     scene.add(built.root)
 
-    // 1. Наносим несмертельный урон — вылетают 5 капель
+    // 1. Наносим несмертельный урон — вылетают 5 капель (~1.2 сек до падения всех капель)
     world.damage('ash-nurse-test-1', 35)
 
     // Прокручиваем симуляцию полёта капель до падения на пол (~0.8 сек)
-    for (let i = 0; 20 > i; i++) {
+    for (let i = 0; 30 > i; i++) {
       built.onFrame?.(0.04, i * 0.04)
     }
 
@@ -50,8 +50,8 @@ describe('buildAshNursePrefab (Медсестра)', () => {
 
     // 3. Добиваем медсестру (ещё 14 капель -> суммарно 19 лужиц без перезаписи благодаря PUDDLE_POOL = 24)
     world.damage('ash-nurse-test-1', 65)
-    for (let i = 0; 25 > i; i++) {
-      built.onFrame?.(0.04, 1.1 + i * 0.04)
+    for (let i = 0; 35 > i; i++) {
+      built.onFrame?.(0.04, 1.3 + i * 0.04)
     }
 
     const totalPuddlesAfterDeath = scene.children.filter(

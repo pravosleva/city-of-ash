@@ -2,8 +2,8 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_9B: ScenarioDefinition = {
   id: 'silent-ridge',
-  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
-  title: 'Миссия 9B: Пепельный городок Сайлент-Ридж',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
+  title: '[PRIMARY=Миссия 9B: Пепельный городок Сайлент-Ридж]',
   nextMissionId: 'orbital-zenith',
   unlockPlasma: true,
   topDownCameraHeight: 18,

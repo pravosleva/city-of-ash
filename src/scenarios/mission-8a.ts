@@ -2,8 +2,8 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
 export const MISSION_8A: ScenarioDefinition = {
   id: 'haunted-farm',
-  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.web',
-  title: 'Миссия 8A: Заброшенная ферма и АЗС',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
+  title: '[PRIMARY=Миссия 8A: Заброшенная ферма и АЗС]',
   nextMissionId: 'western-saloon',
   unlockPlasma: true,
   topDownCameraHeight: 19,

@@ -793,21 +793,17 @@ export const GameHud = () => {
             <div class="menu-hint">Нажмите [ Enter ] или кнопку выше для перехода к следующей миссии</div>
           </div>
 
-          <div
-            style={{
-              position: 'fixed',
-              right: '16px',
-              bottom: '12px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontSize: '12px',
-              fontFamily: 'monospace',
-              color: 'rgba(148, 163, 184, 0.55)',
-              pointerEvents: 'none',
-              userSelect: 'none',
-            }}
-          >
+          <div class="pixel-version-bar">
+            <button
+              type="button"
+              class="pixel-log-chip"
+              onClick={() => {
+                debugLog.isModalOpen.value = true
+              }}
+            >
+              <span>Логи</span>
+              <span class="pixel-log-chip-count">{() => debugLog.entries.value.length}</span>
+            </button>
             <Show when={() => IS_DEBUG_MODE}>
               <span class="debug-mode-badge">DEBUG</span>
             </Show>
@@ -1595,16 +1591,8 @@ export const GameHud = () => {
         <div class="pause-modal" style={{ zIndex: 9999, background: 'rgba(6, 10, 18, 0.96)', padding: '16px' }}>
           <div style={{ width: 'min(680px, 95vw)', display: 'grid', gap: '10px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <strong style={{ color: '#38bdf8', fontSize: '15px' }}>📋 Журнал событий (v{APP_VERSION})</strong>
-              <button
-                type="button"
-                class="hud-btn secondary"
-                onClick={() => {
-                  debugLog.isModalOpen.value = false
-                }}
-              >
-                ✕ Закрыть
-              </button>
+              <strong style={{ color: '#38bdf8', fontSize: '15px' }}>Журнал событий (v{APP_VERSION})</strong>
+              <button type="button" class="pixel-log-chip" onClick={() => { debugLog.isModalOpen.value = false }}>✕ Закрыть</button>
             </div>
 
             <pre
