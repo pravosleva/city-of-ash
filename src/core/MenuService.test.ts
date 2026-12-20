@@ -208,4 +208,51 @@ describe('MenuService & Campaign Flow', () => {
     expect(loop.isPaused.value).toBe(false)
   })
 
+  it('регрессия: выход в главное меню через exitToMenu не обрывает таймеры миссии и возобновляет ambient при возврате', async () => {
+    vi.useFakeTimers()
+
+    try {
+      // 1. Запускаем Миссию 8 (neon-skyscrapers), где волна зомби спавнится через 16 сек
+      editor.selectMissionById('neon-skyscrapers')
+      menu.startGame()
+
+      expect(scenarios.activeScenario.value?.id).toBe('neon-skyscrapers')
+      expect(menu.screenMode.value).toBe('playing')
+      expect(loop.isPaused.value).toBe(false)
+
+      // Проходит 8 секунд активного боя (половина таймера до волны зомби)
+      scenarios.missionElapsedSec.value = 8
+      await vi.advanceTimersByTimeAsync(100)
+      expect(world.getEntity('neon-zombie-1')).toBeUndefined()
+
+      // 2. Игрок выходит в главное меню через exitToMenu()
+      const stopMusicSpy = vi.spyOn(sound, 'stopMusic')
+      menu.exitToMenu()
+
+      expect(menu.screenMode.value).toBe('menu')
+      expect(loop.isPaused.value).toBe(true)
+      // Музыка не уничтожена (только поставлена на паузу), сценарий жив
+      expect(stopMusicSpy).not.toHaveBeenCalled()
+      expect(scenarios.activeScenario.value?.id).toBe('neon-skyscrapers')
+
+      // Проходит 30 секунд реального времени, пока игрок сидит в главном меню на паузе
+      await vi.advanceTimersByTimeAsync(30000)
+      expect(world.getEntity('neon-zombie-1')).toBeUndefined()
+
+      // 3. Возвращаемся в бой (как кнопка «Продолжить текущий бой»)
+      menu.screenMode.value = 'playing'
+      loop.isPaused.value = false
+      sound.setMusicPaused(false)
+
+      // Догоняем игровое время до 16.0 секунд активного боя
+      scenarios.missionElapsedSec.value = 16.0
+      await vi.advanceTimersByTimeAsync(50)
+
+      // Волна зомби успешно заспавнилась после возврата из меню!
+      expect(world.getEntity('neon-zombie-1')).toBeDefined()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
 })

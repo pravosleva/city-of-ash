@@ -244,10 +244,7 @@ export class MenuService extends BaseREServiceEnhanced {
   }
 
   public exitToMenu = (): void => {
-    this.input.exitPointerLock() // <-- освобождаем мышь при выходе в меню
-    this.scenarios.stopScenario()
-    this.sound.stopMusic()
-    // this.scenarios.isMissionCompleted.value = false
+    this.input.exitPointerLock()
     this.pendingNextMissionId.value = null
     this.isCampaignFinished.value = false
     this.loop.isPaused.value = true

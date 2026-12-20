@@ -15,8 +15,6 @@ export const MISSION_7B: ScenarioDefinition = {
   victoryScreen: {
     title: 'Городской квартал изучен!',
     // bannerUrl: 'https://pravosleva.pro/static/img/blog/2026-10-escape-to-angular-preview.webp',
-    bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
-    bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
     message: 'Вы осмотрели южный проспект, подземный переход, закрытое кафе и зелёный сквер. Впереди — боевой сектор!',
     continueLabel: 'К штурму проспекта →',
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/gong/audio/gong-5.mp3',

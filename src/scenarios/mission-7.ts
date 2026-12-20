@@ -13,6 +13,8 @@ export const MISSION_7: ScenarioDefinition = {
     message: 'Тяжёлый экзо-страж «Титан-01» уничтожен, главный реактор комплекса полностью под контролем.',
     continueLabel: 'К Миссии 7b →',
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
+    bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
+    bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
   },
   defeatScreen: {
     title: '💀 Экзо-страж удержал Цитадель',

@@ -464,14 +464,56 @@ export class ScenarioService extends BaseREServiceEnhanced {
             reject(new DOMException('Scenario aborted', 'AbortError'))
             return
           }
-          const timer = setTimeout(() => {
-            controller.signal.removeEventListener('abort', onAbort)
+          if (0 >= ms) {
             resolve()
-          }, ms)
+            return
+          }
+
+          const targetSec = ms / 1000
+          const startElapsed = this.missionElapsedSec.value
+          let fallbackAccumulatedMs = 0
+          let lastTickMs = Date.now()
+          let settled = false
+
+          const cleanup = () => {
+            settled = true
+            disposeElapsed()
+            clearInterval(fallbackTimer)
+            controller.signal.removeEventListener('abort', onAbort)
+          }
+
           const onAbort = () => {
-            clearTimeout(timer)
+            if (settled) return
+            cleanup()
             reject(new DOMException('Scenario aborted', 'AbortError'))
           }
+
+          // 1. Основной режим (в реальной игре): считаем только активное игровое время миссии (пауза не учитывается)
+          const disposeElapsed = this.engine.effect(() => {
+            const currentElapsed = this.missionElapsedSec.value
+            if (!settled && currentElapsed - startElapsed >= targetSec) {
+              cleanup()
+              resolve()
+            }
+          })
+
+          // 2. Резервный режим (для юнит-тестов без LoopService): если missionElapsedSec не менялся, тикаем по setInterval
+          const fallbackTimer = setInterval(() => {
+            if (settled) return
+            const now = Date.now()
+            const dtMs = now - lastTickMs
+            lastTickMs = now
+
+            // Если игровой цикл активен (missionElapsedSec сдвинулся), отдаём приоритет ему и не тикаем на паузе
+            if (this.missionElapsedSec.value > startElapsed) return
+
+            fallbackAccumulatedMs += dtMs
+            if (fallbackAccumulatedMs >= ms) {
+              cleanup()
+              resolve()
+            }
+          }, 50)
+
           controller.signal.addEventListener('abort', onAbort, { once: true })
         }),
       completeMission: (nextId?: string, overrideScreen?: MissionVictoryConfig) => {

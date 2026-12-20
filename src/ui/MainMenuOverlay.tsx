@@ -258,7 +258,7 @@ export const MainMenuOverlay = () => {
                 </span>
               </button>
 
-              {/* <button
+              <button
                 type="button"
                 class={() => `menu-item-btn ${menu.menuCursor.value === 1 ? 'selected' : ''}`}
                 onMouseEnter={() => {
@@ -267,7 +267,7 @@ export const MainMenuOverlay = () => {
                 onClick={menu.startGame}
               >
                 <span>{() => (menu.menuCursor.value === 1 ? '▶ ' : '')}↻ Начать заново</span>
-              </button> */}
+              </button>
             </Show>
             <Show when={() => pwa.isIosHintVisible.value}>
               <div style={{ fontSize: '12px', color: '#94a3b8', textAlign: 'center' }}>
