@@ -24,27 +24,22 @@ export const MISSION_7B: ScenarioDefinition = {
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/gong/audio/gong-5.mp3',
   },
   bounds: {
-    width: 128,
-    depth: 134,
+    width: 152,
+    depth: 148,
     showBorder: true,
     borderColor: 0x38bdf8,
     walkableZones: [
       { id: 'nii-plaza-parking', x: -30, z: 34, width: 24, depth: 24, color: 0x162033 },
       { id: 'nii-access-road', x: -15, z: 31, width: 10, depth: 10, color: 0x111827 },
       { id: 'south-district', x: 0, z: 26, width: 28, depth: 24, color: 0x131c2e },
-
-      // Просторный закрытый двор НИИ «Титан-7» на юго-западе (удалён от жилых высоток на ~14 метров)
-      { id: 'nii-courtyard', x: -30, z: 35, width: 16, depth: 18, color: 0x162033 },
-      // Подъездная аллея от двора НИИ к конечной остановке и проспекту (стыкуется на x = -22 и x = -14)
-      { id: 'nii-access-alley', x: -18, z: 32, width: 8, depth: 8, color: 0x151e30 },
-      { id: 'south-district', x: 0, z: 26, width: 28, depth: 24, color: 0x131c2e },
       { id: 'north-district', x: 0, z: -17, width: 26, depth: 18, color: 0x162033 },
-      { id: 'west-boulevard', x: -18.5, z: -17, width: 11, depth: 10, color: 0x182236 },
-      { id: 'city-park-square', x: -34, z: -15, width: 20, depth: 38, color: 0x0f2922 },
-      { id: 'deep-forest-zone', x: -30, z: -49, width: 32, depth: 30, color: 0x091e16 },
+      { id: 'west-boulevard', x: -18, z: -17, width: 12, depth: 10, color: 0x182236 },
+      // Расширенный западный парк с фонтаном, террасой-лестницей и колесом обозрения (x от -54 до -22)
+      { id: 'city-park-square', x: -39, z: -15, width: 34, depth: 40, color: 0x0f2922 },
+
+      { id: 'deep-forest-zone', x: -32, z: -49, width: 36, depth: 30, color: 0x091e16 },
       { id: 'east-boulevard', x: 19.5, z: -17, width: 13, depth: 10, color: 0x182236 },
       { id: 'east-exit-plaza', x: 35, z: -15, width: 18, depth: 34, color: 0x1e293b },
-      // Длинная дорога через квартал и удалённая стройплощадка
       { id: 'east-road-crossing', x: 28, z: 24, width: 28, depth: 10, color: 0x111827 },
       { id: 'east-construction-yard', x: 52, z: 24, width: 22, depth: 24, color: 0x1c1917 },
     ],
@@ -133,16 +128,6 @@ export const MISSION_7B: ScenarioDefinition = {
       collisionMode: 'solid',
       meta: { noBulletDamage: true, rotY: Math.PI / 2 },
     },
-    // {
-    //   id: 'recon-tower-sw2',
-    //   kind: 'prop',
-    //   prefab: 'skyscraper',
-    //   position: { x: -20.5, y: 0, z: 10.5 },
-    //   size: { x: 10, y: 18, z: 9 },
-    //   color: 0xa855f7,
-    //   collisionMode: 'solid',
-    //   meta: { noBulletDamage: true, rotY: Math.PI / 2 },
-    // },
     {
       id: 'recon-tower-se1',
       kind: 'prop',
@@ -278,12 +263,49 @@ export const MISSION_7B: ScenarioDefinition = {
       meta: { noBulletDamage: true, propStyle: 'kiosk', rotY: -0.5 },
     },
 
-    // === ЗАПАДНЫЙ КВАРТАЛ: БОЛЬШОЙ ГОРОДСКОЙ СКВЕР С ДЕРЕВЬЯМИ И ФОНАРЯМИ ===
+    // === ЗАПАДНЫЙ ПАРК: ФОНТАН СО СКУЛЬПТУРАМИ, ЛЕСТНИЦА И КОЛЕСО ОБОЗРЕНИЯ (КАК НА ФОТО) ===
+    {
+      id: 'park-central-fountain',
+      kind: 'prop',
+      prefab: 'city-prop',
+      position: { x: -33.5, y: 0, z: -17 },
+      size: { x: 7.0, y: 4.2, z: 7.0 },
+      color: 0x0d9488,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'park-fountain', rotY: Math.PI / 2 },
+    },
+    {
+      id: 'park-terrace-stairs',
+      kind: 'prop',
+      prefab: 'city-prop',
+      position: { x: -44.5, y: 0, z: -17 },
+      size: { x: 11, y: 1.2, z: 3.2 },
+      color: 0x94a3b8,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'park-stairs', rotY: Math.PI / 2 },
+    },
+    {
+      id: 'park-ferris-wheel',
+      kind: 'prop',
+      prefab: 'ferris-wheel',
+      position: { x: -48.2, y: 0, z: -17 },
+      size: { x: 4.5, y: 21, z: 9 },
+      color: 0xf8fafc,
+      collisionMode: 'solid',
+      meta: {
+        noBulletDamage: true,
+        wheelRadius: 9.2,
+        spinSpeed: 0.24,
+        rotY: Math.PI / 2,
+      },
+    },
+
+    // === ЗАПАДНЫЙ КВАРТАЛ: ДЕРЕВЬЯ ПО ПЕРИМЕТРУ ПАРКА ===
     {
       id: 'park-tree-1',
       kind: 'prop',
       prefab: 'city-prop',
-      position: { x: -39, y: 0, z: -29 },
+      position: { x: -49, y: 0, z: -31 },
       size: { x: 1.8, y: 3.6, z: 1.8 },
       color: 0x15803d,
       collisionMode: 'solid',
@@ -293,7 +315,7 @@ export const MISSION_7B: ScenarioDefinition = {
       id: 'park-tree-2',
       kind: 'prop',
       prefab: 'city-prop',
-      position: { x: -29, y: 0, z: -29 },
+      position: { x: -26, y: 0, z: -31 },
       size: { x: 1.8, y: 3.6, z: 1.8 },
       color: 0x166534,
       collisionMode: 'solid',
@@ -303,7 +325,7 @@ export const MISSION_7B: ScenarioDefinition = {
       id: 'park-tree-3',
       kind: 'prop',
       prefab: 'city-prop',
-      position: { x: -39, y: 0, z: -20 },
+      position: { x: -49, y: 0, z: -25 },
       size: { x: 1.8, y: 3.6, z: 1.8 },
       color: 0x16a34a,
       collisionMode: 'solid',
@@ -313,7 +335,7 @@ export const MISSION_7B: ScenarioDefinition = {
       id: 'park-tree-4',
       kind: 'prop',
       prefab: 'city-prop',
-      position: { x: -29, y: 0, z: -20 },
+      position: { x: -25.5, y: 0, z: -24 },
       size: { x: 1.8, y: 3.6, z: 1.8 },
       color: 0x15803d,
       collisionMode: 'solid',
@@ -323,7 +345,7 @@ export const MISSION_7B: ScenarioDefinition = {
       id: 'park-tree-5',
       kind: 'prop',
       prefab: 'city-prop',
-      position: { x: -39, y: 0, z: -10 },
+      position: { x: -49, y: 0, z: -9 },
       size: { x: 1.8, y: 3.6, z: 1.8 },
       color: 0x166534,
       collisionMode: 'solid',
@@ -333,7 +355,7 @@ export const MISSION_7B: ScenarioDefinition = {
       id: 'park-tree-6',
       kind: 'prop',
       prefab: 'city-prop',
-      position: { x: -29, y: 0, z: -10 },
+      position: { x: -25.5, y: 0, z: -10 },
       size: { x: 1.8, y: 3.6, z: 1.8 },
       color: 0x16a34a,
       collisionMode: 'solid',
@@ -343,7 +365,7 @@ export const MISSION_7B: ScenarioDefinition = {
       id: 'park-tree-7',
       kind: 'prop',
       prefab: 'city-prop',
-      position: { x: -39, y: 0, z: -1 },
+      position: { x: -49, y: 0, z: -2 },
       size: { x: 1.8, y: 3.6, z: 1.8 },
       color: 0x15803d,
       collisionMode: 'solid',
@@ -353,12 +375,14 @@ export const MISSION_7B: ScenarioDefinition = {
       id: 'park-tree-8',
       kind: 'prop',
       prefab: 'city-prop',
-      position: { x: -29, y: 0, z: -1 },
+      position: { x: -26, y: 0, z: -2 },
       size: { x: 1.8, y: 3.6, z: 1.8 },
       color: 0x166534,
       collisionMode: 'solid',
       meta: { noBulletDamage: true, propStyle: 'tree' },
     },
+
+    
     // Фонари вдоль центральной аллеи сквера
     {
       id: 'park-lamp-1',
@@ -368,15 +392,6 @@ export const MISSION_7B: ScenarioDefinition = {
       color: 0x10b981,
       collisionMode: 'passable',
       meta: { noBulletDamage: true, rotY: 0 },
-    },
-    {
-      id: 'park-lamp-2',
-      kind: 'prop',
-      prefab: 'streetlight',
-      position: { x: -31.5, y: 0, z: -15 },
-      color: 0x10b981,
-      collisionMode: 'passable',
-      meta: { noBulletDamage: true, rotY: Math.PI },
     },
     {
       id: 'park-lamp-3',
@@ -490,23 +505,6 @@ color: 0xfbbf24,
 collisionMode: 'passable',
 meta: { noBulletDamage: true, axis: 'x', span: 84, speed: 16, altitude: 9.2, phase: 42 },
 },
-
-    // === КОЛЕСО ОБОЗРЕНИЯ В ЗАПАДНОМ СКВЕРЕ (ВДАЛИ ОТ НЕБОСКРЁБОВ И СТАИ СОБАК) ===
-    {
-      id: 'park-ferris-wheel',
-      kind: 'prop',
-      prefab: 'ferris-wheel',
-      position: { x: -41, y: 0, z: -18 },
-      size: { x: 4.5, y: 20, z: 9 },
-      color: 0x38bdf8,
-      collisionMode: 'solid',
-      meta: {
-        noBulletDamage: true,
-        wheelRadius: 8.8,
-        spinSpeed: 0.24,
-        rotY: Math.PI / 2,
-      },
-    },
 
     // === ПАЛАТКА С ШАУРМОЙ У ДОРОГИ ПЕРЕД СТРОЙПЛОЩАДКОЙ ===
     {

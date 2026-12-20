@@ -12,6 +12,9 @@ export const buildCityPropPrefab: PrefabBuilder = (entity, engine) => {
   const neonMat = new THREE.MeshBasicMaterial({ color: accentColor })
   const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 })
 
+  // Ссылки для анимации водных струй фонтана
+  const fountainJets: THREE.Mesh[] = []
+
   const disposables: Array<{ dispose: () => void }> = [
     concreteMat,
     darkMetalMat,
@@ -499,6 +502,162 @@ export const buildCityPropPrefab: PrefabBuilder = (entity, engine) => {
     }
 
     root.rotation.y = Number(entity.meta.rotY ?? 0)
+  } else if (style === 'park-fountain') {
+    const basinStoneMat = new THREE.MeshLambertMaterial({ color: 0x78716c })
+    const redGraniteMat = new THREE.MeshLambertMaterial({ color: 0x9a5b4a }) // Терракотово-розовый гранит постамента
+    const waterMat = new THREE.MeshLambertMaterial({
+      color: 0x0d9488,
+      emissive: 0x115e59,
+      emissiveIntensity: 0.35,
+      transparent: true,
+      opacity: 0.86,
+    })
+    const bronzeMat = new THREE.MeshLambertMaterial({ color: 0x292524 })
+    const jetMat = new THREE.MeshBasicMaterial({
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.72,
+    })
+
+    disposables.push(basinStoneMat, redGraniteMat, waterMat, bronzeMat, jetMat)
+
+    // 1. Внешний парапет бассейна и водная гладь (7.2 × 7.2 м)
+    const waterGeo = new THREE.CylinderGeometry(3.4, 3.4, 0.14, 28)
+    const waterMesh = new THREE.Mesh(waterGeo, waterMat)
+    waterMesh.position.y = 0.16
+    root.add(waterMesh)
+    disposables.push(waterGeo)
+
+    const rimGeo = new THREE.TorusGeometry(3.5, 0.24, 10, 32)
+    rimGeo.rotateX(Math.PI / 2)
+    const rimMesh = new THREE.Mesh(rimGeo, basinStoneMat)
+    rimMesh.position.y = 0.24
+    root.add(rimMesh)
+    disposables.push(rimGeo)
+
+    // 2. Многоступенчатый терракотово-гранитный постамент (как на фото)
+    const tierRadii = [2.25, 1.85, 1.45, 1.1]
+    for (let i = 0; tierRadii.length > i; i++) {
+      const tGeo = new THREE.CylinderGeometry(tierRadii[i] * 0.94, tierRadii[i], 0.26, 24)
+      const tMesh = new THREE.Mesh(tGeo, redGraniteMat)
+      tMesh.position.y = 0.32 + i * 0.24
+      root.add(tMesh)
+      disposables.push(tGeo)
+    }
+
+    // 3. Четыре бронзовые черепахи по краям гранитного уступа
+    const shellGeo = new THREE.SphereGeometry(0.22, 10, 8)
+    shellGeo.scale(1.15, 0.55, 1.35)
+    const turtleHeadGeo = new THREE.SphereGeometry(0.08, 8, 8)
+    disposables.push(shellGeo, turtleHeadGeo)
+
+    for (let i = 0; 4 > i; i++) {
+      const ang = (Math.PI / 4) + (i * Math.PI) / 2
+      const tx = Math.cos(ang) * 1.65
+      const tz = Math.sin(ang) * 1.65
+
+      const turtle = new THREE.Group()
+      turtle.position.set(tx, 0.86, tz)
+      turtle.rotation.y = -ang + Math.PI / 2
+
+      const shell = new THREE.Mesh(shellGeo, bronzeMat)
+      const head = new THREE.Mesh(turtleHeadGeo, bronzeMat)
+      head.position.set(0, 0.04, 0.28)
+      turtle.add(shell, head)
+      root.add(turtle)
+    }
+
+    // 4. Скульптурная группа из 4 фигур, поддерживающих верхнюю чашу
+    const figureGeo = new THREE.CylinderGeometry(0.14, 0.18, 1.35, 10)
+    const armGeo = new THREE.CylinderGeometry(0.05, 0.06, 0.65, 8)
+    disposables.push(figureGeo, armGeo)
+
+    for (let i = 0; 4 > i; i++) {
+      const ang = (i * Math.PI) / 2
+      const fx = Math.cos(ang) * 0.42
+      const fz = Math.sin(ang) * 0.42
+
+      const fig = new THREE.Mesh(figureGeo, bronzeMat)
+      fig.position.set(fx, 1.75, fz)
+      root.add(fig)
+
+      const arm = new THREE.Mesh(armGeo, bronzeMat)
+      arm.position.set(fx * 1.15, 2.48, fz * 1.15)
+      root.add(arm)
+    }
+
+    // Широкая основная чаша и малая верхняя чаша-навершие
+    const mainBowlGeo = new THREE.CylinderGeometry(1.35, 0.45, 0.42, 24)
+    const mainBowl = new THREE.Mesh(mainBowlGeo, bronzeMat)
+    mainBowl.position.y = 2.82
+    root.add(mainBowl)
+
+    const topStemGeo = new THREE.CylinderGeometry(0.16, 0.24, 0.65, 12)
+    const topStem = new THREE.Mesh(topStemGeo, bronzeMat)
+    topStem.position.y = 3.25
+    root.add(topStem)
+
+    const topBowlGeo = new THREE.CylinderGeometry(0.58, 0.22, 0.22, 20)
+    const topBowl = new THREE.Mesh(topBowlGeo, bronzeMat)
+    topBowl.position.y = 3.62
+    root.add(topBowl)
+    disposables.push(mainBowlGeo, topStemGeo, topBowlGeo)
+
+    // 5. Кольцо водяных струй по периметру бассейна + верхний плюмаж
+    const jetGeo = new THREE.CylinderGeometry(0.03, 0.05, 1.0, 6)
+    jetGeo.translate(0, 0.5, 0) // Опорная точка у поверхности воды
+    disposables.push(jetGeo)
+
+    const jetCount = 16
+    for (let i = 0; jetCount > i; i++) {
+      const ang = (i / jetCount) * Math.PI * 2
+      const jet = new THREE.Mesh(jetGeo, jetMat)
+      jet.position.set(Math.cos(ang) * 2.85, 0.22, Math.sin(ang) * 2.85)
+      jet.rotation.z = -Math.cos(ang) * 0.14
+      jet.rotation.x = Math.sin(ang) * 0.14
+      root.add(jet)
+      fountainJets.push(jet)
+    }
+
+    const crownJet = new THREE.Mesh(jetGeo, jetMat)
+    crownJet.position.set(0, 3.7, 0)
+    crownJet.scale.set(1.8, 0.75, 1.8)
+    root.add(crownJet)
+    fountainJets.push(crownJet)
+
+    root.rotation.y = Number(entity.meta.rotY ?? 0)
+  } else if (style === 'park-stairs') {
+    const stoneMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
+    const parapetMat = new THREE.MeshLambertMaterial({ color: 0x64748b })
+    const hedgeMat = new THREE.MeshLambertMaterial({ color: 0x15803d })
+    disposables.push(stoneMat, parapetMat, hedgeMat)
+
+    const w = entity.size.x || 12
+    const stepGeo = new THREE.BoxGeometry(w, 0.18, 0.55)
+    disposables.push(stepGeo)
+
+    for (let s = 0; 6 > s; s++) {
+      const step = new THREE.Mesh(stepGeo, stoneMat)
+      step.position.set(0, 0.09 + s * 0.16, -s * 0.48)
+      root.add(step)
+    }
+
+    // Боковые каменные тумбы и зелёные кусты перед лестницей (как на фото)
+    const curbGeo = new THREE.BoxGeometry(0.65, 1.15, 3.2)
+    const hedgeGeo = new THREE.BoxGeometry(3.2, 0.55, 0.9)
+    disposables.push(curbGeo, hedgeGeo)
+
+    for (const side of [-1, 1]) {
+      const curb = new THREE.Mesh(curbGeo, parapetMat)
+      curb.position.set(side * (w * 0.5 + 0.32), 0.57, -1.2)
+      root.add(curb)
+
+      const hedge = new THREE.Mesh(hedgeGeo, hedgeMat)
+      hedge.position.set(side * (w * 0.28), 0.28, 0.65)
+      root.add(hedge)
+    }
+
+    root.rotation.y = Number(entity.meta.rotY ?? 0)
   } else if (style === 'road-segment') {
     const w = entity.size.x || 8
     const d = entity.size.z || 24
@@ -739,6 +898,16 @@ const isFlicker =
 (cycle > 3.06 && 3.14 > cycle)
 neonSignMat.color.setHex(isFlicker ? 0x334155 : 0xffffff)
 }
+if (fountainJets.length > 0) {
+        for (let i = 0; fountainJets.length - 1 > i; i++) {
+          const wave = 1.05 + Math.sin(elapsed * 4.5 + i * 0.7) * 0.22
+          fountainJets[i].scale.y = wave
+        }
+        const crown = fountainJets[fountainJets.length - 1]
+        if (crown) {
+          crown.scale.y = 0.7 + Math.sin(elapsed * 6.0) * 0.15
+        }
+      }
 },
 }
 }
