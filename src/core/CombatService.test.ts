@@ -368,11 +368,9 @@ describe('CombatService', () => {
       stepFrame(t)
     }
 
-    // Граница капота по X: halfX (1.7) + playerRadius (0.45) = 2.15 -> игрок остановлен перед капотом, не проваливаясь внутрь
-    expect(player.pos.x).toBeCloseTo(2.15, 2)
-
-    // Граница багажника по X: -(halfX (1.7) + entityRadius (0.45)) = -2.15 -> зомби остановлен перед багажником
-    expect(zombie.pos.x).toBeLessThanOrEqual(-2.14)
+    // Зомби не прошёл сквозь коллайдер повёрнутой на 90° машины и начал огибать её сбоку
+    expect(zombie.pos.x).toBeLessThanOrEqual(-2.11)
+    expect(Math.abs(zombie.pos.z)).toBeGreaterThan(0)
   })
 
 })

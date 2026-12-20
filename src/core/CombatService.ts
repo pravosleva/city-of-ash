@@ -4,6 +4,7 @@ import { LoopService } from './LoopService'
 import { WorldService } from './WorldService'
 import { SoundService } from './SoundService'
 import { ScenarioService } from '../scenario/ScenarioService'
+import { DebugLogService } from './DebugLogService'
 
 export type WeaponType = 'blaster' | 'plasma' | 'minigun'
 
@@ -48,6 +49,7 @@ export class CombatService extends BaseREServiceEnhanced {
   private readonly loop = this.engine.inject(LoopService)
   private readonly input = this.engine.inject(InputService)
   private readonly sound = this.engine.inject(SoundService)
+  private readonly debugLog = this.engine.inject(DebugLogService)
 
   public readonly overdriveRemainingSec = this.engine.signal<number>(0)
 
@@ -85,14 +87,14 @@ export class CombatService extends BaseREServiceEnhanced {
     }
   }
 
-  private updateHazardAuras(dt: number): void {
+    private updateHazardAuras(dt: number): void {
     const player = this.world.getEntity('player')
     if (!player || !player.isAlive.value) return
 
     for (const entity of this.world.getAllEntities()) {
       if (entity.kind !== 'enemy' || !entity.isAlive.value || !entity.isActive.value) continue
 
-            // Преследование игрока быстрыми врагами (например, сторожевой собакой)
+      // Преследование игрока быстрыми врагами (зомби, сторожевые собаки)
       const chaseSpeed = Number(entity.meta.chaseSpeed ?? 0)
       const aggroRange = Number(entity.meta.aggroRange ?? 14)
       if (chaseSpeed > 0) {
@@ -126,7 +128,7 @@ export class CombatService extends BaseREServiceEnhanced {
                 z.depth * 0.5 >= Math.abs(player.pos.z - z.z)
             )
 
-                        if (enemyZone && playerZone && enemyZone.id !== playerZone.id) {
+            if (enemyZone && playerZone && enemyZone.id !== playerZone.id) {
               let bestPortalX = player.pos.x
               let bestPortalZ = player.pos.z
               let bestDistToPlayer = Infinity
@@ -156,13 +158,13 @@ export class CombatService extends BaseREServiceEnhanced {
                   const toZoneLen = Math.hypot(toZoneX, toZoneZ) || 1
                   const pX = rawPX + (toZoneX / toZoneLen) * 0.8
                   const pZ = rawPZ + (toZoneZ / toZoneLen) * 0.8
-                  // Приоритет зоне, в которой уже стоит игрок, иначе — ближайшему к игроку порталу
+
                   const score =
                     z.id === playerZone.id
                       ? -1
                       : Math.hypot(player.pos.x - pX, player.pos.z - pZ)
 
-                  if (score < bestDistToPlayer) {
+                  if (bestDistToPlayer > score) {
                     bestDistToPlayer = score
                     bestPortalX = pX
                     bestPortalZ = pZ
@@ -170,7 +172,7 @@ export class CombatService extends BaseREServiceEnhanced {
                 }
               }
 
-              if (bestDistToPlayer < Infinity) {
+              if (Infinity > bestDistToPlayer) {
                 targetX = bestPortalX
                 targetZ = bestPortalZ
               }
@@ -185,9 +187,30 @@ export class CombatService extends BaseREServiceEnhanced {
 
           const entityRadius = Math.max(0.42, Math.min(entity.size.x || 1, entity.size.z || 1) * 0.42)
           const moveDist = chaseSpeed * dt
+          const nowSec = performance.now() * 0.001
 
-          // Пробуем 5 углов отклонения (0°, ±35°, ±70°), чтобы зомби легко огибал плесень и колонны
-          const angles = [0, 0.6, -0.6, 1.2, -1.2]
+          // Приоритетная сторона обхода (держим 0.85 сек, чтобы исключить дёрганье влево-вправо)
+          const avoidUntil = Number(entity.meta.avoidUntil ?? 0)
+          const preferredSide =
+            avoidUntil > nowSec ? Number(entity.meta.avoidSide ?? 1) : 1
+          const s1 = preferredSide >= 0 ? 1 : -1
+          const s2 = -s1
+
+          // Расширенный веер углов от 0° до ±140° с приоритетом выбранной стороны обхода
+          const angles = [
+            0,
+            0.55 * s1,
+            0.55 * s2,
+            1.1 * s1,
+            1.1 * s2,
+            1.65 * s1,
+            1.65 * s2,
+            2.2 * s1,
+            2.2 * s2,
+            2.45 * s1,
+            2.45 * s2,
+          ]
+
           let moved = false
 
           for (const ang of angles) {
@@ -203,6 +226,11 @@ export class CombatService extends BaseREServiceEnhanced {
               entity.pos.x = candX
               entity.pos.z = candZ
               moved = true
+
+              if (ang !== 0) {
+                entity.meta.avoidSide = ang > 0 ? 1 : -1
+                entity.meta.avoidUntil = nowSec + 0.85
+              }
               break
             }
           }
@@ -217,6 +245,50 @@ export class CombatService extends BaseREServiceEnhanced {
             if (isInsideZones(entity.pos.x, candZ) && !this.isBlockedByObstacle(entity.pos.x, candZ, entityRadius)) {
               entity.pos.z = candZ
             }
+          }
+
+          // Детектор застревания (если за 1.0 сек преследователь сместился меньше чем на 35% нормы)
+          const checkStart = Number(entity.meta.stuckCheckTime ?? 0)
+          if (checkStart === 0) {
+            entity.meta.stuckCheckTime = nowSec
+            entity.meta.stuckCheckX = entity.pos.x
+            entity.meta.stuckCheckZ = entity.pos.z
+          } else if (nowSec - checkStart >= 1.0) {
+            const movedDist = Math.hypot(
+              entity.pos.x - Number(entity.meta.stuckCheckX ?? entity.pos.x),
+              entity.pos.z - Number(entity.meta.stuckCheckZ ?? entity.pos.z)
+            )
+            const expectedMin = chaseSpeed * 0.35
+
+            if (expectedMin > movedDist && !entity.meta.stuckLogged) {
+              entity.meta.stuckLogged = true
+              const nearbyObstacles = Array.from(this.world.getAllEntities())
+                .filter((e) => e.id !== entity.id && e.collisionMode.value === 'solid' && e.isAlive.value)
+                .map((e) => ({
+                  id: e.id,
+                  pos: { x: +e.pos.x.toFixed(2), z: +e.pos.z.toFixed(2) },
+                  size: { x: e.size.x, z: e.size.z },
+                  rotY: e.meta.rotY ?? 0,
+                  dist: +Math.hypot(e.pos.x - entity.pos.x, e.pos.z - entity.pos.z).toFixed(2),
+                }))
+                .sort((a, b) => a.dist - b.dist)
+                .slice(0, 2)
+
+              this.debugLog.log('STUCK', `${entity.id} застрял!`, {
+                mission: this.scenarios.activeScenario.value?.id,
+                enemyPos: { x: +entity.pos.x.toFixed(2), z: +entity.pos.z.toFixed(2) },
+                targetPos: { x: +targetX.toFixed(2), z: +targetZ.toFixed(2) },
+                playerPos: { x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2) },
+                movedDist: +movedDist.toFixed(2),
+                nearbyObstacles,
+              })
+            } else if (movedDist >= expectedMin) {
+              entity.meta.stuckLogged = false
+            }
+
+            entity.meta.stuckCheckTime = nowSec
+            entity.meta.stuckCheckX = entity.pos.x
+            entity.meta.stuckCheckZ = entity.pos.z
           }
         }
       }
@@ -243,6 +315,7 @@ export class CombatService extends BaseREServiceEnhanced {
       }
     }
   }
+
 
   public getProjectiles(): readonly Projectile[] {
     return this.projectiles
