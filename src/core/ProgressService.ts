@@ -84,7 +84,8 @@ export class ProgressService extends BaseREServiceEnhanced {
   }
 
   public isUnlocked(missionId: string): boolean {
-    if (import.meta.env.DEV && import.meta.env.MODE !== 'test') return true
+    const metaEnv = (import.meta as { env?: { DEV?: boolean; MODE?: string } }).env
+    if (metaEnv?.DEV && metaEnv?.MODE !== 'test') return true
     // Пользовательские сценарии из библиотеки (не из BUILT_IN_MISSIONS) доступны всегда
     const isBuiltIn = BUILT_IN_MISSIONS.some((m) => m.id === missionId)
     if (!isBuiltIn) return true

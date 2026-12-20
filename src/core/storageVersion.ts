@@ -25,4 +25,8 @@ export function syncStorageWithAppVersion(): boolean {
   return false
 }
 
-export const IS_DEBUG_MODE = import.meta.env.VITE_DEBUG_MODE_ENABLED === '1'
+const metaEnv = (import.meta as { env?: Record<string, string | boolean | undefined> }).env
+
+export const IS_DEBUG_MODE =
+  (metaEnv?.VITE_DEBUG_MODE_ENABLED ?? process.env?.VITE_DEBUG_MODE_ENABLED) === '1'
+

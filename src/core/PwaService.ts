@@ -1,5 +1,4 @@
 import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
-import { registerSW } from 'virtual:pwa-register'
 import { AnalyticsService } from './AnalyticsService'
 import { APP_VERSION } from './storageVersion'
 
@@ -50,33 +49,34 @@ export class PwaService extends BaseREServiceEnhanced {
       })
     })
 
-    // Подключаем Service Worker в режиме prompt
-    if ('serviceWorker' in navigator && import.meta.env.PROD) {
-      this.applySwUpdate = registerSW({
-        immediate: true,
-        onNeedRefresh: () => {
-          void this.fetchLatestVersion()
-          this.needRefresh.value = true
-        },
-        onRegisteredSW: (_swUrl, registration) => {
-          if (!registration) return
-          // Проверяем обновления при возврате в приложение и каждые 5 минут
-          document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) {
+    const metaEnv = (import.meta as { env?: { PROD?: boolean; BASE_URL?: string } }).env
+    if ('serviceWorker' in navigator && metaEnv?.PROD) {
+      void import('virtual:pwa-register').then(({ registerSW }) => {
+        this.applySwUpdate = registerSW({
+          immediate: true,
+          onNeedRefresh: () => {
+            void this.fetchLatestVersion()
+            this.needRefresh.value = true
+          },
+          onRegisteredSW: (_swUrl, registration) => {
+            if (!registration) return
+            document.addEventListener('visibilitychange', () => {
+              if (!document.hidden) {
+                void registration.update()
+              }
+            })
+            setInterval(() => {
               void registration.update()
-            }
-          })
-          setInterval(() => {
-            void registration.update()
-          }, 5 * 60 * 1000)
-        },
+            }, 5 * 60 * 1000)
+          },
+        })
       })
     }
   }
 
   private async fetchLatestVersion(): Promise<void> {
     try {
-      const base = import.meta.env.BASE_URL || '/'
+      const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/'
       const url = `${base.endsWith('/') ? base : `${base}/`}version.json?t=${Date.now()}`
       const res = await fetch(url, { cache: 'no-store' })
       if (!res.ok) return

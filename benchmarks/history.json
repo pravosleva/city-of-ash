@@ -250,5 +250,89 @@
       "deltaMb": 0.021,
       "kbPerCycle": 0.044
     }
+  },
+  {
+    "version": "0.0.0-alpha.81",
+    "timestamp": "2026-12-20T00:53:11.744Z",
+    "dateFormatted": "20.12.2026, 03:53:11",
+    "nodeVersion": "v22.20.0",
+    "frames": {
+      "count": 10000,
+      "avgMs": 0.0075,
+      "p95Ms": 0.0265,
+      "maxMs": 0.3312,
+      "theoreticalFps": 132674,
+      "heapDeltaMb": 0.077
+    },
+    "leakCheck": {
+      "cycles": 500,
+      "heapBeforeMb": 11.04,
+      "heapAfterMb": 11.04,
+      "deltaMb": 0,
+      "kbPerCycle": 0
+    }
+  },
+  {
+    "version": "0.0.0-alpha.82",
+    "timestamp": "2026-12-20T00:54:55.124Z",
+    "dateFormatted": "20.12.2026, 03:54:55",
+    "nodeVersion": "v22.20.0",
+    "frames": {
+      "count": 10000,
+      "avgMs": 0.0075,
+      "p95Ms": 0.0251,
+      "maxMs": 0.6382,
+      "theoreticalFps": 132834,
+      "heapDeltaMb": 0.059
+    },
+    "leakCheck": {
+      "cycles": 500,
+      "heapBeforeMb": 10.861,
+      "heapAfterMb": 10.858,
+      "deltaMb": -0.003,
+      "kbPerCycle": -0.005
+    }
+  },
+  {
+    "version": "0.0.0-alpha.82",
+    "timestamp": "2026-12-20T00:57:05.851Z",
+    "dateFormatted": "20.12.2026, 03:57:05",
+    "nodeVersion": "v22.20.0",
+    "frames": {
+      "count": 10000,
+      "avgMs": 0.007,
+      "p95Ms": 0.0248,
+      "maxMs": 0.4258,
+      "theoreticalFps": 142455,
+      "heapDeltaMb": 0.036
+    },
+    "leakCheck": {
+      "cycles": 500,
+      "heapBeforeMb": 10.86,
+      "heapAfterMb": 10.876,
+      "deltaMb": 0.016,
+      "kbPerCycle": 0.033
+    }
+  },
+  {
+    "version": "0.0.0-alpha.82",
+    "timestamp": "2026-12-20T00:58:31.224Z",
+    "dateFormatted": "20.12.2026, 03:58:31",
+    "nodeVersion": "v22.20.0",
+    "frames": {
+      "count": 10000,
+      "avgMs": 0.0073,
+      "p95Ms": 0.0245,
+      "maxMs": 0.4028,
+      "theoreticalFps": 137864,
+      "heapDeltaMb": 0.037
+    },
+    "leakCheck": {
+      "cycles": 500,
+      "heapBeforeMb": 10.856,
+      "heapAfterMb": 10.852,
+      "deltaMb": -0.004,
+      "kbPerCycle": -0.009
+    }
   }
 ]

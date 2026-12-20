@@ -20,12 +20,10 @@ export class AnalyticsService extends BaseREServiceEnhanced {
   private clientId = ''
 
   public onInit(): void {
-    if (typeof window === 'undefined') return
-
-    const gaId = import.meta.env.VITE_GA4_KEY as string | undefined
-    const gaApiSecret = import.meta.env.VITE_GA4_API_SECRET as string | undefined
-    const isEnabled =
-      import.meta.env.PROD || import.meta.env.VITE_METRICS_ENABLED === '1'
+    const metaEnv = (import.meta as { env?: Record<string, string | boolean | undefined> }).env
+    const gaId = metaEnv?.VITE_GA4_KEY as string | undefined
+    const gaApiSecret = metaEnv?.VITE_GA4_API_SECRET as string | undefined
+    const isEnabled = Boolean(metaEnv?.PROD) || metaEnv?.VITE_METRICS_ENABLED === '1'
 
     if (!isEnabled || !gaId || !gaApiSecret) return
 
