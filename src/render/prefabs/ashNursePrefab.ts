@@ -114,11 +114,19 @@ export const buildAshNursePrefab: PrefabBuilder = (entity, engine) => {
   const puddleGeo = new THREE.CircleGeometry(0.18, 10)
   puddleGeo.rotateX(-Math.PI / 2)
   const splashMat = new THREE.MeshBasicMaterial({ color: 0x991b1b })
+  // const puddleMat = new THREE.MeshBasicMaterial({
+  //   color: 0x7f1d1d,
+  //   transparent: true,
+  //   opacity: 0.85,
+  //   depthWrite: false,
+  // })
   const puddleMat = new THREE.MeshBasicMaterial({
-    color: 0x7f1d1d,
-    transparent: true,
-    opacity: 0.85,
-    depthWrite: false,
+    color: 0x7f1d1d, // (или 0x84cc16 для Хаундая)
+    transparent: false,
+    depthWrite: true,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
   })
   disposables.push(splashGeo, puddleGeo, splashMat, puddleMat)
 
