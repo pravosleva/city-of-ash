@@ -196,16 +196,6 @@ export const MISSION_7B: ScenarioDefinition = {
 
     // === ЮЖНЫЙ КВАРТАЛ: ОСТАНОВКА, КИОСКИ, АВТО И ПОДЗЕМНЫЙ ПЕРЕХОД ===
     {
-      id: 'avenue-bus-stop-south',
-      kind: 'prop',
-      prefab: 'city-prop',
-      position: { x: -10.5, y: 0, z: 26 },
-      size: { x: -11.5, y: 2.5, z: 21.5 },
-      color: 0x38bdf8,
-      collisionMode: 'solid',
-      meta: { noBulletDamage: true, propStyle: 'bus-stop', rotY: Math.PI / 2 },
-    },
-    {
       id: 'recon-kiosk-1',
       kind: 'prop',
       prefab: 'city-prop',
