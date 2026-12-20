@@ -415,4 +415,58 @@ describe('CombatService — преследование игрока (chaseSpeed)
     expect(mold.meta.zombieSpawnCount).toBe(2)
   })
 
+  it('регрессия (лог Миссии 8): зомби из западного переулка и центра перекрёстка выходят на поперечную улицу к игроку без застревания', () => {
+    world.setBounds({
+      width: 68,
+      depth: 74,
+      walkableZones: [
+        { id: 'avenue-main', x: 0, z: 0, width: 12, depth: 72 },     // x: -6..+6, z: -36..+36
+        { id: 'cross-street', x: 0, z: 0, width: 64, depth: 12 },    // x: -32..+32, z: -6..+6
+        { id: 'west-alley', x: -24, z: 14, width: 8, depth: 16 },    // x: -28..-20, z: 6..22 (стык с cross-street на z = 6!)
+      ],
+    })
+
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: -29.16, y: 0, z: 2.56 },
+      hp: 100,
+    })
+
+    const alleyZombie = world.spawn({
+      id: 'horde-z-1',
+      kind: 'enemy',
+      prefab: 'zombie',
+      position: { x: -23.93, y: 0, z: 14.22 },
+      hp: 80,
+      collisionMode: 'passable',
+      meta: { noShoot: true, chaseSpeed: 5.5, aggroRange: 45 },
+    })
+
+    const crossZombie = world.spawn({
+      id: 'horde-z-7',
+      kind: 'enemy',
+      prefab: 'zombie',
+      position: { x: 0, y: 0, z: 0.03 },
+      hp: 80,
+      collisionMode: 'passable',
+      meta: { noShoot: true, chaseSpeed: 5.5, aggroRange: 45 },
+    })
+
+    const raf = setupFakeRaf()
+    loop.start()
+
+    // Симулируем 4.5 секунды погони (112 кадров по 40 мс)
+    for (let i = 0; 112 > i; i++) {
+      raf.step(40)
+    }
+
+    // Оба зомби должны выйти из переулка/перекрёстка на западную улицу и приблизиться к игроку
+    expect(alleyZombie.pos.z).toBeLessThan(6)
+    expect(Math.hypot(player.pos.x - alleyZombie.pos.x, player.pos.z - alleyZombie.pos.z)).toBeLessThan(10)
+
+    expect(crossZombie.pos.x).toBeLessThan(-10)
+    expect(Math.hypot(player.pos.x - crossZombie.pos.x, player.pos.z - crossZombie.pos.z)).toBeLessThan(15)
+  })
+
 })

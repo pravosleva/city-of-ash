@@ -564,7 +564,7 @@ export const GameHud = () => {
         <button
           type="button"
           class="hud-pause-btn"
-          title="Пауза [Esc]"
+          title="Пауза [ Esc ]"
           onClick={() => {
             loop.isPaused.value = true
           }}
@@ -671,7 +671,7 @@ export const GameHud = () => {
               }
             }}
           >
-            {() => (input.cameraMode.value === 'fps' ? '🎯 Шутер [V]' : '🎥 Сверху [V]')}
+            {() => (input.cameraMode.value === 'fps' ? '🎯 Шутер [ V ]' : '🎥 Сверху [ V ]')}
           </button>
         </div>
       </header> */}
@@ -688,7 +688,7 @@ export const GameHud = () => {
         }
       >
         <div class="interact-prompt">
-          Нажмите <strong>[E]</strong> для {interactLabel}
+          Нажмите <strong>[ E ]</strong> для {interactLabel}
         </div>
       </Show>
 
@@ -790,7 +790,7 @@ export const GameHud = () => {
               {() => scenarios.activeVictoryScreen.value?.continueLabel ?? 'Продолжить'}
             </button>
 
-            <div class="menu-hint">Нажмите [Enter] или кнопку выше для перехода к следующей миссии</div>
+            <div class="menu-hint">Нажмите [ Enter ] или кнопку выше для перехода к следующей миссии</div>
           </div>
 
           <div
@@ -829,7 +829,7 @@ export const GameHud = () => {
         <div class="pause-modal">
           <h2 style={{ fontSize: '26px' }}>Игра на паузе</h2>
           <p style={{ color: '#8b949e', fontSize: '13.5px' }}>
-            WASD / Стрелки — движение • [Space] — выстрел • [E] — действие • [Esc] — пауза
+            WASD / Стрелки — движение • [ Space ] — выстрел • [ E ] — действие • [ Esc ] — пауза
           </p>
 
           <div class="menu-actions" style={{ width: '280px' }}>
@@ -890,7 +890,7 @@ export const GameHud = () => {
             </button>
           </div>
 
-          <div class="menu-hint">Используйте [↑ / ↓] и [Enter] или [Esc] для возврата</div>
+          <div class="menu-hint">Используйте [ ↑ / ↓ ] и [ Enter ] или [ Esc ] для возврата</div>
         </div>
       </Show>
 
@@ -930,7 +930,7 @@ export const GameHud = () => {
               {() => (menu.gameOverCursor.value === 1 ? '' : '')}Выйти в главное меню
             </button>
           </div>
-          <div class="menu-hint">Используйте [↑ / ↓] и [Enter]</div>
+          <div class="menu-hint">Используйте [ ↑ / ↓ ] и [ Enter ]</div>
         </div>
       </Show>
 
@@ -1101,7 +1101,7 @@ export const GameHud = () => {
           }}
         >
           <div style={{ color: '#38bdf8', fontWeight: '700', marginBottom: '4px' }}>
-            📊 PROFILER [F3]
+            PROFILER [ F3 ]
           </div>
           <div>
             FPS:{' '}
@@ -1182,7 +1182,7 @@ export const GameHud = () => {
                     `weapon-slot-pill${combat.currentWeapon.value === 'blaster' ? ' active blaster' : ''}`
                   }
                 >
-                  [1] Карабин
+                  [ 1 ] Карабин
                 </span>
                 <Show when={() => combat.hasPlasmaWeapon.value}>
                   <span
@@ -1190,7 +1190,7 @@ export const GameHud = () => {
                       `weapon-slot-pill${combat.currentWeapon.value === 'plasma' ? ' active plasma' : ''}`
                     }
                   >
-                    [2] Плазма
+                    [ 2 ] Плазма
                   </span>
                 </Show>
                 <Show when={() => combat.hasMinigunWeapon.value}>
@@ -1199,7 +1199,7 @@ export const GameHud = () => {
                       `weapon-slot-pill${combat.currentWeapon.value === 'minigun' ? ' active minigun' : ''}`
                     }
                   >
-                    [3] Minigun
+                    [ 3 ] Minigun
                   </span>
                 </Show>
               </div>
@@ -1503,7 +1503,7 @@ export const GameHud = () => {
               }}
               onTouchStart={() => input.triggerVirtualAction('KeyR')}
             >
-              [R]
+              [ R ]
             </button>
 
             <button
@@ -1511,7 +1511,7 @@ export const GameHud = () => {
               class="touch-btn interact btn-e"
               onTouchStart={() => input.triggerVirtualAction('KeyE')}
             >
-              [E]
+              [ E ]
             </button>
             <button
               type="button"
@@ -1520,7 +1520,7 @@ export const GameHud = () => {
               onTouchEnd={() => input.setTouchFire(false)}
               onTouchCancel={() => input.setTouchFire(false)}
             >
-              🔥 ОГОНЬ
+              ОГОНЬ
             </button>
           </div>
         </div>

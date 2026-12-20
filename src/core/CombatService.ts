@@ -116,63 +116,75 @@ export class CombatService extends BaseREServiceEnhanced {
           let targetX = player.pos.x
           let targetZ = player.pos.z
 
-          if (zones && zones.length > 1) {
-            const enemyZone = zones.find(
-              (z) =>
-                z.width * 0.5 >= Math.abs(entity.pos.x - z.x) &&
-                z.depth * 0.5 >= Math.abs(entity.pos.z - z.z)
-            )
-            const playerZone = zones.find(
-              (z) =>
-                z.width * 0.5 >= Math.abs(player.pos.x - z.x) &&
-                z.depth * 0.5 >= Math.abs(player.pos.z - z.z)
-            )
+          // Поиск портала другой зоны
+                    if (zones && zones.length > 1) {
+            const isInZone = (px: number, pz: number, z: (typeof zones)[number]) =>
+              z.width * 0.5 >= Math.abs(px - z.x) && z.depth * 0.5 >= Math.abs(pz - z.z)
+
+            const playerZone = zones.find((z) => isInZone(player.pos.x, player.pos.z, z))
+            // Если враг уже находится в той же зоне (или на пересечении с зоной игрока), идём напрямую!
+            const alreadyInPlayerZone =
+              playerZone ? isInZone(entity.pos.x, entity.pos.z, playerZone) : false
+
+            const enemyZone = alreadyInPlayerZone
+              ? playerZone
+              : zones.find((z) => isInZone(entity.pos.x, entity.pos.z, z))
 
             if (enemyZone && playerZone && enemyZone.id !== playerZone.id) {
               let bestPortalX = player.pos.x
               let bestPortalZ = player.pos.z
-              let bestDistToPlayer = Infinity
+              let bestScore = Infinity
 
               for (const z of zones) {
                 if (z.id === enemyZone.id) continue
-                const overlapX =
-                  Math.min(enemyZone.x + enemyZone.width * 0.5, z.x + z.width * 0.5) -
-                  Math.max(enemyZone.x - enemyZone.width * 0.5, z.x - z.width * 0.5)
-                const overlapZ =
-                  Math.min(enemyZone.z + enemyZone.depth * 0.5, z.z + z.depth * 0.5) -
-                  Math.max(enemyZone.z - enemyZone.depth * 0.5, z.z - z.depth * 0.5)
+                const minX = Math.max(enemyZone.x - enemyZone.width * 0.5, z.x - z.width * 0.5)
+                const maxX = Math.min(enemyZone.x + enemyZone.width * 0.5, z.x + z.width * 0.5)
+                const minZ = Math.max(enemyZone.z - enemyZone.depth * 0.5, z.z - z.depth * 0.5)
+                const maxZ = Math.min(enemyZone.z + enemyZone.depth * 0.5, z.z + z.depth * 0.5)
 
-                if (overlapX >= -0.2 && overlapZ >= -0.2 && (overlapX > 0.5 || overlapZ > 0.5)) {
-                  const rawPX =
-                    (Math.max(enemyZone.x - enemyZone.width * 0.5, z.x - z.width * 0.5) +
-                      Math.min(enemyZone.x + enemyZone.width * 0.5, z.x + z.width * 0.5)) *
-                    0.5
-                  const rawPZ =
-                    (Math.max(enemyZone.z - enemyZone.depth * 0.5, z.z - z.depth * 0.5) +
-                      Math.min(enemyZone.z + enemyZone.depth * 0.5, z.z + z.depth * 0.5)) *
-                    0.5
+                const overlapX = maxX - minX
+                const overlapZ = maxZ - minZ
 
-                  // Сдвигаем цель на 0.8 ед. внутрь соседней зоны, чтобы враг переступил порог
-                  const toZoneX = z.x - rawPX
-                  const toZoneZ = z.z - rawPZ
-                  const toZoneLen = Math.hypot(toZoneX, toZoneZ) || 1
-                  const pX = rawPX + (toZoneX / toZoneLen) * 0.8
-                  const pZ = rawPZ + (toZoneZ / toZoneLen) * 0.8
+                if (overlapX >= -0.25 && overlapZ >= -0.25 && (overlapX > 0.5 || overlapZ > 0.5)) {
+                  // Выбираем точку на линии стыка, ближайшую к игроку (с безопасным отступом 0.7 от углов стен)
+                  const padX = Math.min(0.7, Math.max(0, overlapX * 0.35))
+                  const padZ = Math.min(0.7, Math.max(0, overlapZ * 0.35))
+
+                  let pX =
+                    overlapX > 0
+                      ? Math.max(minX + padX, Math.min(maxX - padX, player.pos.x))
+                      : (minX + maxX) * 0.5
+                  let pZ =
+                    overlapZ > 0
+                      ? Math.max(minZ + padZ, Math.min(maxZ - padZ, player.pos.z))
+                      : (minZ + maxZ) * 0.5
+
+                  // Сдвигаем цель на 1.2 ед. перпендикулярно линии стыка внутрь соседней зоны z,
+                  // чтобы враг гарантированно перешагнул границу зоны
+                  if (overlapX >= overlapZ) {
+                    // Горизонтальный стык (переход по оси Z)
+                    const dirZ = Math.sign(z.z - enemyZone.z) || 1
+                    pZ += dirZ * 1.2
+                  } else {
+                    // Вертикальный стык (переход по оси X)
+                    const dirX = Math.sign(z.x - enemyZone.x) || 1
+                    pX += dirX * 1.2
+                  }
 
                   const score =
                     z.id === playerZone.id
-                      ? -1
+                      ? Math.hypot(player.pos.x - pX, player.pos.z - pZ) - 1000
                       : Math.hypot(player.pos.x - pX, player.pos.z - pZ)
 
-                  if (bestDistToPlayer > score) {
-                    bestDistToPlayer = score
+                  if (bestScore > score) {
+                    bestScore = score
                     bestPortalX = pX
                     bestPortalZ = pZ
                   }
                 }
               }
 
-              if (Infinity > bestDistToPlayer) {
+              if (Infinity > bestScore) {
                 targetX = bestPortalX
                 targetZ = bestPortalZ
               }
@@ -229,7 +241,7 @@ export class CombatService extends BaseREServiceEnhanced {
 
               if (ang !== 0) {
                 entity.meta.avoidSide = ang > 0 ? 1 : -1
-                entity.meta.avoidUntil = nowSec + 0.85
+                entity.meta.avoidUntil = nowSec + 1.4 // HAZARD_DEV_NOTE 1/2: время удержания стороны обхода avoidUntil (0.85 → 1.4)
               }
               break
             }
@@ -258,7 +270,8 @@ export class CombatService extends BaseREServiceEnhanced {
               entity.pos.x - Number(entity.meta.stuckCheckX ?? entity.pos.x),
               entity.pos.z - Number(entity.meta.stuckCheckZ ?? entity.pos.z)
             )
-            const expectedMin = chaseSpeed * 0.35
+            const expectedMin = chaseSpeed * 0.18 // HAZARD_DEV_NOTE 2/2: порог детектора реального застревания expectedMin (0.35 → 0.18)
+            // Вдоль длинных препятствий (11-метровых небоскрёбов в Миссии 8 или вагонов в Миссии 9A) враг сохраняет выбранную сторону обхода до полного выхода из-за угла.
 
             if (expectedMin > movedDist && !entity.meta.stuckLogged) {
               entity.meta.stuckLogged = true
