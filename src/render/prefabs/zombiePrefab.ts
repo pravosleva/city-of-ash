@@ -149,7 +149,6 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
   for (let i = 0; PUDDLE_POOL_SIZE > i; i++) {
     const mesh = new THREE.Mesh(puddleGeo, puddleMat)
     mesh.visible = false
-    root.add(mesh)
     puddles.push(mesh)
   }
 
@@ -179,9 +178,9 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
     }
   }
 
-  const placePuddle = (
-    x: number,
-    z: number,
+    const placePuddle = (
+    localX: number,
+    localZ: number,
     scaleX = 1,
     scaleZ = 1,
     yaw = Math.random() * Math.PI * 2
@@ -189,8 +188,18 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
     const puddle = puddles[puddleCursor]
     puddleCursor = (puddleCursor + 1) % PUDDLE_POOL_SIZE
 
+    const host = root.parent ?? root
+    if (puddle.parent !== host) {
+      host.add(puddle)
+    }
+    const isWorldHost = host !== root
+
     puddle.visible = true
-    puddle.position.set(x, 0.015, z)
+    puddle.position.set(
+      isWorldHost ? root.position.x + localX : localX,
+      0.015 + (puddleCursor % 5) * 0.001,
+      isWorldHost ? root.position.z + localZ : localZ
+    )
     puddle.rotation.y = yaw
     puddle.scale.set(scaleX, 1, scaleZ)
   }
@@ -291,6 +300,9 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
       root.visible = active && (alive || hasDied || hasActiveDrops || hasVisiblePuddles)
     }),
     () => {
+      for (const p of puddles) {
+        p.parent?.remove(p)
+      }
       for (const item of disposables) {
         item.dispose()
       }

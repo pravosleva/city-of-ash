@@ -109,8 +109,8 @@ export const buildAshNursePrefab: PrefabBuilder = (entity, engine) => {
 
   // 5. Пул брызг и луж крови на асфальте
   const DROPLET_POOL = 16
-  const PUDDLE_POOL = 14
-  const splashGeo = new THREE.SphereGeometry(0.05, 6, 6)
+  const PUDDLE_POOL = 24
+  const splashGeo = new THREE.SphereGeometry(0.055, 6, 6)
   const puddleGeo = new THREE.CircleGeometry(0.18, 10)
   puddleGeo.rotateX(-Math.PI / 2)
   const splashMat = new THREE.MeshBasicMaterial({ color: 0x991b1b })
@@ -134,7 +134,6 @@ export const buildAshNursePrefab: PrefabBuilder = (entity, engine) => {
   for (let i = 0; PUDDLE_POOL > i; i++) {
     const mesh = new THREE.Mesh(puddleGeo, puddleMat)
     mesh.visible = false
-    root.add(mesh)
     puddles.push(mesh)
   }
 
@@ -184,6 +183,9 @@ export const buildAshNursePrefab: PrefabBuilder = (entity, engine) => {
       root.visible = active && (alive || hasDied || hasActive)
     }),
     () => {
+      for (const p of puddles) {
+        p.parent?.remove(p)
+      }
       for (const item of disposables) item.dispose()
     },
   ]
@@ -201,8 +203,16 @@ export const buildAshNursePrefab: PrefabBuilder = (entity, engine) => {
         if (0.02 >= d.mesh.position.y) {
           const p = puddles[puddleCursor]
           puddleCursor = (puddleCursor + 1) % PUDDLE_POOL
+          const host = root.parent ?? root
+          if (p.parent !== host) host.add(p)
+          const isWorldHost = host !== root
+
           p.visible = true
-          p.position.set(d.mesh.position.x, 0.015, d.mesh.position.z)
+          p.position.set(
+            isWorldHost ? root.position.x + d.mesh.position.x : d.mesh.position.x,
+            0.015 + (puddleCursor % 5) * 0.001,
+            isWorldHost ? root.position.z + d.mesh.position.z : d.mesh.position.z
+          )
           p.scale.setScalar(0.8 + Math.random() * 1.1)
           d.active = false
           d.mesh.visible = false
