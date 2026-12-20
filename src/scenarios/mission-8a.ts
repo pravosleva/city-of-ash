@@ -536,7 +536,7 @@ text: 'Сынок, в северном загоне засел Жнец Поле
         { id: 'a-key-clear', type: 'clearDialog' },
       ],
     },
-    // Шаг 3: Игрок нажал [E] у ворот -> убираем замок, распахиваем ворота и спавним босса со псом
+        // Шаг 3: Игрок сам подошёл к воротам с ключом и нажал [E] -> распахиваем ворота и выпускаем босса со псом
     {
       id: 'unlock-paddock-spawn-boss-and-dog',
       name: 'Открытие ворот загона и выход босса со псом',
@@ -554,6 +554,7 @@ text: 'Сынок, в северном загоне засел Жнец Поле
           state: 'open',
           soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
         },
+        { id: 'a-despawn-opened-gate', type: 'despawnEntity', targetId: 'paddock-gate' },
         {
           id: 'a-spawn-reaper',
           type: 'spawnEntity',
@@ -561,7 +562,7 @@ text: 'Сынок, в северном загоне засел Жнец Поле
             id: 'boss-field-reaper',
             kind: 'enemy',
             prefab: 'fire-boss',
-            position: { x: -6, y: 0, z: -26 },
+            position: { x: -6, y: 0, z: -20.5 },
             hp: 360,
             maxHp: 360,
             size: { x: 1.9, y: 2.5, z: 1.9 },
@@ -570,8 +571,8 @@ text: 'Сынок, в северном загоне засел Жнец Поле
             meta: {
               isBoss: true,
               bossTitle: 'ЖНЕЦ ПОЛЕЙ (МУТАНТ-ПИРОМАН)',
-              chaseSpeed: 2.4,
-              aggroRange: 25,
+              chaseSpeed: 3.6,
+              aggroRange: 36,
               auraRadius: 2.8,
               auraDamage: 16,
               auraInterval: 0.85,
@@ -585,7 +586,7 @@ text: 'Сынок, в северном загоне засел Жнец Поле
             id: 'reaper-guard-dog',
             kind: 'enemy',
             prefab: 'attack-dog',
-            position: { x: -2.8, y: 0, z: -24 },
+            position: { x: -3.6, y: 0, z: -19.5 },
             hp: 100,
             maxHp: 100,
             size: { x: 0.8, y: 0.9, z: 0.9 },
@@ -594,7 +595,7 @@ text: 'Сынок, в северном загоне засел Жнец Поле
             meta: {
               noShoot: true,
               chaseSpeed: 6.4,
-              aggroRange: 24,
+              aggroRange: 36,
               auraRadius: 1.35,
               auraDamage: 14,
               auraInterval: 0.65,
@@ -622,21 +623,20 @@ text: 'Сынок, в северном загоне засел Жнец Поле
         { id: 'a-reaper-clear', type: 'clearDialog' },
       ],
     },
-// Шаг 4: Победа при гибели Жнеца Полей и его пса
-{
-id: 'farm-mission-victory',
-name: 'Победа над Жнецом Полей и его псом',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'c-pad-open', source: 'entity.state', targetId: 'paddock-gate', operator: 'eq', value: 'open' },
-{ id: 'c-reaper-dead', source: 'entity.isAlive', targetId: 'boss-field-reaper', operator: 'eq', value: false },
-{ id: 'c-dog-dead', source: 'entity.isAlive', targetId: 'reaper-guard-dog', operator: 'eq', value: false },
-],
-actions: [
-{ id: 'a-farm-win-1', type: 'setObjective', text: 'Жнец Полей и его пёс обезврежены! Ферма спасена!' },
-{ id: 'a-farm-win-2', type: 'completeMission' },
-],
-},
+    // Шаг 4: Победа при гибели Жнеца Полей и его пса
+    {
+      id: 'farm-mission-victory',
+      name: 'Победа над Жнецом Полей и его псом',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'c-reaper-dead', source: 'entity.isAlive', targetId: 'boss-field-reaper', operator: 'eq', value: false },
+        { id: 'c-dog-dead', source: 'entity.isAlive', targetId: 'reaper-guard-dog', operator: 'eq', value: false },
+      ],
+      actions: [
+        { id: 'a-farm-win-1', type: 'setObjective', text: 'Жнец Полей и его пёс обезврежены! Ферма спасена!' },
+        { id: 'a-farm-win-2', type: 'completeMission' },
+      ],
+    },
 ],
 }

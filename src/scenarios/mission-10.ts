@@ -825,7 +825,8 @@ id: 'a-open-sci-gate',
 type: 'setEntityState',
 targetId: 'scientist-sector-gate',
 state: 'open',
-soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-6.mp3',
+// soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-6.mp3', (electro device)
+soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
 },
 // {
 // id: 'a-sci-music',

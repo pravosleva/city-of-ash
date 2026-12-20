@@ -562,6 +562,7 @@ export const MISSION_9: ScenarioDefinition = {
             meta: {
               isBoss: true,
               bossTitle: 'ШЕРИФ-РЕНЕГАТ БЛЭКВУД',
+              // avatarUrl: 'https://avatars.githubusercontent.com/u/19761493?v=4',
               auraRadius: 3.0,
               auraDamage: 18,
               auraInterval: 0.85,
