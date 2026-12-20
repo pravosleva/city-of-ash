@@ -1211,10 +1211,10 @@ export const GameHud = () => {
                 <div style={{ display: 'contents' }}>
                   <div class="hud-weapon-main">
                     <span class="hud-weapon-title" style={{ color: '#94a3b8' }}>
-                      🕊 ОРУЖИЕ
+                      🕊 WEAPON
                     </span>
                     <span class="hud-ammo-counter" style={{ color: '#64748b' }}>
-                      УБРАНО
+                      HIDDEN
                     </span>
                   </div>
                   <div class="hud-hp-bar-track">
@@ -1372,7 +1372,7 @@ export const GameHud = () => {
                 loop.isPaused.value = true
               }}
             >
-              ⏸
+              [ Esc ]
             </button>
 
             <button
@@ -1384,19 +1384,19 @@ export const GameHud = () => {
                 input.toggleCameraMode()
               }}
             >
-              [V]
+              [ V ]
             </button>
 
             <button
               type="button"
               class="touch-btn btn-h-orbit"
-              title="Убрать/достать оружие [H]"
+              title="Убрать/достать оружие [ H ]"
               onTouchStart={(e: TouchEvent) => {
                 e.stopPropagation()
                 input.triggerVirtualAction('KeyH')
               }}
             >
-              [H]
+              [ H ]
             </button>
 
             <div
@@ -1473,7 +1473,7 @@ export const GameHud = () => {
               }}
               onTouchStart={() => input.triggerVirtualAction('KeyQ')}
             >
-              [Q]
+              [ Q ]
             </button>
 
             <button
