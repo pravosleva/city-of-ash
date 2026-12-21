@@ -62,6 +62,7 @@ export class CombatService extends BaseREServiceEnhanced {
   private readonly auraCooldowns = new Map<string, number>()
 
   public readonly isWeaponDrawn = this.engine.signal<boolean>(false)
+  public readonly hasActiveEnemies = this.engine.signal<boolean>(false)
   private manualHolsterOverride: boolean | null = null
 
   public readonly hasMinigunWeapon = this.engine.signal<boolean>(false)
@@ -74,6 +75,7 @@ export class CombatService extends BaseREServiceEnhanced {
   }
 
   public holsterWeapon(manual = false): void {
+    if (manual && this.hasActiveEnemies.value) return
     if (manual) this.manualHolsterOverride = false
     this.cancelReload()
     this.isWeaponDrawn.value = false
@@ -448,6 +450,8 @@ export class CombatService extends BaseREServiceEnhanced {
           break
         }
       }
+
+      this.hasActiveEnemies.value = hasAliveEnemies
 
       if (hasAliveEnemies) {
         // При появлении угрозы сбрасываем ручное убирание и сразу достаём оружие

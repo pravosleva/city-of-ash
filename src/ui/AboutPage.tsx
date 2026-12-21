@@ -1,10 +1,14 @@
-import { inject } from '@pravosleva/reactive-engine/dom'
+import { Show, inject, useEngine } from '@pravosleva/reactive-engine/dom'
 import { Link } from '@pravosleva/reactive-engine/router'
 import { MenuService } from '../core/MenuService'
 import { APP_VERSION } from '../core/storageVersion'
 
+type AboutTab = 'overview' | 'stack' | 'controls'
+
 export const AboutPage = () => {
+  const engine = useEngine()
   const menu = inject(MenuService)
+  const activeTab = engine.signal<AboutTab>('overview')
 
   return (
     <div
@@ -14,7 +18,7 @@ export const AboutPage = () => {
         zIndex: 40,
         display: 'grid',
         placeItems: 'center',
-        padding: '20px 16px',
+        padding: '12px 16px',
         overflowY: 'auto',
         background: 'rgba(15, 13, 12, 0.88)',
         backdropFilter: 'blur(18px)',
@@ -24,10 +28,10 @@ export const AboutPage = () => {
       <div
         class="victory-card"
         style={{
-          width: 'min(640px, 94vw)',
+          width: 'min(560px, 94vw)',
           display: 'grid',
           gridTemplateColumns: '1fr',
-          gap: '14px',
+          gap: '12px',
           textAlign: 'left',
           margin: 'auto',
         }}
@@ -40,57 +44,143 @@ export const AboutPage = () => {
             gap: '12px',
           }}
         >
-          <span class="objective-card-badge">О ПРОЕКТЕ • v{APP_VERSION}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <span class="objective-card-badge">О ПРОЕКТЕ</span>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '3px 10px',
+                borderRadius: '9999px',
+                background: 'var(--md-surface-container)',
+                border: '1px solid var(--md-outline-variant)',
+                color: 'var(--md-on-surface-variant)',
+                fontFamily: "'Roboto Mono', monospace",
+                fontSize: '11px',
+                fontWeight: '600',
+              }}
+            >
+              v{APP_VERSION}
+            </span>
+          </div>
+
           <Link to="/" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
             <span>В меню</span>
           </Link>
         </div>
 
-        <h2 style={{ margin: 0, fontSize: '22px' }}>
+        {/* <h2 style={{ margin: 0, fontSize: '20px' }}>
           {() => menu.config.value.title}
-        </h2>
+        </h2> */}
 
-        <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.55, color: 'var(--md-on-surface-variant)' }}>
-          Интерактивный 3D-движок и сюжетный шутер от первого и третьего лица, построенный на базе
-          реактивного графа сигналов <strong>@pravosleva/reactive-engine</strong> и рендерера{' '}
-          <strong>Three.js</strong>. ИИ противников, смена погоды, музыкальные темы и триггеры
-          миссий управляются декларативными сценариями.
-        </p>
+        {/* Сегментированный переключатель вкладок Material You */}
+        <div class="pixel-segmented-row" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            class={() => `pixel-segment-btn${activeTab.value === 'overview' ? ' active' : ''}`}
+            onClick={() => {
+              activeTab.value = 'overview'
+            }}
+          >
+            Обзор
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class={() => `pixel-segment-btn${activeTab.value === 'stack' ? ' active' : ''}`}
+            onClick={() => {
+              activeTab.value = 'stack'
+            }}
+          >
+            Архитектура
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class={() => `pixel-segment-btn${activeTab.value === 'controls' ? ' active' : ''}`}
+            onClick={() => {
+              activeTab.value = 'controls'
+            }}
+          >
+            Управление
+          </button>
+        </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '10px',
-          }}
-        >
-          <div class="victory-stat-cell" style={{ textAlign: 'left', padding: '12px 14px' }}>
-            <div class="victory-stat-label" style={{ marginBottom: '4px' }}>
-              АРХИТЕКТУРА И СТЕК
-            </div>
-            <div style={{ fontSize: '13px', color: 'var(--md-on-surface)', lineHeight: 1.45 }}>
-              Zero-VDOM JSX рендеринг, реактивный DI-контейнер сервисов, встроенный роутер{' '}
-              <code>/router</code> и редактор миссий с экспортом в JSON.
-            </div>
-          </div>
+        {/* Контент активной вкладки */}
+        <div class="pixel-tab-panel">
+          <Show when={() => activeTab.value === 'overview'}>
+            <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.5, color: 'var(--md-on-surface)' }}>
+              Интерактивный 3D-движок и сюжетный шутер от первого и третьего лица на базе{' '}
+              <strong>@pravosleva/reactive-engine</strong> и <strong>Three.js</strong>. ИИ противников,
+              смена погоды, музыка и события миссий управляются декларативными сценариями.
+            </p>
+          </Show>
 
-          <div class="victory-stat-cell" style={{ textAlign: 'left', padding: '12px 14px' }}>
-            <div class="victory-stat-label" style={{ marginBottom: '4px' }}>
-              УПРАВЛЕНИЕ И КЛАВИШИ
+          <Show when={() => activeTab.value === 'stack'}>
+            <ul class="pixel-feature-list">
+              <li class="pixel-feature-item">
+                <span class="pixel-feature-dot" />
+                <span>
+                  <strong>Zero-VDOM JSX</strong> и DI-контейнер на{' '}
+                  <code>@pravosleva/reactive-engine</code>
+                </span>
+              </li>
+              <li class="pixel-feature-item">
+                <span class="pixel-feature-dot" />
+                <span>
+                  <strong>Three.js</strong> с zero-allocation циклом симуляции и 2x радаром
+                </span>
+              </li>
+              <li class="pixel-feature-item">
+                <span class="pixel-feature-dot" />
+                <span>
+                  Встроенный <strong>hash-роутер</strong> и конструктор миссий с экспортом в JSON
+                </span>
+              </li>
+            </ul>
+          </Show>
+
+          <Show when={() => activeTab.value === 'controls'}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                gap: '8px 18px',
+              }}
+            >
+              <div class="pixel-key-row">
+                <kbd class="pixel-kbd">WASD / Стик</kbd>
+                <span>Движение</span>
+              </div>
+              <div class="pixel-key-row">
+                <kbd class="pixel-kbd">ЛКМ / Огонь</kbd>
+                <span>Стрельба</span>
+              </div>
+              <div class="pixel-key-row">
+                <kbd class="pixel-kbd">E</kbd>
+                <span>Терминалы / шлюзы</span>
+              </div>
+              <div class="pixel-key-row">
+                <kbd class="pixel-kbd">V / H</kbd>
+                <span>Камера / оружие</span>
+              </div>
+              <div class="pixel-key-row">
+                <kbd class="pixel-kbd">Tab / J</kbd>
+                <span>Текущая задача</span>
+              </div>
+              <div class="pixel-key-row">
+                <kbd class="pixel-kbd">Esc</kbd>
+                <span>Пауза</span>
+              </div>
             </div>
-            <div style={{ fontSize: '13px', color: 'var(--md-on-surface)', lineHeight: 1.45 }}>
-              <strong>WASD / Стики</strong> — движение • <strong>ЛКМ / Огонь</strong> — стрельба •{' '}
-              <strong>[E]</strong> — терминалы • <strong>[V]</strong> — камера •{' '}
-              <strong>[Tab / J]</strong> — цель миссии.
-            </div>
-          </div>
+          </Show>
         </div>
 
         <Link
           to="/"
           class="menu-item-btn selected"
           style={{
-            marginTop: '4px',
             textDecoration: 'none',
             display: 'flex',
             justifyContent: 'center',

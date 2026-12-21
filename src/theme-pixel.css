@@ -843,3 +843,134 @@ select,
     box-shadow: 0 0 0 3px rgba(255, 183, 132, 0.36);
   }
 }
+
+/* ==========================================================================
+   PIXEL / MATERIAL YOU: СТРУКТУРИРОВАННЫЕ СПИСКИ И KEYCAPS (ABOUT PAGE)
+   ========================================================================== */
+
+.pixel-info-card {
+  background: var(--md-surface-container);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 22px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.pixel-info-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--md-primary);
+}
+
+.pixel-feature-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pixel-feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--md-on-surface);
+}
+
+.pixel-feature-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--md-primary);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.pixel-key-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--md-on-surface-variant);
+}
+
+.pixel-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font-family: 'Roboto Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   PIXEL / MATERIAL YOU: SEGMENTED TABS (ABOUT PAGE)
+   ========================================================================== */
+
+.pixel-segmented-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--md-surface-container);
+  border: 1px solid var(--md-outline-variant);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.pixel-segment-btn {
+  border: none;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.pixel-segment-btn:hover:not(.active) {
+  color: var(--md-on-surface);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.pixel-segment-btn.active {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+
+.pixel-tab-panel {
+  background: var(--md-surface-container);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 20px;
+  padding: 14px 16px;
+  min-height: 118px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: left;
+}

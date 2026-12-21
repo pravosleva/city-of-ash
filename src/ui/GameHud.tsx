@@ -1391,8 +1391,10 @@ export const GameHud = () => {
               type="button"
               class="touch-btn btn-h-orbit"
               title="Убрать/достать оружие [ H ]"
+              disabled={() => combat.hasActiveEnemies.value}
               onTouchStart={(e: TouchEvent) => {
                 e.stopPropagation()
+                if (combat.hasActiveEnemies.value) return
                 input.triggerVirtualAction('KeyH')
               }}
             >

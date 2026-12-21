@@ -872,6 +872,11 @@ a.victory-banner img {
   border-color: rgba(245, 158, 11, 0.75);
   color: #fbbf24;
 }
+.touch-btn:disabled {
+  opacity: 0.34;
+  pointer-events: none !important;
+  filter: grayscale(1);
+}
 
 /* Debug mode indicator */
 .debug-mode-badge {
@@ -1387,7 +1392,7 @@ a.victory-banner img {
   /* 6. Правая зеркальная орбита: радиус дуги настраивается через --right-orbit-radius */
   .touch-actions-cluster {
     --right-orbit-radius: 76px;
-    right: 76px; /* оставляет справа полосу для поворота камеры */
+    right: 24px; /* сдвигаем правее, т.к. подсказка обзора переехала вверх */
     bottom: 16px;
     display: block;
     width: 200px;
@@ -1450,9 +1455,9 @@ a.victory-banner img {
 
   .touch-look-hint {
     position: fixed;
-    right: 12px;
-    bottom: 89px; /* центр (89 + 27 = 116px) на одной линии со стиком и кнопкой ОГОНЬ */
-    top: auto;
+    top: 22px; right: 24px; bottom: auto;
+    /* центр (22 + 27 = 49px) строго на одной горизонтали с центром радара (8 + 41 = 49px) */
+    bottom: auto;
     transform: none;
     width: 54px;
     height: 54px;
