@@ -704,63 +704,6 @@ export const GameHud = () => {
         </Show>
       </div>
 
-      {/* Верхняя панель телеметрии и цели миссии */}
-      {/* <header class="hud-top">
-        <div class="hud-panel">
-          <div class="hud-title">{scenarios.activeScenarioTitle}</div>
-          <div class="hud-objective">{scenarios.currentObjective}</div>
-        </div>
-
-        <div class="hud-panel hud-stats">
-          <Show when={() => scenarios.remainingTimeSec.value !== null}>
-            <span style={{ color: () => ((scenarios.remainingTimeSec.value ?? 99) <= 10 ? '#f87171' : '#fbbf24') }}>
-              ⏱ <strong>{() => Math.ceil(scenarios.remainingTimeSec.value ?? 0)}с</strong>
-            </span>
-          </Show>
-          <span>ZONE: <strong>{world.playerZone}</strong></span>
-          <span>FPS: <strong>{loop.fps}</strong></span>
-          <button
-            type="button"
-            class="hud-btn"
-            onClick={() => {
-              loop.isPaused.value = !loop.isPaused.value
-            }}
-          >
-            {() => (loop.isPaused.value ? '▶ Продолжить' : '⏸ Пауза')}
-          </button>
-          <button
-            type="button"
-            class="hud-btn secondary"
-            title="Включить / выключить звук"
-            onClick={sound.toggleMute}
-          >
-            {() => (sound.isMuted.value ? '🔇 Звук выкл' : '🔊 Звук вкл')}
-          </button>
-          <button type="button" class="hud-btn" onClick={editor.toggleOpen}>
-            Сценарий
-          </button>
-
-          <button type="button" class="hud-btn secondary" onClick={menu.startGame}>
-            ↻ Рестарт
-          </button>
-
-          <button
-            type="button"
-            class="hud-btn secondary"
-            title="Сменить режим камеры (клавиша V)"
-            onClick={(e: MouseEvent) => {
-              ;(e.currentTarget as HTMLButtonElement).blur()
-              input.toggleCameraMode()
-              if (input.cameraMode.value === 'fps') {
-                input.requestPointerLock()
-              }
-            }}
-          >
-            {() => (input.cameraMode.value === 'fps' ? '🎯 Шутер [ V ]' : '🎥 Сверху [ V ]')}
-          </button>
-        </div>
-      </header> */}
-
       {/* Подсказка взаимодействия ближе к центру экрана */}
       <Show
         when={() =>
@@ -776,18 +719,6 @@ export const GameHud = () => {
           Нажмите <strong>[ E ]</strong> для {interactLabel}
         </div>
       </Show>
-
-      {/* Диалоговое окно сценария */}
-      {/* <Show when={() => displayedDialog.value !== null}>
-        <div
-          class={() =>
-            `hud-dialog ${isDialogClosing.value ? 'dialog-exit' : 'dialog-enter'}`
-          }
-        >
-          <div class="hud-dialog-speaker">{() => displayedDialog.value?.speaker ?? ''}</div>
-          <div class="hud-dialog-text">{() => displayedDialog.value?.text ?? ''}</div>
-        </div>
-      </Show> */}
 
       {/* Промежуточный экран успеха между миссиями */}
       <Show when={() => Boolean(menu.pendingNextMissionId.value)}>
@@ -1717,10 +1648,26 @@ export const GameHud = () => {
             <div class="objective-card-header">
               <span class="objective-card-badge">ТЕКУЩАЯ ЗАДАЧА</span>
               <Show when={() => scenarios.remainingTimeSec.value !== null}>
-                <span style={{ fontSize: '12px', color: 'var(--md-warning)', fontWeight: '700' }}>
-                  ⏱ {() => `${Math.ceil(scenarios.remainingTimeSec.value ?? 0)} сек`}
+                <span
+                  style={{
+                    fontSize: '12px',
+                    color: 'var(--md-warning)',
+                    fontWeight: '600',
+                    background: 'rgba(255, 217, 125, 0.12)',
+                    border: '1px solid rgba(255, 217, 125, 0.28)',
+                    borderRadius: '9999px',
+                    padding: '3px 10px',
+                  }}
+                >
+                  ⏱ {() => {
+                    const sec = Math.max(0, Math.ceil(scenarios.remainingTimeSec.value ?? 0))
+                    const mins = Math.floor(sec / 60)
+                    const rem = sec % 60
+                    return `Осталось: ${mins}:${rem < 10 ? `0${rem}` : rem}`
+                  }}
                 </span>
               </Show>
+
             </div>
             <div class="objective-card-mission">
               {() => formatCleanMissionTitle(scenarios.activeScenarioTitle.value)}
