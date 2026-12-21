@@ -91,5 +91,23 @@ export default defineConfig(({ mode }) => {
       host: true,
       port: 5173,
     },
+    build: {
+      chunkSizeWarningLimit: 750,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/three')) {
+              return 'vendor-three'
+            }
+            if (id.includes('node_modules/@pravosleva/reactive-engine')) {
+              return 'vendor-engine'
+            }
+            if (id.includes('/src/scenario/missions/')) {
+              return 'game-missions'
+            }
+          },
+        },
+      },
+    },
   }
 })
