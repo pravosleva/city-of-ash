@@ -13,6 +13,7 @@ import { ThreeRenderService } from '~/render/ThreeRenderService'
 import { PwaService } from '~/core/PwaService'
 import { APP_VERSION, IS_DEBUG_MODE } from '~/core/storageVersion'
 import { DebugLogService } from '~/core/DebugLogService'
+import { formatCleanMissionTitle } from '../scenario/missionTitle'
 
 export const GameHud = () => {
   const engine = useEngine()
@@ -28,6 +29,52 @@ export const GameHud = () => {
   const input = inject(InputService)
   const combat = inject(CombatService)
   const debugLog = inject(DebugLogService)
+  const isObjectiveModalOpen = engine.signal(false)
+  const isObjectiveHighlighted = engine.signal(false)
+  let lastObjectiveText = ''
+  let objHighlightTimer: ReturnType<typeof setTimeout> | null = null
+
+  domEffect(() => {
+    const obj = scenarios.currentObjective.value
+    if (obj && lastObjectiveText && obj !== lastObjectiveText) {
+      isObjectiveHighlighted.value = true
+      if (objHighlightTimer) clearTimeout(objHighlightTimer)
+      objHighlightTimer = setTimeout(() => {
+        isObjectiveHighlighted.value = false
+      }, 1800)
+    }
+    lastObjectiveText = obj
+  })
+
+  const onObjectiveKeyDown = (e: KeyboardEvent) => {
+    if (menu.screenMode.value !== 'playing' || menu.isPlayerDead.value || menu.pendingNextMissionId.value) {
+      return
+    }
+    if (e.code === 'Tab' || e.code === 'KeyJ') {
+      e.preventDefault()
+      const nextOpen = !isObjectiveModalOpen.value
+      isObjectiveModalOpen.value = nextOpen
+      loop.isPaused.value = nextOpen
+      if (nextOpen) {
+        input.exitPointerLock()
+      } else if (input.cameraMode.value === 'fps') {
+        input.requestPointerLock()
+      }
+    } else if (e.code === 'Escape' && isObjectiveModalOpen.value) {
+      e.preventDefault()
+      e.stopPropagation()
+      isObjectiveModalOpen.value = false
+      loop.isPaused.value = false
+      if (input.cameraMode.value === 'fps') {
+        input.requestPointerLock()
+      }
+    }
+  }
+  window.addEventListener('keydown', onObjectiveKeyDown, true)
+  onCleanup(() => {
+    window.removeEventListener('keydown', onObjectiveKeyDown, true)
+    if (objHighlightTimer) clearTimeout(objHighlightTimer)
+  })
 
   // -- PWA
   const pwa = inject(PwaService)
@@ -583,6 +630,31 @@ export const GameHud = () => {
           }}
         >
           ⏸
+        </button>
+      </Show>
+
+      <Show
+        when={() =>
+          menu.screenMode.value === 'playing' &&
+          !loop.isPaused.value &&
+          !menu.isPlayerDead.value &&
+          !menu.pendingNextMissionId.value &&
+          !menu.isCampaignFinished.value &&
+          Boolean(scenarios.currentObjective.value)
+        }
+      >
+        <button
+          type="button"
+          class={() => `hud-objective-chip${isObjectiveHighlighted.value ? ' updated' : ''}`}
+          title="Текущая задача миссии [ Tab / J ]"
+          onClick={() => {
+            isObjectiveModalOpen.value = true
+            loop.isPaused.value = true
+            input.exitPointerLock()
+          }}
+        >
+          <span class="hud-objective-chip-dot" />
+          <span class="hud-objective-chip-text">{() => scenarios.currentObjective.value}</span>
         </button>
       </Show>
 
@@ -1627,6 +1699,51 @@ export const GameHud = () => {
           </div>
         </div>
       </Show>
+
+            {/* Модальное окно текущей задачи миссии */}
+      <Show when={() => isObjectiveModalOpen.value && menu.screenMode.value === 'playing'}>
+        <div
+          class="pause-modal"
+          style={{ zIndex: 35 }}
+          onClick={(e: MouseEvent) => {
+            if (e.target === e.currentTarget) {
+              isObjectiveModalOpen.value = false
+              loop.isPaused.value = false
+              if (input.cameraMode.value === 'fps') input.requestPointerLock()
+            }
+          }}
+        >
+          <div class="objective-card">
+            <div class="objective-card-header">
+              <span class="objective-card-badge">ТЕКУЩАЯ ЗАДАЧА</span>
+              <Show when={() => scenarios.remainingTimeSec.value !== null}>
+                <span style={{ fontSize: '12px', color: 'var(--md-warning)', fontWeight: '700' }}>
+                  ⏱ {() => `${Math.ceil(scenarios.remainingTimeSec.value ?? 0)} сек`}
+                </span>
+              </Show>
+            </div>
+            <div class="objective-card-mission">
+              {() => formatCleanMissionTitle(scenarios.activeScenarioTitle.value)}
+            </div>
+            <div class="objective-card-text">
+              {() => scenarios.currentObjective.value || 'Исследуйте сектор'}
+            </div>
+            <button
+              type="button"
+              class="menu-item-btn selected"
+              style={{ marginTop: '4px' }}
+              onClick={() => {
+                isObjectiveModalOpen.value = false
+                loop.isPaused.value = false
+                if (input.cameraMode.value === 'fps') input.requestPointerLock()
+              }}
+            >
+              Понятно [ Tab ]
+            </button>
+          </div>
+        </div>
+      </Show>
+
     </div>
   )
 }
