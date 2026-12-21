@@ -7,6 +7,7 @@ import { ScenarioService } from '../scenario/ScenarioService'
 import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEditorService'
 import { ProgressService } from './ProgressService'
 import { SoundService } from './SoundService'
+import { InputService } from './InputService'
 
 describe('MenuService & Campaign Flow', () => {
   let engine: ReactiveEngine
@@ -290,6 +291,42 @@ describe('MenuService & Campaign Flow', () => {
     expect(scenarios.isMissionCompleted.value).toBe(false)
     expect(menu.pendingNextMissionId.value).toBeNull()
     expect(scenarios.activeScenario.value?.id).toBe('neon-skyscrapers')
+
+    scenarios.destroy()
+  })
+
+  it('регрессия: системный сброс PointerLock и одновременный Escape не закрывают паузу мгновенно, а повторный Esc возвращает в игру', () => {
+    const input = engine.inject(InputService)
+    input.cameraMode.value = 'fps'
+
+    menu.startGame()
+    expect(loop.isPaused.value).toBe(false)
+
+    // 1. Симулируем активный захват курсора в FPS
+    input.isPointerLocked.value = true
+    expect(loop.isPaused.value).toBe(false)
+
+    // 2. Пользователь нажимает Esc: браузер сначала снимает PointerLock -> игра ставится на паузу
+    input.isPointerLocked.value = false
+    expect(loop.isPaused.value).toBe(true)
+
+    // В ту же миллисекунду (или через 40 мс) приходит keydown Escape от того же нажатия — он должен быть проигнорирован!
+    vi.advanceTimersByTime(40)
+    pressKey('Escape')
+    expect(loop.isPaused.value).toBe(true)
+
+    // Зажатая клавиша (repeat: true) также не должна дёргать паузу
+    menu.handleKeyDown({
+      code: 'Escape',
+      repeat: true,
+      preventDefault: vi.fn(),
+    } as unknown as KeyboardEvent)
+    expect(loop.isPaused.value).toBe(true)
+
+    // 3. Через 250 мс пользователь осознанно нажимает Escape повторно -> возвращаемся в игру
+    vi.advanceTimersByTime(250)
+    pressKey('Escape')
+    expect(loop.isPaused.value).toBe(false)
 
     scenarios.destroy()
   })

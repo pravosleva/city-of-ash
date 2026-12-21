@@ -5,7 +5,7 @@ LOG_FILE="${1:-logs_analysis.txt}"
 
 if [[ ! -f "$LOG_FILE" ]]; then
   echo "❌ Файл не найден: $LOG_FILE"
-  echo "Использование: ./scripts/analyze-logs.sh [путь_к_файлу_логов.txt]"
+  echo "Использование: ./logs_analyzer.sh [путь_к_файлу_логов.txt]"
   exit 1
 fi
 
@@ -157,17 +157,32 @@ for (let i = 0; i < entries.length; i++) {
   if (["WEBGL_LOST", "WEBGL_ERR", "RENDER_ERR", "JS_ERR", "PROMISE_ERR"].includes(e.tag)) {
     addAnomaly("CRITICAL", e, `Сбой графики/JS [${e.tag}]: ${e.msg}`, JSON.stringify(e.data));
   }
+
+  // 8. Гонка клавиши Escape и системного снятия PointerLock ([PTR_UNLOCK_PAUSE] + [ESC_KEY])
+  if (e.tag === "ESC_KEY") {
+    const msSinceUnlock = e.data?.msSincePointerUnlock;
+    if (typeof msSinceUnlock === "number" && msSinceUnlock >= 0 && msSinceUnlock < 200) {
+      addAnomaly(
+        "WARN",
+        e,
+        `Двойное срабатывание Esc через ${msSinceUnlock}мс после PTR_UNLOCK_PAUSE`,
+        `isPaused=${e.data?.isPaused}, isLocked=${e.data?.isLocked} — защита от дребезга должна подавить повторное переключение`
+      );
+    }
+  }
 }
 
 // 1. Сводка проверок
 const stuckCount = anomalies.filter((a) => a.entry.tag === "STUCK").length;
 const audioErrCount = anomalies.filter((a) => a.entry.tag === "AUDIO_ERR" || a.entry.tag === "AUDIO").length;
+const escRaceCount = anomalies.filter((a) => a.entry.tag === "ESC_KEY").length;
 const flowErrCount = anomalies.filter((a) => a.severity === "CRITICAL").length;
 
 console.log(`${BOLD}Сводка проверок:${RESET}`);
 console.log(`  • Критические гонки переходов / побед: ${flowErrCount > 0 ? RED + flowErrCount : GREEN + "0"}${RESET}`);
 console.log(`  • Застревания ИИ ([STUCK]):            ${stuckCount > 0 ? YELLOW + stuckCount : GREEN + "0"}${RESET}`);
-console.log(`  • Проблемы аудио ([AUDIO*]):           ${audioErrCount > 0 ? YELLOW + audioErrCount : GREEN + "0"}${RESET}\n`);
+console.log(`  • Проблемы аудио ([AUDIO*]):           ${audioErrCount > 0 ? YELLOW + audioErrCount : GREEN + "0"}${RESET}`);
+console.log(`  • Гонки Esc / PointerLock ([ESC_KEY]): ${escRaceCount > 0 ? YELLOW + escRaceCount : GREEN + "0"}${RESET}\n`);
 
 // 2. Детализация аномалий
 if (anomalies.length === 0) {

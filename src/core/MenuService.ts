@@ -8,6 +8,7 @@ import { ProgressService } from './ProgressService'
 import { InputService } from './InputService'
 import { PwaService } from './PwaService'
 import { AnalyticsService } from './AnalyticsService'
+import { DebugLogService } from './DebugLogService'
 
 export type ScreenMode = 'menu' | 'playing'
 
@@ -33,6 +34,9 @@ export class MenuService extends BaseREServiceEnhanced {
   private readonly sound = this.engine.inject(SoundService)
   private readonly input = this.engine.inject(InputService)
   private readonly analytics = this.engine.inject(AnalyticsService)
+
+  private readonly debugLog = this.engine.inject(DebugLogService)
+  private lastPointerUnlockAt = -1000
 
   public readonly screenMode = this.engine.signal<ScreenMode>('menu')
   public readonly config = this.engine.signal<MainMenuConfig>(this.loadConfig())
@@ -155,6 +159,11 @@ export class MenuService extends BaseREServiceEnhanced {
         !this.pendingNextMissionId.value &&
         !this.isCampaignFinished.value
       ) {
+        this.lastPointerUnlockAt = performance.now()
+        this.debugLog.log('PTR_UNLOCK_PAUSE', 'Auto-paused on pointer unlock', {
+          wasPaused: this.loop.isPaused.value,
+          cameraMode: this.input.cameraMode.value,
+        })
         this.loop.isPaused.value = true
       }
 
@@ -272,6 +281,16 @@ export class MenuService extends BaseREServiceEnhanced {
   public handleKeyDown = (e: KeyboardEvent): void => {
     // 0. Закрытие открытых панелей редактора по Escape
     if (e.code === 'Escape') {
+      if (e.repeat) return
+
+      const msSincePointerUnlock = performance.now() - this.lastPointerUnlockAt
+      this.debugLog.log('ESC_KEY', 'Escape pressed', {
+        screenMode: this.screenMode.value,
+        isPaused: this.loop.isPaused.value,
+        isLocked: this.input.isPointerLocked.value,
+        msSincePointerUnlock: Math.round(msSincePointerUnlock),
+      })
+
       if (this.editor.isOpen.value) {
         e.preventDefault()
         this.editor.toggleOpen()
@@ -280,6 +299,11 @@ export class MenuService extends BaseREServiceEnhanced {
       if (this.isCustomizingMenu.value) {
         e.preventDefault()
         this.isCustomizingMenu.value = false
+        return
+      }
+      // Игнорируем Escape, если он пришёл в течение 150 мс после системного pointerlockchange (тот же физический клик)
+      if (msSincePointerUnlock >= 0 && 150 > msSincePointerUnlock) {
+        e.preventDefault()
         return
       }
       if (
