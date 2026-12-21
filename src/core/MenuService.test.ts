@@ -264,4 +264,48 @@ describe('MenuService & Campaign Flow', () => {
     }
   })
 
+  it('регрессия: выход в главное меню после финала кампании и выбор любой миссии запускает её с нуля без ложного экрана победы', () => {
+    vi.useFakeTimers()
+    localStorage.clear()
+
+    const engine = new ReactiveEngine()
+    const loop = engine.inject(LoopService)
+    const scenarios = engine.inject(ScenarioService)
+    const editor = engine.inject(ScenarioEditorService)
+    const menu = engine.inject(MenuService)
+    const progress = engine.inject(ProgressService)
+
+    // Прокручиваем отложенный onInit() сервисов
+    vi.advanceTimersByTime(10)
+
+    const lastMission = BUILT_IN_MISSIONS[BUILT_IN_MISSIONS.length - 1]!
+    for (const m of BUILT_IN_MISSIONS) {
+      progress.markMissionCompleted(m.id, null)
+    }
+
+    editor.selectMissionById(lastMission.id)
+    menu.startGame()
+    scenarios.isMissionCompleted.value = true
+
+    expect(menu.isCampaignFinished.value).toBe(true)
+
+    // 1. Выходим с экрана финальных титров в главное меню
+    menu.exitToMenu()
+    expect(menu.screenMode.value).toBe('menu')
+
+    // 2. Выбираем в меню миссию с городом (neon-skyscrapers) и запускаем её
+    editor.selectMissionById('neon-skyscrapers')
+    menu.startGame()
+
+    // Не должно всплывать ложное окно победы с переходом на следующую миссию (haunted-farm)!
+    expect(menu.screenMode.value).toBe('playing')
+    expect(loop.isPaused.value).toBe(false)
+    expect(scenarios.isMissionCompleted.value).toBe(false)
+    expect(menu.pendingNextMissionId.value).toBeNull()
+    expect(scenarios.activeScenario.value?.id).toBe('neon-skyscrapers')
+
+    scenarios.destroy()
+    vi.useRealTimers()
+  })
+
 })

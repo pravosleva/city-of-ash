@@ -191,7 +191,7 @@ export class MenuService extends BaseREServiceEnhanced {
     this.config.value = { ...this.config.value, ...patch }
   }
 
-    public startGame = (): void => {
+  public startGame = (): void => {
     this.isVictoryMusicKept.value = false
     const targetId = this.editor.draft.value.id
     if (!this.progress.isUnlocked(targetId)) return
@@ -210,6 +210,7 @@ export class MenuService extends BaseREServiceEnhanced {
     // 2. Переводим цикл и экран в активный режим 'playing' ДО загрузки сценария,
     // чтобы эффект в main.tsx не поставил музыку на паузу внутри батча loadScenario
     this.engine.batch(() => {
+      this.scenarios.isMissionCompleted.value = false
       this.loop.isPaused.value = false
       this.screenMode.value = 'playing'
       this.gameOverCursor.value = 0
@@ -248,12 +249,21 @@ export class MenuService extends BaseREServiceEnhanced {
 
   public exitToMenu = (): void => {
     this.input.exitPointerLock()
+    const keepVictoryAmbient =
+      this.scenarios.isMissionCompleted.value &&
+      Boolean(this.scenarios.activeScenario.value?.keepAmbientOnVictory)
+
+    if ((this.isPlayerDead.value || this.scenarios.isMissionCompleted.value) && !keepVictoryAmbient) {
+      this.sound.stopMusic()
+    }
+    this.scenarios.isMissionCompleted.value = false
     this.pendingNextMissionId.value = null
     this.isCampaignFinished.value = false
     this.loop.isPaused.value = true
     this.menuCursor.value = 0
     this.screenMode.value = 'menu'
   }
+  
   /** Обработка навигации стрелками Up/Down и подтверждения по Enter */
   public handleKeyDown = (e: KeyboardEvent): void => {
     // 0. Закрытие открытых панелей редактора по Escape

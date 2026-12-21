@@ -357,16 +357,26 @@ export class SoundService extends BaseREServiceEnhanced {
     isPlayingScreen: () => boolean
     keepAmbientOnVictory: () => boolean
     getDefeatSoundUrl: () => string | undefined
+    isVictoryMusicKept?: () => boolean
   }): () => void {
     const disposeMusicPause = this.engine.effect(() => {
+      const keepVictoryMusic = Boolean(deps.isVictoryMusicKept?.() || deps.isMissionCompleted())
+      if (keepVictoryMusic && deps.keepAmbientOnVictory()) {
+        this.setMusicPaused(false)
+        return
+      }
+      if (!deps.isPlayingScreen()) {
+        this.setMusicPaused(true)
+        return
+      }
       if (deps.isPlayerDead() || deps.isTimeExpired()) {
         return
       }
       if (deps.isMissionCompleted()) {
-        this.setMusicPaused(!deps.keepAmbientOnVictory())
+        this.setMusicPaused(true)
         return
       }
-      this.setMusicPaused(deps.isPaused() || !deps.isPlayingScreen())
+      this.setMusicPaused(deps.isPaused())
     })
 
     let wasDefeated = false
@@ -646,6 +656,13 @@ export class SoundService extends BaseREServiceEnhanced {
 
   /** Останавливает текущую фоновую музыку или трек конца миссии */
   public stopMusic(): void {
+    if (this.activeDefeatOsc) {
+      try {
+        this.activeDefeatOsc.stop()
+        this.activeDefeatOsc.disconnect()
+      } catch {}
+      this.activeDefeatOsc = null
+    }
     this.clearFadeTimer()
     if (!this.activeMusic) {
       this.activeMusicUrl = null

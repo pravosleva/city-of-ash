@@ -7,6 +7,7 @@ import { SoundService } from './SoundService'
 import { InputService } from './InputService'
 import { ScenarioService } from '../scenario/ScenarioService'
 import { MISSION_8 } from '../scenarios/mission-8'
+import { DebugLogService } from './DebugLogService'
 
 function setupFakeRaf() {
   let currentTime = 1000
@@ -663,6 +664,50 @@ describe('CombatService — преследование игрока (chaseSpeed)
 
     expect(eastZombie.pos.z).toBeGreaterThan(10)
     expect(Math.hypot(player.pos.x - eastZombie.pos.x, player.pos.z - eastZombie.pos.z)).toBeLessThan(8)
+  })
+
+  it('не фиксирует ложное срабатывание [STUCK], когда преследователь уже догнал игрока в ближнем бою (dist <= 1.35)', () => {
+    const debugLog = engine.inject(DebugLogService)
+    debugLog.clear()
+
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 0 },
+      hp: 500,
+    })
+
+    const wolf = world.spawn({
+      id: 'forest-wolf-close-test',
+      kind: 'enemy',
+      prefab: 'attack-dog',
+      position: { x: 0, y: 0, z: 2.0 },
+      hp: 80,
+      collisionMode: 'passable',
+      meta: {
+        noShoot: true,
+        chaseSpeed: 6.2,
+        aggroRange: 25,
+        auraRadius: 1.3,
+        auraDamage: 5,
+        auraInterval: 0.7,
+      },
+    })
+
+    engine.inject(CombatService)
+    const raf = setupFakeRaf()
+    loop.start()
+
+    // Симулируем 2.5 секунды: волк добегает до игрока (dist ~ 0.9) и атакует его вблизи
+    for (let i = 0; 65 > i; i++) {
+      raf.step(40)
+    }
+
+    expect(Math.hypot(player.pos.x - wolf.pos.x, player.pos.z - wolf.pos.z)).toBeLessThanOrEqual(1.35)
+    expect(wolf.meta.stuckLogged).toBe(false)
+
+    const stuckLogs = debugLog.entries.value.filter((entry) => entry.tag === 'STUCK')
+    expect(stuckLogs.length).toBe(0)
   })
 
 })

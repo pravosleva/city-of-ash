@@ -55,6 +55,8 @@ const addAnomaly = (severity, entry, title, details) => {
 
 let lastCompleteAt = null;
 let lastCompleteMission = null;
+let lastPlayStartAt = null;
+let lastPlayDraftId = null;
 
 for (let i = 0; i < entries.length; i++) {
   const e = entries[i];
@@ -62,6 +64,20 @@ for (let i = 0; i < entries.length; i++) {
 
   if (e.tag === "BOOT") {
     console.log(`${BOLD}${CYAN}=== Анализ лога: ${e.msg} (строк: ${entries.length}) ===${RESET}\n`);
+  }
+
+  if (e.tag === "SCREEN" && e.msg.includes("screenMode=playing, paused=false")) {
+    lastPlayStartAt = e.t;
+    lastPlayDraftId = e.data?.draftId ?? null;
+  }
+
+  if (e.tag === "SCREEN" && e.data?.pendingNext && lastPlayStartAt !== null && e.t - lastPlayStartAt < 2.0) {
+    addAnomaly(
+      "CRITICAL",
+      e,
+      `Ложный экран победы через ${(e.t - lastPlayStartAt).toFixed(3)}с после старта "${lastPlayDraftId}" -> pendingNext="${e.data.pendingNext}"!`,
+      "Вероятно, isMissionCompleted от предыдущей миссии не был сброшен до переключения screenMode='playing'"
+    );
   }
 
   // 1. Застревания врагов [STUCK]

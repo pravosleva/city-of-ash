@@ -5,6 +5,7 @@ import { LoopService } from './LoopService'
 import { MenuService } from './MenuService'
 import { ScenarioService } from '../scenario/ScenarioService'
 import { SoundService } from './SoundService'
+import { AnalyticsService } from './AnalyticsService'
 
 describe('SoundService — защита звука поражения от наложения и бесконечного повтора', () => {
   it('playDefeat() блокирует повторное наложение осцилляторов в течение 1.5 сек', () => {
@@ -91,15 +92,30 @@ describe('SoundService — защита звука поражения от на�
     dispose()
   })
 
-  it('MenuService озвучивает и логирует поражение строго 1 раз, даже если missionElapsedSec продолжает тикать после смерти игрока', () => {
+  it('MenuService и bindLifecycleAudio озвучивают и логируют поражение строго 1 раз, даже если missionElapsedSec продолжает тикать после смерти игрока', async () => {
     const engine = new ReactiveEngine()
     const world = engine.inject(WorldService)
+    const loop = engine.inject(LoopService)
     const menu = engine.inject(MenuService)
     const scenarios = engine.inject(ScenarioService)
     const sound = engine.inject(SoundService)
+    const analytics = engine.inject(AnalyticsService)
 
-    const playAudioUrlSpy = vi.spyOn(sound, 'playAudioUrl').mockImplementation(() => {})
+    const trackSpy = vi.spyOn(analytics, 'trackEvent').mockImplementation(() => {})
     const playDefeatSpy = vi.spyOn(sound, 'playDefeat').mockImplementation(() => {})
+
+    // Дожидаемся асинхронного вызова MenuService.onInit()
+    await new Promise((r) => setTimeout(r, 0))
+
+    const dispose = sound.bindLifecycleAudio({
+      isPlayerDead: () => menu.isPlayerDead.value,
+      isTimeExpired: () => scenarios.isTimeExpired.value,
+      isMissionCompleted: () => scenarios.isMissionCompleted.value,
+      isPaused: () => loop.isPaused.value,
+      isPlayingScreen: () => menu.screenMode.value === 'playing',
+      keepAmbientOnVictory: () => Boolean(scenarios.activeScenario.value?.keepAmbientOnVictory),
+      getDefeatSoundUrl: () => scenarios.activeDefeatScreen.value?.defeatSoundUrl,
+    })
 
     menu.screenMode.value = 'playing'
     world.spawn({ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 50 })
@@ -113,8 +129,55 @@ describe('SoundService — защита звука поражения от на�
       scenarios.missionElapsedSec.value = i * 0.016
     }
 
-    // Должен быть строго 1 вызов звука поражения, а не 11 наложенных друг на друга!
-    expect(playAudioUrlSpy.mock.calls.length + playDefeatSpy.mock.calls.length).toBe(1)
+    // И звук поражения, и событие аналитики mission_fail должны сработать строго 1 раз!
+    expect(playDefeatSpy).toHaveBeenCalledTimes(1)
+    expect(trackSpy.mock.calls.filter(([name]) => name === 'mission_fail')).toHaveLength(1)
+
+    dispose()
+  })
+
+  it('при выходе в главное меню (exitToMenu) после поражения звук/трек проигрыша немедленно останавливается и не играет в меню', async () => {
+    const engine = new ReactiveEngine()
+    const world = engine.inject(WorldService)
+    const loop = engine.inject(LoopService)
+    const menu = engine.inject(MenuService)
+    const scenarios = engine.inject(ScenarioService)
+    const sound = engine.inject(SoundService)
+
+    await new Promise((r) => setTimeout(r, 0))
+
+    const stopMusicSpy = vi.spyOn(sound, 'stopMusic')
+    const playDefeatSpy = vi.spyOn(sound, 'playDefeat').mockImplementation(() => {})
+
+    const dispose = sound.bindLifecycleAudio({
+      isPlayerDead: () => menu.isPlayerDead.value,
+      isTimeExpired: () => scenarios.isTimeExpired.value,
+      isMissionCompleted: () => scenarios.isMissionCompleted.value,
+      isPaused: () => loop.isPaused.value,
+      isPlayingScreen: () => menu.screenMode.value === 'playing',
+      keepAmbientOnVictory: () => Boolean(scenarios.activeScenario.value?.keepAmbientOnVictory),
+      getDefeatSoundUrl: () => 'https://example.com',
+    })
+
+    menu.screenMode.value = 'playing'
+    world.spawn({ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 50 })
+
+    // 1. Игрок погибает -> запускается трек поражения
+    world.damage('player', 50)
+    expect(menu.isPlayerDead.value).toBe(true)
+
+    stopMusicSpy.mockClear()
+    playDefeatSpy.mockClear()
+
+    // 2. Игрок нажимает «Выйти в главное меню» на экране поражения
+    menu.exitToMenu()
+
+    expect(menu.screenMode.value).toBe('menu')
+    // Музыка/трек поражения должны быть остановлены при выходе в меню!
+    expect(stopMusicSpy).toHaveBeenCalledTimes(1)
+    expect(playDefeatSpy).not.toHaveBeenCalled()
+
+    dispose()
   })
 
 })

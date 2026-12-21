@@ -80,6 +80,8 @@ engine.effect(() => {
   engine.untrack(() => {
     debugLog.log('COMPLETE', `isMissionCompleted=${completed}`, {
       activeId: scenarios.activeScenario.value?.id ?? null,
+      draftId: editor.draft.value.id,
+      screenMode: menu.screenMode.value,
       nextMissionId: scenarios.nextMissionId.value,
     })
   })
@@ -191,6 +193,7 @@ sound.bindLifecycleAudio({
   isPlayingScreen: () => menu.screenMode.value === 'playing',
   keepAmbientOnVictory: () => Boolean(scenarios.activeScenario.value?.keepAmbientOnVictory),
   getDefeatSoundUrl: () => scenarios.activeDefeatScreen.value?.defeatSoundUrl,
+  isVictoryMusicKept: () => menu.isVictoryMusicKept.value,
 })
 
 const ensureRoot = (id: string): HTMLElement => {
