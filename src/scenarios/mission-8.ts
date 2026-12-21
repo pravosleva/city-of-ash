@@ -29,6 +29,7 @@ export const MISSION_8: ScenarioDefinition = {
     title: '☣️ Орда настигла вас',
     message: 'Не стойте на месте после 16-й секунды — используйте авто и баррикады для манёвра и плазмоган ([2]) против толпы.',
     retryLabel: '↻ Повторить зачистку квартала',
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
   },
   bounds: {
     width: 68,

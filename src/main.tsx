@@ -99,7 +99,9 @@ const unlockMobileAudio = () => {
   if (
     menu.screenMode.value === 'playing' &&
     !loop.isPaused.value &&
-    !scenarios.isMissionCompleted.value
+    !scenarios.isMissionCompleted.value &&
+    !menu.isPlayerDead.value &&
+    !scenarios.isTimeExpired.value
   ) {
     sound.setMusicPaused(false)
   }

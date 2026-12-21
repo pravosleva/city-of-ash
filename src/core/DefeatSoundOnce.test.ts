@@ -180,4 +180,27 @@ describe('SoundService — защита звука поражения от на�
     dispose()
   })
 
+  it('exitToMenu переводит screenMode в menu ДО вызова stopMusic(), исключая повторный запуск трека поражения', async () => {
+    const engine = new ReactiveEngine()
+    const world = engine.inject(WorldService)
+    const menu = engine.inject(MenuService)
+    const sound = engine.inject(SoundService)
+
+    await new Promise((r) => setTimeout(r, 0))
+
+    let screenModeDuringStop: string | null = null
+    vi.spyOn(sound, 'stopMusic').mockImplementation(() => {
+      screenModeDuringStop = menu.screenMode.value
+    })
+
+    menu.screenMode.value = 'playing'
+    world.spawn({ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 50 })
+    world.damage('player', 50)
+    expect(menu.isPlayerDead.value).toBe(true)
+
+    menu.exitToMenu()
+
+    expect(screenModeDuringStop).toBe('menu')
+  })
+
 })

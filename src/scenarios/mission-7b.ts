@@ -819,10 +819,10 @@ meta: { noBulletDamage: true, axis: 'x', span: 84, speed: 16, altitude: 9.2, pha
         {
           id: 'a-forest-fog',
           type: 'setAtmosphere',
-          fogColor: 0x091612,
-          fogDensity: 0.032,
-          ambientLightIntensity: 0.58,
-          transitionSec: 2.2,
+          fogColor: 0x0c1322,
+          fogDensity: 0.025,
+          ambientLightIntensity: 0.65,
+          transitionSec: 2.5,
         },
         {
           id: 'a-spawn-wolf-1',

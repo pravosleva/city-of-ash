@@ -249,19 +249,23 @@ export class MenuService extends BaseREServiceEnhanced {
 
   public exitToMenu = (): void => {
     this.input.exitPointerLock()
+    const wasDeadOrCompleted = this.isPlayerDead.value || this.scenarios.isMissionCompleted.value
     const keepVictoryAmbient =
       this.scenarios.isMissionCompleted.value &&
       Boolean(this.scenarios.activeScenario.value?.keepAmbientOnVictory)
 
-    if ((this.isPlayerDead.value || this.scenarios.isMissionCompleted.value) && !keepVictoryAmbient) {
+    this.engine.batch(() => {
+      this.scenarios.isMissionCompleted.value = false
+      this.pendingNextMissionId.value = null
+      this.isCampaignFinished.value = false
+      this.loop.isPaused.value = true
+      this.menuCursor.value = 0
+      this.screenMode.value = 'menu'
+    })
+
+    if (wasDeadOrCompleted && !keepVictoryAmbient) {
       this.sound.stopMusic()
     }
-    this.scenarios.isMissionCompleted.value = false
-    this.pendingNextMissionId.value = null
-    this.isCampaignFinished.value = false
-    this.loop.isPaused.value = true
-    this.menuCursor.value = 0
-    this.screenMode.value = 'menu'
   }
   
   /** Обработка навигации стрелками Up/Down и подтверждения по Enter */
