@@ -265,19 +265,6 @@ describe('MenuService & Campaign Flow', () => {
   })
 
   it('регрессия: выход в главное меню после финала кампании и выбор любой миссии запускает её с нуля без ложного экрана победы', () => {
-    vi.useFakeTimers()
-    localStorage.clear()
-
-    const engine = new ReactiveEngine()
-    const loop = engine.inject(LoopService)
-    const scenarios = engine.inject(ScenarioService)
-    const editor = engine.inject(ScenarioEditorService)
-    const menu = engine.inject(MenuService)
-    const progress = engine.inject(ProgressService)
-
-    // Прокручиваем отложенный onInit() сервисов
-    vi.advanceTimersByTime(10)
-
     const lastMission = BUILT_IN_MISSIONS[BUILT_IN_MISSIONS.length - 1]!
     for (const m of BUILT_IN_MISSIONS) {
       progress.markMissionCompleted(m.id, null)
@@ -305,7 +292,6 @@ describe('MenuService & Campaign Flow', () => {
     expect(scenarios.activeScenario.value?.id).toBe('neon-skyscrapers')
 
     scenarios.destroy()
-    vi.useRealTimers()
   })
 
 })
