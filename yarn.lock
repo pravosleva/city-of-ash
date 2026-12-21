@@ -1823,9 +1823,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pravosleva/reactive-engine@npm:^3.1.1":
-  version: 3.1.1
-  resolution: "@pravosleva/reactive-engine@npm:3.1.1"
+"@pravosleva/reactive-engine@npm:3.1.2-alpha.0":
+  version: 3.1.2-alpha.0
+  resolution: "@pravosleva/reactive-engine@npm:3.1.2-alpha.0"
   peerDependencies:
     "@angular/core": ">=16.0.0"
     react: ^18.0.0 || ^19.2.0
@@ -1840,7 +1840,7 @@ __metadata:
       optional: true
     vue:
       optional: true
-  checksum: 10c0/9efbf381fed4bbe750bb70edc30609bb71a47607ec87ff701e2f5d2f3790efce296b7b767c576bcbb51fa5844bae4ed0a95b8a12570fe916626065322ff721ac
+  checksum: 10c0/ac2a5840f5639841c4ac125ba1c09f03ee575ad5c324c9a9090652eb66d2efc2d77f02aa1326d9ec1b826968145460491405a184ad042d4f898776e787028263
   languageName: node
   linkType: hard
 
@@ -4193,7 +4193,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "reactive-3d-engine@workspace:."
   dependencies:
-    "@pravosleva/reactive-engine": "npm:^3.1.1"
+    "@pravosleva/reactive-engine": "npm:3.1.2-alpha.0"
     "@types/node": "npm:^26.6.12"
     "@types/three": "npm:^0.185.1"
     sharp: "npm:^0.35.6"

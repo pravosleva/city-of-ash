@@ -154,5 +154,29 @@
     "idleRendersPerSec": 14.4,
     "activePixelLoadMPixSec": 335.9,
     "idlePixelLoadMPixSec": 67.2
+  },
+  {
+    "version": "0.0.1-alpha.0",
+    "timestamp": "2026-12-21T12:36:31.533Z",
+    "dateFormatted": "21.12.2026, 15:36:31",
+    "nodeVersion": "v22.20.0",
+    "appliedDpr": 1.5,
+    "antialiasEnabled": false,
+    "activeRendersPerSec": 72,
+    "idleRendersPerSec": 14.4,
+    "activePixelLoadMPixSec": 335.9,
+    "idlePixelLoadMPixSec": 67.2
+  },
+  {
+    "version": "0.0.1-alpha.1",
+    "timestamp": "2026-12-21T14:04:07.055Z",
+    "dateFormatted": "21.12.2026, 17:04:07",
+    "nodeVersion": "v22.20.0",
+    "appliedDpr": 1.5,
+    "antialiasEnabled": false,
+    "activeRendersPerSec": 72,
+    "idleRendersPerSec": 14.4,
+    "activePixelLoadMPixSec": 335.9,
+    "idlePixelLoadMPixSec": 67.2
   }
 ]

@@ -110,8 +110,6 @@ export class WorldService extends BaseREServiceEnhanced {
     const isAliveSignal = this.engine.signal<boolean>(initialHp > 0)
     const isActiveSignal = this.engine.signal<boolean>(true)
     const stateSignal = this.engine.signal<string>('idle')
-    const defaultSolid = spec.kind === 'door' || spec.kind === 'enemy'
-    const isSolidSignal = this.engine.signal<boolean>(spec.solid ?? defaultSolid)
 
     const defaultMode: CollisionMode =
       spec.collisionMode ??
@@ -151,8 +149,10 @@ export class WorldService extends BaseREServiceEnhanced {
   }
 
   public despawn(id: string): void {
-    if (!this.entitiesMap.has(id)) return
+    const entity = this.entitiesMap.get(id)
+    if (!entity) return
     this.entitiesMap.delete(id)
+    this.disposeEntitySignals(entity)
     this.entityIds.value = Array.from(this.entitiesMap.keys())
   }
 
@@ -219,6 +219,12 @@ export class WorldService extends BaseREServiceEnhanced {
   }
   
   public clearWorld(): void {
+    for (const entity of this.entitiesMap.values()) {
+      this.disposeEntitySignals(entity)
+    }
+    for (const flagSig of this.flags.values()) {
+      flagSig.destroy()
+    }
     this.entitiesMap.clear()
     this.flags.clear()
     this.engine.batch(() => {
@@ -226,5 +232,14 @@ export class WorldService extends BaseREServiceEnhanced {
       this.playerZone.value = ''
       this.interactTargetId.value = null
     })
+  }
+
+  private disposeEntitySignals(entity: ReactiveEntity): void {
+    entity.hp.destroy()
+    entity.isAlive.destroy()
+    entity.isActive.destroy()
+    entity.collisionMode.destroy()
+    entity.slowFactor.destroy()
+    entity.state.destroy()
   }
 }
