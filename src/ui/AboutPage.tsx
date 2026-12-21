@@ -1,6 +1,7 @@
-import { Show, inject, useEngine } from '@pravosleva/reactive-engine/dom'
+import { Show, inject, useEngine, domEffect } from '@pravosleva/reactive-engine/dom'
 import { Link } from '@pravosleva/reactive-engine/router'
 import { MenuService } from '../core/MenuService'
+import { I18nService, renderRichText } from '../core/I18nService'
 import { APP_VERSION } from '../core/storageVersion'
 
 type AboutTab = 'overview' | 'stack' | 'controls'
@@ -9,6 +10,15 @@ export const AboutPage = () => {
   const engine = useEngine()
   const menu = inject(MenuService)
   const activeTab = engine.signal<AboutTab>('overview')
+  const i18n = inject(I18nService)
+  let overviewEl: HTMLParagraphElement | null = null
+
+  domEffect(() => {
+    const text = i18n.t('about.overview.text')
+    if (overviewEl) {
+      overviewEl.replaceChildren(...renderRichText(text))
+    }
+  })
 
   return (
     <div
@@ -45,7 +55,7 @@ export const AboutPage = () => {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span class="objective-card-badge">О ПРОЕКТЕ</span>
+            <span class="objective-card-badge">{() => i18n.t('about.badge')}</span>
             <span
               style={{
                 display: 'inline-flex',
@@ -64,9 +74,22 @@ export const AboutPage = () => {
             </span>
           </div>
 
-          <Link to="/" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
-            <span>В меню</span>
-          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            
+            <Link to="/" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
+              <span>{() => i18n.t('about.backMenu')}</span>
+            </Link>
+            <Show when={() => i18n.isEnabled}>
+              <button
+                type="button"
+                class="pixel-log-chip"
+                onClick={() => i18n.toggleLocale()}
+              >
+                <span>{() => (i18n.locale.value === 'ru' ? '🌐 RU' : '🌐 EN')}</span>
+              </button>
+            </Show>
+            
+          </div>
         </div>
 
         {/* <h2 style={{ margin: 0, fontSize: '20px' }}>
@@ -83,7 +106,7 @@ export const AboutPage = () => {
               activeTab.value = 'overview'
             }}
           >
-            Обзор
+            {() => i18n.t('about.tab.overview')}
           </button>
           <button
             type="button"
@@ -110,11 +133,13 @@ export const AboutPage = () => {
         {/* Контент активной вкладки */}
         <div class="pixel-tab-panel">
           <Show when={() => activeTab.value === 'overview'}>
-            <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.5, color: 'var(--md-on-surface)' }}>
-              Интерактивный 3D-движок и сюжетный шутер от первого и третьего лица на базе{' '}
-              <strong>@pravosleva/reactive-engine</strong> и <strong>Three.js</strong>. ИИ противников,
-              смена погоды, музыка и события миссий управляются декларативными сценариями.
-            </p>
+            <p
+              ref={(el: HTMLElement) => {
+                overviewEl = el as HTMLParagraphElement
+                overviewEl.replaceChildren(...renderRichText(i18n.t('about.overview.text')))
+              }}
+              style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.5, color: 'var(--md-on-surface)' }}
+            />
           </Show>
 
           <Show when={() => activeTab.value === 'stack'}>

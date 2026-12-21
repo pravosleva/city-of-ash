@@ -30,3 +30,5 @@ const metaEnv = (import.meta as { env?: Record<string, string | boolean | undefi
 export const IS_DEBUG_MODE =
   (metaEnv?.VITE_DEBUG_MODE_ENABLED ?? process.env?.VITE_DEBUG_MODE_ENABLED) === '1'
 
+export const IS_MULTILINGUAL_ENABLED =
+  String(import.meta.env.VITE_MULTILINGUAL_SUPPORT_ENABLED ?? '0').trim() === '1'

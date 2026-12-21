@@ -3,7 +3,6 @@ import { LoopService } from '../core/LoopService'
 import { WorldService } from '../core/WorldService'
 import { ScenarioService } from '../scenario/ScenarioService'
 import { ScenarioEditorService } from '../scenario/ScenarioEditorService'
-import { ScenarioEditorDrawer } from './ScenarioEditorDrawer'
 import { MenuService } from '../core/MenuService'
 import { MainMenuOverlay } from './MainMenuOverlay'
 import { SoundService } from '../core/SoundService'
@@ -13,6 +12,7 @@ import { ThreeRenderService } from '~/render/ThreeRenderService'
 import { PwaService } from '~/core/PwaService'
 import { APP_VERSION, IS_DEBUG_MODE } from '~/core/storageVersion'
 import { DebugLogService } from '~/core/DebugLogService'
+import { I18nService } from '~/core/I18nService'
 import { formatCleanMissionTitle } from '../scenario/missionTitle'
 import { RouterView } from '@pravosleva/reactive-engine/router'
 
@@ -21,15 +21,19 @@ export const GameHud = () => {
   const loop = inject(LoopService)
   const world = inject(WorldService)
   const scenarios = inject(ScenarioService)
-  const playerHp = () => world.getEntity('player')?.hp.value ?? 0
   const targetId = () => world.interactTargetId.value
   const editor = inject(ScenarioEditorService)
-  const isPlayerDead = () => world.getEntity('player')?.isAlive.value === false
   const menu = inject(MenuService)
   const sound = inject(SoundService)
   const input = inject(InputService)
   const combat = inject(CombatService)
   const debugLog = inject(DebugLogService)
+  const i18n = inject(I18nService)
+  const isEn = () => i18n.isEnabled && i18n.locale.value === 'en'
+
+  void editor
+  void sound
+
   const isObjectiveModalOpen = engine.signal(false)
   const isObjectiveHighlighted = engine.signal(false)
   let lastObjectiveText = ''
@@ -186,25 +190,36 @@ export const GameHud = () => {
     const id = targetId()
     if (!id) return ''
     const entity = world.getEntity(id)
-    if (!entity) return `взаимодействия с ${id}`
+    const en = isEn()
+    if (!entity) return en ? `interact with ${id}` : `взаимодействия с ${id}`
 
     if (typeof entity.meta.actionLabel === 'string') {
       return entity.meta.actionLabel
     }
     if (entity.id.includes('terminal')) {
-      const side = entity.id.includes('left') ? ' (левый)' : entity.id.includes('right') ? ' (правый)' : ''
-      return `взлома терминала${side}`
+      const side = entity.id.includes('left')
+        ? en
+          ? ' (left)'
+          : ' (левый)'
+        : entity.id.includes('right')
+          ? en
+            ? ' (right)'
+            : ' (правый)'
+          : ''
+      return en ? `hack terminal${side}` : `взлома терминала${side}`
     }
     if (entity.kind === 'door') {
-      return 'открытия шлюза'
+      return en ? 'open gate' : 'открытия шлюза'
     }
     if (entity.kind === 'enemy') {
-      return 'ближней атаки'
+      return en ? 'melee strike' : 'ближней атаки'
     }
     if (entity.meta.unbreakable) {
-      return 'проверки доступа к шлюзу'
+      return en ? 'check gate access' : 'проверки доступа к шлюзу'
     }
-    return `взаимодействия с ${String(entity.meta.label ?? id)}`
+    return en
+      ? `interact with ${String(entity.meta.label ?? id)}`
+      : `взаимодействия с ${String(entity.meta.label ?? id)}`
   }
 
   const isDamagedFlash = engine.signal(false)
@@ -223,7 +238,6 @@ export const GameHud = () => {
   })
 
   // -- Critical HP
-  const hitFlashActive = engine.signal(false)
   const screenFlashMode = engine.signal<'none' | 'hit' | 'heal' | 'overdrive'>('none')
   let prevPlayerHp: number | null = null
   let prevOverdriveSec = 0
@@ -291,7 +305,6 @@ export const GameHud = () => {
         ? b.walkableZones
         : [{ id: 'main', x: 0, z: 0, width: b.width, depth: b.depth }]
 
-    // Вычисляем масштаб так, чтобы вся арена целиком помещалась в круг радара
     let maxExtent = Math.max(b.width, b.depth) * 0.5
     for (const z of zones) {
       maxExtent = Math.max(
@@ -360,11 +373,6 @@ export const GameHud = () => {
           const dd = Math.max(2.5, ent.size.z * scale)
           ctx.fillRect(ex - dw * 0.5, ey - dd * 0.5, dw, dd)
         }
-      } else if (ent.kind === 'trigger' && ent.meta.pickupType) {
-        ctx.fillStyle = ent.meta.pickupType === 'medkit' ? '#10b981' : '#fbbf24'
-        ctx.beginPath()
-        ctx.arc(ex, ey, 2.8, 0, Math.PI * 2)
-        ctx.fill()
       } else if (ent.kind === 'trigger' && ent.meta.pickupType) {
         const pt = String(ent.meta.pickupType)
         ctx.fillStyle =
@@ -464,7 +472,9 @@ export const GameHud = () => {
         const title =
           typeof ent.meta.bossTitle === 'string'
             ? ent.meta.bossTitle
-            : 'ЭКЗО-СТРАЖ «ТИТАН-01»'
+            : isEn()
+              ? 'EXO-GUARDIAN "TITAN-01"'
+              : 'ЭКЗО-СТРАЖ «ТИТАН-01»'
         const avatarUrl =
           typeof ent.meta.avatarUrl === 'string' && ent.meta.avatarUrl.trim()
             ? ent.meta.avatarUrl.trim()
@@ -501,7 +511,7 @@ export const GameHud = () => {
   let lookTouchRef: { id: number; x: number; y: number } | null = null
 
   // -- Fullscreen
-    const isFullscreen = engine.signal<boolean>(
+  const isFullscreen = engine.signal<boolean>(
     typeof document !== 'undefined' &&
       Boolean(
         document.fullscreenElement ||
@@ -577,8 +587,16 @@ export const GameHud = () => {
     const accent = isPlasma ? '#a855f7' : isMinigun ? '#f59e0b' : '#38bdf8'
     const isLow = !reloading && clip <= Math.ceil(clipSize * 0.25)
 
+    const label = isEn()
+      ? w === 'blaster'
+        ? 'Carbine'
+        : w === 'plasma'
+          ? 'Plasma'
+          : 'Minigun'
+      : combat.WEAPON_SPECS[w].label
+
     return {
-      label: combat.WEAPON_SPECS[w].label,
+      label,
       clip,
       reserve,
       reloading,
@@ -625,7 +643,7 @@ export const GameHud = () => {
         <button
           type="button"
           class="hud-pause-btn"
-          title="Пауза [ Esc ]"
+          title={isEn() ? 'Pause [ Esc ]' : 'Пауза [ Esc ]'}
           onClick={() => {
             loop.isPaused.value = true
           }}
@@ -647,7 +665,7 @@ export const GameHud = () => {
         <button
           type="button"
           class={() => `hud-objective-chip${isObjectiveHighlighted.value ? ' updated' : ''}`}
-          title="Текущая задача миссии [ Tab / J ]"
+          title={isEn() ? 'Current objective [ Tab / J ]' : 'Текущая задача миссии [ Tab / J ]'}
           onClick={() => {
             isObjectiveModalOpen.value = true
             loop.isPaused.value = true
@@ -659,8 +677,7 @@ export const GameHud = () => {
         </button>
       </Show>
 
-      {/* Полоска здоровья босса в верхней части экрана */}
-            {/* Единый верхний стек: полоска босса + диалоги */}
+      {/* Единый верхний стек: полоска босса + диалоги */}
       <div class="hud-top-stack">
         <Show when={() => !loop.isPaused.value && getActiveBoss() !== null}>
           <div class="hud-boss-bar">
@@ -717,7 +734,10 @@ export const GameHud = () => {
         }
       >
         <div class="interact-prompt">
-          Нажмите <strong>[ E ]</strong> для {interactLabel}
+          {() => (isEn() ? 'Press ' : 'Нажмите ')}
+          <strong>[ E ]</strong>
+          {() => (isEn() ? ' to ' : ' для ')}
+          {interactLabel}
         </div>
       </Show>
 
@@ -731,13 +751,15 @@ export const GameHud = () => {
             }}
           >
             <div class="menu-badge" style={{ color: '#34d399' }}>
-              ✔ МИССИЯ ВЫПОЛНЕНА
+              {() => (isEn() ? '✔ MISSION COMPLETED' : '✔ МИССИЯ ВЫПОЛНЕНА')}
             </div>
 
             <h2 style={{ fontSize: '26px', color: '#f0f6fc' }}>
               {() =>
                 scenarios.activeVictoryScreen.value?.title ??
-                `Этап «${scenarios.activeScenarioTitle.value}» завершён`
+                (isEn()
+                  ? `Stage "${scenarios.activeScenarioTitle.value}" completed`
+                  : `Этап «${scenarios.activeScenarioTitle.value}» завершён`)
               }
             </h2>
 
@@ -769,29 +791,31 @@ export const GameHud = () => {
             <p style={{ color: '#c9d1d9', fontSize: '14.5px', lineHeight: '1.5' }}>
               {() =>
                 scenarios.activeVictoryScreen.value?.message ??
-                'Периметр зачищен, данные переданы в штаб. Группа готова к высадке в следующий сектор.'
+                (isEn()
+                  ? 'Perimeter cleared, intel transmitted to HQ. Squad is ready for deployment to the next sector.'
+                  : 'Периметр зачищен, данные переданы в штаб. Группа готова к высадке в следующий сектор.')
               }
             </p>
 
             <div class="victory-stats-grid">
               <div class="victory-stat-cell">
-                <span class="victory-stat-label">⏱ Время</span>
+                <span class="victory-stat-label">{() => (isEn() ? '⏱ Time' : '⏱ Время')}</span>
                 <strong class="victory-stat-val">{() => getMissionStats().timeFormatted}</strong>
               </div>
               <div class="victory-stat-cell">
-                <span class="victory-stat-label">Точность</span>
+                <span class="victory-stat-label">{() => (isEn() ? 'Accuracy' : 'Точность')}</span>
                 <strong class="victory-stat-val" style={{ color: '#38bdf8' }}>
                   {() => `${getMissionStats().accuracy}%`}
                 </strong>
               </div>
               <div class="victory-stat-cell">
-                <span class="victory-stat-label">Устранено</span>
+                <span class="victory-stat-label">{() => (isEn() ? 'Eliminated' : 'Устранено')}</span>
                 <strong class="victory-stat-val" style={{ color: '#f43f5e' }}>
                   {() => getMissionStats().enemiesDefeated}
                 </strong>
               </div>
               <div class="victory-stat-cell">
-                <span class="victory-stat-label">Урон</span>
+                <span class="victory-stat-label">{() => (isEn() ? 'Damage' : 'Урон')}</span>
                 <strong class="victory-stat-val" style={{ color: '#fbbf24' }}>
                   {() => getMissionStats().damageDealt}
                 </strong>
@@ -804,10 +828,19 @@ export const GameHud = () => {
               style={{ textAlign: 'center', marginTop: '6px' }}
               onClick={menu.proceedToNextMission}
             >
-              {() => scenarios.activeVictoryScreen.value?.continueLabel ?? 'Продолжить'}
+              {() =>
+                scenarios.activeVictoryScreen.value?.continueLabel ??
+                (isEn() ? 'Continue' : 'Продолжить')
+              }
             </button>
 
-            <div class="menu-hint">Нажмите [ Enter ] или кнопку выше для перехода к следующей миссии</div>
+            <div class="menu-hint">
+              {() =>
+                isEn()
+                  ? 'Press [ Enter ] or click above to proceed to the next mission'
+                  : 'Нажмите [ Enter ] или кнопку выше для перехода к следующей миссии'
+              }
+            </div>
           </div>
 
           <div class="pixel-version-bar">
@@ -818,7 +851,7 @@ export const GameHud = () => {
                 debugLog.isModalOpen.value = true
               }}
             >
-              <span>Логи</span>
+              <span>{() => i18n.t('menu.logs')}</span>
               <span class="pixel-log-chip-count">{() => debugLog.entries.value.length}</span>
             </button>
             <Show when={() => IS_DEBUG_MODE}>
@@ -834,15 +867,21 @@ export const GameHud = () => {
       {/* Оверлей паузы (вызов по [Esc] или кнопке в шапке) */}
       <Show
         when={() =>
-          loop.isPaused.value && menu.screenMode.value === 'playing'
-          && !menu.isPlayerDead.value
-          && !menu.pendingNextMissionId.value && !menu.isCampaignFinished.value
+          loop.isPaused.value &&
+          menu.screenMode.value === 'playing' &&
+          !menu.isPlayerDead.value &&
+          !menu.pendingNextMissionId.value &&
+          !menu.isCampaignFinished.value
         }
       >
         <div class="pause-modal">
-          <h2 style={{ fontSize: '26px' }}>Игра на паузе</h2>
+          <h2 style={{ fontSize: '26px' }}>{() => i18n.t('hud.pause')}</h2>
           <p style={{ color: '#8b949e', fontSize: '13.5px' }}>
-            WASD / Стрелки — движение • [ Space ] — выстрел • [ E ] — действие • [ Esc ] — пауза
+            {() =>
+              isEn()
+                ? 'WASD / Arrows — move • [ Space ] — fire • [ E ] — interact • [ Esc ] — pause'
+                : 'WASD / Стрелки — движение • [ Space ] — выстрел • [ E ] — действие • [ Esc ] — пауза'
+            }
           </p>
 
           <div class="menu-actions" style={{ width: '280px' }}>
@@ -857,7 +896,7 @@ export const GameHud = () => {
                 input.requestPointerLock()
               }}
             >
-              Вернуться в игру
+              {() => (isEn() ? 'Resume Game' : 'Вернуться в игру')}
             </button>
 
             <Show when={() => canUseFullscreen()}>
@@ -872,7 +911,17 @@ export const GameHud = () => {
                 onClick={toggleFullscreen}
               >
                 <span>{() => (isFullscreen.value ? '🗗' : '⛶')}</span>
-                <span>{() => (isFullscreen.value ? 'Выйти из полного экрана' : 'На весь экран')}</span>
+                <span>
+                  {() =>
+                    isFullscreen.value
+                      ? isEn()
+                        ? 'Exit Fullscreen'
+                        : 'Выйти из полного экрана'
+                      : isEn()
+                        ? 'Fullscreen'
+                        : 'На весь экран'
+                  }
+                </span>
               </button>
             </Show>
 
@@ -886,7 +935,7 @@ export const GameHud = () => {
               }}
               onClick={menu.startGame}
             >
-              Начать заново
+              {() => (isEn() ? 'Restart Mission' : 'Начать заново')}
             </button>
 
             <button
@@ -899,11 +948,17 @@ export const GameHud = () => {
               }}
               onClick={menu.exitToMenu}
             >
-              {() => (menu.pauseCursor.value === (canUseFullscreen() ? 3 : 2) ? '' : '')}Выйти в главное меню
+              {() => (isEn() ? 'Exit to Main Menu' : 'Выйти в главное меню')}
             </button>
           </div>
 
-          <div class="menu-hint">Используйте [ ↑ / ↓ ] и [ Enter ] или [ Esc ] для возврата</div>
+          <div class="menu-hint">
+            {() =>
+              isEn()
+                ? 'Use [ ↑ / ↓ ] and [ Enter ] or [ Esc ] to resume'
+                : 'Используйте [ ↑ / ↓ ] и [ Enter ] или [ Esc ] для возврата'
+            }
+          </div>
         </div>
       </Show>
 
@@ -911,12 +966,17 @@ export const GameHud = () => {
       <Show when={menu.isPlayerDead}>
         <div class="pause-modal" style={{ background: 'rgba(69, 10, 10, 0.86)' }}>
           <h2 style={{ color: '#f87171', fontSize: '28px' }}>
-            {() => scenarios.activeDefeatScreen.value?.title ?? '💀 Миссия провалена'}
+            {() =>
+              scenarios.activeDefeatScreen.value?.title ??
+              (isEn() ? '💀 Mission Failed' : '💀 Миссия провалена')
+            }
           </h2>
           <p style={{ color: '#fecaca' }}>
             {() =>
               scenarios.activeDefeatScreen.value?.message ??
-              'Оперативник нейтрализован. Выберите действие:'
+              (isEn()
+                ? 'Operative neutralized. Choose an action:'
+                : 'Оперативник нейтрализован. Выберите действие:')
             }
           </p>
 
@@ -929,7 +989,10 @@ export const GameHud = () => {
               }}
               onClick={menu.startGame}
             >
-              ↻ Попробовать снова
+              {() =>
+                scenarios.activeDefeatScreen.value?.retryLabel ??
+                (isEn() ? '↻ Try Again' : '↻ Попробовать снова')
+              }
             </button>
 
             <button
@@ -940,10 +1003,12 @@ export const GameHud = () => {
               }}
               onClick={menu.exitToMenu}
             >
-              {() => (menu.gameOverCursor.value === 1 ? '' : '')}Выйти в главное меню
+              {() => (isEn() ? 'Exit to Main Menu' : 'Выйти в главное меню')}
             </button>
           </div>
-          <div class="menu-hint">Используйте [ ↑ / ↓ ] и [ Enter ]</div>
+          <div class="menu-hint">
+            {() => (isEn() ? 'Use [ ↑ / ↓ ] and [ Enter ]' : 'Используйте [ ↑ / ↓ ] и [ Enter ]')}
+          </div>
         </div>
       </Show>
 
@@ -951,44 +1016,80 @@ export const GameHud = () => {
       <Show when={menu.isCampaignFinished}>
         <div class="pause-modal" style={{ background: 'rgba(6, 10, 18, 0.94)' }}>
           <div class="menu-badge" style={{ color: '#38bdf8' }}>
-            ★ КАМПАНИЯ ЗАВЕРШЕНА ★
+            {() => (isEn() ? '★ CAMPAIGN COMPLETED ★' : '★ КАМПАНИЯ ЗАВЕРШЕНА ★')}
           </div>
           <h2 style={{ color: '#f0f6fc', fontSize: '26px', marginBottom: '4px' }}>
-            REACTIVE 3D ENGINE: ХРОНИКИ «ЗЕНИТА»
+            {() =>
+              isEn()
+                ? 'REACTIVE 3D ENGINE: CHRONICLES OF ZENITH'
+                : 'REACTIVE 3D ENGINE: ХРОНИКИ «ЗЕНИТА»'
+            }
           </h2>
 
           <div class="credits-viewport">
             <div class="credits-roll">
               <div>
-                <div class="credits-role">Идея, архитектура и геймдизайн</div>
+                <div class="credits-role">
+                  {() => (isEn() ? 'Concept, Architecture & Game Design' : 'Идея, архитектура и геймдизайн')}
+                </div>
                 <div class="credits-name">Den (pravosleva)</div>
               </div>
               <div>
-                <div class="credits-role">Реактивное ядро и 3D-рендеринг</div>
+                <div class="credits-role">
+                  {() => (isEn() ? 'Reactive Core & 3D Rendering' : 'Реактивное ядро и 3D-рендеринг')}
+                </div>
                 <div class="credits-name">@pravosleva/reactive-engine &amp; Three.js</div>
               </div>
               <div>
-                <div class="credits-role">Пройденные рубежи кампании</div>
+                <div class="credits-role">
+                  {() => (isEn() ? 'Campaign Sectors Cleared' : 'Пройденные рубежи кампании')}
+                </div>
                 <div class="credits-name">
-                  Неоновый мегаполис • Заброшенная ферма • Салун «Пыльный каньон»
+                  {() =>
+                    isEn()
+                      ? 'Neon Metropolis • Haunted Farm • Dusty Canyon Saloon'
+                      : 'Неоновый мегаполис • Заброшенная ферма • Салун «Пыльный каньон»'
+                  }
                   <br />
-                  Экспресс «Аврора» • Пепельный Сайлент-Ридж • Станция «Зенит-9»
+                  {() =>
+                    isEn()
+                      ? 'Aurora Express • Ashen Silent Ridge • Station Zenith-9'
+                      : 'Экспресс «Аврора» • Пепельный Сайлент-Ридж • Станция «Зенит-9»'
+                  }
                 </div>
               </div>
               <div>
-                <div class="credits-role">Нейтрализованные угрозы</div>
+                <div class="credits-role">
+                  {() => (isEn() ? 'Threats Neutralized' : 'Нейтрализованные угрозы')}
+                </div>
                 <div class="credits-name">
-                  Командор Кейн • Полковник Вэнс • Палач с Пирамидой
+                  {() =>
+                    isEn()
+                      ? 'Commander Kane • Colonel Vance • Pyramid Executioner'
+                      : 'Командор Кейн • Полковник Вэнс • Палач с Пирамидой'
+                  }
                   <br />
-                  Гидра-Архонт • Химера-Пиромант (Нулевой Инкубатор)
+                  {() =>
+                    isEn()
+                      ? 'Hydra-Archon • Chimera Pyromancer (Zero Incubator)'
+                      : 'Гидра-Архонт • Химера-Пиромант (Нулевой Инкубатор)'
+                  }
                 </div>
               </div>
               <div>
-                <div class="credits-role">Особая благодарность</div>
-                <div class="credits-name">Всем испытателям и защитникам орбиты Земли</div>
+                <div class="credits-role">
+                  {() => (isEn() ? 'Special Thanks' : 'Особая благодарность')}
+                </div>
+                <div class="credits-name">
+                  {() =>
+                    isEn()
+                      ? 'To all playtesters and defenders of Earth orbit'
+                      : 'Всем испытателям и защитникам орбиты Земли'
+                  }
+                </div>
               </div>
               <div style={{ marginTop: '16px', color: '#34d399', fontWeight: '700', fontSize: '18px' }}>
-                СПАСИБО ЗА ИГРУ!
+                {() => (isEn() ? 'THANK YOU FOR PLAYING!' : 'СПАСИБО ЗА ИГРУ!')}
               </div>
             </div>
           </div>
@@ -1002,13 +1103,12 @@ export const GameHud = () => {
               menu.exitToMenu()
             }}
           >
-            Вернуться в главное меню
+            {() => i18n.t('about.backFull')}
           </button>
         </div>
       </Show>
 
-      <Show when={() => input.cameraMode.value === 'fps' && menu.screenMode.value === 'playing' && !loop.isPaused.value}>
-        {/* Перекрестие прицела в стиле CS */}
+            <Show when={() => input.cameraMode.value === 'fps' && menu.screenMode.value === 'playing' && !loop.isPaused.value}>
         <div
           style={{
             position: 'fixed',
@@ -1032,17 +1132,16 @@ export const GameHud = () => {
             style={{ bottom: '80px', cursor: 'pointer', pointerEvents: 'auto' }}
             onClick={() => input.requestPointerLock()}
           >
-            🖱 Кликните по экрану, чтобы захватить мышь (ЛКМ — огонь, WASD — движение)
+            {() =>
+              isEn()
+                ? '🖱 Click screen to lock mouse (LMB — fire, WASD — move)'
+                : '🖱 Кликните по экрану, чтобы захватить мышь (ЛКМ — огонь, WASD — движение)'
+            }
           </div>
-          
         </Show>
       </Show>
 
       <MainMenuOverlay />
-
-      {/* <ScenarioEditorDrawer /> */}
-
-      {/* <DebugOverlay /> */}
 
       {/* Виньетка по краям экрана: урон, критическое HP, лечение или OVERDRIVE */}
       <div
@@ -1059,7 +1158,7 @@ export const GameHud = () => {
         }}
       />
 
-      {/* Тактический радар-миникарта в правом нижнем углу */}
+      {/* Тактический радар-миникарта */}
       <Show when={isRadarVisible}>
         <div class="hud-radar-corner">
           <canvas
@@ -1071,14 +1170,14 @@ export const GameHud = () => {
             }}
           />
           <div class="hud-radar-legend">
-            <span>● Враг</span>
-            <span>■ Терминал</span>
-            <span>● Бонус</span>
+            <span>{() => (isEn() ? '● Enemy' : '● Враг')}</span>
+            <span>{() => (isEn() ? '■ Terminal' : '■ Терминал')}</span>
+            <span>{() => (isEn() ? '● Pickup' : '● Бонус')}</span>
           </div>
         </div>
       </Show>
 
-      {/* Оверлей телеметрии производительности (переключается по F3) */}
+      {/* Оверлей телеметрии производительности (F3) */}
       <Show when={() => showProfiler.value}>
         <div
           style={{
@@ -1145,11 +1244,9 @@ export const GameHud = () => {
         </div>
       </Show>
 
-      {/* Единый блок здоровья и активного оружия в левом нижнем углу */}
+      {/* Единый блок здоровья и активного оружия */}
       <Show when={() => menu.screenMode.value === 'playing'}>
-
         <div class="hud-status-card">
-          {/* Секция здоровья */}
           <div class="hud-status-section">
             <div class="hud-hp-header">
               <span class="hud-hp-label">✚ HP</span>
@@ -1173,7 +1270,6 @@ export const GameHud = () => {
 
           <div class="hud-status-divider" />
 
-          {/* Секция оружия и патронов */}
           <div class="hud-status-section">
             <Show when={() => !input.isTouchDevice.value}>
               <div class="hud-weapon-slots">
@@ -1182,7 +1278,7 @@ export const GameHud = () => {
                     `weapon-slot-pill${combat.currentWeapon.value === 'blaster' ? ' active blaster' : ''}`
                   }
                 >
-                  [ 1 ] Карабин
+                  {() => (isEn() ? '[ 1 ] Carbine' : '[ 1 ] Карабин')}
                 </span>
                 <Show when={() => combat.hasPlasmaWeapon.value}>
                   <span
@@ -1190,7 +1286,7 @@ export const GameHud = () => {
                       `weapon-slot-pill${combat.currentWeapon.value === 'plasma' ? ' active plasma' : ''}`
                     }
                   >
-                    [ 2 ] Плазма
+                    {() => (isEn() ? '[ 2 ] Plasma' : '[ 2 ] Плазма')}
                   </span>
                 </Show>
                 <Show when={() => combat.hasMinigunWeapon.value}>
@@ -1256,7 +1352,13 @@ export const GameHud = () => {
                       const st = getWeaponHudState()
                       if (st.reloading) return `↻ ${st.progressPct}%`
                       if (st.clip === 0 && st.reserve === 0) {
-                        return hasOtherAmmo() ? 'СМЕНА [Q]' : '0 / 0 (ПУСТО)'
+                        return hasOtherAmmo()
+                          ? isEn()
+                            ? 'SWITCH [Q]'
+                            : 'СМЕНА [Q]'
+                          : isEn()
+                            ? '0 / 0 (EMPTY)'
+                            : '0 / 0 (ПУСТО)'
                       }
                       if (st.isLow && st.reserve > 0) {
                         return `${st.clip} / ${st.reserve} [R]`
@@ -1287,18 +1389,22 @@ export const GameHud = () => {
                 </div>
               </div>
             </Show>
-
           </div>
         </div>
-
       </Show>
 
       {/* Экран просьбы повернуть телефон горизонтально */}
       <div class="portrait-rotate-overlay">
         <div style={{ fontSize: '46px' }}>📱↻</div>
-        <h3 style={{ fontSize: '20px', color: '#38bdf8' }}>Поверните устройство горизонтально</h3>
+        <h3 style={{ fontSize: '20px', color: '#38bdf8' }}>
+          {() => (isEn() ? 'Rotate your device to landscape' : 'Поверните устройство горизонтально')}
+        </h3>
         <p style={{ fontSize: '14px', color: '#94a3b8', maxWidth: '300px' }}>
-          Для удобного управления стиком и прицеливания игра работает в альбомной ориентации.
+          {() =>
+            isEn()
+              ? 'For comfortable stick movement and aiming, the game runs in landscape orientation.'
+              : 'Для удобного управления стиком и прицеливания игра работает в альбомной ориентации.'
+          }
         </p>
       </div>
 
@@ -1314,7 +1420,6 @@ export const GameHud = () => {
         }
       >
         <div class="touch-controls-layer">
-          {/* Правая зона свайпа для поворота камеры в FPS + полупрозрачные стрелки-подсказки */}
           <div
             class="touch-look-zone"
             onTouchStart={(e: TouchEvent) => {
@@ -1344,16 +1449,14 @@ export const GameHud = () => {
                 <span class="look-arrow down">▼</span>
               </div>
             </Show>
-
           </div>
 
-          {/* Левая симметричная орбита: стик в центре + ⏸, [V], [H] полукругом справа */}
           <div class="touch-left-cluster">
             <Show when={() => canUseFullscreen()}>
               <button
                 type="button"
                 class={() => `touch-btn btn-fs-orbit${isFullscreen.value ? ' active' : ''}`}
-                title="Полный экран"
+                title={isEn() ? 'Fullscreen' : 'Полный экран'}
                 onTouchStart={(e: TouchEvent) => {
                   e.stopPropagation()
                   toggleFullscreen()
@@ -1366,7 +1469,7 @@ export const GameHud = () => {
             <button
               type="button"
               class="touch-btn btn-pause-orbit"
-              title="Пауза"
+              title={isEn() ? 'Pause' : 'Пауза'}
               onTouchStart={(e: TouchEvent) => {
                 e.stopPropagation()
                 loop.isPaused.value = true
@@ -1378,7 +1481,7 @@ export const GameHud = () => {
             <button
               type="button"
               class="touch-btn btn-v-orbit"
-              title="Сменить камеру [V]"
+              title={isEn() ? 'Switch camera [V]' : 'Сменить камеру [V]'}
               onTouchStart={(e: TouchEvent) => {
                 e.stopPropagation()
                 input.toggleCameraMode()
@@ -1390,7 +1493,7 @@ export const GameHud = () => {
             <button
               type="button"
               class="touch-btn btn-h-orbit"
-              title="Убрать/достать оружие [ H ]"
+              title={isEn() ? 'Holster/draw weapon [ H ]' : 'Убрать/достать оружие [ H ]'}
               disabled={() => combat.hasActiveEnemies.value}
               onTouchStart={(e: TouchEvent) => {
                 e.stopPropagation()
@@ -1446,7 +1549,6 @@ export const GameHud = () => {
             </div>
           </div>
 
-          {/* Правая зеркальная орбита: [Q], [R], [E] полукругом слева от кнопки ОГОНЬ */}
           <div class="touch-actions-cluster">
             <button
               type="button"
@@ -1522,13 +1624,13 @@ export const GameHud = () => {
               onTouchEnd={() => input.setTouchFire(false)}
               onTouchCancel={() => input.setTouchFire(false)}
             >
-              ОГОНЬ
+              {() => i18n.t('hud.fire')}
             </button>
           </div>
         </div>
       </Show>
 
-            {/* Модальное окно обновления PWA (показывается в меню или на паузе, чтобы не сорвать активный бой) */}
+      {/* Модальное окно обновления PWA */}
       <Show
         when={() =>
           pwa.needRefresh.value &&
@@ -1538,33 +1640,39 @@ export const GameHud = () => {
         <div class="pause-modal" style={{ zIndex: 9998, background: 'rgba(8, 12, 20, 0.92)' }}>
           <div class="victory-card" style={{ borderColor: '#38bdf8', maxWidth: '420px' }}>
             <div class="menu-badge" style={{ color: '#38bdf8' }}>
-              ДОСТУПНО ОБНОВЛЕНИЕ PWA
+              {() => (isEn() ? 'PWA UPDATE AVAILABLE' : 'ДОСТУПНО ОБНОВЛЕНИЕ PWA')}
             </div>
 
             <h2 style={{ fontSize: '21px', color: '#f0f6fc' }}>
-              Вышла новая сборка игры
+              {() => (isEn() ? 'New build is ready' : 'Вышла новая сборка игры')}
             </h2>
 
             <div class="pwa-version-compare">
               <div class="pwa-ver-box old">
-                <span>Текущая</span>
+                <span>{() => (isEn() ? 'Current' : 'Текущая')}</span>
                 <strong>v{pwa.currentVersion}</strong>
               </div>
               <span class="pwa-ver-arrow">→</span>
               <div class="pwa-ver-box new">
-                <span>Новая версия</span>
+                <span>{() => (isEn() ? 'New version' : 'Новая версия')}</span>
                 <strong>
                   {() =>
                     pwa.availableVersion.value
                       ? `v${pwa.availableVersion.value}`
-                      : 'Доступна'
+                      : isEn()
+                        ? 'Available'
+                        : 'Доступна'
                   }
                 </strong>
               </div>
             </div>
 
             <p style={{ color: '#94a3b8', fontSize: '13px', lineHeight: '1.45' }}>
-              Обновите приложение, чтобы загрузить исправления, новые сценарии и улучшения интерфейса. Прогресс кампании сохранится.
+              {() =>
+                isEn()
+                  ? 'Update the app to load fixes, new scenarios, and UI improvements. Campaign progress is preserved.'
+                  : 'Обновите приложение, чтобы загрузить исправления, новые сценарии и улучшения интерфейса. Прогресс кампании сохранится.'
+              }
             </p>
 
             <div style={{ display: 'grid', gap: '8px', marginTop: '4px' }}>
@@ -1577,7 +1685,15 @@ export const GameHud = () => {
                   void pwa.confirmUpdate()
                 }}
               >
-                {() => (pwa.isUpdating.value ? '⏳ Обновление...' : '↻ Обновить сейчас')}
+                {() =>
+                  pwa.isUpdating.value
+                    ? isEn()
+                      ? '⏳ Updating...'
+                      : '⏳ Обновление...'
+                    : isEn()
+                      ? '↻ Update Now'
+                      : '↻ Обновить сейчас'
+                }
               </button>
 
               <button
@@ -1586,19 +1702,30 @@ export const GameHud = () => {
                 style={{ textAlign: 'center', fontSize: '13px', color: '#94a3b8' }}
                 onClick={() => pwa.dismissUpdate()}
               >
-                Позже
+                {() => (isEn() ? 'Later' : 'Позже')}
               </button>
             </div>
           </div>
         </div>
       </Show>
 
+      {/* Модальное окно журнала событий */}
       <Show when={() => debugLog.isModalOpen.value}>
         <div class="pause-modal" style={{ zIndex: 9999, background: 'rgba(6, 10, 18, 0.96)', padding: '16px' }}>
           <div style={{ width: 'min(680px, 95vw)', display: 'grid', gap: '10px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <strong style={{ color: '#38bdf8', fontSize: '15px' }}>Журнал событий (v{APP_VERSION})</strong>
-              <button type="button" class="pixel-log-chip" onClick={() => { debugLog.isModalOpen.value = false }}>✕ Закрыть</button>
+              <strong style={{ color: '#38bdf8', fontSize: '15px' }}>
+                {() => (isEn() ? `Event Log (v${APP_VERSION})` : `Журнал событий (v${APP_VERSION})`)}
+              </strong>
+              <button
+                type="button"
+                class="pixel-log-chip"
+                onClick={() => {
+                  debugLog.isModalOpen.value = false
+                }}
+              >
+                {() => (isEn() ? '✕ Close' : '✕ Закрыть')}
+              </button>
             </div>
 
             <pre
@@ -1617,7 +1744,9 @@ export const GameHud = () => {
                 margin: 0,
               }}
             >
-              {() => debugLog.formatAll() || 'Событий пока нет'}
+              {() =>
+                debugLog.formatAll() || (isEn() ? 'No events recorded yet' : 'Событий пока нет')
+              }
             </pre>
 
             <button
@@ -1628,7 +1757,9 @@ export const GameHud = () => {
                 void debugLog.copyToClipboard()
               }}
             >
-              {() => debugLog.copyStatus.value || 'Скопировать логи'}
+              {() =>
+                debugLog.copyStatus.value || (isEn() ? 'Copy Logs' : 'Скопировать логи')
+              }
             </button>
           </div>
         </div>
@@ -1649,7 +1780,7 @@ export const GameHud = () => {
         >
           <div class="objective-card">
             <div class="objective-card-header">
-              <span class="objective-card-badge">ТЕКУЩАЯ ЗАДАЧА</span>
+              <span class="objective-card-badge">{() => i18n.t('hud.objective')}</span>
               <Show when={() => scenarios.remainingTimeSec.value !== null}>
                 <span
                   style={{
@@ -1666,17 +1797,20 @@ export const GameHud = () => {
                     const sec = Math.max(0, Math.ceil(scenarios.remainingTimeSec.value ?? 0))
                     const mins = Math.floor(sec / 60)
                     const rem = sec % 60
-                    return `Осталось: ${mins}:${rem < 10 ? `0${rem}` : rem}`
+                    const prefix = isEn() ? 'Remaining' : 'Осталось'
+                    return `${prefix}: ${mins}:${rem < 10 ? `0${rem}` : rem}`
                   }}
                 </span>
               </Show>
-
             </div>
             <div class="objective-card-mission">
               {() => formatCleanMissionTitle(scenarios.activeScenarioTitle.value)}
             </div>
             <div class="objective-card-text">
-              {() => scenarios.currentObjective.value || 'Исследуйте сектор'}
+              {() =>
+                scenarios.currentObjective.value ||
+                (isEn() ? 'Explore the sector' : 'Исследуйте сектор')
+              }
             </div>
             <button
               type="button"
@@ -1688,14 +1822,13 @@ export const GameHud = () => {
                 if (input.cameraMode.value === 'fps') input.requestPointerLock()
               }}
             >
-              Понятно [ Tab ]
+              {() => `${i18n.t('hud.understood')} [ Tab ]`}
             </button>
           </div>
         </div>
       </Show>
 
       <RouterView />
-
     </div>
   )
 }

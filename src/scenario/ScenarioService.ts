@@ -1,6 +1,7 @@
 import { BaseREServiceEnhanced, type CleanupFn } from '@pravosleva/reactive-engine'
 import { ArenaBounds, WorldService, type EntitySpec } from '../core/WorldService'
 import { SoundService } from '~/core/SoundService'
+import { I18nService, type LocalizedString } from '../core/I18nService'
 import { ALL_BUILT_IN_MISSIONS } from './ScenarioEditorService'
 
 export type ConditionOperator = 'eq' | 'neq' | 'gt' | 'lt' | 'gte' | 'lte'
@@ -14,8 +15,8 @@ export interface ScenarioCondition {
 }
 
 export type ScenarioAction =
-  | { id: string; type: 'setObjective'; text: string; soundUrl?: string }
-  | { id: string; type: 'showDialog'; speaker: string; text: string; soundUrl?: string }
+  | { id: string; type: 'setObjective'; text: LocalizedString; soundUrl?: string }
+  | { id: string; type: 'showDialog'; speaker: LocalizedString; text: LocalizedString; soundUrl?: string }
   | { id: string; type: 'clearDialog' }
   | { id: string; type: 'wait'; ms: number }
   | { id: string; type: 'setEntityState'; targetId: string; state: string; soundUrl?: string }
@@ -50,10 +51,10 @@ export type ScenarioAction =
 export interface ScenarioContext {
   world: WorldService
   signal: AbortSignal
-  setObjective: (text: string) => void
-  showDialog: (speaker: string, text: string) => void
+  setObjective: (text: LocalizedString) => void
+  showDialog: (speaker: LocalizedString, text: LocalizedString) => void
   clearDialog: () => void
-  showScopedDialog?: (speaker: string, text: string) => number
+  showScopedDialog?: (speaker: LocalizedString, text: LocalizedString) => number
   clearScopedDialog?: (token: number) => void
   playSound?: (url: string) => void
   changeMusic?: (url: string, volume?: number, loop?: boolean) => void
@@ -85,24 +86,41 @@ export interface ScenarioRule {
 
 export interface MissionVictoryConfig {
   /** Заголовок экрана успеха (например: «Сектор зачищен!») */
-  title?: string
+  title?: LocalizedString
   /** Сопроводительный текст или итоги брифинга */
-  message?: string
+  message?: LocalizedString
   /** Опциональный URL изображения для баннера */
   bannerUrl?: string
   /** Целевой URL для перехода в новой вкладке при клике на баннер */
   bannerLinkUrl?: string
   /** Текст на кнопке перехода дальше (по умолчанию «Продолжить →») */
-  continueLabel?: string
+  continueLabel?: LocalizedString
   victorySoundUrl?: string
 }
 
 export interface MissionDefeatConfig {
+  title?: LocalizedString
+  message?: LocalizedString
+  retryLabel?: LocalizedString
+  defeatSoundUrl?: string
+}
+
+export interface ResolvedVictoryConfig {
+  title?: string
+  message?: string
+  bannerUrl?: string
+  bannerLinkUrl?: string
+  continueLabel?: string
+  victorySoundUrl?: string
+}
+
+export interface ResolvedDefeatConfig {
   title?: string
   message?: string
   retryLabel?: string
   defeatSoundUrl?: string
 }
+
 export type SkyPreset = 'night' | 'moonlight' | 'sunset' | 'sunrise'
 
 export interface DayNightTransitionConfig {
@@ -127,8 +145,8 @@ export interface ScenarioDefinition {
   previewBannerUrl: string
   /** Если true — миссия отображается в кампании только при активном IS_DEBUG_MODE */
   isForDebugMode?: boolean
-  title: string
-  initialObjective: string
+  title: LocalizedString
+  initialObjective: LocalizedString
   /** Показывать ли тактический радар-миникарту в HUD (по умолчанию true) */
   showRadar?: boolean
   ambientMusicUrl?: string
@@ -200,14 +218,13 @@ export function evaluateConditions(
         return compareValues(elapsedSec, cond.operator, cond.value)
       case 'playerZone':
         return compareValues(world.playerZone.value, cond.operator, cond.value)
-        return compareValues(world.playerZone.value, cond.operator, cond.value)
       case 'flag': {
         if (!cond.targetId) return false
         return compareValues(world.flag(cond.targetId, false).value, cond.operator, cond.value)
       }
       case 'entity.hp': {
         if (!cond.targetId) return false
-        void world.entityIds.value // Подписываем эффект на появление/удаление сущностей
+        void world.entityIds.value
         const entity = world.getEntity(cond.targetId)
         return entity ? compareValues(entity.hp.value, cond.operator, cond.value) : false
       }
@@ -270,404 +287,428 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         const effectiveMs = isDialogReadPause
           ? Math.max(4200, Math.round(action.ms * 1.5))
           : action.ms
-
-        await ctx.wait(effectiveMs)
-        lastActionWasDialog = false
-        break
-      }
-      case 'setEntityState': {
-        const entity = ctx.world.getEntity(action.targetId)
-        if (entity) {
-          if (action.soundUrl) {
-            entity.meta.openSoundUrl = action.soundUrl
-          }
-          entity.state.value = action.state
-        }
-        lastActionWasDialog = false
-        break
-      }
-      case 'playSound': {
-        ctx.playSound?.(action.soundUrl)
-        lastActionWasDialog = false
-        break
-      }
-      case 'changeMusic': {
-        ctx.changeMusic?.(action.musicUrl, action.volume, action.loop)
-        lastActionWasDialog = false
-        break
-      }
-      case 'setFlag':
-        ctx.world.flag(action.key, action.value).value = action.value
-        lastActionWasDialog = false
-        break
-      case 'spawnEntity':
-        ctx.world.spawn(action.spec)
-        lastActionWasDialog = false
-        break
-      case 'despawnEntity':
-        ctx.world.despawn(action.targetId)
-        lastActionWasDialog = false
-        break
-      case 'explodeEntity':
-        ctx.explodeEntity?.(action.targetId, action.color, action.soundUrl)
-        lastActionWasDialog = false
-        break
-      case 'completeMission':
-        ctx.completeMission(action.nextMissionId, action.victoryScreen)
-        lastActionWasDialog = false
-        break
-      case 'setAtmosphere': {
-        ctx.setAtmosphere?.({
-          fogColor: action.fogColor,
-          fogDensity: action.fogDensity,
-          ambientLightIntensity: action.ambientLightIntensity,
-          transitionSec: action.transitionSec,
-        })
-        lastActionWasDialog = false
-        break
-      }
-    }
-  }
+await ctx.wait(effectiveMs)
+lastActionWasDialog = false
+break
 }
-
-
+case 'setEntityState': {
+const entity = ctx.world.getEntity(action.targetId)
+if (entity) {
+if (action.soundUrl) {
+entity.meta.openSoundUrl = action.soundUrl
+}
+entity.state.value = action.state
+}
+lastActionWasDialog = false
+break
+}
+case 'playSound': {
+ctx.playSound?.(action.soundUrl)
+lastActionWasDialog = false
+break
+}
+case 'changeMusic': {
+ctx.changeMusic?.(action.musicUrl, action.volume, action.loop)
+lastActionWasDialog = false
+break
+}
+case 'setFlag':
+ctx.world.flag(action.key, action.value).value = action.value
+lastActionWasDialog = false
+break
+case 'spawnEntity':
+ctx.world.spawn(action.spec)
+lastActionWasDialog = false
+break
+case 'despawnEntity':
+ctx.world.despawn(action.targetId)
+lastActionWasDialog = false
+break
+case 'explodeEntity':
+ctx.explodeEntity?.(action.targetId, action.color, action.soundUrl)
+lastActionWasDialog = false
+break
+case 'completeMission':
+ctx.completeMission(action.nextMissionId, action.victoryScreen)
+lastActionWasDialog = false
+break
+case 'setAtmosphere': {
+ctx.setAtmosphere?.({
+fogColor: action.fogColor,
+fogDensity: action.fogDensity,
+ambientLightIntensity: action.ambientLightIntensity,
+transitionSec: action.transitionSec,
+})
+lastActionWasDialog = false
+break
+}
+}
+}
+}
 export class ScenarioService extends BaseREServiceEnhanced {
-  private readonly world = this.engine.inject(WorldService)
-  private readonly sound = this.engine.inject(SoundService)
-  public readonly activeScenario = this.engine.signal<ScenarioDefinition | null>(null)
-  public readonly activeScenarioTitle = this.engine.signal<string>('')
-  public readonly currentObjective = this.engine.signal<string>('')
-  public readonly dialog = this.engine.signal<{ speaker: string; text: string } | null>(null)
-    public readonly lastExplosion = this.engine.signal<{
-    id: string
-    x: number
-    y: number
-    z: number
-    color: number
-  } | null>(null)
-  public readonly triggeredRuleIds = this.engine.signal<string[]>([])
-  private ruleDisposers: CleanupFn[] = []
-  private abortController: AbortController | null = null
-  public readonly isMissionCompleted = this.engine.signal<boolean>(false)
-  public readonly nextMissionId = this.engine.signal<string | null>(null)
-  public readonly activeVictoryScreen = this.engine.signal<MissionVictoryConfig | null>(null)
-
-  public readonly remainingTimeSec = this.engine.signal<number | null>(null)
-  public readonly isTimeExpired = this.engine.signal<boolean>(false)
-  public readonly activeDefeatScreen = this.engine.signal<MissionDefeatConfig | null>(null)
-
-  public readonly missionElapsedSec = this.engine.signal<number>(0)
-    /** Увеличивается на 1 при каждом запуске/перезапуске сценария (для чистого сброса статистики) */
-  public readonly scenarioRunId = this.engine.signal<number>(0)
-
-  private dialogToken = 0
-
-  public loadScenario(def: ScenarioDefinition): void {
-    const wasPrevMusicKept =
-      Boolean(this.activeScenario.value?.keepAmbientOnVictory) &&
-      this.isMissionCompleted.value
-
-    this.scenarioRunId.value += 1
-    this.missionElapsedSec.value = 0
-    this.stopScenario()
-
-    const controller = new AbortController()
-    this.abortController = controller
-
-    this.world.clearWorld()
-    this.engine.batch(() => {
-      const cleanTitle = def.title
-        .replace(/\[PRIMARY=([^\]]+)\]/g, '$1')
-        .replace(/\[SECONDARY=([^\]]+)\]/g, ' ($1)')
-        .trim()
-
-      this.activeScenario.value = def
-      this.activeScenarioTitle.value = cleanTitle
-      this.currentObjective.value = def.initialObjective
-      this.dialog.value = null
-      this.triggeredRuleIds.value = []
-      this.isMissionCompleted.value = false
-      this.nextMissionId.value = def.nextMissionId ?? null
-      this.activeVictoryScreen.value = def.victoryScreen ? { ...def.victoryScreen } : null
-      this.remainingTimeSec.value = typeof def.timeLimitSec === 'number' ? def.timeLimitSec : null
-      this.isTimeExpired.value = false
-      this.activeDefeatScreen.value = def.defeatScreen ? { ...def.defeatScreen } : null
-      this.atmosphereOverride.value = null
-    })
-
-    // -- Sounds preloading
-    const soundUrls = new Set<string>()
-    if (def.ambientMusicUrl) {
-      soundUrls.add(def.ambientMusicUrl)
-    }
-    if (def.victoryScreen?.victorySoundUrl) {
-      soundUrls.add(def.victoryScreen.victorySoundUrl)
-    }
-
-    for (const spec of def.entities) {
-      if (typeof spec.meta?.openSoundUrl === 'string' && spec.meta.openSoundUrl) {
-        soundUrls.add(spec.meta.openSoundUrl)
-      }
-    }
-
-    for (const rule of def.rules) {
-      for (const action of rule.actions ?? []) {
-        if ('soundUrl' in action && typeof action.soundUrl === 'string' && action.soundUrl) {
-          soundUrls.add(action.soundUrl)
-        }
-        if (action.type === 'changeMusic' && action.musicUrl) {
-          soundUrls.add(action.musicUrl)
-        }
-        if (action.type === 'completeMission' && action.victoryScreen?.victorySoundUrl) {
-          soundUrls.add(action.victoryScreen.victorySoundUrl)
-        }
-      }
-    }
-
-    if (def.nextMissionId) {
-      const nextMission = ALL_BUILT_IN_MISSIONS.find((m) => m.id === def.nextMissionId)
-      if (nextMission?.ambientMusicUrl) {
-        soundUrls.add(nextMission.ambientMusicUrl)
-      }
-    }
-
-    if (soundUrls.size > 0) {
-      this.sound.preloadAudio(Array.from(soundUrls))
-    }
-
-    if (def.ambientMusicUrl) {
-      this.sound.playAmbientMusic(
-        def.ambientMusicUrl,
-        def.ambientMusicVolume ?? 0.25,
-        def.ambientMusicLoop ?? true
-      )
-    } else if (!wasPrevMusicKept) {
-      this.sound.stopMusic()
-    }
-    // --
-
-    for (const spec of def.entities) {
-      this.world.spawn(spec)
-    }
-
-    const ctx: ScenarioContext = {
-      world: this.world,
-      signal: controller.signal,
-      setObjective: (text) => {
-        if (!controller.signal.aborted) this.currentObjective.value = text
-      },
-      showDialog: (speaker, text) => {
-        if (!controller.signal.aborted) {
-          this.dialogToken += 1
-          this.dialog.value = { speaker, text }
-        }
-      },
-      clearDialog: () => {
-        if (!controller.signal.aborted) {
-          this.dialogToken += 1
-          this.dialog.value = null
-        }
-      },
-      showScopedDialog: (speaker, text) => {
-        if (controller.signal.aborted) return -1
-        const token = ++this.dialogToken
-        this.dialog.value = { speaker, text }
-        return token
-      },
-      clearScopedDialog: (token) => {
-        if (!controller.signal.aborted && this.dialogToken === token) {
-          this.dialog.value = null
-        }
-      },
-      playSound: (url) => {
-        if (!controller.signal.aborted) this.sound.playAudioUrl(url)
-      },
-      changeMusic: (url, volume, loop = true) => {
-        if (url) {
-          this.sound.playAmbientMusic(url, volume ?? 0.35, loop)
-        } else {
-          this.sound.stopMusic()
-        }
-      },
-      wait: (ms) =>
-        new Promise<void>((resolve, reject) => {
-          if (controller.signal.aborted) {
-            reject(new DOMException('Scenario aborted', 'AbortError'))
-            return
-          }
-          if (0 >= ms) {
-            resolve()
-            return
-          }
-
-          const targetSec = ms / 1000
-          const startElapsed = this.missionElapsedSec.value
-          let fallbackAccumulatedMs = 0
-          let lastTickMs = Date.now()
-          let settled = false
-
-          const cleanup = () => {
-            settled = true
-            disposeElapsed()
-            clearInterval(fallbackTimer)
-            controller.signal.removeEventListener('abort', onAbort)
-          }
-
-          const onAbort = () => {
-            if (settled) return
-            cleanup()
-            reject(new DOMException('Scenario aborted', 'AbortError'))
-          }
-
-          // 1. Основной режим (в реальной игре): считаем только активное игровое время миссии (пауза не учитывается)
-          const disposeElapsed = this.engine.effect(() => {
-            const currentElapsed = this.missionElapsedSec.value
-            if (!settled && currentElapsed - startElapsed >= targetSec) {
-              cleanup()
-              resolve()
-            }
-          })
-
-          // 2. Резервный режим (только для юнит-тестов без LoopService, когда missionElapsedSec === 0)
-          const fallbackTimer = setInterval(() => {
-            if (settled) return
-            const now = Date.now()
-            const dtMs = now - lastTickMs
-            lastTickMs = now
-
-            // Если игровой цикл уже отсчитывал игровое время (missionElapsedSec > 0),
-            // значит время управляется только через missionElapsedSec и останавливается на паузе
-            if (this.missionElapsedSec.value > 0) return
-
-            fallbackAccumulatedMs += dtMs
-            if (fallbackAccumulatedMs >= ms) {
-              cleanup()
-              resolve()
-            }
-          }, 50)
-
-          controller.signal.addEventListener('abort', onAbort, { once: true })
-        }),
-      completeMission: (nextId?: string, overrideScreen?: MissionVictoryConfig) => {
-        if (controller.signal.aborted) return
-        if (nextId) this.nextMissionId.value = nextId
-        if (overrideScreen) {
-          this.activeVictoryScreen.value = {
-            ...(this.activeVictoryScreen.value ?? {}),
-            ...overrideScreen,
-          }
-        }
-        this.isMissionCompleted.value = true
-      },
-      explodeEntity: (targetId: string, color = 0x38bdf8, soundUrl?: string) => {
-        if (controller.signal.aborted) return
-        const entity = this.world.getEntity(targetId)
-        if (!entity) return
-        const pos = { x: entity.pos.x, y: entity.pos.y, z: entity.pos.z }
-        if (soundUrl) {
-          this.sound.playAudioUrl(soundUrl)
-        } else {
-          this.sound.playExplosion()
-        }
-        this.lastExplosion.value = {
-          id: `${targetId}-${Date.now()}`,
-          x: pos.x,
-          y: pos.y + 0.9,
-          z: pos.z,
-          color,
-        }
-        this.world.despawn(targetId)
-      },
-      setAtmosphere: (cfg) => {
-        if (controller.signal.aborted) return
-        this.atmosphereOverride.value = {
-          fogColor: cfg.fogColor,
-          fogDensity: cfg.fogDensity,
-          ambientLightIntensity: cfg.ambientLightIntensity,
-          transitionSec: Math.max(0.05, Number(cfg.transitionSec ?? 1.8)),
-        }
-      },
-
-    }
-
-    this.world.setBounds({
-      width: def.bounds?.width ?? 24,
-      depth: def.bounds?.depth ?? 28,
-      walkableZones: def.bounds?.walkableZones,
-      showBorder: def.bounds?.showBorder ?? true,
-      borderColor: def.bounds?.borderColor ?? 0x38bdf8,
-    })
-
-        for (const rule of def.rules) {
-      const once = rule.once ?? true
-      let hasFired = false
-      let isRunning = false
-
-      const dispose = this.engine.effect(() => {
-        if (controller.signal.aborted) return
-        if (once && hasFired) return
-
-        // 1. Всегда вычисляем условие ДО проверки isRunning, чтобы не терять реактивные подписки!
-        const matched = rule.when
-          ? rule.when(this.world)
-          : evaluateConditions(
-              this.world,
-              rule.conditions ?? [],
-              rule.logic ?? 'AND',
-              this.missionElapsedSec.value
-            )
-
-        if (!matched || isRunning) return
-
-        hasFired = true
-        isRunning = true
-
-        this.engine.untrack(() => {
-          this.triggeredRuleIds.value = [...this.triggeredRuleIds.value, rule.id]
-
-          const runAndRelease = async () => {
-            try {
-              if (rule.run) {
-                await rule.run(ctx)
-              } else {
-                await executeActions(rule.actions ?? [], ctx)
-              }
-            } finally {
-              isRunning = false
-            }
-          }
-
-          runAndRelease().catch((err: unknown) => {
-            if ((err as { name?: string })?.name !== 'AbortError') {
-              console.error(`[ScenarioRule:${rule.id}]`, err)
-            }
-          })
-        })
-      })
-
-      this.ruleDisposers.push(dispose)
-    }
-
-  }
-
-  public stopScenario(): void {
-    this.abortController?.abort()
-    this.abortController = null
-
-    for (const dispose of this.ruleDisposers) {
-      dispose()
-    }
-    this.ruleDisposers = []
-  }
-
-  public destroy(): void {
-    this.stopScenario()
-  }
-
-  public readonly atmosphereOverride = this.engine.signal<{
-    fogColor?: number
-    fogDensity?: number
-    ambientLightIntensity?: number
-    transitionSec: number
-  } | null>(null)
+private readonly world = this.engine.inject(WorldService)
+private readonly sound = this.engine.inject(SoundService)
+private readonly i18n = this.engine.inject(I18nService)
+public readonly activeScenario = this.engine.signal<ScenarioDefinition | null>(null)
+public readonly activeScenarioTitle = this.engine.signal('')
+public readonly currentObjective = this.engine.signal('')
+public readonly dialog = this.engine.signal<{ speaker: string; text: string } | null>(null)
+public readonly lastExplosion = this.engine.signal<{
+id: string
+x: number
+y: number
+z: number
+color: number
+} | null>(null)
+public readonly triggeredRuleIds = this.engine.signal<string[]>([])
+private ruleDisposers: CleanupFn[] = []
+private abortController: AbortController | null = null
+public readonly isMissionCompleted = this.engine.signal(false)
+public readonly nextMissionId = this.engine.signal<string | null>(null)
+public readonly activeVictoryScreen = this.engine.signal<ResolvedVictoryConfig | null>(null)
+public readonly remainingTimeSec = this.engine.signal<number | null>(null)
+public readonly isTimeExpired = this.engine.signal(false)
+public readonly activeDefeatScreen = this.engine.signal<ResolvedDefeatConfig | null>(null)
+public readonly missionElapsedSec = this.engine.signal(0)
+/** Увеличивается на 1 при каждом запуске/перезапуске сценария (для чистого сброса статистики) */
+public readonly scenarioRunId = this.engine.signal(0)
+private dialogToken = 0
+// Сырые локализуемые значения для мгновенного переключения языка на лету
+private rawScenarioTitle: LocalizedString = ''
+private rawObjective: LocalizedString = ''
+private rawDialog: { speaker: LocalizedString; text: LocalizedString } | null = null
+private rawVictoryScreen: MissionVictoryConfig | null = null
+private rawDefeatScreen: MissionDefeatConfig | null = null
+private isLocaleWatcherBound = false
+private formatTitle(raw: LocalizedString): string {
+return this.i18n
+.text(raw)
+.replace(/PRIMARY=([^]+)]/g, '$1')
+.replace(/SECONDARY=([^]+)]/g, ' ($1)')
+.trim()
+}
+private resolveVictory(raw: MissionVictoryConfig | null): ResolvedVictoryConfig | null {
+if (!raw) return null
+return {
+...raw,
+title: raw.title !== undefined ? this.i18n.text(raw.title) : undefined,
+message: raw.message !== undefined ? this.i18n.text(raw.message) : undefined,
+continueLabel: raw.continueLabel !== undefined ? this.i18n.text(raw.continueLabel) : undefined,
+}
+}
+private resolveDefeat(raw: MissionDefeatConfig | null): ResolvedDefeatConfig | null {
+if (!raw) return null
+return {
+...raw,
+title: raw.title !== undefined ? this.i18n.text(raw.title) : undefined,
+message: raw.message !== undefined ? this.i18n.text(raw.message) : undefined,
+retryLabel: raw.retryLabel !== undefined ? this.i18n.text(raw.retryLabel) : undefined,
+}
+}
+private ensureLocaleWatcher(): void {
+if (this.isLocaleWatcherBound) return
+this.isLocaleWatcherBound = true
+this.engine.effect(() => {
+void this.i18n.locale.value
+if (!this.activeScenario.value) return
+this.engine.batch(() => {
+this.activeScenarioTitle.value = this.formatTitle(this.rawScenarioTitle)
+this.currentObjective.value = this.i18n.text(this.rawObjective)
+this.dialog.value = this.rawDialog
+? {
+speaker: this.i18n.text(this.rawDialog.speaker),
+text: this.i18n.text(this.rawDialog.text),
+}
+: null
+this.activeVictoryScreen.value = this.resolveVictory(this.rawVictoryScreen)
+this.activeDefeatScreen.value = this.resolveDefeat(this.rawDefeatScreen)
+})
+})
+}
+public loadScenario(def: ScenarioDefinition): void {
+this.ensureLocaleWatcher()
+const wasPrevMusicKept =
+Boolean(this.activeScenario.value?.keepAmbientOnVictory) &&
+this.isMissionCompleted.value
+this.scenarioRunId.value += 1
+this.missionElapsedSec.value = 0
+this.stopScenario()
+const controller = new AbortController()
+this.abortController = controller
+this.rawScenarioTitle = def.title
+this.rawObjective = def.initialObjective
+this.rawDialog = null
+this.rawVictoryScreen = def.victoryScreen ? { ...def.victoryScreen } : null
+this.rawDefeatScreen = def.defeatScreen ? { ...def.defeatScreen } : null
+this.world.clearWorld()
+this.engine.batch(() => {
+this.activeScenario.value = def
+this.activeScenarioTitle.value = this.formatTitle(def.title)
+this.currentObjective.value = this.i18n.text(def.initialObjective)
+this.dialog.value = null
+this.triggeredRuleIds.value = []
+this.isMissionCompleted.value = false
+this.nextMissionId.value = def.nextMissionId ?? null
+this.activeVictoryScreen.value = this.resolveVictory(this.rawVictoryScreen)
+this.remainingTimeSec.value = typeof def.timeLimitSec === 'number' ? def.timeLimitSec : null
+this.isTimeExpired.value = false
+this.activeDefeatScreen.value = this.resolveDefeat(this.rawDefeatScreen)
+this.atmosphereOverride.value = null
+})
+// -- Sounds preloading
+const soundUrls = new Set<string>()
+if (def.ambientMusicUrl) {
+soundUrls.add(def.ambientMusicUrl)
+}
+if (def.victoryScreen?.victorySoundUrl) {
+soundUrls.add(def.victoryScreen.victorySoundUrl)
+}
+for (const spec of def.entities) {
+if (typeof spec.meta?.openSoundUrl === 'string' && spec.meta.openSoundUrl) {
+soundUrls.add(spec.meta.openSoundUrl)
+}
+}
+for (const rule of def.rules) {
+for (const action of rule.actions ?? []) {
+if ('soundUrl' in action && typeof action.soundUrl === 'string' && action.soundUrl) {
+soundUrls.add(action.soundUrl)
+}
+if (action.type === 'changeMusic' && action.musicUrl) {
+soundUrls.add(action.musicUrl)
+}
+if (action.type === 'completeMission' && action.victoryScreen?.victorySoundUrl) {
+soundUrls.add(action.victoryScreen.victorySoundUrl)
+}
+}
+}
+if (def.nextMissionId) {
+const nextMission = ALL_BUILT_IN_MISSIONS.find((m) => m.id === def.nextMissionId)
+if (nextMission?.ambientMusicUrl) {
+soundUrls.add(nextMission.ambientMusicUrl)
+}
+}
+if (soundUrls.size > 0) {
+this.sound.preloadAudio(Array.from(soundUrls))
+}
+if (def.ambientMusicUrl) {
+this.sound.playAmbientMusic(
+def.ambientMusicUrl,
+def.ambientMusicVolume ?? 0.25,
+def.ambientMusicLoop ?? true
+)
+} else if (!wasPrevMusicKept) {
+this.sound.stopMusic()
+}
+// --
+for (const spec of def.entities) {
+this.world.spawn(spec)
+}
+const ctx: ScenarioContext = {
+world: this.world,
+signal: controller.signal,
+setObjective: (text) => {
+if (!controller.signal.aborted) {
+this.rawObjective = text
+this.currentObjective.value = this.i18n.text(text)
+}
+},
+showDialog: (speaker, text) => {
+if (!controller.signal.aborted) {
+this.dialogToken += 1
+this.rawDialog = { speaker, text }
+this.dialog.value = {
+speaker: this.i18n.text(speaker),
+text: this.i18n.text(text),
+}
+}
+},
+clearDialog: () => {
+if (!controller.signal.aborted) {
+this.dialogToken += 1
+this.rawDialog = null
+this.dialog.value = null
+}
+},
+showScopedDialog: (speaker, text) => {
+if (controller.signal.aborted) return -1
+const token = ++this.dialogToken
+this.rawDialog = { speaker, text }
+this.dialog.value = {
+speaker: this.i18n.text(speaker),
+text: this.i18n.text(text),
+}
+return token
+},
+clearScopedDialog: (token) => {
+if (!controller.signal.aborted && this.dialogToken === token) {
+this.rawDialog = null
+this.dialog.value = null
+}
+},
+playSound: (url) => {
+if (!controller.signal.aborted) this.sound.playAudioUrl(url)
+},
+changeMusic: (url, volume, loop = true) => {
+if (url) {
+this.sound.playAmbientMusic(url, volume ?? 0.35, loop)
+} else {
+this.sound.stopMusic()
+}
+},
+wait: (ms) =>
+new Promise((resolve, reject) => {
+if (controller.signal.aborted) {
+reject(new DOMException('Scenario aborted', 'AbortError'))
+return
+}
+if (0 >= ms) {
+resolve()
+return
+}
+const targetSec = ms / 1000
+const startElapsed = this.missionElapsedSec.value
+let fallbackAccumulatedMs = 0
+let lastTickMs = Date.now()
+let settled = false
+const cleanup = () => {
+settled = true
+disposeElapsed()
+clearInterval(fallbackTimer)
+controller.signal.removeEventListener('abort', onAbort)
+}
+const onAbort = () => {
+if (settled) return
+cleanup()
+reject(new DOMException('Scenario aborted', 'AbortError'))
+}
+// 1. Основной режим (в реальной игре): считаем только активное игровое время миссии (пауза не учитывается)
+const disposeElapsed = this.engine.effect(() => {
+const currentElapsed = this.missionElapsedSec.value
+if (!settled && currentElapsed - startElapsed >= targetSec) {
+cleanup()
+resolve()
+}
+})
+// 2. Резервный режим (только для юнит-тестов без LoopService, когда missionElapsedSec === 0)
+const fallbackTimer = setInterval(() => {
+if (settled) return
+const now = Date.now()
+const dtMs = now - lastTickMs
+lastTickMs = now
+if (this.missionElapsedSec.value > 0) return
+fallbackAccumulatedMs += dtMs
+if (fallbackAccumulatedMs >= ms) {
+cleanup()
+resolve()
+}
+}, 50)
+controller.signal.addEventListener('abort', onAbort, { once: true })
+}),
+completeMission: (nextId?: string, overrideScreen?: MissionVictoryConfig) => {
+if (controller.signal.aborted) return
+if (nextId) this.nextMissionId.value = nextId
+if (overrideScreen) {
+this.rawVictoryScreen = {
+...(this.rawVictoryScreen ?? {}),
+...overrideScreen,
+}
+this.activeVictoryScreen.value = this.resolveVictory(this.rawVictoryScreen)
+}
+this.isMissionCompleted.value = true
+},
+explodeEntity: (targetId: string, color = 0x38bdf8, soundUrl?: string) => {
+if (controller.signal.aborted) return
+const entity = this.world.getEntity(targetId)
+if (!entity) return
+const pos = { x: entity.pos.x, y: entity.pos.y, z: entity.pos.z }
+if (soundUrl) {
+this.sound.playAudioUrl(soundUrl)
+} else {
+this.sound.playExplosion()
+}
+this.lastExplosion.value = {
+id: `${targetId}-${Date.now()}`,
+x: pos.x,
+y: pos.y + 0.9,
+z: pos.z,
+color,
+}
+this.world.despawn(targetId)
+},
+setAtmosphere: (cfg) => {
+if (controller.signal.aborted) return
+this.atmosphereOverride.value = {
+fogColor: cfg.fogColor,
+fogDensity: cfg.fogDensity,
+ambientLightIntensity: cfg.ambientLightIntensity,
+transitionSec: Math.max(0.05, Number(cfg.transitionSec ?? 1.8)),
+}
+},
+}
+this.world.setBounds({
+width: def.bounds?.width ?? 24,
+depth: def.bounds?.depth ?? 28,
+walkableZones: def.bounds?.walkableZones,
+showBorder: def.bounds?.showBorder ?? true,
+borderColor: def.bounds?.borderColor ?? 0x38bdf8,
+})
+for (const rule of def.rules) {
+const once = rule.once ?? true
+let hasFired = false
+let isRunning = false
+const dispose = this.engine.effect(() => {
+if (controller.signal.aborted) return
+if (once && hasFired) return
+// Всегда вычисляем условие ДО проверки isRunning, чтобы не терять реактивные подписки!
+const matched = rule.when
+? rule.when(this.world)
+: evaluateConditions(
+this.world,
+rule.conditions ?? [],
+rule.logic ?? 'AND',
+this.missionElapsedSec.value
+)
+if (!matched || isRunning) return
+hasFired = true
+isRunning = true
+this.engine.untrack(() => {
+this.triggeredRuleIds.value = [...this.triggeredRuleIds.value, rule.id]
+const runAndRelease = async () => {
+try {
+if (rule.run) {
+await rule.run(ctx)
+} else {
+await executeActions(rule.actions ?? [], ctx)
+}
+} finally {
+isRunning = false
+}
+}
+runAndRelease().catch((err: unknown) => {
+if ((err as { name?: string })?.name !== 'AbortError') {
+console.error(`[ScenarioRule:${rule.id}]`, err)
+}
+})
+})
+})
+this.ruleDisposers.push(dispose)
+}
+}
+public stopScenario(): void {
+this.abortController?.abort()
+this.abortController = null
+for (const dispose of this.ruleDisposers) {
+dispose()
+}
+this.ruleDisposers = []
+}
+public destroy(): void {
+this.stopScenario()
+}
+public readonly atmosphereOverride = this.engine.signal<{
+fogColor?: number
+fogDensity?: number
+ambientLightIntensity?: number
+transitionSec: number
+} | null>(null)
 }
