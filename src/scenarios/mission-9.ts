@@ -34,6 +34,7 @@ export const MISSION_9: ScenarioDefinition = {
     title: '🤠 Дуэль проиграна',
     message: 'Сначала устраните бандита в красной кепке в восточном переулке, а в финале не подпускайте пса близко.',
     retryLabel: '↻ Повторить миссию',
+    // defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
   },
   bounds: {
     width: 88,

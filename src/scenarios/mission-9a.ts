@@ -27,6 +27,7 @@ export const MISSION_9A: ScenarioDefinition = {
     title: '🚂 Заговорщики захватили состав',
     message: 'В узком вагоне используйте столик как укрытие и переключитесь на плазмоган ([2]) против Полковника Вэнса.',
     retryLabel: '↻ Повторить расследование в поезде',
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
   },
   bounds: {
     width: 14,

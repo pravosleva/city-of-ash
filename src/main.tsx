@@ -182,32 +182,15 @@ engine.effect(() => {
 })
 
 // 3. Пауза / возобновление фоновой музыки миссии
-engine.effect(() => {
-  if (scenarios.isMissionCompleted.value) {
-    sound.setMusicPaused(!scenarios.activeScenario.value?.keepAmbientOnVictory)
-    return
-  }
-
-  const paused =
-    loop.isPaused.value ||
-    menu.screenMode.value !== 'playing'
-  sound.setMusicPaused(paused)
-})
-
-// const victoryUrl = scenarios.activeVictoryScreen.value?.victorySoundUrl
-// sound.playVictory(victoryUrl)
-
-// 5. Звук провала при гибели игрока или истечении таймера
-engine.effect(() => {
-  if (menu.isPlayerDead.value || scenarios.isTimeExpired.value) {
-    sound.stopMusic()
-    const defeatUrl = scenarios.activeDefeatScreen.value?.defeatSoundUrl
-    if (defeatUrl) {
-      sound.playAmbientMusic(defeatUrl, 0.35, false)
-    } else {
-      sound.playDefeat()
-    }
-  }
+// 4. Звук провала при гибели игрока или истечении таймера (строго 1 раз за раунд)
+sound.bindLifecycleAudio({
+  isPlayerDead: () => menu.isPlayerDead.value,
+  isTimeExpired: () => scenarios.isTimeExpired.value,
+  isMissionCompleted: () => scenarios.isMissionCompleted.value,
+  isPaused: () => loop.isPaused.value,
+  isPlayingScreen: () => menu.screenMode.value === 'playing',
+  keepAmbientOnVictory: () => Boolean(scenarios.activeScenario.value?.keepAmbientOnVictory),
+  getDefeatSoundUrl: () => scenarios.activeDefeatScreen.value?.defeatSoundUrl,
 })
 
 const ensureRoot = (id: string): HTMLElement => {

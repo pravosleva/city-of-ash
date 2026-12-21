@@ -23,6 +23,12 @@ export const MISSION_7B: ScenarioDefinition = {
     continueLabel: 'К штурму проспекта',
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/gong/audio/gong-5.mp3',
   },
+  defeatScreen: {
+    title: 'Fuckup',
+    message: 'Wtf?',
+    retryLabel: 'Try again',
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
+  },
   bounds: {
     width: 152,
     depth: 148,
@@ -799,14 +805,6 @@ meta: { noBulletDamage: true, axis: 'x', span: 84, speed: 16, altitude: 9.2, pha
         },
         { id: 'a-forest-wait', type: 'wait', ms: 4200 },
         { id: 'a-forest-clear', type: 'clearDialog' },
-        {
-          id: 'a-forest-fog',
-          type: 'setAtmosphere',
-          fogColor: 0x091612,
-          fogDensity: 0.032,
-          ambientLightIntensity: 0.58,
-          transitionSec: 2.2,
-        },
       ],
     },
     {
@@ -818,6 +816,14 @@ meta: { noBulletDamage: true, axis: 'x', span: 84, speed: 16, altitude: 9.2, pha
         { id: 'c-north-exit', source: 'playerZone', operator: 'eq', value: 'north-district' },
       ],
       actions: [
+        {
+          id: 'a-forest-fog',
+          type: 'setAtmosphere',
+          fogColor: 0x091612,
+          fogDensity: 0.032,
+          ambientLightIntensity: 0.58,
+          transitionSec: 2.2,
+        },
         {
           id: 'a-spawn-wolf-1',
           type: 'spawnEntity',

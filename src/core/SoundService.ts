@@ -345,14 +345,76 @@ export class SoundService extends BaseREServiceEnhanced {
     osc.stop(now + 0.15)
   }
 
+  private lastDefeatAt = 0
+  private activeDefeatOsc: OscillatorNode | null = null
+
+  /** Связывает реактивные сигналы поражения/паузы со звуковым движком без дублирования */
+  public bindLifecycleAudio(deps: {
+    isPlayerDead: () => boolean
+    isTimeExpired: () => boolean
+    isMissionCompleted: () => boolean
+    isPaused: () => boolean
+    isPlayingScreen: () => boolean
+    keepAmbientOnVictory: () => boolean
+    getDefeatSoundUrl: () => string | undefined
+  }): () => void {
+    const disposeMusicPause = this.engine.effect(() => {
+      if (deps.isPlayerDead() || deps.isTimeExpired()) {
+        return
+      }
+      if (deps.isMissionCompleted()) {
+        this.setMusicPaused(!deps.keepAmbientOnVictory())
+        return
+      }
+      this.setMusicPaused(deps.isPaused() || !deps.isPlayingScreen())
+    })
+
+    let wasDefeated = false
+    const disposeDefeat = this.engine.effect(() => {
+      const defeated = Boolean(deps.isPlayerDead() || deps.isTimeExpired())
+      if (defeated && !wasDefeated) {
+        wasDefeated = true
+        this.engine.untrack(() => {
+          this.stopMusic()
+          const defeatUrl = deps.getDefeatSoundUrl()
+          if (defeatUrl) {
+            this.playAmbientMusic(defeatUrl, 0.35, false)
+          } else {
+            this.playDefeat()
+          }
+        })
+      } else if (!defeated) {
+        wasDefeated = false
+      }
+    })
+
+    return () => {
+      disposeMusicPause()
+      disposeDefeat()
+    }
+  }
+
   /** Звук провала миссии / гибели оперативника */
   public playDefeat(): void {
+    const nowMs = Date.now()
+    if (1500 > nowMs - this.lastDefeatAt) return
+    this.lastDefeatAt = nowMs
+
+    if (this.activeDefeatOsc) {
+      try {
+        this.activeDefeatOsc.stop()
+        this.activeDefeatOsc.disconnect()
+      } catch {}
+      this.activeDefeatOsc = null
+    }
+
     const ctx = this.getAudioContext()
     if (!ctx) return
 
     const now = ctx.currentTime
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
+    this.activeDefeatOsc = osc
 
     osc.type = 'sawtooth'
     osc.frequency.setValueAtTime(220, now)
@@ -362,18 +424,24 @@ export class SoundService extends BaseREServiceEnhanced {
     filter.type = 'lowpass'
     filter.frequency.setValueAtTime(550, now)
 
-    gain.gain.setValueAtTime(0.16, now)
+    gain.gain.setValueAtTime(0.14, now)
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.68)
 
     osc.connect(filter)
     filter.connect(gain)
     gain.connect(ctx.destination)
+    osc.onended = () => {
+      if (this.activeDefeatOsc === osc) {
+        this.activeDefeatOsc = null
+      }
+    }
     osc.start(now)
     osc.stop(now + 0.7)
   }
-    private readonly audioCache = new Map<string, HTMLAudioElement>()
 
-    /** Проигрывает внешний аудиофайл по URL с кэшированием и фолбэком на процедурный синтез */
+  private readonly audioCache = new Map<string, HTMLAudioElement>()
+
+  /** Проигрывает внешний аудиофайл по URL с кэшированием и фолбэком на процедурный синтез */
   public playAudioUrl(url?: string, fallback?: () => void): void {
     if (this.isMuted.value) return
     if (!url || typeof Audio === 'undefined') {
