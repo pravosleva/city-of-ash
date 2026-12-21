@@ -566,4 +566,66 @@ vi.useRealTimers()
     }
   })
 
+  it('действие setAtmosphere устанавливает целевые параметры тумана и сбрасывается при перезапуске сценария', async () => {
+    const engine = new ReactiveEngine()
+    const world = engine.inject(WorldService)
+    const scenarios = engine.inject(ScenarioService)
+
+    const fogScenario: ScenarioDefinition = {
+      id: 'fog-transition-test',
+      previewBannerUrl: '',
+      title: 'Тест плавного тумана',
+      initialObjective: 'Войти в туманную зону',
+      fogColor: 0x0b0f17,
+      fogDensity: 0.012,
+      ambientLightIntensity: 0.85,
+      entities: [
+        {
+          id: 'player',
+          kind: 'player',
+          position: { x: 0, y: 0, z: 0 },
+          hp: 100,
+        },
+      ],
+      rules: [
+        {
+          id: 'rule-enter-fog',
+          once: true,
+          logic: 'AND',
+          conditions: [{ id: 'c-zone', source: 'playerZone', operator: 'eq', value: 'mist-zone' }],
+          actions: [
+            {
+              id: 'a-set-fog',
+              type: 'setAtmosphere',
+              fogColor: 0x091612,
+              fogDensity: 0.032,
+              ambientLightIntensity: 0.58,
+              transitionSec: 2.2,
+            },
+          ],
+        },
+      ],
+    }
+
+    scenarios.loadScenario(fogScenario)
+    expect(scenarios.atmosphereOverride.value).toBeNull()
+
+    // Игрок входит в зону — срабатывает триггер setAtmosphere
+    world.playerZone.value = 'mist-zone'
+    await new Promise((r) => setTimeout(r, 10))
+
+    expect(scenarios.atmosphereOverride.value).toEqual({
+      fogColor: 0x091612,
+      fogDensity: 0.032,
+      ambientLightIntensity: 0.58,
+      transitionSec: 2.2,
+    })
+
+    // При перезапуске сценария переопределение атмосферы сбрасывается в null
+    scenarios.loadScenario(fogScenario)
+    expect(scenarios.atmosphereOverride.value).toBeNull()
+
+    scenarios.destroy()
+  })
+
 })

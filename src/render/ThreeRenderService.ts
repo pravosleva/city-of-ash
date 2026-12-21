@@ -83,6 +83,12 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly daySunPos = new THREE.Vector3()
   private readonly nightMoonPos = new THREE.Vector3(-48, 42, -88)
 
+  // Поля для целевой атмосферы
+  private readonly targetFogColor = new THREE.Color(0x0b0f17)
+  private targetFogDensity = 0
+  private targetAmbientIntensity = 1.4
+  private atmosphereTransitionSpeed = 0
+
   private disposeExplosionEffect: CleanupFn | null = null
   private readonly activeDebris: Array<{
     mesh: THREE.Mesh
@@ -369,18 +375,21 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     // 3. И только ПОСЛЕ этого запускаем эффект, который настраивает ambientLight и dirLight
     this.disposeAtmosphereEffect = this.engine.effect(() => {
       const def = this.scenarios.activeScenario.value
+      const ov = this.scenarios.atmosphereOverride.value
       const preset = def?.skyPreset ?? 'night'
-      const lightMult = def?.ambientLightIntensity ?? 1
+      const baseLightMult = def?.ambientLightIntensity ?? 1
+
+      let presetBg = def?.fogColor ?? 0x0b0f17
+      let presetFogDensity = def?.fogDensity ?? 0
+      let presetAmbientMult = 1.4
 
       if (preset === 'moonlight') {
-        // Холодный серебристо-синий свет полной луны
-        const bg = def?.fogColor ?? 0x09111e
-        scene.background = new THREE.Color(bg)
-        scene.fog = new THREE.FogExp2(bg, def?.fogDensity ?? 0.016)
+        presetBg = def?.fogColor ?? 0x09111e
+        presetFogDensity = def?.fogDensity ?? 0.016
+        presetAmbientMult = 1.05
         ambientLight.color.setHex(0x93c5fd)
-        ambientLight.intensity = 1.05 * lightMult
         dirLight.color.setHex(0xe0f2fe)
-        dirLight.intensity = 1.85 * lightMult
+        dirLight.intensity = 1.85 * baseLightMult
         dirLight.position.set(-28, 34, -42)
 
         celestialGroup.visible = true
@@ -390,14 +399,12 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         haloMat.color.setHex(0x60a5fa)
         haloMat.opacity = 0.22
       } else if (preset === 'sunset') {
-        // Тёплая багряно-золотая вечерняя заря с низким солнцем
-        const bg = def?.fogColor ?? 0x26121b
-        scene.background = new THREE.Color(bg)
-        scene.fog = new THREE.FogExp2(bg, def?.fogDensity ?? 0.014)
+        presetBg = def?.fogColor ?? 0x26121b
+        presetFogDensity = def?.fogDensity ?? 0.014
+        presetAmbientMult = 1.15
         ambientLight.color.setHex(0xfdba74)
-        ambientLight.intensity = 1.15 * lightMult
         dirLight.color.setHex(0xf97316)
-        dirLight.intensity = 2.35 * lightMult
+        dirLight.intensity = 2.35 * baseLightMult
         dirLight.position.set(38, 16, -45)
 
         celestialGroup.visible = true
@@ -407,14 +414,12 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         haloMat.color.setHex(0xe11d48)
         haloMat.opacity = 0.34
       } else if (preset === 'sunrise') {
-        // Прохладный персиково-золотой утренний рассвет
-        const bg = def?.fogColor ?? 0x1a202c
-        scene.background = new THREE.Color(bg)
-        scene.fog = new THREE.FogExp2(bg, def?.fogDensity ?? 0.015)
+        presetBg = def?.fogColor ?? 0x1a202c
+        presetFogDensity = def?.fogDensity ?? 0.015
+        presetAmbientMult = 1.25
         ambientLight.color.setHex(0xfef3c7)
-        ambientLight.intensity = 1.25 * lightMult
         dirLight.color.setHex(0xfde047)
-        dirLight.intensity = 2.2 * lightMult
+        dirLight.intensity = 2.2 * baseLightMult
         dirLight.position.set(-36, 18, -44)
 
         celestialGroup.visible = true
@@ -424,22 +429,41 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         haloMat.color.setHex(0xf59e0b)
         haloMat.opacity = 0.3
       } else {
-        // Стандартное освещение с опциональным туманом сценария
-        const bg = def?.fogColor ?? 0x0b0f17
-        scene.background = new THREE.Color(bg)
-        scene.fog =
-          def?.fogColor !== undefined && (def.fogDensity ?? 0) > 0
-            ? new THREE.FogExp2(def.fogColor, def.fogDensity)
-            : null
+        presetBg = def?.fogColor ?? 0x0b0f17
+        presetFogDensity = def?.fogColor !== undefined ? (def.fogDensity ?? 0) : 0
+        presetAmbientMult = 1.4
         ambientLight.color.setHex(0xffffff)
-        ambientLight.intensity = 1.4 * lightMult
         dirLight.color.setHex(0xffffff)
-        dirLight.intensity = 2.0 * lightMult
+        dirLight.intensity = 2.0 * baseLightMult
         dirLight.position.set(10, 20, 12)
         celestialGroup.visible = false
       }
 
-      // Сохраняем стартовые параметры сцены для плавного перехода дня в ночь
+      const finalBg = ov?.fogColor ?? presetBg
+      const finalFogDensity = ov?.fogDensity ?? presetFogDensity
+      const finalAmbient = presetAmbientMult * (ov?.ambientLightIntensity ?? baseLightMult)
+
+      this.targetFogColor.setHex(finalBg)
+      this.targetFogDensity = finalFogDensity
+      this.targetAmbientIntensity = finalAmbient
+
+      if (!ov) {
+        // При старте или перезапуске миссии применяем атмосферу мгновенно
+        scene.background = new THREE.Color(finalBg)
+        scene.fog = finalFogDensity > 0 ? new THREE.FogExp2(finalBg, finalFogDensity) : null
+        ambientLight.intensity = finalAmbient
+        this.atmosphereTransitionSpeed = 0
+      } else {
+        // При срабатывании триггера setAtmosphere гарантируем наличие FogExp2 для плавного сгущения с 0
+        if (!(scene.fog instanceof THREE.FogExp2)) {
+          const startHex =
+            scene.background instanceof THREE.Color ? scene.background.getHex() : presetBg
+          scene.fog = new THREE.FogExp2(startHex, 0)
+        }
+        this.atmosphereTransitionSpeed = 1 / Math.max(0.05, ov.transitionSec)
+      }
+
+      // Сохраняем стартовые параметры сцены для плавного перехода дня в ночь (dayNightTransition)
       if (scene.background instanceof THREE.Color) {
         this.dayBgColor.copy(scene.background)
       }
@@ -852,6 +876,30 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
             celestialGroup.position.lerpVectors(this.daySunPos, this.nightMoonPos, t)
             celestialGroup.position.y = this.daySunPos.y * (1 - t) - 12 * t
             celestialGroup.lookAt(0, 8, 0)
+          }
+        }
+
+        // 6. Плавная смена тумана и освещения по триггеру сценария (setAtmosphere)
+        if (this.atmosphereTransitionSpeed > 0 && scene.fog instanceof THREE.FogExp2) {
+          const alpha = Math.min(1, dt * this.atmosphereTransitionSpeed * 3.2)
+          scene.fog.color.lerp(this.targetFogColor, alpha)
+          scene.fog.density += (this.targetFogDensity - scene.fog.density) * alpha
+          if (scene.background instanceof THREE.Color) {
+            scene.background.copy(scene.fog.color)
+          }
+          ambientLight.intensity += (this.targetAmbientIntensity - ambientLight.intensity) * alpha
+
+          if (
+            0.0002 > Math.abs(this.targetFogDensity - scene.fog.density) &&
+            0.005 > Math.abs(this.targetAmbientIntensity - ambientLight.intensity)
+          ) {
+            scene.fog.density = this.targetFogDensity
+            scene.fog.color.copy(this.targetFogColor)
+            if (scene.background instanceof THREE.Color) {
+              scene.background.copy(this.targetFogColor)
+            }
+            ambientLight.intensity = this.targetAmbientIntensity
+            this.atmosphereTransitionSpeed = 0
           }
         }
       }

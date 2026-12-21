@@ -38,6 +38,14 @@ export type ScenarioAction =
       loop?: boolean
     }
   | { id: string; type: 'explodeEntity'; targetId: string; color?: number; soundUrl?: string }
+  | {
+      id: string
+      type: 'setAtmosphere'
+      fogColor?: number
+      fogDensity?: number
+      ambientLightIntensity?: number
+      transitionSec?: number
+    }
 
 export interface ScenarioContext {
   world: WorldService
@@ -52,6 +60,12 @@ export interface ScenarioContext {
   explodeEntity?: (targetId: string, color?: number, soundUrl?: string) => void
   wait: (ms: number) => Promise<void>
   completeMission: (nextMissionId?: string, victoryScreen?: MissionVictoryConfig) => void
+  setAtmosphere?: (cfg: {
+    fogColor?: number
+    fogDensity?: number
+    ambientLightIntensity?: number
+    transitionSec?: number
+  }) => void
 }
 
 export interface ScenarioRule {
@@ -302,6 +316,16 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         ctx.completeMission(action.nextMissionId, action.victoryScreen)
         lastActionWasDialog = false
         break
+      case 'setAtmosphere': {
+        ctx.setAtmosphere?.({
+          fogColor: action.fogColor,
+          fogDensity: action.fogDensity,
+          ambientLightIntensity: action.ambientLightIntensity,
+          transitionSec: action.transitionSec,
+        })
+        lastActionWasDialog = false
+        break
+      }
     }
   }
 }
@@ -368,6 +392,7 @@ export class ScenarioService extends BaseREServiceEnhanced {
       this.remainingTimeSec.value = typeof def.timeLimitSec === 'number' ? def.timeLimitSec : null
       this.isTimeExpired.value = false
       this.activeDefeatScreen.value = def.defeatScreen ? { ...def.defeatScreen } : null
+      this.atmosphereOverride.value = null
     })
 
     // -- Sounds preloading
@@ -553,6 +578,16 @@ export class ScenarioService extends BaseREServiceEnhanced {
         }
         this.world.despawn(targetId)
       },
+      setAtmosphere: (cfg) => {
+        if (controller.signal.aborted) return
+        this.atmosphereOverride.value = {
+          fogColor: cfg.fogColor,
+          fogDensity: cfg.fogDensity,
+          ambientLightIntensity: cfg.ambientLightIntensity,
+          transitionSec: Math.max(0.05, Number(cfg.transitionSec ?? 1.8)),
+        }
+      },
+
     }
 
     this.world.setBounds({
@@ -628,4 +663,11 @@ export class ScenarioService extends BaseREServiceEnhanced {
   public destroy(): void {
     this.stopScenario()
   }
+
+  public readonly atmosphereOverride = this.engine.signal<{
+    fogColor?: number
+    fogDensity?: number
+    ambientLightIntensity?: number
+    transitionSec: number
+  } | null>(null)
 }

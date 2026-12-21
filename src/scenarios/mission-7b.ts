@@ -799,6 +799,14 @@ meta: { noBulletDamage: true, axis: 'x', span: 84, speed: 16, altitude: 9.2, pha
         },
         { id: 'a-forest-wait', type: 'wait', ms: 4200 },
         { id: 'a-forest-clear', type: 'clearDialog' },
+        {
+          id: 'a-forest-fog',
+          type: 'setAtmosphere',
+          fogColor: 0x091612,
+          fogDensity: 0.032,
+          ambientLightIntensity: 0.58,
+          transitionSec: 2.2,
+        },
       ],
     },
     {
