@@ -21,6 +21,7 @@ export const MISSION_7: ScenarioDefinition = {
     title: '💀 Экзо-страж удержал Цитадель',
     message: 'Используйте плазмоган ([2]) на средней дистанции и следите за красной аурой ближнего боя Титана.',
     retryLabel: '↻ Повторить штурм босса',
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
   },
   bounds: {
     width: 38,
