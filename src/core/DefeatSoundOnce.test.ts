@@ -90,4 +90,31 @@ describe('SoundService — защита звука поражения от на�
 
     dispose()
   })
+
+  it('MenuService озвучивает и логирует поражение строго 1 раз, даже если missionElapsedSec продолжает тикать после смерти игрока', () => {
+    const engine = new ReactiveEngine()
+    const world = engine.inject(WorldService)
+    const menu = engine.inject(MenuService)
+    const scenarios = engine.inject(ScenarioService)
+    const sound = engine.inject(SoundService)
+
+    const playAudioUrlSpy = vi.spyOn(sound, 'playAudioUrl').mockImplementation(() => {})
+    const playDefeatSpy = vi.spyOn(sound, 'playDefeat').mockImplementation(() => {})
+
+    menu.screenMode.value = 'playing'
+    world.spawn({ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 50 })
+
+    // 1. Игрок погибает
+    world.damage('player', 50)
+    expect(menu.isPlayerDead.value).toBe(true)
+
+    // 2. Симулируем 10 кадров игрового цикла после смерти (missionElapsedSec продолжает расти)
+    for (let i = 1; 10 >= i; i++) {
+      scenarios.missionElapsedSec.value = i * 0.016
+    }
+
+    // Должен быть строго 1 вызов звука поражения, а не 11 наложенных друг на друга!
+    expect(playAudioUrlSpy.mock.calls.length + playDefeatSpy.mock.calls.length).toBe(1)
+  })
+
 })

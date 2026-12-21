@@ -74,21 +74,24 @@ export class MenuService extends BaseREServiceEnhanced {
       }
     })
 
-    // [ALALYTICS] 1. Событие поражения (гибель игрока или истечение времени)
+    // [ANALYTICS] 1. Событие поражения (гибель игрока или истечение времени)
+    let wasPlayerDead = false
     this.engine.effect(() => {
-      if (this.isPlayerDead.value && this.screenMode.value === 'playing') {
-        this.gameOverCursor.value = 0
-        this.input.exitPointerLock() // <-- освобождаем мышь на экране поражения
-        this.sound.playAudioUrl(
-          this.scenarios.activeDefeatScreen.value?.defeatSoundUrl,
-          () => this.sound.playDefeat()
-        )
+      const deadInPlay = Boolean(this.isPlayerDead.value && this.screenMode.value === 'playing')
+      if (deadInPlay && !wasPlayerDead) {
+        wasPlayerDead = true
+        this.engine.untrack(() => {
+          this.gameOverCursor.value = 0
+          this.input.exitPointerLock()
 
-        this.analytics.trackEvent('mission_fail', {
-          mission_id: this.editor.draft.value.id,
-          elapsed_sec: Math.round(this.scenarios.missionElapsedSec.value),
-          reason: this.scenarios.isTimeExpired.value ? 'time_expired' : 'player_died',
+          this.analytics.trackEvent('mission_fail', {
+            mission_id: this.editor.draft.value.id,
+            elapsed_sec: Math.round(this.scenarios.missionElapsedSec.value),
+            reason: this.scenarios.isTimeExpired.value ? 'time_expired' : 'player_died',
+          })
         })
+      } else if (!deadInPlay) {
+        wasPlayerDead = false
       }
     })
 

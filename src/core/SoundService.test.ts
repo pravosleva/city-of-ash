@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { ReactiveEngine } from '@pravosleva/reactive-engine'
 import { SoundService } from './SoundService'
+import { WorldService } from './WorldService'
+import { LoopService } from './LoopService'
+import { ScenarioService } from '~/scenario/ScenarioService'
+import { MenuService } from './MenuService'
 
 describe('SoundService', () => {
   let engine: ReactiveEngine
@@ -59,6 +63,7 @@ describe('SoundService', () => {
       createGain: vi.fn(() => ({
         gain: {
           setValueAtTime: vi.fn(),
+          linearRampToValueAtTime: vi.fn(),
           exponentialRampToValueAtTime: vi.fn(),
         },
         connect: vi.fn(),
@@ -144,4 +149,226 @@ describe('SoundService', () => {
     expect(mockOscillators.every((osc) => osc.type === 'triangle')).toBe(true)
     expect(mockOscillators[3].start).toHaveBeenCalledWith(0.24)
   })
+
+    it('должен корректно обрабатывать отсутствие файла на сервере (404 / NetworkError) и вызывать fallback без неперехваченных исключений', async () => {
+    const fallbackSpy = vi.fn()
+    const createdAudios: Array<{
+      src: string
+      volume: number
+      play: ReturnType<typeof vi.fn>
+      cloneNode: ReturnType<typeof vi.fn>
+    }> = []
+
+    class MockBrokenAudio {
+      public src: string
+      public preload = ''
+      public volume = 1
+      public paused = true
+      public currentTime = 0
+      public loop = false
+      public play = vi.fn().mockRejectedValue(new DOMException('Failed to load because no supported source was found.', 'NotSupportedError'))
+      public pause = vi.fn()
+      public load = vi.fn()
+      public cloneNode = vi.fn(() => {
+        const clone = new MockBrokenAudio(this.src)
+        createdAudios.push(clone)
+        return clone
+      })
+
+      constructor(url = '') {
+        this.src = url
+      }
+    }
+
+    vi.stubGlobal('Audio', MockBrokenAudio)
+
+    // 1. Внешний эффект (playAudioUrl) не падает и запускает синтезированный fallback
+    sound.playAudioUrl('https://example.com/e', fallbackSpy)
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(fallbackSpy).toHaveBeenCalledTimes(1)
+
+    // 2. Победный трек (playVictory) при ошибке сети откатывается на playVictorySynth()
+    sound.playVictory('https://example.com/0', false)
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(mockOscillators.length).toBe(4) // 4 ноты синтезированного аккорда победы
+  })
+
+  it('не генерирует AbortError и корректно ставит на паузу трек, если пауза или смена миссии произошли ДО завершения play()', async () => {
+    let resolveFirstPlay!: () => void
+    const firstPlayPromise = new Promise<void>((res) => {
+      resolveFirstPlay = res
+    })
+
+    const instances: MockPendingAudio[] = []
+    class MockPendingAudio {
+      public src: string
+      public preload = ''
+      public volume = 1
+      public paused = true
+      public currentTime = 0
+      public loop = false
+      public play = vi.fn(() => {
+        this.paused = false
+        return instances.length === 1 ? firstPlayPromise : Promise.resolve()
+      })
+      public pause = vi.fn(() => {
+        this.paused = true
+      })
+      public load = vi.fn()
+      public cloneNode = vi.fn(() => new MockPendingAudio(this.src))
+
+      constructor(url = '') {
+        this.src = url
+        instances.push(this)
+      }
+    }
+
+    vi.stubGlobal('Audio', MockPendingAudio)
+
+    // 1. Запускаем фоновую музыку, пока play() ещё висит в pending
+    sound.playAmbientMusic('https://example.com/a', 0.3, true)
+    const track1 = instances[0]!
+    expect(track1.play).toHaveBeenCalledTimes(1)
+
+    // 2. Мгновенно ставим на паузу ДО того, как промис play() зарезолвился
+    sound.setMusicPaused(true)
+    // Не должно быть немедленного вызова pause() во время pending play(), чтобы избежать AbortError
+    expect(track1.pause).not.toHaveBeenCalled()
+
+    // 3. Когда браузер наконец разрешает play(), трек должен автоматически встать на паузу
+    resolveFirstPlay()
+    await firstPlayPromise
+    await Promise.resolve()
+
+    expect(track1.pause).toHaveBeenCalledTimes(1)
+    expect(track1.paused).toBe(true)
+  })
+
+  it('при быстрой смене ambientMusic или мгновенном старте следующей миссии поверх победы старый трек обрывается без наложения', () => {
+    vi.useFakeTimers()
+
+    const instances: MockSyncAudio[] = []
+    class MockSyncAudio {
+      public src: string
+      public preload = ''
+      public volume = 1
+      public paused = true
+      public currentTime = 0
+      public loop = false
+      public play = vi.fn(() => {
+        this.paused = false
+        return Promise.resolve()
+      })
+      public pause = vi.fn(() => {
+        this.paused = true
+      })
+      public load = vi.fn()
+      public cloneNode = vi.fn(() => new MockSyncAudio(this.src))
+
+      constructor(url = '') {
+        this.src = url
+        instances.push(this)
+      }
+    }
+
+    vi.stubGlobal('Audio', MockSyncAudio)
+
+    // 1. Включается победный трек предыдущей миссии
+    sound.playVictory('https://example.com/0', false)
+    const victoryTrack = instances[instances.length - 1]!
+    expect(victoryTrack.paused).toBe(false)
+
+    // 2. Пользователь мгновенно (через 50 мс) нажимает «Следующая миссия» -> стартует новый ambient
+    vi.advanceTimersByTime(50)
+    sound.playAmbientMusic('https://example.com/a', 0.25, true)
+    const nextAmbientTrack = instances[instances.length - 1]!
+
+    // Прокручиваем таймер кроссфейда (8 * 50 = 400 мс)
+    vi.advanceTimersByTime(450)
+
+    expect(victoryTrack.pause).toHaveBeenCalled()
+    expect(victoryTrack.paused).toBe(true)
+    expect(nextAmbientTrack.paused).toBe(false)
+
+    vi.useRealTimers()
+  })
+
+  it('не дублирует и не перезапускает с начала тот же самый ambient-трек при повторных вызовах или триггерах', () => {
+    const instances: MockSingleAudio[] = []
+    class MockSingleAudio {
+      public src: string
+      public preload = ''
+      public volume = 1
+      public paused = true
+      public currentTime = 0
+      public loop = false
+      public play = vi.fn(() => {
+        this.paused = false
+        return Promise.resolve()
+      })
+      public pause = vi.fn(() => {
+        this.paused = true
+      })
+      public load = vi.fn()
+
+      constructor(url = '') {
+        this.src = url
+        instances.push(this)
+      }
+    }
+
+    vi.stubGlobal('Audio', MockSingleAudio)
+
+    sound.playAmbientMusic('https://example.com/a', 0.2, true)
+    const track = instances[0]!
+    track.currentTime = 42.5
+
+    // Повторный вызов с тем же URL (например, при переинициализации правила) меняет только громкость, но не сбрасывает позицию
+    sound.playAmbientMusic('https://example.com/a', 0.35, true)
+
+    expect(instances).toHaveLength(1)
+    expect(track.currentTime).toBe(42.5)
+    expect(track.volume).toBe(0.35)
+    expect(track.play).toHaveBeenCalledTimes(1)
+  })
+
+  it('bindLifecycleAudio корректно проигрывает кастомный defeatSoundUrl 1 раз и не даёт паузе заглушить трек поражения', () => {
+    const world = engine.inject(WorldService)
+    const loop = engine.inject(LoopService)
+    const menu = engine.inject(MenuService)
+    const scenarios = engine.inject(ScenarioService)
+
+    const playAmbientSpy = vi.spyOn(sound, 'playAmbientMusic').mockImplementation(() => {})
+    const setMusicPausedSpy = vi.spyOn(sound, 'setMusicPaused').mockImplementation(() => {})
+
+    const dispose = sound.bindLifecycleAudio({
+      isPlayerDead: () => menu.isPlayerDead.value,
+      isTimeExpired: () => scenarios.isTimeExpired.value,
+      isMissionCompleted: () => scenarios.isMissionCompleted.value,
+      isPaused: () => loop.isPaused.value,
+      isPlayingScreen: () => menu.screenMode.value === 'playing',
+      keepAmbientOnVictory: () => false,
+      getDefeatSoundUrl: () => 'https://example.com/1',
+    })
+
+    menu.screenMode.value = 'playing'
+    world.spawn({ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 40 })
+    setMusicPausedSpy.mockClear()
+
+    // Игрок погибает и одновременно срабатывает пауза экрана поражения
+    world.damage('player', 40)
+    loop.isPaused.value = true
+
+    expect(playAmbientSpy).toHaveBeenCalledTimes(1)
+    expect(playAmbientSpy).toHaveBeenCalledWith('https://example.com/1', 0.35, false)
+    // После смерти игрока эффект паузы не должен вызывать setMusicPaused(true)
+    expect(setMusicPausedSpy).not.toHaveBeenCalledWith(true)
+
+    dispose()
+  })
+
 })
