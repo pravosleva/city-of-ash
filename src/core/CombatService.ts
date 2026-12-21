@@ -340,47 +340,55 @@ export class CombatService extends BaseREServiceEnhanced {
             }
           }
 
-          // Детектор застревания
-          const checkStart = Number(entity.meta.stuckCheckTime ?? 0)
-          if (checkStart === 0) {
-            entity.meta.stuckCheckTime = nowSec
-            entity.meta.stuckCheckX = entity.pos.x
-            entity.meta.stuckCheckZ = entity.pos.z
-          } else if (nowSec - checkStart >= 1.0) {
-            const movedDist = Math.hypot(
-              entity.pos.x - Number(entity.meta.stuckCheckX ?? entity.pos.x),
-              entity.pos.z - Number(entity.meta.stuckCheckZ ?? entity.pos.z)
-            )
-            const expectedMin = chaseSpeed * 0.18
+          // Детектор застревания (только если враг ещё далеко от игрока: distToPlayer > 1.35)
+          // - Когда стая псов или зомби догоняет игрока (distToPlayer <= 1.35) и замедляется для нанесения урона аурой, таймер детектора сбрасывается и [STUCK] не засоряет логи.
+          // - Если же враг действительно упрётся в стену или препятствие на дистанции (distToPlayer > 1.35), диагностика сработает как прежде.
+          if (1.35 >= distToPlayer) {
+            entity.meta.stuckCheckTime = 0
+            entity.meta.stuckLogged = false
+          } else {
+            const checkStart = Number(entity.meta.stuckCheckTime ?? 0)
+            if (checkStart === 0) {
+              entity.meta.stuckCheckTime = nowSec
+              entity.meta.stuckCheckX = entity.pos.x
+              entity.meta.stuckCheckZ = entity.pos.z
+            } else if (nowSec - checkStart >= 1.0) {
+              const movedDist = Math.hypot(
+                entity.pos.x - Number(entity.meta.stuckCheckX ?? entity.pos.x),
+                entity.pos.z - Number(entity.meta.stuckCheckZ ?? entity.pos.z)
+              )
+              const expectedMin = chaseSpeed * 0.18
 
-            if (expectedMin > movedDist && !entity.meta.stuckLogged) {
-              entity.meta.stuckLogged = true
-              const nearbyObstacles = Array.from(this.world.getAllEntities())
-                .filter((e) => e.id !== entity.id && e.collisionMode.value === 'solid' && e.isAlive.value)
-                .map((e) => ({
-                  id: e.id,
-                  pos: { x: +e.pos.x.toFixed(2), z: +e.pos.z.toFixed(2) },
-                  size: { x: e.size.x, z: e.size.z },
-                  rotY: e.meta.rotY ?? 0,
-                  dist: +Math.hypot(e.pos.x - entity.pos.x, e.pos.z - entity.pos.z).toFixed(2),
-                }))
-                .sort((a, b) => a.dist - b.dist)
-                .slice(0, 2)
+              if (expectedMin > movedDist && !entity.meta.stuckLogged) {
+                entity.meta.stuckLogged = true
+                const nearbyObstacles = Array.from(this.world.getAllEntities())
+                  .filter((e) => e.id !== entity.id && e.collisionMode.value === 'solid' && e.isAlive.value)
+                  .map((e) => ({
+                    id: e.id,
+                    pos: { x: +e.pos.x.toFixed(2), z: +e.pos.z.toFixed(2) },
+                    size: { x: e.size.x, z: e.size.z },
+                    rotY: e.meta.rotY ?? 0,
+                    dist: +Math.hypot(e.pos.x - entity.pos.x, e.pos.z - entity.pos.z).toFixed(2),
+                  }))
+                  .sort((a, b) => a.dist - b.dist)
+                  .slice(0, 2)
 
-              this.debugLog.log('STUCK', `${entity.id} застрял!`, {
-                mission: this.scenarios.activeScenario.value?.id,
-                enemyPos: { x: +entity.pos.x.toFixed(2), z: +entity.pos.z.toFixed(2) },
-                targetPos: { x: +targetX.toFixed(2), z: +targetZ.toFixed(2) },
-                playerPos: { x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2) },
-                movedDist: +movedDist.toFixed(2),
-                nearbyObstacles,
-              })
-            } else if (movedDist >= expectedMin) {
-              entity.meta.stuckLogged = false
+                this.debugLog.log('STUCK', `${entity.id} застрял!`, {
+                  mission: this.scenarios.activeScenario.value?.id,
+                  enemyPos: { x: +entity.pos.x.toFixed(2), z: +entity.pos.z.toFixed(2) },
+                  targetPos: { x: +targetX.toFixed(2), z: +targetZ.toFixed(2) },
+                  playerPos: { x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2) },
+                  movedDist: +movedDist.toFixed(2),
+                  nearbyObstacles,
+                })
+              } else if (movedDist >= expectedMin) {
+                entity.meta.stuckLogged = false
+              }
+
+              entity.meta.stuckCheckTime = nowSec
+              entity.meta.stuckCheckX = entity.pos.x
+              entity.meta.stuckCheckZ = entity.pos.z
             }
-            entity.meta.stuckCheckTime = nowSec
-            entity.meta.stuckCheckX = entity.pos.x
-            entity.meta.stuckCheckZ = entity.pos.z
           }
         }
       }

@@ -53,4 +53,8 @@ export class DebugLogService extends BaseREServiceEnhanced {
       this.copyStatus.value = ''
     }, 2000)
   }
+
+  public clear(): void {
+    this.entries.value = []
+  }
 }

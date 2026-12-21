@@ -222,6 +222,22 @@ export const MISSION_7B: ScenarioDefinition = {
       meta: { pickupType: 'teleporter', targetX: 0, targetZ: -13.5 },
     },
     {
+      id: 'north-exit-trigger',
+      kind: 'trigger',
+      position: { x: 0, y: 0, z: -14 },
+      size: { x: 8, y: 0.2, z: 6 },
+      color: 0x10b981,
+      meta: { zoneName: 'north-district', hidden: true },
+    },
+    {
+      id: 'park-entrance-trigger',
+      kind: 'trigger',
+      position: { x: -23, y: 0, z: -17 },
+      size: { x: 4, y: 0.2, z: 10 },
+      color: 0x10b981,
+      meta: { zoneName: 'city-park-square', hidden: true },
+    },
+    {
       id: 'subway-pavilion-north',
       kind: 'prop',
       prefab: 'city-prop',
@@ -734,6 +750,7 @@ meta: { noBulletDamage: true, axis: 'x', span: 84, speed: 16, altitude: 9.2, pha
       color: 0x10b981,
       meta: { zoneName: 'city-recon-exit' },
     },
+
   ],
   rules: [
     {
