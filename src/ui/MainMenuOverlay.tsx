@@ -10,6 +10,7 @@ import { LoopService } from '../core/LoopService'
 import { APP_VERSION, IS_DEBUG_MODE } from '../core/storageVersion'
 import { PwaService } from '~/core/PwaService'
 import { DebugLogService } from '~/core/DebugLogService'
+import { Link, useRouter } from '@pravosleva/reactive-engine/router'
 
 export const parseMissionTitle = (rawTitle: string): { main: string; sub: string | null } => {
   const primaryMatch = rawTitle.match(/\[PRIMARY=([^\]]+)\]/)
@@ -186,8 +187,16 @@ export const MainMenuOverlay = () => {
     }
   }
 
+  const isRootRoute = () => {
+    try {
+      return useRouter().path.value === '/'
+    } catch {
+      return true
+    }
+  }
+
   return (
-    <Show when={() => menu.screenMode.value === 'menu'}>
+    <Show when={() => menu.screenMode.value === 'menu' && isRootRoute()}>
       <div class="main-menu-backdrop">
         <div class="main-menu-card">
           {/* <div class="menu-badge">REACTIVE 3D ENGINE v3.1</div>
@@ -294,7 +303,7 @@ export const MainMenuOverlay = () => {
                   <span>
                     {() =>
                       progress.isUnlocked(editor.draft.value.id)
-                        ? `${menu.menuCursor.value === 0 ? '▶ ' : ''}Начать миссию`
+                        ? 'Начать миссию'
                         : '🔒 Пройдите предыдущую миссию'
                     }
                   </span>
@@ -413,6 +422,9 @@ export const MainMenuOverlay = () => {
         <Show when={() => IS_DEBUG_MODE}>
           <span class="debug-mode-badge">DEBUG</span>
         </Show>
+        <Link to="/about" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
+          <span>О проекте</span>
+        </Link>
         <span>
           v{APP_VERSION} {() => (pwa.isInstalled.value ? '(PWA)' : '')}
         </span>

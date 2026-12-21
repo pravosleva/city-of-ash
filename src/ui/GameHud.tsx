@@ -14,6 +14,7 @@ import { PwaService } from '~/core/PwaService'
 import { APP_VERSION, IS_DEBUG_MODE } from '~/core/storageVersion'
 import { DebugLogService } from '~/core/DebugLogService'
 import { formatCleanMissionTitle } from '../scenario/missionTitle'
+import { RouterView } from '@pravosleva/reactive-engine/router'
 
 export const GameHud = () => {
   const engine = useEngine()
@@ -1625,13 +1626,13 @@ export const GameHud = () => {
                 void debugLog.copyToClipboard()
               }}
             >
-              {() => debugLog.copyStatus.value || '📋 Скопировать логи в буфер обмена'}
+              {() => debugLog.copyStatus.value || 'Скопировать логи'}
             </button>
           </div>
         </div>
       </Show>
 
-            {/* Модальное окно текущей задачи миссии */}
+      {/* Модальное окно текущей задачи миссии */}
       <Show when={() => isObjectiveModalOpen.value && menu.screenMode.value === 'playing'}>
         <div
           class="pause-modal"
@@ -1690,6 +1691,8 @@ export const GameHud = () => {
           </div>
         </div>
       </Show>
+
+      <RouterView />
 
     </div>
   )

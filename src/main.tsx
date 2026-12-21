@@ -20,8 +20,29 @@ syncStorageWithAppVersion()
 import { ReactiveEngine } from '@pravosleva/reactive-engine'
 import { AnalyticsService } from './core/AnalyticsService'
 import { DebugLogService } from './core/DebugLogService'
+import { createRouter } from '@pravosleva/reactive-engine/router'
+import { AboutPage } from './ui/AboutPage'
 
 const engine = new ReactiveEngine()
+
+// <RouterView /> создаёт изолированный реактивный ScopeOwner при входе на /about и при возврате на / полностью удаляет DOM-узлы и отписывается от всех эффектов.
+createRouter({
+  engine,
+  mode: 'hash',
+  routes: [
+    { path: '/', component: () => null },
+    {
+      path: '/about',
+      beforeEnter: () => {
+        input.exitPointerLock()
+        loop.isPaused.value = true
+        menu.screenMode.value = 'menu'
+        return true
+      },
+      component: AboutPage,
+    },
+  ],
+})
 
 const input = engine.inject(InputService)
 const world = engine.inject(WorldService)
