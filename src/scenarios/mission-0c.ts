@@ -1,6 +1,6 @@
 import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
-export const MISSION_4: ScenarioDefinition = {
+export const MISSION_0C: ScenarioDefinition = {
   id: 'sector-7-flank',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   isForDebugMode: true,

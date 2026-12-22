@@ -1,6 +1,6 @@
 import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
-export const MISSION_5: ScenarioDefinition = {
+export const MISSION_0D: ScenarioDefinition = {
   id: 'core-meltdown',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   isForDebugMode: true,

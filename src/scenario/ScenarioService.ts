@@ -63,13 +63,9 @@ export type ScenarioAction =
       color?: number
       soundUrl?: string
       slowMo?: {
-        scale: number;
-        durationMs: number;
-        fade?: {
-          fadeInBefore?: boolean   // плавно затемнить перед слоумо
-          fadeOutAfter?: boolean   // плавно осветлить (вернуть opacity = 0) сразу по окончании слоумо
-          fadeDurationMs?: number  // длительность перехода (по умолчанию 450 мс)
-        }
+        scale: number
+        durationMs: number
+        fade?: SlowMoFadeConfig
       }
     }
   | {

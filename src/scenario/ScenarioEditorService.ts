@@ -7,12 +7,12 @@ import {
   type ScenarioDefinition,
   type ScenarioRule,
 } from './ScenarioService'
-import { DEMO_MISSION } from '../scenarios/demo-mission'
-import { MISSION_2 } from '../scenarios/mission-2'
-import { MISSION_3 } from '../scenarios/mission-3'
-import { MISSION_4 } from '../scenarios/mission-4'
-import { MISSION_5 } from '~/scenarios/mission-5'
-import { MISSION_6 } from '~/scenarios/mission-6'
+import { MISSION_0 as DEMO_MISSION } from '../scenarios/mission-0'
+import { MISSION_0A } from '../scenarios/mission-0a'
+import { MISSION_0B } from '../scenarios/mission-0b'
+import { MISSION_0C } from '../scenarios/mission-0c'
+import { MISSION_0D } from '~/scenarios/mission-0d'
+import { MISSION_0E } from '~/scenarios/mission-0e'
 import { MISSION_7 } from '~/scenarios/mission-7'
 import { MISSION_8 } from '~/scenarios/mission-8'
 import { MISSION_9 } from '~/scenarios/mission-9'
@@ -23,17 +23,28 @@ import { MISSION_9A } from '~/scenarios/mission-9a'
 import { MISSION_9B } from '~/scenarios/mission-9b'
 import { MISSION_9C } from '~/scenarios/mission-9c'
 import { IS_DEBUG_MODE } from '~/core/storageVersion'
+import { MISSION_0F } from '~/scenarios/mission-0f'
+import { MISSION_0G } from '~/scenarios/mission-0g'
+import { MISSION_0H } from '~/scenarios/mission-0h'
+import { MISSION_0I } from '~/scenarios/mission-0i'
+import { MISSION_0J } from '~/scenarios/mission-0j'
 
 const STORAGE_SCENARIOS_KEY = 're_3d_custom_scenarios_v1'
 const STORAGE_ACTIVE_DRAFT_KEY = 're_3d_active_draft_v1'
 
 export const ALL_BUILT_IN_MISSIONS: ScenarioDefinition[] = [
-  DEMO_MISSION,
-  MISSION_2,
-  MISSION_3,
-  MISSION_4,
-  MISSION_5,
-  MISSION_6,
+  // DEMO_MISSION,
+  // MISSION_0F,
+  // MISSION_0A,
+  // MISSION_0B,
+  // MISSION_0C,
+  // MISSION_0D,
+  // MISSION_0E,
+  MISSION_0F,
+  MISSION_0G,
+  MISSION_0H,
+  MISSION_0I,
+  MISSION_0J,
   MISSION_7,
   MISSION_7B,
   MISSION_8,

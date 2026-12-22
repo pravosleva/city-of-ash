@@ -9,7 +9,7 @@ import { LoopService } from '../src/core/LoopService'
 import { CombatService } from '../src/core/CombatService'
 import { SoundService } from '../src/core/SoundService'
 import { ScenarioService } from '../src/scenario/ScenarioService'
-import { MISSION_5 } from '../src/scenarios/mission-5'
+import { MISSION_5 } from '../src/scenarios/mission-0d'
 
 interface BenchmarkRecord {
   version: string
