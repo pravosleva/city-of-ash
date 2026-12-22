@@ -34,7 +34,7 @@ export const MISSION_9A: ScenarioDefinition = {
       ru: 'Выйти к Сайлент-Ридж',
       en: 'Step Out to Silent Ridge',
     },
-    // victorySoundUrl: 'https://pravosleva.pro',
+    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
     bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
   },
@@ -51,7 +51,8 @@ export const MISSION_9A: ScenarioDefinition = {
       ru: '↻ Повторить расследование в поезде',
       en: '↻ Retry Train Investigation',
     },
-    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
+    // defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/load/audio/load-20.mp3',
   },
   bounds: {
     width: 14,

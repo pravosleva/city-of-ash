@@ -33,8 +33,6 @@ export const MISSION_10: ScenarioDefinition = {
       ru: 'В главное меню',
       en: 'Back to Main Menu',
     },
-    // victorySoundUrl: 'https://pravosleva.ru/docs/_exp/music/limp_bizkit_gold_cobra_instrumental.mp3',
-    // bannerUrl: 'https://pravosleva.pro/static/img/blog/2026-10-escape-to-angular-preview.webp',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
     bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
   },
@@ -51,7 +49,7 @@ export const MISSION_10: ScenarioDefinition = {
       ru: '↻ Повторить финальный штурм',
       en: '↻ Retry Final Assault',
     },
-    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-4.mp3',
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/load/audio/load-20.mp3',
   },
   bounds: {
     width: 86,
@@ -78,7 +76,7 @@ export const MISSION_10: ScenarioDefinition = {
       color: 0x38bdf8,
     },
 
-    // === ГАЛОГЕНОВЫЕ ЛАМПЫ ПО ВСЕЙ СТАНЦИИ (ЧАСТЬ МИГАЕТ, ПРИ ТРЕВОГЕ ВСЕ СТАНОВЯТСЯ ОРАНЖЕВЫМИ) ===
+    // === ГАЛОГЕНОВЫЕ ЛАМПЫ ПО ВСЕЙ СТАНЦИИ ===
     {
       id: 'halogen-lamp-1',
       kind: 'prop',
@@ -272,7 +270,6 @@ export const MISSION_10: ScenarioDefinition = {
       collisionMode: 'passable',
       meta: { noBulletDamage: true, propStyle: 'security-camera', rotY: -Math.PI / 2 },
     },
-    // Интерактивная плесень с зелёной радиоактивной аурой (при выстреле вылезает зомби!)
     {
       id: 'mold-lab-1',
       kind: 'prop',
@@ -305,44 +302,44 @@ export const MISSION_10: ScenarioDefinition = {
     },
 
     // === СЕКТОР 3: КОРИДОР, ПЛЕСЕНЬ И ДВА БИОСКАНЕРА В ИЗОЛЯТОРАХ ===
-    {
-      id: 'mold-corridor-1',
-      kind: 'prop',
-      prefab: 'lab-prop',
-      position: { x: -6.2, y: 0, z: 14 },
-      size: { x: 2.8, y: 2.2, z: 1.4 },
-      color: 0x6b21a8,
-      collisionMode: 'solid',
-      meta: { noBulletDamage: true, propStyle: 'alien-mold', spawnZombieOnHit: true },
-    },
-    {
-      id: 'mold-corridor-2',
-      kind: 'prop',
-      prefab: 'lab-prop',
-      position: { x: 6.2, y: 0, z: 6 },
-      size: { x: 3.2, y: 2.4, z: 1.4 },
-      color: 0x6b21a8,
-      collisionMode: 'solid',
-      meta: { noBulletDamage: true, propStyle: 'alien-mold', spawnZombieOnHit: true },
-    },
-    {
-      id: 'mini-boss-kane',
-      kind: 'enemy',
-      prefab: 'juggernaut',
-      position: { x: 0, y: 0, z: 12 },
-      hp: 250,
-      maxHp: 250,
-      size: { x: 1.5, y: 2.2, z: 1.5 },
-      color: 0xd97706,
-      collisionMode: 'solid',
-      meta: {
-        isBoss: true,
-        bossTitle: {
-          ru: 'КОМАНДОР КЕЙН (НАЧАЛЬНИК ОХРАНЫ)',
-          en: 'COMMANDER KANE (HEAD OF SECURITY)',
-        },
-        chaseSpeed: 2.4,
-        aggroRange: 24,
+{
+id: 'mold-corridor-1',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: -6.2, y: 0, z: 14 },
+size: { x: 2.8, y: 2.2, z: 1.4 },
+color: 0x6b21a8,
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'alien-mold', spawnZombieOnHit: true },
+},
+{
+id: 'mold-corridor-2',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: 6.2, y: 0, z: 6 },
+size: { x: 3.2, y: 2.4, z: 1.4 },
+color: 0x6b21a8,
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'alien-mold', spawnZombieOnHit: true },
+},
+{
+id: 'mini-boss-kane',
+kind: 'enemy',
+prefab: 'juggernaut',
+position: { x: 0, y: 0, z: 12 },
+hp: 250,
+maxHp: 250,
+size: { x: 1.5, y: 2.2, z: 1.5 },
+color: 0xd97706,
+collisionMode: 'solid',
+meta: {
+isBoss: true,
+bossTitle: {
+ru: 'КОМАНДОР КЕЙН (НАЧАЛЬНИК ОХРАНЫ)',
+en: 'COMMANDER KANE (HEAD OF SECURITY)',
+},
+chaseSpeed: 2.4,
+aggroRange: 24,
 auraRadius: 2.5,
 auraDamage: 16,
 auraInterval: 0.85,
@@ -361,9 +358,9 @@ pickupType: 'fuse',
 interactable: true,
 hackable: true,
 actionLabel: {
-          ru: 'активации Биосканера №1 (Западный изолятор)',
-          en: 'activate Bioscanner #1 (West Isolator)',
-        },
+ru: 'активации Биосканера №1 (Западный изолятор)',
+en: 'activate Bioscanner #1 (West Isolator)',
+},
 },
 },
 {
@@ -388,9 +385,9 @@ pickupType: 'fuse',
 interactable: true,
 hackable: true,
 actionLabel: {
-          ru: 'активации Биосканера №2 (Восточный изолятор)',
-          en: 'activate Bioscanner #2 (East Isolator)',
-        },
+ru: 'активации Биосканера №2 (Восточный изолятор)',
+en: 'activate Bioscanner #2 (East Isolator)',
+},
 },
 },
 {
@@ -402,7 +399,7 @@ size: { x: 1, y: 1, z: 1 },
 color: 0xa855f7,
 meta: { pickupType: 'ammo-plasma', ammoAmount: 18 },
 },
-// === СЕКТОР 4: ЗАЛ ГИДРА-АРХОНТА (ГУСТО ЗАРОСШИЙ БИОПЛЕСЕНЬЮ С ЗЕЛЁНОЙ АУРОЙ) ===
+// === СЕКТОР 4: ЗАЛ ГИДРА-АРХОНТА ===
 {
 id: 'bridge-laser-gate',
 kind: 'door',
@@ -414,9 +411,9 @@ collisionMode: 'solid',
 meta: {
 unbreakable: true,
 deniedMessage: {
-          ru: 'Гермозатвор заблокирован! Активируйте оба Биосканера в изоляторах.',
-          en: 'Blast gate locked! Activate both Bioscanners in the isolators.',
-        },
+ru: 'Гермозатвор заблокирован! Активируйте оба Биосканера в изоляторах.',
+en: 'Blast gate locked! Activate both Bioscanners in the isolators.',
+},
 },
 },
 {
@@ -479,7 +476,7 @@ color: 0x581c87,
 collisionMode: 'solid',
 meta: { noBulletDamage: true, propStyle: 'alien-mold', spawnZombieOnHit: true },
 },
-// === СЕКТОР 5: ШЛЮЗ К УЧЁНОМУ, ОДИН СТОЛ С 6 МОНИТОРАМИ В 2 РЯДА И 5 ГЕНЕРАТОРОВ ===
+// === СЕКТОР 5: КОМАНДНЫЙ ПУНКТ ДОКТОРА ВЭНСА, ОБОРУДОВАНИЕ, КРИОКАПСУЛЫ И 5 ГЕНЕРАТОРОВ ===
 {
 id: 'scientist-sector-gate',
 kind: 'door',
@@ -491,24 +488,21 @@ collisionMode: 'solid',
 meta: {
 unbreakable: true,
 deniedMessage: {
-          ru: 'Шлюз в Центр Управления Экспериментом «Омега» откроется после победы над Гидра-Архонтом!',
-          en: 'The airlock to Project Omega Control Room will unlock after defeating Hydra-Archon!',
-        },
+ru: 'Шлюз в Центр Управления Экспериментом «Омега» откроется после победы над Гидра-Архонтом!',
+en: 'The airlock to Project Omega Control Room will unlock after defeating Hydra-Archon!',
 },
 },
-  // Главный куратор эксперимента Доктор Артур Вэнс стоит лицом к столу с 6 мониторами
-  {
-    id: 'lead-scientist-npc',
-    kind: 'prop',
-    prefab: 'lab-prop',
-    position: { x: 0, y: 0, z: -36.6 },
-    size: { x: 0.9, y: 1.95, z: 0.9 },
-    color: 0xf8fafc,
-    collisionMode: 'solid',
-    meta: { noBulletDamage: true, propStyle: 'scientist', rotY: 0 },
-  },
-
-// Один стол с 6 мониторами в 2 горизонтальных ряда (повернуты экранами к учёному, rotY: Math.PI)
+},
+{
+id: 'lead-scientist-npc',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: 0, y: 0, z: -36.6 },
+size: { x: 0.9, y: 1.95, z: 0.9 },
+color: 0xf8fafc,
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'scientist', rotY: 0 },
+},
 {
 id: 'control-monitors-desk',
 kind: 'prop',
@@ -518,7 +512,42 @@ size: { x: 3.6, y: 2.1, z: 1.1 },
 collisionMode: 'solid',
 meta: { noBulletDamage: true, propStyle: 'monitor-bank', rotY: Math.PI },
 },
-// Ящик с новым 3-м оружием — ШЕСТИСТВОЛЬНЫМ ПУЛЕМЁТОМ ([3]) и доп. патронами перед последним шлюзом!
+{
+id: 'sci-bio-tank-left',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: -7.5, y: 0, z: -34.5 },
+size: { x: 1.7, y: 2.9, z: 1.7 },
+color: 0x06b6d4,
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'bio-tank' },
+},
+{
+id: 'sci-bio-tank-right',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: 7.5, y: 0, z: -34.5 },
+size: { x: 1.7, y: 2.9, z: 1.7 },
+color: 0x06b6d4,
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'bio-tank' },
+},
+{
+id: 'cam-control-room-w',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: -14.2, y: 0, z: -34.0 },
+collisionMode: 'passable',
+meta: { noBulletDamage: true, propStyle: 'security-camera', rotY: Math.PI / 2 },
+},
+{
+id: 'cam-control-room-e',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: 14.2, y: 0, z: -34.0 },
+collisionMode: 'passable',
+meta: { noBulletDamage: true, propStyle: 'security-camera', rotY: -Math.PI / 2 },
+},
 {
 id: 'pickup-minigun-weapon',
 kind: 'trigger',
@@ -537,7 +566,6 @@ size: { x: 1.1, y: 1.1, z: 1.1 },
 color: 0xf59e0b,
 meta: { pickupType: 'ammo-minigun', ammoAmount: 120 },
 },
-// 5 ГЕНЕРАТОРОВ-СТАБИЛИЗАТОРОВ (hazard-bot) ВОКРУГ УЧЁНОГО
 {
 id: 'omega-gen-1',
 kind: 'enemy',
@@ -593,7 +621,7 @@ color: 0xef4444,
 collisionMode: 'solid',
 meta: { auraRadius: 3.4, auraDamage: 18, auraInterval: 0.75, noShoot: true },
 },
-// === СЕКТОР 6: ПОСЛЕДНИЙ ШЛЮЗ НУЛЕВОГО ИНКУБАТОРА «ОМЕГА» ===
+// === СЕКТОР 6: ШЛЮЗ, ЦЕНТРАЛЬНЫЙ «НУЛЕВОЙ ИНКУБАТОР» И КРИОКАПСУЛЫ ЗАЛА ХИМЕРЫ ===
 {
 id: 'omega-boss-gate',
 kind: 'door',
@@ -605,10 +633,69 @@ collisionMode: 'solid',
 meta: {
 unbreakable: true,
 deniedMessage: {
-          ru: 'Гермозатвор Нулевого Инкубатора запитан от 5 стабилизаторов вокруг командного пункта!',
-          en: 'Zero Incubator blast gate is powered by the 5 stabilizers around the command console!',
-        },
+ru: 'Гермозатвор Нулевого Инкубатора запитан от 5 стабилизаторов вокруг командного пункта!',
+en: 'Zero Incubator blast gate is powered by the 5 stabilizers around the command console!',
 },
+},
+},
+{
+id: 'omega-zero-incubator-core',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: 0, y: 0, z: -51.5 },
+size: { x: 2.6, y: 3.6, z: 2.6 },
+color: 0xf43f5e,
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'bio-tank' },
+},
+{
+id: 'omega-pod-nw',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: -8.5, y: 0, z: -50.0 },
+size: { x: 1.8, y: 3.0, z: 1.8 },
+color: 0xa855f7,
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'bio-tank' },
+},
+{
+id: 'omega-pod-ne',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: 8.5, y: 0, z: -50.0 },
+size: { x: 1.8, y: 3.0, z: 1.8 },
+color: 0xa855f7,
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'bio-tank' },
+},
+{
+id: 'omega-pod-sw',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: -9.5, y: 0, z: -58.5 },
+size: { x: 1.8, y: 3.0, z: 1.8 },
+color: 0xec4899,
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'bio-tank' },
+},
+{
+id: 'omega-pod-se',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: 9.5, y: 0, z: -58.5 },
+size: { x: 1.8, y: 3.0, z: 1.8 },
+color: 0xec4899,
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'bio-tank' },
+},
+{
+id: 'omega-rear-console',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: 0, y: 0, z: -61.5 },
+size: { x: 4.4, y: 2.2, z: 1.2 },
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'monitor-bank', rotY: 0 },
 },
 {
 id: 'omega-overdrive',
@@ -647,9 +734,8 @@ color: 0xf59e0b,
 meta: { pickupType: 'ammo-minigun', ammoAmount: 120 },
 },
 ],
-rules: [
-  // soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-23-energy-ringing.mp3',
-//     // === СОБЫТИЕ НА 5-Й СЕКУНДЕ: РАЗРУШЕНИЕ КРИОКАПСУЛЫ №1 И ПОЯВЛЕНИЕ ЗОМБИ-ЛАБОРАНТА ===
+  rules: [
+    // === СОБЫТИЕ НА 5-Й СЕКУНДЕ: РАЗРУШЕНИЕ КРИОКАПСУЛЫ №1 ===
     {
       id: 'bio-tank-1-breach-at-5s',
       name: 'Прорыв криокапсулы №1 через 5 секунд после старта',
@@ -659,7 +745,6 @@ rules: [
         { id: 'c-breach-5s', source: 'elapsedSec', operator: 'gte', value: 5 },
       ],
       actions: [
-        // Взрыв и разлёт осколков криокапсулы bio-tank-1 (x: -11, z: 37)
         {
           id: 'a-tank1-explode',
           type: 'explodeEntity',
@@ -667,7 +752,6 @@ rules: [
           color: 0xa855f7,
           soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/load/audio/load-15.mp3',
         },
-        // На месте целой капсулы остаётся разбитая оболочка с вытекшим биогелем
         {
           id: 'a-tank1-spawn-broken',
           type: 'spawnEntity',
@@ -682,7 +766,6 @@ rules: [
             meta: { noBulletDamage: true, propStyle: 'bio-tank', broken: true },
           },
         },
-        // Из разбитой капсулы вырывается инопланетный Хаундай с звуковой ударной волной!
         {
           id: 'a-tank1-spawn-zombie',
           type: 'spawnEntity',
@@ -709,12 +792,6 @@ rules: [
             },
           },
         },
-        // Заготовка под озвучку диктора станции с эффектом эхо (раскомментировать после записи mp3)
-        // {
-        //   id: 'a-tank1-voice',
-        //   type: 'playSound',
-        //   soundUrl: 'https://pravosleva.pro',
-        // },
         {
           id: 'a-tank1-dlg',
           type: 'showDialog',
@@ -731,28 +808,29 @@ rules: [
         { id: 'a-tank1-dlg-clear', type: 'clearDialog' },
       ],
     },
-// Шаг 1: Повторяемый брифинг Главного инженера
-{
-id: 'engineer-briefing-quest',
-name: 'Задание Главного инженера',
-once: false,
-logic: 'AND',
-conditions: [
-{ id: 'c-eng', source: 'entity.state', targetId: 'engineer-talk-zone', operator: 'eq', value: 'hacked' },
-],
-actions: [
-{
-id: 'a-eng-obj',
-type: 'setObjective',
-text: {
+
+    // Шаг 1: Повторяемый брифинг Главного инженера
+    {
+      id: 'engineer-briefing-quest',
+      name: 'Задание Главного инженера',
+      once: false,
+      logic: 'AND',
+      conditions: [
+        { id: 'c-eng', source: 'entity.state', targetId: 'engineer-talk-zone', operator: 'eq', value: 'hacked' },
+      ],
+      actions: [
+        {
+          id: 'a-eng-obj',
+          type: 'setObjective',
+          text: {
             ru: 'Пройдите через биолабораторию «Генезис» и активируйте 2 Биосканера в изоляторах ([E])',
             en: 'Cross Biolab Genesis and activate the 2 Bioscanners in the isolators ([E])',
           },
-},
-{
-id: 'a-eng-dlg1',
-type: 'showDialog',
-speaker: {
+        },
+        {
+          id: 'a-eng-dlg1',
+          type: 'showDialog',
+          speaker: {
             ru: 'Главный инженер',
             en: 'Chief Engineer',
           },
@@ -760,124 +838,126 @@ speaker: {
             ru: 'Образец «Альфа-0» разбил криокапсулу в биолаборатории и убил лаборантов! Не стреляй без нужды по плесени — из неё лезут мутанты!',
             en: 'Specimen Alpha-0 shattered its cryo-pod in the biolab and killed the technicians! Avoid shooting the alien mold unnecessarily — mutants crawl out of it!',
           },
-},
-{ id: 'a-eng-wait1', type: 'wait', ms: 3600 },
-{ id: 'a-eng-clear', type: 'clearDialog' },
-{ id: 'a-eng-reset', type: 'setEntityState', targetId: 'engineer-talk-zone', state: 'idle' },
-],
-},
-// Шаг 2: Чёрный ящик погибшего лаборанта
-{
-id: 'inspect-lab-incident-log',
-name: 'Чёрный ящик погибшего лаборанта',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'c-log', source: 'entity.state', targetId: 'lab-incident-log', operator: 'eq', value: 'hacked' },
-],
-actions: [
-{ id: 'a-log-hide', type: 'despawnEntity', targetId: 'lab-incident-log' },
-{
-id: 'a-log-dlg',
-type: 'showDialog',
-speaker: {
+        },
+        { id: 'a-eng-wait1', type: 'wait', ms: 3600 },
+        { id: 'a-eng-clear', type: 'clearDialog' },
+        { id: 'a-eng-reset', type: 'setEntityState', targetId: 'engineer-talk-zone', state: 'idle' },
+      ],
+    },
+
+    // Шаг 2: Чёрный ящик погибшего лаборанта
+    {
+      id: 'inspect-lab-incident-log',
+      name: 'Чёрный ящик погибшего лаборанта',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'c-log', source: 'entity.state', targetId: 'lab-incident-log', operator: 'eq', value: 'hacked' },
+      ],
+      actions: [
+        { id: 'a-log-hide', type: 'despawnEntity', targetId: 'lab-incident-log' },
+        {
+          id: 'a-log-dlg',
+          type: 'showDialog',
+          speaker: {
             ru: 'Запись лаборанта (Аудиолог)',
             en: 'Lab Tech Recording (Audio Log)',
           },
           text: {
             ru: '«Капсула №4 разбита! Гидра-Архонт заблокировал путь к Доктору Вэнсу в секторе „Омега“, где он держит в инкубаторе ещё более страшную тварь!»',
-            en: '"Pod #4 is breached! Hydra-Archon blocked the way to Doctor Vance in Sector Omega, where he’s keeping an even deadlier beast inside the incubator!"',
+            en: '«Pod #4 is breached! Hydra-Archon blocked the way to Doctor Vance in Sector Omega, where he’s keeping an even deadlier beast inside the incubator!»',
           },
-},
-{ id: 'a-log-wait', type: 'wait', ms: 4200 },
-{ id: 'a-log-clear', type: 'clearDialog' },
-],
-},
-// Шаг 3: Активация двух Биосканеров
-{
-id: 'activate-bioscanner-west',
-name: 'Биосканер №1 активирован',
-once: true,
-logic: 'AND',
-conditions: [{ id: 'c-bs1', source: 'entity.state', targetId: 'bioscanner-west', operator: 'eq', value: 'hacked' }],
-actions: [
-{ id: 'a-bs1-flag', type: 'setFlag', key: 'scannerWest', value: true },
-{ id: 'a-bs1-hide', type: 'despawnEntity', targetId: 'bioscanner-west' },
-],
-},
-{
-id: 'activate-bioscanner-east',
-name: 'Биосканер №2 активирован',
-once: true,
-logic: 'AND',
-conditions: [{ id: 'c-bs2', source: 'entity.state', targetId: 'bioscanner-east', operator: 'eq', value: 'hacked' }],
-actions: [
-{ id: 'a-bs2-flag', type: 'setFlag', key: 'scannerEast', value: true },
-{ id: 'a-bs2-hide', type: 'despawnEntity', targetId: 'bioscanner-east' },
-],
-},
-// Шаг 4: Открытие зала Гидра-Архонта
-{
-id: 'scanners-activated-spawn-hydra',
-name: 'Выход Трёхглавого Гидра-Архонта',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'c-sc1', source: 'flag', targetId: 'scannerWest', operator: 'eq', value: true },
-{ id: 'c-sc2', source: 'flag', targetId: 'scannerEast', operator: 'eq', value: true },
-],
-actions: [
-{
-id: 'a-spawn-hydra',
-type: 'spawnEntity',
-spec: {
-id: 'boss-hydra-archon',
-kind: 'enemy',
-prefab: 'hydra-boss',
-position: { x: 0, y: 0, z: -15 },
-hp: 620,
-maxHp: 620,
-size: { x: 2.5, y: 3.1, z: 2.4 },
-color: 0x7c3aed,
-collisionMode: 'solid',
-meta: {
-isBoss: true,
-bossTitle: {
+        },
+        { id: 'a-log-wait', type: 'wait', ms: 4200 },
+        { id: 'a-log-clear', type: 'clearDialog' },
+      ],
+    },
+
+    // Шаг 3: Активация двух Биосканеров
+    {
+      id: 'activate-bioscanner-west',
+      name: 'Биосканер №1 активирован',
+      once: true,
+      logic: 'AND',
+      conditions: [{ id: 'c-bs1', source: 'entity.state', targetId: 'bioscanner-west', operator: 'eq', value: 'hacked' }],
+      actions: [
+        { id: 'a-bs1-flag', type: 'setFlag', key: 'scannerWest', value: true },
+        { id: 'a-bs1-hide', type: 'despawnEntity', targetId: 'bioscanner-west' },
+      ],
+    },
+    {
+      id: 'activate-bioscanner-east',
+      name: 'Биосканер №2 активирован',
+      once: true,
+      logic: 'AND',
+      conditions: [{ id: 'c-bs2', source: 'entity.state', targetId: 'bioscanner-east', operator: 'eq', value: 'hacked' }],
+      actions: [
+        { id: 'a-bs2-flag', type: 'setFlag', key: 'scannerEast', value: true },
+        { id: 'a-bs2-hide', type: 'despawnEntity', targetId: 'bioscanner-east' },
+      ],
+    },
+
+    // Шаг 4: Открытие зала Гидра-Архонта
+    {
+      id: 'scanners-activated-spawn-hydra',
+      name: 'Выход Трёхглавого Гидра-Архонта',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'c-sc1', source: 'flag', targetId: 'scannerWest', operator: 'eq', value: true },
+        { id: 'c-sc2', source: 'flag', targetId: 'scannerEast', operator: 'eq', value: true },
+      ],
+      actions: [
+        {
+          id: 'a-spawn-hydra',
+          type: 'spawnEntity',
+          spec: {
+            id: 'boss-hydra-archon',
+            kind: 'enemy',
+            prefab: 'hydra-boss',
+            position: { x: 0, y: 0, z: -15 },
+            hp: 620,
+            maxHp: 620,
+            size: { x: 2.5, y: 3.1, z: 2.4 },
+            color: 0x7c3aed,
+            collisionMode: 'solid',
+            meta: {
+              isBoss: true,
+              bossTitle: {
                 ru: 'ГИДРА-АРХОНТ (ОБРАЗЕЦ «АЛЬФА-0»)',
                 en: 'HYDRA-ARCHON (SPECIMEN ALPHA-0)',
               },
-auraRadius: 3.8,
-auraDamage: 22,
-auraInterval: 0.85,
-},
-},
-},
-{
-id: 'a-open-bridge',
-type: 'setEntityState',
-targetId: 'bridge-laser-gate',
-state: 'open',
-soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
-},
-{
-id: 'a-hydra-music',
-type: 'changeMusic',
-// musicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_falling_away_from_me.mp3',
-musicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-17-the-sound-of-an-electronic-device-in-the-laboratory.mp3',
-volume: 0.2,
-},
-{
-id: 'a-hydra-obj',
-type: 'setObjective',
-text: {
+              auraRadius: 3.8,
+              auraDamage: 22,
+              auraInterval: 0.85,
+            },
+          },
+        },
+        {
+          id: 'a-open-bridge',
+          type: 'setEntityState',
+          targetId: 'bridge-laser-gate',
+          state: 'open',
+          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
+        },
+        {
+          id: 'a-hydra-music',
+          type: 'changeMusic',
+          musicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-17-the-sound-of-an-electronic-device-in-the-laboratory.mp3',
+          volume: 0.2,
+        },
+        {
+          id: 'a-hydra-obj',
+          type: 'setObjective',
+          text: {
             ru: 'Уничтожьте Гидра-Архонта, чтобы открыть путь в командный пункт Доктора Вэнса!',
             en: 'Destroy Hydra-Archon to unlock the path to Doctor Vance’s command center!',
           },
-},
-{
-id: 'a-hydra-dlg',
-type: 'showDialog',
-speaker: {
+        },
+        {
+          id: 'a-hydra-dlg',
+          type: 'showDialog',
+          speaker: {
             ru: 'Доктор Артур Вэнс (Интерком)',
             en: 'Doctor Arthur Vance (Intercom)',
           },
@@ -885,62 +965,55 @@ speaker: {
             ru: 'Остановись, глупец! Если ты убьёшь Гидра-Архонта, откроется шлюз в мой командный пункт — я не позволю сорвать проект «Омега»!',
             en: 'Stop, you fool! If you kill Hydra-Archon, the airlock to my command room will open — I won’t let you ruin Project Omega!',
           },
-},
-{ id: 'a-hydra-wait', type: 'wait', ms: 3400 },
-{ id: 'a-hydra-clear', type: 'clearDialog' },
-],
-},
-// Шаг 5: Гидра-Архонт повержен -> открывается шлюз к Учёному, 6 мониторам и 5 генераторам!
-{
-id: 'hydra-defeated-open-scientist-sector',
-name: 'Прорыв в командный пункт Доктора Вэнса',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'c-hd-open', source: 'entity.state', targetId: 'bridge-laser-gate', operator: 'eq', value: 'open' },
-{ id: 'c-hd-dead', source: 'entity.isAlive', targetId: 'boss-hydra-archon', operator: 'eq', value: false },
-],
-actions: [
-{
-id: 'a-open-sci-gate',
-type: 'setEntityState',
-targetId: 'scientist-sector-gate',
-state: 'open',
-// soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-6.mp3', (electro device)
-soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
-},
-// {
-// id: 'a-sci-music',
-// type: 'changeMusic',
-// musicUrl: 'https://pravosleva.ru',
-// volume: 0.32,
-// },
+        },
+        { id: 'a-hydra-wait', type: 'wait', ms: 3400 },
+        { id: 'a-hydra-clear', type: 'clearDialog' },
+      ],
+    },
 
-{
-id: 'a-sci-obj',
-type: 'setObjective',
-text: {
+    // Шаг 5: Гидра-Архонт повержен -> открывается шлюз к Учёному
+    {
+      id: 'hydra-defeated-open-scientist-sector',
+      name: 'Прорыв в командный пункт Доктора Вэнса',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'c-hd-open', source: 'entity.state', targetId: 'bridge-laser-gate', operator: 'eq', value: 'open' },
+        { id: 'c-hd-dead', source: 'entity.isAlive', targetId: 'boss-hydra-archon', operator: 'eq', value: false },
+      ],
+      actions: [
+        {
+          id: 'a-open-sci-gate',
+          type: 'setEntityState',
+          targetId: 'scientist-sector-gate',
+          state: 'open',
+          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
+        },
+        {
+          id: 'a-sci-obj',
+          type: 'setObjective',
+          text: {
             ru: 'Подберите пулемёт ([3]) и уничтожьте 5 генераторов-стабилизаторов вокруг Доктора Вэнса!',
             en: 'Pick up the Minigun ([3]) and destroy the 5 stabilizer generators around Doctor Vance!',
           },
-},
-{
-id: 'a-sci-dlg',
-type: 'showDialog',
-speaker: {
+        },
+        {
+          id: 'a-sci-dlg',
+          type: 'showDialog',
+          speaker: {
             ru: 'Доктор Артур Вэнс',
             en: 'Doctor Arthur Vance',
           },
           text: {
             ru: 'Нет! Не смей стрелять по пяти генераторам вокруг моего пульта! Они удерживают VPN-канал и энергоконтур Нулевого Инкубатора!',
-            en: 'No! Don’t you dare shoot the five generators around my console! They maintain the VPN uplink and Zero Incubator containment loop!',
-          },
+en: 'No! Don’t you dare shoot the five generators around my console! They maintain the VPN uplink and Zero Incubator containment loop!',
+},
 },
 { id: 'a-sci-wait', type: 'wait', ms: 3600 },
 { id: 'a-sci-clear', type: 'clearDialog' },
 ],
 },
-// === ОТДЕЛЬНЫЙ ОДНОРАЗОВЫЙ ТРИГГЕР НА ВЫВОД ИЗ СТРОЯ ЛЮБОГО ПЕРВОГО ГЕНЕРАТОРА (СИРЕНА + ОРАНЖЕВАЯ ПОДСВЕТКА + МУЗЫКА) ===
+// === АВАРИЙНАЯ СИРЕНА ПРИ РАЗРУШЕНИИ ПЕРВОГО ГЕНЕРАТОРА ===
 {
 id: 'first-generator-alarm-trigger',
 name: 'Аварийная сирена и оранжевая подсветка при разрушении первого генератора',
@@ -962,10 +1035,10 @@ soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transi
 {
 id: 'a-alarm-music-trigger',
 type: 'changeMusic',
-musicUrl: 'https://pravosleva.ru/docs/_exp/music/jay_z_99_problems.mp3',
+// musicUrl: 'https://pravosleva.ru/docs/_exp/music/jay_z_99_problems.mp3',
+musicUrl: 'https://pravosleva.ru/docs/_exp/music/zvuki-signal-trevogi.mp3',
 volume: 0.3,
 },
-// Переводим все галогеновые лампы в мигающий оранжевый аварийный режим
 { id: 'a-lamp-alarm-1', type: 'setEntityState', targetId: 'halogen-lamp-1', state: 'alarm' },
 { id: 'a-lamp-alarm-2', type: 'setEntityState', targetId: 'halogen-lamp-2', state: 'alarm' },
 { id: 'a-lamp-alarm-3', type: 'setEntityState', targetId: 'halogen-lamp-3', state: 'alarm' },
@@ -976,7 +1049,7 @@ volume: 0.3,
 { id: 'a-lamp-alarm-8', type: 'setEntityState', targetId: 'halogen-lamp-8', state: 'alarm' },
 ],
 },
-// === ИНДИВИДУАЛЬНЫЕ СООБЩЕНИЯ ДЛЯ КАЖДОГО ИЗ 5 РАЗРУШЕННЫХ ГЕНЕРАТОРОВ ===
+// === СООБЩЕНИЯ ПО КАЖДОМУ ИЗ 5 ГЕНЕРАТОРОВ ===
 {
 id: 'gen-1-destroyed-msg',
 name: 'Генератор №1: VPN больше не доступен',
@@ -988,10 +1061,10 @@ actions: [
 id: 'a-msg-g1',
 type: 'showDialog',
 speaker: { ru: 'СИСТЕМА (Узел №1)', en: 'SYSTEM (Node #1)' },
-          text: {
-            ru: '⚠️ VPN больше не доступен! Внешний защищённый канал связи с Землёй разорван.',
-            en: '⚠️ VPN is no longer available! External encrypted uplink to Earth severed.',
-          },
+text: {
+ru: '⚠️ VPN больше не доступен! Внешний защищённый канал связи с Землёй разорван.',
+en: '⚠️ VPN is no longer available! External encrypted uplink to Earth severed.',
+},
 },
 { id: 'a-wait-g1', type: 'wait', ms: 2600 },
 { id: 'a-clr-g1', type: 'clearDialog' },
@@ -1008,10 +1081,10 @@ actions: [
 id: 'a-msg-g2',
 type: 'showDialog',
 speaker: { ru: 'СИСТЕМА (Узел №2)', en: 'SYSTEM (Node #2)' },
-          text: {
-            ru: '⚠️ Телеметрия биокапсул отключена! Контур стабилизации мутагена вышел из строя.',
-            en: '⚠️ Bio-pod telemetry offline! Mutagen stabilization loop failed.',
-          },
+text: {
+ru: '⚠️ Телеметрия биокапсул отключена! Контур стабилизации мутагена вышел из строя.',
+en: '⚠️ Bio-pod telemetry offline! Mutagen stabilization loop failed.',
+},
 },
 { id: 'a-wait-g2', type: 'wait', ms: 2600 },
 { id: 'a-clr-g2', type: 'clearDialog' },
@@ -1028,10 +1101,10 @@ actions: [
 id: 'a-msg-g3',
 type: 'showDialog',
 speaker: { ru: 'СИСТЕМА (Узел №3)', en: 'SYSTEM (Node #3)' },
-          text: {
-            ru: '⚠️ Резервные серверы обесточены! Протоколы сдерживания сектора «Омега» деактивированы.',
-            en: '⚠️ Backup servers unpowered! Sector Omega containment protocols deactivated.',
-          },
+text: {
+ru: '⚠️ Резервные серверы обесточены! Протоколы сдерживания сектора «Омега» деактивированы.',
+en: '⚠️ Backup servers unpowered! Sector Omega containment protocols deactivated.',
+},
 },
 { id: 'a-wait-g3', type: 'wait', ms: 2600 },
 { id: 'a-clr-g3', type: 'clearDialog' },
@@ -1048,10 +1121,10 @@ actions: [
 id: 'a-msg-g4',
 type: 'showDialog',
 speaker: { ru: 'СИСТЕМА (Узел №4)', en: 'SYSTEM (Node #4)' },
-          text: {
-            ru: '⚠️ Крио-контур разгерметизирован! Температура в Нулевом Инкубаторе стремительно растёт.',
-            en: '⚠️ Cryo-loop depressurized! Temperature inside Zero Incubator rising rapidly.',
-          },
+text: {
+ru: '⚠️ Крио-контур разгерметизирован! Температура в Нулевом Инкубаторе стремительно растёт.',
+en: '⚠️ Cryo-loop depressurized! Temperature inside Zero Incubator rising rapidly.',
+},
 },
 { id: 'a-wait-g4', type: 'wait', ms: 2600 },
 { id: 'a-clr-g4', type: 'clearDialog' },
@@ -1068,171 +1141,214 @@ actions: [
 id: 'a-msg-g5',
 type: 'showDialog',
 speaker: { ru: 'СИСТЕМА (Узел №5)', en: 'SYSTEM (Node #5)' },
-          text: {
-            ru: '🚨 Доступ к ИИ потерян! Все стабилизаторы уничтожены — блокировка Нулевого Инкубатора снята!',
-            en: '🚨 AI access lost! All stabilizers destroyed — Zero Incubator lockdown disengaged!',
-          },
+text: {
+ru: '🚨 Доступ к ИИ потерян! Все стабилизаторы уничтожены — блокировка Нулевого Инкубатора снята!',
+en: '🚨 AI access lost! All stabilizers destroyed — Zero Incubator lockdown disengaged!',
+},
 },
 { id: 'a-wait-g5', type: 'wait', ms: 2600 },
 { id: 'a-clr-g5', type: 'clearDialog' },
 ],
 },
-// === ШАГ 6: ВСЕ 5 ГЕНЕРАТОРОВ УНИЧТОЖЕНЫ -> ШЛЮЗ ОТКРЫВАЕТСЯ, ХИМЕРА ПРОРЫВАЕТСЯ,
-    // РАЗНОСИТ СТОЛ С МОНИТОРАМИ И УБИВАЕТ УЧЁНОГО НА ГЛАЗАХ У ИГРОКА ===
-    {
-      id: 'five-generators-destroyed-release-chimera',
-      name: 'Прорыв Химеры, разрушение командного пункта и гибель учёного',
-      once: true,
-      logic: 'AND',
-      conditions: [
-        { id: 'c-og1', source: 'entity.isAlive', targetId: 'omega-gen-1', operator: 'eq', value: false },
-        { id: 'c-og2', source: 'entity.isAlive', targetId: 'omega-gen-2', operator: 'eq', value: false },
-        { id: 'c-og3', source: 'entity.isAlive', targetId: 'omega-gen-3', operator: 'eq', value: false },
-        { id: 'c-og4', source: 'entity.isAlive', targetId: 'omega-gen-4', operator: 'eq', value: false },
-        { id: 'c-og5', source: 'entity.isAlive', targetId: 'omega-gen-5', operator: 'eq', value: false },
-      ],
-            actions: [
-        // Гасим экраны на пульте за долю секунды до прорыва
-        { id: 'a-mon-off', type: 'setEntityState', targetId: 'control-monitors-desk', state: 'off' },
-        // Запускаем финальный зацикленный трек босса
-        {
-          id: 'a-omega-gate-music',
-          type: 'changeMusic',
-          musicUrl: 'https://pravosleva.ru/docs/_exp/music/birth_of_the_dragon_ost2017_h_scott_salinas_feat_reza_safinia_dining_room_fight.mp3',
-          loop: true,
-          volume: 0.36,
+// === ШАГ 6: КИНЕМАТОГРАФИЧНЫЙ ПРОРЫВ ХИМЕРЫ И ГИБЕЛЬ ДОКТОРА ВЭНСА В КАДРЕ ===
+{
+id: 'five-generators-destroyed-release-chimera',
+name: 'Прорыв Химеры, разрушение Нулевого Инкубатора и гибель учёного в кадре',
+once: true,
+logic: 'AND',
+conditions: [
+{ id: 'c-og1', source: 'entity.isAlive', targetId: 'omega-gen-1', operator: 'eq', value: false },
+{ id: 'c-og2', source: 'entity.isAlive', targetId: 'omega-gen-2', operator: 'eq', value: false },
+{ id: 'c-og3', source: 'entity.isAlive', targetId: 'omega-gen-3', operator: 'eq', value: false },
+{ id: 'c-og4', source: 'entity.isAlive', targetId: 'omega-gen-4', operator: 'eq', value: false },
+{ id: 'c-og5', source: 'entity.isAlive', targetId: 'omega-gen-5', operator: 'eq', value: false },
+],
+actions: [
+// Наводим камеру на шлюз, Нулевой Инкубатор и пульт Доктора Вэнса на 3 секунды
+{
+          id: 'a-focus-omega-breach',
+          type: 'focusCamera',
+          x: 0,
+          z: -41,
+          durationMs: 3600,
+          heightScale: 0.88,
         },
-        // Открываем последний шлюз со звуком тяжёлого механизма
-        {
-          id: 'a-open-omega-gate',
-          type: 'setEntityState',
-          targetId: 'omega-boss-gate',
-          state: 'open',
-          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
-        },
-        // Спавним Химеру сразу за открывшимся шлюзом
-        {
-          id: 'a-spawn-chimera',
-          type: 'spawnEntity',
-          spec: {
-            id: 'boss-omega-chimera',
-            kind: 'enemy',
-            prefab: 'chimera-boss',
-            position: { x: 0, y: 0, z: -47.5 },
-            hp: 1650,
-            maxHp: 1650,
-            size: { x: 3.0, y: 3.8, z: 3.0 },
-            color: 0x581c87,
-            collisionMode: 'solid',
-            meta: {
-              isBoss: true,
-              bossTitle: {
-                ru: 'ХИМЕРА-ПИРОМАНТ (НУЛЕВОЙ ИНКУБАТОР)',
-                en: 'CHIMERA PYROMANCER (ZERO INCUBATOR)',
-              },
-              chaseSpeed: 3.4,
-              aggroRange: 55,
-              shootInterval: 1.15,
-              projectileSpeed: 15,
-              projectileDamage: 16,
-              auraRadius: 4.8,
-              auraDamage: 26,
-              auraInterval: 0.75,
-            },
-          },
-        },
-        // Короткая пауза (700 мс — так как перед ней НЕ было showDialog, она не растягивается до 4200 мс!)
-        { id: 'a-chimera-charge-wait', type: 'wait', ms: 700 },
-        // Сокрушительный взрыв стола с 6 мониторами с разлётом обломков и искрами!
-        {
-          id: 'a-destroy-monitors-desk',
-          type: 'explodeEntity',
-          targetId: 'control-monitors-desk',
-          color: 0x38bdf8,
-          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-10.mp3',
-        },
-        // Учёный отброшен взрывной волной в сторону и лежит на полу
-        { id: 'a-kill-sci-npc', type: 'despawnEntity', targetId: 'lead-scientist-npc' },
-
-        {
-          id: 'a-spawn-dead-sci',
-          type: 'spawnEntity',
-          spec: {
-            id: 'fallen-lead-scientist',
-            kind: 'prop',
-            prefab: 'lab-prop',
-            position: { x: 2.4, y: 0, z: -34.2 },
-            collisionMode: 'passable',
-            meta: { noBulletDamage: true, propStyle: 'fallen-scientist', rotY: 1.35 },
-          },
-        },
-        // Вместе с Химерой из сектора «Омега» выбегают зомби в халатах
-        {
-          id: 'a-spawn-omega-nurse-1',
-          type: 'spawnEntity',
-          spec: {
-            id: 'omega-lab-zombie-1',
-            kind: 'enemy',
-            prefab: 'ash-nurse',
-            position: { x: -5.5, y: 0, z: -46 },
-            hp: 110,
-            size: { x: 0.85, y: 1.75, z: 0.85 },
-            collisionMode: 'passable',
-            meta: { noShoot: true, chaseSpeed: 5.4, aggroRange: 48, auraRadius: 1.3, auraDamage: 15, auraInterval: 0.7 },
-          },
-        },
-        {
-          id: 'a-spawn-omega-nurse-2',
-          type: 'spawnEntity',
-          spec: {
-            id: 'omega-lab-zombie-2',
-            kind: 'enemy',
-            prefab: 'ash-nurse',
-            position: { x: 5.5, y: 0, z: -46 },
-            hp: 110,
-            size: { x: 0.85, y: 1.75, z: 0.85 },
-            collisionMode: 'passable',
-            meta: { noShoot: true, chaseSpeed: 5.4, aggroRange: 48, auraRadius: 1.3, auraDamage: 15, auraInterval: 0.7 },
-          },
-        },
-        {
-          id: 'a-spawn-omega-nurse-3',
-          type: 'spawnEntity',
-          spec: {
-            id: 'omega-lab-zombie-3',
-            kind: 'enemy',
-            prefab: 'ash-nurse',
-            position: { x: -8.0, y: 0, z: -50 },
-            hp: 115,
-            size: { x: 0.85, y: 1.75, z: 0.85 },
-            collisionMode: 'passable',
-            meta: { noShoot: true, chaseSpeed: 5.6, aggroRange: 48, auraRadius: 1.3, auraDamage: 15, auraInterval: 0.7 },
-          },
-        },
-        {
-          id: 'a-omega-obj',
-          type: 'setObjective',
-          text: {
-            ru: 'Химера-Пиромант разнесла командный пункт и убила учёного! Уничтожьте чудовище!',
-            en: 'Chimera Pyromancer smashed the command center and killed the scientist! Destroy the beast!',
-          },
-        },
-        {
-          id: 'a-omega-dlg2',
-          type: 'showDialog',
-          speaker: {
-            ru: 'ТРЕВОГА ИНКУБАТОРА',
-            en: 'INCUBATOR ALERT',
-          },
-          text: {
-            ru: '⚠️ Командный пункт разрушен, Доктор Вэнс погиб! Используйте пулемёт ([3]) и не подпускайте Химеру вплотную!',
-            en: '⚠️ Command center destroyed, Doctor Vance is dead! Use the Minigun ([3]) and keep Chimera from closing in!',
-          },
-        },
-        { id: 'a-omega-wait2', type: 'wait', ms: 3400 },
-        { id: 'a-omega-clear', type: 'clearDialog' },
-      ],
-    },
+{ id: 'a-mon-off', type: 'setEntityState', targetId: 'control-monitors-desk', state: 'off' },
+{
+id: 'a-omega-gate-music',
+type: 'changeMusic',
+musicUrl: 'https://pravosleva.ru/docs/_exp/music/birth_of_the_dragon_ost2017_h_scott_salinas_feat_reza_safinia_dining_room_fight.mp3',
+loop: true,
+volume: 0.36,
+},
+{
+id: 'a-open-omega-gate',
+type: 'setEntityState',
+targetId: 'omega-boss-gate',
+state: 'open',
+soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
+},
+{ id: 'a-pre-breach-wait', type: 'wait', ms: 450 },
+// Взрыв центральной капсулы «Нулевой Инкубатор» прямо в кадре
+{
+id: 'a-explode-zero-core',
+type: 'explodeEntity',
+targetId: 'omega-zero-incubator-core',
+color: 0xf43f5e,
+soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/whoosh/audio/whoosh-14.mp3',
+},
+{
+  id: 'a-omega-darkness',
+  type: 'setAtmosphere',
+  fogColor: 0x16070c,
+  fogDensity: 0.032,
+  ambientLightIntensity: 0.28,
+  transitionSec: 0.8,
+},
+{
+id: 'a-spawn-zero-core-broken',
+type: 'spawnEntity',
+spec: {
+id: 'omega-zero-incubator-broken',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: 0, y: 0, z: -51.5 },
+size: { x: 2.6, y: 3.6, z: 2.6 },
+color: 0xf43f5e,
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'bio-tank', broken: true },
+},
+},
+// Спавн Химеры прямо на месте взорванного инкубатора
+{
+id: 'a-spawn-chimera',
+type: 'spawnEntity',
+spec: {
+id: 'boss-omega-chimera',
+kind: 'enemy',
+prefab: 'chimera-boss',
+position: { x: 0, y: 0, z: -47.2 },
+hp: 1650,
+maxHp: 1650,
+size: { x: 3.0, y: 3.8, z: 3.0 },
+color: 0x581c87,
+collisionMode: 'solid',
+meta: {
+isBoss: true,
+bossTitle: {
+ru: 'ХИМЕРА-ПИРОМАНТ (НУЛЕВОЙ ИНКУБАТОР)',
+en: 'CHIMERA PYROMANCER (ZERO INCUBATOR)',
+},
+chaseSpeed: 3.6,
+aggroRange: 55,
+shootInterval: 1.15,
+projectileSpeed: 15,
+projectileDamage: 16,
+auraRadius: 4.8,
+auraDamage: 26,
+auraInterval: 0.75,
+},
+},
+},
+{ id: 'a-chimera-charge-wait', type: 'wait', ms: 650 },
+// Взрыв стола с 6 мониторами и гибель Доктора Вэнса в центре экрана
+{
+id: 'a-destroy-monitors-desk',
+type: 'explodeEntity',
+targetId: 'control-monitors-desk',
+color: 0x38bdf8,
+soundUrl: 'https://pravosleva.ru/docs/_exp/music/sound-effects-library-explosion-short-explosion-with-glass-debris-crash-explosions-bombs.mp3',
+slowMo: { scale: 0.3, durationMs: 1150 },
+},
+{
+  id: 'a-omega-blackout-ash',
+  type: 'setAtmosphere',
+  fogColor: 0x14060b,
+  fogDensity: 0.031,
+  ambientLightIntensity: 0.28,
+  transitionSec: 0.7,
+  ashEffect: true,
+},
+{ id: 'a-kill-sci-npc', type: 'despawnEntity', targetId: 'lead-scientist-npc' },
+{
+id: 'a-spawn-dead-sci',
+type: 'spawnEntity',
+spec: {
+id: 'fallen-lead-scientist',
+kind: 'prop',
+prefab: 'lab-prop',
+position: { x: 2.4, y: 0, z: -34.2 },
+collisionMode: 'passable',
+meta: { noBulletDamage: true, propStyle: 'fallen-scientist', rotY: 1.35 },
+},
+},
+// Зомби в халатах из сектора «Омега»
+{
+id: 'a-spawn-omega-nurse-1',
+type: 'spawnEntity',
+spec: {
+id: 'omega-lab-zombie-1',
+kind: 'enemy',
+prefab: 'ash-nurse',
+position: { x: -5.5, y: 0, z: -46 },
+hp: 110,
+size: { x: 0.85, y: 1.75, z: 0.85 },
+collisionMode: 'passable',
+meta: { noShoot: true, chaseSpeed: 5.4, aggroRange: 48, auraRadius: 1.3, auraDamage: 15, auraInterval: 0.7 },
+},
+},
+{
+id: 'a-spawn-omega-nurse-2',
+type: 'spawnEntity',
+spec: {
+id: 'omega-lab-zombie-2',
+kind: 'enemy',
+prefab: 'ash-nurse',
+position: { x: 5.5, y: 0, z: -46 },
+hp: 110,
+size: { x: 0.85, y: 1.75, z: 0.85 },
+collisionMode: 'passable',
+meta: { noShoot: true, chaseSpeed: 5.4, aggroRange: 48, auraRadius: 1.3, auraDamage: 15, auraInterval: 0.7 },
+},
+},
+{
+id: 'a-spawn-omega-nurse-3',
+type: 'spawnEntity',
+spec: {
+id: 'omega-lab-zombie-3',
+kind: 'enemy',
+prefab: 'ash-nurse',
+position: { x: -4.5, y: 0, z: -51.5 },
+hp: 115,
+size: { x: 0.85, y: 1.75, z: 0.85 },
+collisionMode: 'passable',
+meta: { noShoot: true, chaseSpeed: 5.6, aggroRange: 48, auraRadius: 1.3, auraDamage: 15, auraInterval: 0.7 },
+},
+},
+{
+id: 'a-omega-obj',
+type: 'setObjective',
+text: {
+ru: 'Химера-Пиромант разнесла командный пункт и убила учёного! Уничтожьте чудовище!',
+en: 'Chimera Pyromancer smashed the command center and killed the scientist! Destroy the beast!',
+},
+},
+{
+id: 'a-omega-dlg2',
+type: 'showDialog',
+speaker: {
+ru: 'ТРЕВОГА ИНКУБАТОРА',
+en: 'INCUBATOR ALERT',
+},
+text: {
+ru: '⚠️ Командный пункт разрушен, Доктор Вэнс погиб! Используйте пулемёт ([3]) и не подпускайте Химеру вплотную!',
+en: '⚠️ Command center destroyed, Doctor Vance is dead! Use the Minigun ([3]) and keep Chimera from closing in!',
+},
+},
+{ id: 'a-omega-wait2', type: 'wait', ms: 3400 },
+{ id: 'a-omega-clear', type: 'clearDialog' },
+],
+},
 // === ШАГ 7: ФИНАЛЬНАЯ ПОБЕДА ===
 {
 id: 'zenith-final-victory',
@@ -1245,12 +1361,12 @@ conditions: [
 ],
 actions: [
 {
-  id: 'a-zenith-win-1',
-  type: 'setObjective',
-  text: {
-            ru: 'Нулевой Инкубатор «Омега» уничтожен! Кампания завершена!',
-            en: 'Zero Incubator Omega destroyed! Campaign completed!',
-          },
+id: 'a-zenith-win-1',
+type: 'setObjective',
+text: {
+ru: 'Нулевой Инкубатор «Омега» уничтожен! Кампания завершена!',
+en: 'Zero Incubator Omega destroyed! Campaign completed!',
+},
 },
 { id: 'a-zenith-win-2', type: 'completeMission' },
 ],

@@ -4,6 +4,7 @@ import { MenuService } from '~/core/MenuService'
 import { InputService } from '~/core/InputService'
 import { CombatService } from '~/core/CombatService'
 import { I18nService } from '~/core/I18nService'
+import { ScenarioService } from '~/scenario/ScenarioService'
 
 export const HudStatusCard = () => {
   const world = inject(WorldService)
@@ -11,6 +12,7 @@ export const HudStatusCard = () => {
   const input = inject(InputService)
   const combat = inject(CombatService)
   const i18n = inject(I18nService)
+  const scenarios = inject(ScenarioService)
   const isEn = () => i18n.isEnabled && i18n.locale.value === 'en'
 
   const getHpState = () => {
@@ -79,7 +81,7 @@ export const HudStatusCard = () => {
   }
 
   return (
-    <Show when={() => menu.screenMode.value === 'playing'}>
+    <Show when={() => menu.screenMode.value === 'playing' && !scenarios.isCutscene.value}>
       <div class="hud-status-card">
         <div class="hud-status-section">
           <div class="hud-hp-header">

@@ -64,14 +64,17 @@ describe('MISSION_10: Орбитальная станция «Зенит-9»', (
     }
     await vi.advanceTimersByTimeAsync(0)
 
-    // Шлюз открылся и Химера заспавнилась
+    // Шлюз открылся сразу
     expect(world.getEntity('omega-boss-gate')?.state.value).toBe('open')
+
+    // Ждём 450 мс предпрорывной паузы -> Нулевой Инкубатор взрывается и появляется Химера
+    await vi.advanceTimersByTimeAsync(500)
+    expect(world.getEntity('omega-zero-incubator-core')).toBeUndefined()
+    expect(world.getEntity('omega-zero-incubator-broken')).toBeDefined()
     expect(world.getEntity('boss-omega-chimera')).toBeDefined()
 
-    // Ждём 1.1 сек таранного рывка Химеры до командного пункта
-    await vi.advanceTimersByTimeAsync(1150)
-
-    // Стол с мониторами взорван (осколки сгенерированы, коллизия убрана)
+    // Ждём ещё 650 мс рывка Химеры до командного пункта -> стол взорван и учёный погиб
+    await vi.advanceTimersByTimeAsync(700)
     expect(world.getEntity('control-monitors-desk')).toBeUndefined()
     expect(scenarios.lastExplosion.value?.z).toBe(-35)
 

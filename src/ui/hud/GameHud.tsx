@@ -45,7 +45,12 @@ export const GameHud = () => {
   })
 
   const onObjectiveKeyDown = (e: KeyboardEvent) => {
-    if (menu.screenMode.value !== 'playing' || menu.isPlayerDead.value || menu.pendingNextMissionId.value) {
+    if (
+      menu.screenMode.value !== 'playing' ||
+      menu.isPlayerDead.value ||
+      menu.pendingNextMissionId.value ||
+      scenarios.isCutscene.value
+    ) {
       return
     }
     if (e.code === 'Tab' || e.code === 'KeyJ') {
@@ -276,6 +281,10 @@ export const GameHud = () => {
         transition: 'box-shadow 0.12s ease-out',
       }}
     >
+      {/* Киношные полосы во время кат-сцены */}
+      <div class={() => `cinematic-bar top${scenarios.isCutscene.value ? ' active' : ''}`} />
+      <div class={() => `cinematic-bar bottom${scenarios.isCutscene.value ? ' active' : ''}`} />
+
       {/* Кнопка паузы */}
       <Show
         when={() =>
@@ -283,7 +292,7 @@ export const GameHud = () => {
           !loop.isPaused.value &&
           !menu.isPlayerDead.value &&
           !menu.pendingNextMissionId.value &&
-          !menu.isCampaignFinished.value
+          !menu.isCampaignFinished.value && !scenarios.isCutscene.value
         }
       >
         <button
@@ -306,7 +315,7 @@ export const GameHud = () => {
           !menu.isPlayerDead.value &&
           !menu.pendingNextMissionId.value &&
           !menu.isCampaignFinished.value &&
-          Boolean(scenarios.currentObjective.value)
+          Boolean(scenarios.currentObjective.value) && !scenarios.isCutscene.value
         }
       >
         <button
@@ -324,7 +333,7 @@ export const GameHud = () => {
         </button>
       </Show>
       
-            {/* Верхний стек: босс-бар и диалоги */}
+      {/* Верхний стек: босс-бар и диалоги */}
       <div class="hud-top-stack">
         <Show when={() => !loop.isPaused.value && getActiveBoss() !== null}>
           <div class="hud-boss-bar">
@@ -375,7 +384,7 @@ export const GameHud = () => {
           !menu.isPlayerDead.value &&
           !scenarios.isMissionCompleted.value &&
           !scenarios.isTimeExpired.value &&
-          Boolean(world.interactTargetId.value)
+          Boolean(world.interactTargetId.value) && !scenarios.isCutscene.value
         }
       >
         <div class="interact-prompt">
@@ -387,7 +396,7 @@ export const GameHud = () => {
       </Show>
 
       {/* FPS-прицел и подсказка захвата мыши */}
-      <Show when={() => input.cameraMode.value === 'fps' && menu.screenMode.value === 'playing' && !loop.isPaused.value}>
+      <Show when={() => input.cameraMode.value === 'fps' && menu.screenMode.value === 'playing' && !loop.isPaused.value && !scenarios.isCutscene.value}>
         <div
           style={{
             position: 'fixed',

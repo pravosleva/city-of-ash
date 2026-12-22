@@ -25,6 +25,9 @@ export class LoopService extends BaseREServiceEnhanced {
     return () => this.frameHooks.delete(hook)
   }
 
+  public readonly timeScale = this.engine.signal<number>(1)
+  private timeScaleTimer: ReturnType<typeof setTimeout> | null = null
+
   public start(): void {
     if (this.rafId != null) return
     this.lastTime = performance.now()
@@ -35,7 +38,8 @@ export class LoopService extends BaseREServiceEnhanced {
 
       const rawDt = (now - this.lastTime) / 1000
       this.lastTime = now
-      const dt = Math.min(rawDt, 0.05)
+      const effectiveScale = this.timeScale.value * this.scenarios.timeScaleOverride.value
+      const dt = Math.min(rawDt, 0.05) * effectiveScale
 
       this.framesSinceFpsUpdate++
       if (now - this.lastFpsTime >= 500) {
@@ -66,9 +70,10 @@ export class LoopService extends BaseREServiceEnhanced {
         }
       }
 
-      // 1. Движение игрока
+      // 1. Движение игрока (во время кат-сцены управление блокируется)
       const player = this.world.getEntity('player')
-      if (player && player.isAlive.value) {
+      if (player && this.scenarios.isCutscene.value && player.state.value !== 'idle') player.state.value = 'idle'
+      if (player && player.isAlive.value && !this.scenarios.isCutscene.value) {
         const rawMove = this.input.getMoveAxis()
         const isMoving = rawMove.x !== 0 || rawMove.z !== 0
         const nextState = isMoving ? 'run' : 'idle'
@@ -252,6 +257,7 @@ export class LoopService extends BaseREServiceEnhanced {
   }
 
   public stop(): void {
+    if (this.timeScaleTimer) { clearTimeout(this.timeScaleTimer); this.timeScaleTimer = null } this.timeScale.value = 1
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId)
       this.rafId = null

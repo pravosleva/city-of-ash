@@ -19,6 +19,7 @@ export const HudRadar = () => {
 
   const isRadarVisible = () =>
     menu.screenMode.value === 'playing' &&
+    !scenarios.isCutscene.value &&
     scenarios.activeScenario.value?.showRadar !== false
 
   const drawRadarFrame = () => {

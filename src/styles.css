@@ -1822,3 +1822,26 @@ a.victory-banner img {
     line-height: 1.35;
   }
 }
+
+/* Киношные полосы */
+.cinematic-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 52px;
+  background: #000000;
+  z-index: 28;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.2, 0, 0, 1);
+}
+.cinematic-bar.top {
+  top: 0;
+  transform: translateY(-100%);
+}
+.cinematic-bar.bottom {
+  bottom: 0;
+  transform: translateY(100%);
+}
+.cinematic-bar.active {
+  transform: translateY(0);
+}

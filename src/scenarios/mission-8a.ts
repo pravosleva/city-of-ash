@@ -34,7 +34,7 @@ export const MISSION_8A: ScenarioDefinition = {
       ru: 'К штурму проспекта',
       en: 'Proceed to Next Sector',
     },
-    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
+    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/gong/audio/gong-5.mp3',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
     bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
   },
@@ -51,6 +51,7 @@ export const MISSION_8A: ScenarioDefinition = {
       ru: '↻ Повторить операцию на ферме',
       en: '↻ Retry Farm Operation',
     },
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/load/audio/load-20.mp3',
   },
   bounds: {
     width: 96,

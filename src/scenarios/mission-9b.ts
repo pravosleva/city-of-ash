@@ -60,6 +60,7 @@ export const MISSION_9B: ScenarioDefinition = {
       ru: '↻ Вернуться в пепельный город',
       en: '↻ Return to the Ashen Town',
     },
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/load/audio/load-20.mp3',
   },
   bounds: {
     width: 88,

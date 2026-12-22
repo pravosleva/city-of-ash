@@ -58,7 +58,7 @@ export const MISSION_9: ScenarioDefinition = {
       ru: '↻ Повторить миссию',
       en: '↻ Retry Mission',
     },
-    // defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
   },
   bounds: {
     width: 88,

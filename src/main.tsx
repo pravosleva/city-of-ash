@@ -136,7 +136,7 @@ const combat = engine.inject(CombatService)
 
 engine.effect(() => {
   const key = input.lastActionKey.value
-  if (!key || loop.isPaused.value || menu.screenMode.value !== 'playing') return
+  if (!key || loop.isPaused.value || menu.screenMode.value !== 'playing' || scenarios.isCutscene.value) return
 
   engine.untrack(() => {
     if (key === 'KeyR') combat.startReload()
@@ -156,7 +156,7 @@ engine.effect(() => {
 })
 
 window.addEventListener('wheel', (e) => {
-  if (loop.isPaused.value || menu.screenMode.value !== 'playing') return
+  if (loop.isPaused.value || menu.screenMode.value !== 'playing' || scenarios.isCutscene.value) return
   if (Math.abs(e.deltaY) > 4) {
     combat.toggleWeapon()
   }
@@ -165,7 +165,7 @@ window.addEventListener('wheel', (e) => {
 // 1. Взаимодействие по клавише [E] (взлом терминалов и ближняя атака)
 engine.effect(() => {
   const key = input.lastActionKey.value
-  if (key !== 'KeyE') return
+  if (key !== 'KeyE' || scenarios.isCutscene.value) return
 
   engine.untrack(() => {
     const targetId = world.interactTargetId.value
@@ -221,6 +221,10 @@ sound.bindLifecycleAudio({
   keepAmbientOnVictory: () => Boolean(scenarios.activeScenario.value?.keepAmbientOnVictory),
   getDefeatSoundUrl: () => scenarios.activeDefeatScreen.value?.defeatSoundUrl,
   isVictoryMusicKept: () => menu.isVictoryMusicKept.value,
+})
+
+engine.effect(() => {
+  input.isInputLocked = scenarios.isCutscene.value
 })
 
 const ensureRoot = (id: string): HTMLElement => {

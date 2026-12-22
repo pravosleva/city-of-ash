@@ -5,6 +5,7 @@ import { InputService } from '~/core/InputService'
 import { CombatService } from '~/core/CombatService'
 import { PwaService } from '~/core/PwaService'
 import { I18nService } from '~/core/I18nService'
+import { ScenarioService } from '~/scenario/ScenarioService'
 
 export const TouchControls = () => {
   const engine = useEngine()
@@ -14,6 +15,7 @@ export const TouchControls = () => {
   const combat = inject(CombatService)
   const pwa = inject(PwaService)
   const i18n = inject(I18nService)
+  const scenarios = inject(ScenarioService)
   const isEn = () => i18n.isEnabled && i18n.locale.value === 'en'
 
   const knobOffset = engine.signal({ x: 0, y: 0 })
@@ -107,6 +109,7 @@ export const TouchControls = () => {
           input.isTouchDevice.value &&
           menu.screenMode.value === 'playing' &&
           !loop.isPaused.value &&
+          !scenarios.isCutscene.value &&
           !menu.isPlayerDead.value &&
           !menu.pendingNextMissionId.value &&
           !menu.isCampaignFinished.value

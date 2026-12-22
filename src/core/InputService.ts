@@ -11,6 +11,7 @@ const detectMobileTouch = (): boolean => {
 }
 
 export class InputService extends BaseREServiceEnhanced {
+  public isInputLocked = false
   private readonly analytics = this.engine.inject(AnalyticsService)
   private readonly pressedKeys = new Set<string>()
   public readonly lastActionKey = this.engine.signal<string | null>(null)
@@ -103,6 +104,7 @@ export class InputService extends BaseREServiceEnhanced {
   }
 
   private readonly onMouseMove = (e: MouseEvent): void => {
+    if (this.isInputLocked) return
     if (this.cameraMode.value !== 'fps' || !this.isPointerLocked.value) return
     const sensitivity = 0.0022
     const dx = Math.max(-120, Math.min(120, e.movementX))
@@ -152,6 +154,7 @@ export class InputService extends BaseREServiceEnhanced {
   }
 
   public getMoveAxis(): { x: number; z: number } {
+    if (this.isInputLocked) return { x: 0, z: 0 }
     let x = this.touchMove.x
     let z = this.touchMove.z
     if (this.pressedKeys.has('KeyW') || this.pressedKeys.has('ArrowUp')) z -= 1
@@ -234,6 +237,7 @@ export class InputService extends BaseREServiceEnhanced {
   }
 
   public applyTouchLookDelta(dx: number, dy: number): void {
+    if (this.isInputLocked) return
     if (this.cameraMode.value !== 'fps') return
     const sensitivity = 0.0045
     this.yaw -= dx * sensitivity

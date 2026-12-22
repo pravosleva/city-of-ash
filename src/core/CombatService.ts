@@ -488,6 +488,10 @@ export class CombatService extends BaseREServiceEnhanced {
     })
 
     this.loop.onFrame((dt) => {
+      if (this.scenarios.isCutscene.value) {
+        this.updateProjectiles(dt)
+        return
+      }
       this.updateReload(dt)
       this.updatePickups(dt)
       this.updateAim()
@@ -868,6 +872,9 @@ export class CombatService extends BaseREServiceEnhanced {
             const coreRadius = Math.min(halfX, halfZ) * 0.38
             const isCriticalCoreHit = isBossTarget && coreRadius * coreRadius >= coreDistSq
             const finalDamage = isCriticalCoreHit ? Math.round(p.damage * 1.35) : p.damage
+
+            // Чтоб шальная пля не задела пользователя во время вставки
+            if (target.id === 'player' && this.scenarios.isCutscene.value) continue
 
             this.world.damage(target.id, finalDamage, { x: p.vx, z: p.vz })
 

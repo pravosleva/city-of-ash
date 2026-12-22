@@ -38,7 +38,14 @@ export type ScenarioAction =
       volume?: number
       loop?: boolean
     }
-  | { id: string; type: 'explodeEntity'; targetId: string; color?: number; soundUrl?: string }
+  | {
+      id: string
+      type: 'explodeEntity'
+      targetId: string
+      color?: number
+      soundUrl?: string
+      slowMo?: { scale: number; durationMs: number }
+    }
   | {
       id: string
       type: 'setAtmosphere'
@@ -46,7 +53,23 @@ export type ScenarioAction =
       fogDensity?: number
       ambientLightIntensity?: number
       transitionSec?: number
+      ashEffect?: boolean
     }
+  | {
+    id: string
+    type: 'focusCamera'
+    x: number
+    z: number
+    durationMs: number
+    heightScale?: number
+  }
+  | {
+      id: string
+      type: 'setTimeScale'
+      scale: number
+      durationMs?: number
+    }
+
 
 export interface ScenarioContext {
   world: WorldService
@@ -67,6 +90,8 @@ export interface ScenarioContext {
     ambientLightIntensity?: number
     transitionSec?: number
   }) => void
+  focusCamera?: (x: number, z: number, durationMs: number, heightScale?: number) => void
+  setTimeScale?: (scale: number, durationMs?: number) => void
 }
 
 export interface ScenarioRule {
@@ -278,6 +303,15 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         activeDialogToken = -1
         lastActionWasDialog = false
         break
+      case 'focusCamera': {
+        ctx.focusCamera?.(action.x, action.z, action.durationMs, action.heightScale)
+        lastActionWasDialog = false
+        break
+      }
+      case 'setTimeScale':
+        ctx.setTimeScale?.(action.scale, action.durationMs)
+        lastActionWasDialog = false
+        break
       case 'wait': {
         const nextAction = actions[i + 1]
         const isDialogReadPause =
@@ -324,10 +358,13 @@ case 'despawnEntity':
 ctx.world.despawn(action.targetId)
 lastActionWasDialog = false
 break
-case 'explodeEntity':
-ctx.explodeEntity?.(action.targetId, action.color, action.soundUrl)
-lastActionWasDialog = false
-break
+ case 'explodeEntity':
+        if (action.slowMo) {
+          ctx.setTimeScale?.(action.slowMo.scale, action.slowMo.durationMs)
+        }
+        ctx.explodeEntity?.(action.targetId, action.color, action.soundUrl)
+        lastActionWasDialog = false
+        break
 case 'completeMission':
 ctx.completeMission(action.nextMissionId, action.victoryScreen)
 lastActionWasDialog = false
@@ -347,6 +384,8 @@ break
 }
 export class ScenarioService extends BaseREServiceEnhanced {
 private readonly world = this.engine.inject(WorldService)
+public readonly timeScaleOverride = this.engine.signal<number>(1)
+private timeScaleTimer: ReturnType<typeof setTimeout> | null = null
 private readonly sound = this.engine.inject(SoundService)
 private readonly i18n = this.engine.inject(I18nService)
 public readonly activeScenario = this.engine.signal<ScenarioDefinition | null>(null)
@@ -387,6 +426,13 @@ return this.i18n
 .replace(/SECONDARY=([^]+)]/g, ' ($1)')
 .trim()
 }
+  public readonly cameraFocus = this.engine.signal<{
+    x: number
+    z: number
+    heightScale: number
+  } | null>(null)
+  private cameraFocusTimer: ReturnType<typeof setTimeout> | null = null
+
 private resolveVictory(raw: MissionVictoryConfig | null): ResolvedVictoryConfig | null {
 if (!raw) return null
 return {
@@ -548,6 +594,20 @@ this.dialog.value = null
 playSound: (url) => {
 if (!controller.signal.aborted) this.sound.playAudioUrl(url)
 },
+setTimeScale: (scale, durationMs) => {
+  if (controller.signal.aborted) return
+  if (this.timeScaleTimer) {
+    clearTimeout(this.timeScaleTimer)
+    this.timeScaleTimer = null
+  }
+  this.timeScaleOverride.value = Math.max(0.05, Math.min(2.5, scale))
+  if (typeof durationMs === 'number' && durationMs > 0) {
+    this.timeScaleTimer = setTimeout(() => {
+      this.timeScaleOverride.value = 1
+      this.timeScaleTimer = null
+    }, durationMs)
+  }
+},
 changeMusic: (url, volume, loop = true) => {
 if (url) {
 this.sound.playAmbientMusic(url, volume ?? 0.35, loop)
@@ -635,6 +695,17 @@ color,
 }
 this.world.despawn(targetId)
 },
+focusCamera: (x, z, durationMs, heightScale = 0.85) => {
+        if (controller.signal.aborted) return
+        if (this.cameraFocusTimer) clearTimeout(this.cameraFocusTimer)
+        this.isCutscene.value = true
+        this.cameraFocus.value = { x, z, heightScale }
+        this.cameraFocusTimer = setTimeout(() => {
+          this.cameraFocus.value = null
+          this.isCutscene.value = false
+          this.cameraFocusTimer = null
+        }, Math.max(200, durationMs))
+      },
 setAtmosphere: (cfg) => {
 if (controller.signal.aborted) return
 this.atmosphereOverride.value = {
@@ -694,13 +765,25 @@ console.error(`[ScenarioRule:${rule.id}]`, err)
 this.ruleDisposers.push(dispose)
 }
 }
+public readonly isCutscene = this.engine.signal<boolean>(false)
 public stopScenario(): void {
-this.abortController?.abort()
-this.abortController = null
-for (const dispose of this.ruleDisposers) {
-dispose()
+  this.abortController?.abort()
+  this.abortController = null
+  if (this.timeScaleTimer) {
+  clearTimeout(this.timeScaleTimer)
+  this.timeScaleTimer = null
 }
-this.ruleDisposers = []
+this.timeScaleOverride.value = 1
+  for (const dispose of this.ruleDisposers) {
+    dispose()
+  }
+  this.ruleDisposers = []
+  if (this.cameraFocusTimer) {
+    clearTimeout(this.cameraFocusTimer)
+    this.cameraFocusTimer = null
+  }
+  this.cameraFocus.value = null
+    this.isCutscene.value = false
 }
 public destroy(): void {
 this.stopScenario()
@@ -710,5 +793,6 @@ fogColor?: number
 fogDensity?: number
 ambientLightIntensity?: number
 transitionSec: number
+ashEffect?: boolean
 } | null>(null)
 }

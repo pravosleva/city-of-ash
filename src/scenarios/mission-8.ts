@@ -35,7 +35,7 @@ export const MISSION_8: ScenarioDefinition = {
       ru: 'К Миссии 9',
       en: 'Proceed to Mission 9',
     },
-    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
+    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/gong/audio/gong-5.mp3',
     // bannerUrl: 'https://pravosleva.pro/static/img/blog/2026-10-escape-to-angular-preview.webp',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
     bannerLinkUrl: 'https://habr.com/ru/articles/1114418/',
@@ -53,7 +53,7 @@ export const MISSION_8: ScenarioDefinition = {
       ru: '↻ Повторить зачистку квартала',
       en: '↻ Retry District Defense',
     },
-    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/load/audio/load-20.mp3',
   },
   bounds: {
     width: 68,

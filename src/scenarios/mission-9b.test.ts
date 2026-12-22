@@ -35,7 +35,9 @@ describe('MISSION_9B: Пепельный городок Сайлент-Ридж 
   it('негативный сценарий: ворота космодрома заблокированы при неполном сборе предохранителей (0, 1 или 2 из 3)', () => {
     const gate = world.getEntity('cosmodrome-gate')!
     expect(gate.state.value).toBe('idle')
-    expect(gate.meta.deniedMessage).toContain('Соберите все 3 предохранителя')
+    const denied = gate.meta.deniedMessage as { ru: string; en?: string } | string
+    const deniedText = typeof denied === 'string' ? denied : denied.ru
+    expect(deniedText).toContain('Соберите все 3 предохранителя')
     expect(scenarios.currentObjective.value).toContain('найдите 3 предохранителя')
 
     // Собираем только 1-й предохранитель (у клиники) -> флаг установлен, но ворота по-прежнему закрыты

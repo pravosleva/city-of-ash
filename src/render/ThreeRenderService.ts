@@ -89,6 +89,9 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
   private targetAmbientIntensity = 1.4
   private atmosphereTransitionSpeed = 0
 
+  // Тряска в кадре
+  private shakeIntensity = 0
+
   private disposeExplosionEffect: CleanupFn | null = null
   private readonly activeDebris: Array<{
     mesh: THREE.Mesh
@@ -298,6 +301,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.debrisGeo = new THREE.BoxGeometry(0.24, 0.16, 0.24)
 
     this.disposeExplosionEffect = this.engine.effect(() => {
+      this.shakeIntensity = Math.max(this.shakeIntensity, 0.42)
       const evt = this.scenarios.lastExplosion.value
       if (!evt || !this.debrisGeo) return
 
@@ -378,6 +382,10 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       const ov = this.scenarios.atmosphereOverride.value
       const preset = def?.skyPreset ?? 'night'
       const baseLightMult = def?.ambientLightIntensity ?? 1
+
+      if (this.ashSystem) {
+        this.ashSystem.visible = Boolean(ov?.ashEffect ?? def?.ashEffect)
+      }
 
       let presetBg = def?.fogColor ?? 0x0b0f17
       let presetFogDensity = def?.fogDensity ?? 0
@@ -775,13 +783,18 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
           }
         }
 
-        // 1. Вычисляем целевую позицию и поворот для вида сверху (Top-Down)
+                // 1. Вычисляем целевую позицию и поворот для вида сверху (Top-Down)
+        const focus = this.scenarios.cameraFocus.value
         const rawCamHeight = this.scenarios.activeScenario.value?.topDownCameraHeight ?? 14
-        const camHeight = Math.max(8, Math.min(24, rawCamHeight))
+        const baseCamHeight = Math.max(8, Math.min(24, rawCamHeight))
+        const camHeight = focus ? baseCamHeight * focus.heightScale : baseCamHeight
         const camZOffset = camHeight * 0.85
 
-        this.topDownPos.set(player.pos.x, camHeight, player.pos.z + camZOffset)
-        this.topDownTarget.set(player.pos.x, 0.5, player.pos.z)
+        const targetX = focus ? focus.x : player.pos.x
+        const targetZ = focus ? focus.z : player.pos.z
+
+        this.topDownPos.set(targetX, camHeight, targetZ + camZOffset)
+        this.topDownTarget.set(targetX, 0.5, targetZ)
         this.topDownLookMatrix.lookAt(this.topDownPos, this.topDownTarget, this.cameraUp)
         this.topDownQuat.setFromRotationMatrix(this.topDownLookMatrix)
 
@@ -789,13 +802,25 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         const fpsX = player.pos.x
         const fpsY = 1.45
         const fpsZ = player.pos.z
+        if (focus && isFps) {
+          const dx = focus.x - fpsX
+          const dz = focus.z - fpsZ
+          if (Math.hypot(dx, dz) > 0.25) {
+            const desiredYaw = Math.atan2(-dx, -dz)
+            let diff = desiredYaw - this.input.yaw
+            while (diff > Math.PI) diff -= Math.PI * 2
+            while (diff < -Math.PI) diff += Math.PI * 2
+            this.input.yaw += diff * Math.min(1, dt * 8)
+            this.input.pitch += (0 - this.input.pitch) * Math.min(1, dt * 8)
+          }
+        }
         this.fpsEuler.set(this.input.pitch, this.input.yaw, 0, 'YXZ')
         this.fpsQuat.setFromEuler(this.fpsEuler)
 
         // 3. Смешиваем координаты и поворот с плавной S-кривой (smoothstep)
         const t = this.camBlend * this.camBlend * (3 - 2 * this.camBlend)
         if (t === 0) {
-          // В чистом Top-Down сохраняем мягкое слежение за игроком
+          // В чистом Top-Down сохраняем мягкое слежение за игроком (или точкой кат-сцены)
           camera.position.x += (this.topDownPos.x - camera.position.x) * 0.12
           camera.position.y += (this.topDownPos.y - camera.position.y) * 0.12
           camera.position.z += (this.topDownPos.z - camera.position.z) * 0.12
@@ -810,6 +835,14 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
             this.topDownPos.z + (fpsZ - this.topDownPos.z) * t
           )
           camera.quaternion.slerpQuaternions(this.topDownQuat, this.fpsQuat, t)
+        }
+
+        // Тряска в кадре
+        if (this.shakeIntensity > 0.002) {
+          camera.position.x += (Math.random() - 0.5) * this.shakeIntensity
+          camera.position.y += (Math.random() - 0.5) * this.shakeIntensity * 0.7
+          camera.position.z += (Math.random() - 0.5) * this.shakeIntensity
+          this.shakeIntensity *= Math.exp(-7.5 * dt)
         }
 
         // 4. Анимация падающего пепла вокруг игрока
