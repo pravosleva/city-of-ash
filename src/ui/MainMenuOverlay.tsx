@@ -195,17 +195,7 @@ export const MainMenuOverlay = () => {
   const pwa = inject(PwaService)
   const i18n = inject(I18nService)
 
-  const canResumeCurrentRun = () => {
-    const active = scenarios.activeScenario.value
-    const player = world.getEntity('player')
-    return (
-      Boolean(active) &&
-      active?.id === editor.draft.value.id &&
-      !scenarios.isMissionCompleted.value &&
-      !scenarios.isTimeExpired.value &&
-      Boolean(player?.isAlive.value)
-    )
-  }
+  const canResumeCurrentRun = () => menu.canResumeActiveRun()
 
   const resumeCurrentRun = () => {
     menu.screenMode.value = 'playing'
@@ -384,10 +374,6 @@ export const MainMenuOverlay = () => {
             <span>{() => (i18n.locale.value === 'en' ? '✕ Exit' : '✕ Выйти')}</span>
           </button>
         </Show>
-
-        <Link to="/about" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
-          <span>{() => i18n.t('menu.about')}</span>
-        </Link>
       </div>
 
       {/* Нижний правый угол: лаконичный статус сборки */}

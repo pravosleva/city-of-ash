@@ -269,7 +269,7 @@ export class MenuService extends BaseREServiceEnhanced {
       this.scenarios.isMissionCompleted.value ||
       Boolean(this.pendingNextMissionId.value) ||
       this.isCampaignFinished.value
-    const wasDeadOrCompleted = this.isPlayerDead.value || isVictoryState
+    const wasDeadOrCompleted = this.isCurrentRunFinished || this.isPlayerDead.value || isVictoryState
     const keepVictoryAmbient =
       isVictoryState &&
       Boolean(this.scenarios.activeScenario.value?.keepAmbientOnVictory)
@@ -458,6 +458,21 @@ export class MenuService extends BaseREServiceEnhanced {
     } else {
       this.input.requestPointerLock()
     }
+  }
+
+  private isCurrentRunFinished = false
+  public canResumeActiveRun(): boolean {
+    const active = this.scenarios.activeScenario.value
+    const player = this.world.getEntity('player')
+    return (
+      Boolean(active) &&
+      active?.id === this.editor.draft.value.id &&
+      !this.isCurrentRunFinished &&
+      !this.scenarios.isMissionCompleted.value &&
+      !this.scenarios.isTimeExpired.value &&
+      !this.isPlayerDead.value &&
+      Boolean(player?.isAlive.value)
+    )
   }
 
 }

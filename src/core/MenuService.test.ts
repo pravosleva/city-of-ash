@@ -371,4 +371,41 @@ describe('MenuService & Campaign Flow', () => {
     expect(world.getEntity('player')).toBeUndefined()
   })
 
+    it('регрессия: выход в главное меню после финальных титров (когда isCampaignFinished сброшен перед exitToMenu) всё равно очищает мир и не даёт вернуться в завершённый бой', async () => {
+    editor.selectMissionById('orbital-zenith') // последняя миссия кампании
+    menu.startGame()
+    await vi.advanceTimersByTimeAsync(0)
+
+    // Имитируем победу в финальной миссии -> открываются титры (isCampaignFinished = true)
+    scenarios.isMissionCompleted.value = true
+    await vi.advanceTimersByTimeAsync(0)
+    expect(menu.isCampaignFinished.value).toBe(true)
+
+    // Имитируем клик по кнопке на экране титров (как в HudModals.tsx)
+    menu.isCampaignFinished.value = false
+    menu.exitToMenu()
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(menu.screenMode.value).toBe('menu')
+    expect(world.getEntity('player')).toBeUndefined()
+    expect(menu.canResumeActiveRun()).toBe(false)
+  })
+
+  it('регрессия: метод canResumeActiveRun() возвращает false для любого завершённого, проваленного или заблокированного раунда', async () => {
+    editor.selectMissionById('titan-protocol')
+    menu.startGame()
+    await vi.advanceTimersByTimeAsync(0)
+
+    // В разгар боя возврат разрешён
+    expect(menu.canResumeActiveRun()).toBe(true)
+
+    // После победы возврат запрещён, даже если мир ещё не очищен
+    scenarios.isMissionCompleted.value = true
+    expect(menu.canResumeActiveRun()).toBe(false)
+
+    // Даже если флаг isMissionCompleted сбросили, но раунд уже был завершён (isRunFinished) — возврат запрещён
+    scenarios.isMissionCompleted.value = false
+    expect(menu.canResumeActiveRun()).toBe(false)
+  })
+
 })

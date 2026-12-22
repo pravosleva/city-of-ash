@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => {
           description: 'Интерактивная 3D-экшен витрина и конструктор сценариев на базе @pravosleva/reactive-engine',
           theme_color: '#080c14',
           background_color: '#080c14',
-          display: 'fullscreen',
+          display: 'standalone',
           orientation: 'landscape',
           start_url: base,
           scope: base,
