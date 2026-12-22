@@ -42,6 +42,9 @@ export class MenuService extends BaseREServiceEnhanced {
   public readonly config = this.engine.signal<MainMenuConfig>(this.loadConfig())
   public readonly isCustomizingMenu = this.engine.signal(false)
 
+  /** Индекс выбранного пункта на экране победы (0 = В главное меню, 1 = Продолжить) */
+  public readonly victoryCursor = this.engine.signal(1)
+
   /** Индекс выбранного пункта в главном меню (0 = Играть, 1 = Конструктор) */
   public readonly menuCursor = this.engine.signal(0)
 
@@ -115,6 +118,10 @@ export class MenuService extends BaseREServiceEnhanced {
           (currentIdx >= 0 && BUILT_IN_MISSIONS.length > currentIdx + 1
             ? BUILT_IN_MISSIONS[currentIdx + 1].id
             : null)
+        if (targetNextId) {
+          this.victoryCursor.value = 1
+          this.pendingNextMissionId.value = targetNextId
+        }
 
         this.progress.markMissionCompleted(currentId, targetNextId)
 
@@ -272,8 +279,11 @@ export class MenuService extends BaseREServiceEnhanced {
       this.screenMode.value = 'menu'
     })
 
-    if (wasDeadOrCompleted && !keepVictoryAmbient) {
-      this.sound.stopMusic()
+    if (wasDeadOrCompleted) {
+      this.scenarios.stopScenario()
+      if (!keepVictoryAmbient) {
+        this.sound.stopMusic()
+      }
     }
   }
   
@@ -320,11 +330,20 @@ export class MenuService extends BaseREServiceEnhanced {
 
     if (this.editor.isOpen.value || this.isCustomizingMenu.value) return
 
-    // Подтверждение перехода на промежуточном экране успеха миссии
+    // Навигация и подтверждение на промежуточном экране успеха миссии (0 = В меню, 1 = Продолжить)
     if (this.screenMode.value === 'playing' && this.pendingNextMissionId.value) {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'ArrowRight' || e.code === 'KeyD') {
+        e.preventDefault()
+        this.victoryCursor.value = this.victoryCursor.value === 0 ? 1 : 0
+        return
+      }
       if (e.code === 'Enter' || e.code === 'Space') {
         e.preventDefault()
-        this.proceedToNextMission()
+        if (this.victoryCursor.value === 0) {
+          this.exitToMenu()
+        } else {
+          this.proceedToNextMission()
+        }
       }
       return
     }

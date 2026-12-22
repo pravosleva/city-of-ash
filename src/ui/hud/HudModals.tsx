@@ -212,25 +212,50 @@ export const HudModals = (props: { isObjectiveModalOpen: { value: boolean } }) =
               </div>
             </div>
 
-            <button
-              type="button"
-              class="menu-item-btn selected"
-              style={{ textAlign: 'center', marginTop: '6px' }}
-              onClick={menu.proceedToNextMission}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '10px',
+                marginTop: '6px',
+              }}
             >
-              {() =>
-                scenarios.activeVictoryScreen.value?.continueLabel ??
-                (isEn() ? 'Continue' : 'Продолжить')
-              }
-            </button>
+              <button
+                type="button"
+                class={() => `menu-item-btn${menu.victoryCursor.value === 0 ? ' selected' : ''}`}
+                style={{ textAlign: 'center', fontSize: '13.5px' }}
+                onMouseEnter={() => {
+                  menu.victoryCursor.value = 0
+                }}
+                onClick={menu.exitToMenu}
+              >
+                {() => (isEn() ? 'Main Menu' : 'В главное меню')}
+              </button>
+
+              <button
+                type="button"
+                class={() => `menu-item-btn${menu.victoryCursor.value === 1 ? ' selected' : ''}`}
+                style={{ textAlign: 'center', fontSize: '13.5px' }}
+                onMouseEnter={() => {
+                  menu.victoryCursor.value = 1
+                }}
+                onClick={menu.proceedToNextMission}
+              >
+                {() =>
+                  scenarios.activeVictoryScreen.value?.continueLabel ??
+                  (isEn() ? 'Continue' : 'Продолжить')
+                }
+              </button>
+            </div>
 
             <div class="menu-hint">
               {() =>
                 isEn()
-                  ? 'Press [ Enter ] or click above to proceed to the next mission'
-                  : 'Нажмите [ Enter ] или кнопку выше для перехода к следующей миссии'
+                  ? 'Use [ ← / → ] and [ Enter ] or click a button above'
+                  : 'Используйте [ ← / → ] и [ Enter ] или нажмите кнопку выше'
               }
             </div>
+
           </div>
 
           <div class="pixel-version-bar">

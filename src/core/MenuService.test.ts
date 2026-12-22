@@ -331,4 +331,44 @@ describe('MenuService & Campaign Flow', () => {
     scenarios.destroy()
   })
 
+  it('регрессия: при выходе в главное меню с экрана победы очищает завершённый сценарий, чтобы нельзя было вернуться в пустой бой после убийства босса', async () => {
+    editor.selectMissionById('titan-protocol')
+    menu.startGame()
+    await vi.advanceTimersByTimeAsync(0)
+
+    // Имитируем завершение миссии (появление экрана победы с pendingNextMissionId)
+    scenarios.isMissionCompleted.value = true
+    await vi.advanceTimersByTimeAsync(0)
+    expect(menu.pendingNextMissionId.value).toBeTruthy()
+
+    // Нажимаем «В главное меню» на экране победы
+    menu.exitToMenu()
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(menu.screenMode.value).toBe('menu')
+    expect(menu.pendingNextMissionId.value).toBeNull()
+    expect(scenarios.activeScenario.value).toBeNull()
+  })
+
+  it('должен поддерживать навигацию стрелками ArrowLeft / ArrowRight и подтверждение Enter на экране победы между «В главное меню» (0) и «Продолжить» (1)', async () => {
+    editor.selectMissionById('titan-protocol')
+    menu.startGame()
+    await vi.advanceTimersByTimeAsync(0)
+
+    scenarios.isMissionCompleted.value = true
+    await vi.advanceTimersByTimeAsync(0)
+
+    // По умолчанию выбрана правая кнопка «Продолжить» (1)
+    expect(menu.victoryCursor.value).toBe(1)
+
+    // Нажимаем ArrowLeft -> фокус переходит на «В главное меню» (0)
+    menu.handleKeyDown({ code: 'ArrowLeft', preventDefault: vi.fn() } as unknown as KeyboardEvent)
+    expect(menu.victoryCursor.value).toBe(0)
+
+    // Нажимаем Enter -> выходим в главное меню
+    menu.handleKeyDown({ code: 'Enter', preventDefault: vi.fn() } as unknown as KeyboardEvent)
+    expect(menu.screenMode.value).toBe('menu')
+    expect(scenarios.activeScenario.value).toBeNull()
+  })
+
 })
