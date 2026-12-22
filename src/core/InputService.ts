@@ -32,6 +32,7 @@ export class InputService extends BaseREServiceEnhanced {
   }
 
   public requestPointerLock(): void {
+    if (this.isTouchDevice.value) return
     if (this.cameraMode.value !== 'fps' || !this.pointerTarget) return
     if (document.pointerLockElement !== this.pointerTarget) {
       this.pointerTarget.requestPointerLock?.()
