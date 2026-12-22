@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { ReactiveEngine } from '@pravosleva/reactive-engine'
 import { WorldService } from '../core/WorldService'
 import { ScenarioService } from '../scenario/ScenarioService'
-import { DEMO_MISSION } from '../scenarios/mission-0'
+import { MISSION_0 as DEMO_MISSION } from '../scenarios/mission-0'
 
 describe('World & Scenario Integration', () => {
   let engine: ReactiveEngine

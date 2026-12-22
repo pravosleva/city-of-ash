@@ -28,6 +28,7 @@ import { MISSION_0G } from '~/scenarios/mission-0g'
 import { MISSION_0H } from '~/scenarios/mission-0h'
 import { MISSION_0I } from '~/scenarios/mission-0i'
 import { MISSION_0J } from '~/scenarios/mission-0j'
+import { MISSION_0K } from '~/scenarios/mission-0k'
 
 const STORAGE_SCENARIOS_KEY = 're_3d_custom_scenarios_v1'
 const STORAGE_ACTIVE_DRAFT_KEY = 're_3d_active_draft_v1'
@@ -45,6 +46,7 @@ export const ALL_BUILT_IN_MISSIONS: ScenarioDefinition[] = [
   MISSION_0H,
   MISSION_0I,
   MISSION_0J,
+  MISSION_0K,
   MISSION_7,
   MISSION_7B,
   MISSION_8,

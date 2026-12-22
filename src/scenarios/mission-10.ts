@@ -493,6 +493,7 @@ en: 'The airlock to Project Omega Control Room will unlock after defeating Hydra
 },
 },
 },
+// === [SYNC:MISSION_10_FINALE_ENTITIES:START] ===
 {
 id: 'lead-scientist-npc',
 kind: 'prop',
@@ -733,6 +734,7 @@ size: { x: 1.1, y: 1.1, z: 1.1 },
 color: 0xf59e0b,
 meta: { pickupType: 'ammo-minigun', ammoAmount: 120 },
 },
+// === [SYNC:MISSION_10_FINALE_ENTITIES:END] ===
 ],
   rules: [
     // === СОБЫТИЕ НА 5-Й СЕКУНДЕ: РАЗРУШЕНИЕ КРИОКАПСУЛЫ №1 ===
@@ -1151,6 +1153,7 @@ en: '🚨 AI access lost! All stabilizers destroyed — Zero Incubator lockdown 
 ],
 },
   // === ШАГ 6: КИНЕМАТОГРАФИЧНЫЙ ПРОРЫВ ХИМЕРЫ И ГИБЕЛЬ ДОКТОРА ВЭНСА В КАДРЕ ===
+  // === [SYNC:MISSION_10_FINALE_RULES:START] ===
   {
     id: 'five-generators-destroyed-release-chimera',
     name: 'Прорыв Химеры, разрушение Нулевого Инкубатора и гибель учёного в кадре',
@@ -1349,6 +1352,7 @@ en: '🚨 AI access lost! All stabilizers destroyed — Zero Incubator lockdown 
     { id: 'a-omega-clear', type: 'clearDialog' },
   ],
 },
+// === [SYNC:MISSION_10_FINALE_RULES:END] ===
     {
       id: 'chimera-kills-chief-engineer',
       name: 'Гибель Главного инженера при приближении Химеры',

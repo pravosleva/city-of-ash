@@ -93,6 +93,7 @@ export type ScenarioAction =
       durationMs?: number
       fade?: SlowMoFadeConfig
     }
+  | { id: string; type: 'damageEntity'; targetId: string; amount: number }
 
 export interface ScenarioContext {
   world: WorldService
@@ -344,6 +345,10 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
       }
       case 'setTimeScale':
         ctx.setTimeScale?.(action.scale, action.durationMs, action.fade)
+        lastActionWasDialog = false
+        break
+      case 'damageEntity':
+        ctx.world.damage(action.targetId, action.amount)
         lastActionWasDialog = false
         break
       case 'wait': {
