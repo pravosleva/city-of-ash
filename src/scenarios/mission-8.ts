@@ -365,6 +365,7 @@ export const MISSION_8: ScenarioDefinition = {
     },
 
     // === СЕВЕРНЫЙ БАРЬЕР И ПЛОЩАДЬ ЭВАКУАЦИИ ===
+    // === [SYNC:MISSION_8_FINALE_ENTITIES:START] ===
     {
       id: 'plaza-barrier',
       kind: 'door',
@@ -417,6 +418,7 @@ export const MISSION_8: ScenarioDefinition = {
       color: 0x38bdf8,
       meta: { pickupType: 'ammo-blaster', ammoAmount: 48 },
     },
+    // === [SYNC:MISSION_8_FINALE_ENTITIES:END] ===
   ],
   rules: [
     // Фаза 0 + Фаза 1: Спокойное вступление (16 сек до дропа трека) -> затем прорыв городской орды!
@@ -578,9 +580,10 @@ export const MISSION_8: ScenarioDefinition = {
     },
 
     // Фаза 2: Оба ретранслятора взломаны -> открываем северную площадь и спавним финальную волну преследователей
+    // === [SYNC:MISSION_8_FINALE_RULES:START] ===
     {
       id: 'open-plaza-barrier',
-      name: 'Снятие барьера площади эвакуации',
+      name: 'Снятие барьера площади эвакуации и выход Титана «Инферно»',
       once: true,
       logic: 'AND',
       conditions: [
@@ -588,6 +591,48 @@ export const MISSION_8: ScenarioDefinition = {
         { id: 'c-rel-e', source: 'entity.state', targetId: 'east-relay-terminal', operator: 'eq', value: 'hacked' },
       ],
       actions: [
+        // 1. Наводим камеру на северный барьер (2.9 сек общая длительность кат-сцены)
+        {
+          id: 'a-cam-step-1',
+          type: 'focusCamera',
+          x: 0,
+          z: -19.5,
+          durationMs: 2900,
+          heightScale: 0.86,
+        },
+        {
+          id: 'a-rel-open',
+          type: 'setEntityState',
+          targetId: 'plaza-barrier',
+          state: 'open',
+          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
+        },
+        { id: 'a-cam-pan-wait', type: 'wait', ms: 650 },
+
+        // 2. Пролёт камеры вглубь площади + слоумо (0.35x) на появление босса
+        {
+          id: 'a-cam-step-2',
+          type: 'focusCamera',
+          x: 0,
+          z: -26.5,
+          durationMs: 2250,
+          heightScale: 0.76,
+        },
+        {
+          id: 'a-boss-slowmo',
+          type: 'setTimeScale',
+          scale: 0.35,
+          durationMs: 1350,
+          fade: { fadeInBefore: false, fadeOutAfter: true },
+        },
+        {
+          id: 'a-plaza-atmosphere',
+          type: 'setAtmosphere',
+          fogColor: 0x160b14,
+          fogDensity: 0.028,
+          ambientLightIntensity: 0.48,
+          transitionSec: 1.1,
+        },
         {
           id: 'a-spawn-fire-boss',
           type: 'spawnEntity',
@@ -616,48 +661,41 @@ export const MISSION_8: ScenarioDefinition = {
           },
         },
         {
-          id: 'a-rel-open',
-          type: 'setEntityState',
-          targetId: 'plaza-barrier',
-          state: 'open',
-          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
-        },
-        {
           id: 'a-spawn-plaza-z1',
           type: 'spawnEntity',
           spec: {
-          id: 'zombie-plaza-ambush-1',
-          kind: 'enemy',
-          prefab: 'zombie',
-          position: { x: -6, y: 0, z: -26 },
-          hp: 85,
-          size: { x: 0.9, y: 1.7, z: 0.9 },
-          color: 0x3f6212,
-          collisionMode: 'passable',
-          meta: { noShoot: true, chaseSpeed: 5.8, aggroRange: 48, auraRadius: 1.25, auraDamage: 16, auraInterval: 0.7 },
+            id: 'zombie-plaza-ambush-1',
+            kind: 'enemy',
+            prefab: 'zombie',
+            position: { x: -6, y: 0, z: -26 },
+            hp: 85,
+            size: { x: 0.9, y: 1.7, z: 0.9 },
+            color: 0x3f6212,
+            collisionMode: 'passable',
+            meta: { noShoot: true, chaseSpeed: 5.8, aggroRange: 48, auraRadius: 1.25, auraDamage: 16, auraInterval: 0.7 },
           },
         },
         {
           id: 'a-spawn-plaza-z2',
           type: 'spawnEntity',
           spec: {
-          id: 'zombie-plaza-ambush-2',
-          kind: 'enemy',
-          prefab: 'zombie',
-          position: { x: 6, y: 0, z: -26 },
-          hp: 85,
-          size: { x: 0.9, y: 1.7, z: 0.9 },
-          color: 0x334155,
-          collisionMode: 'passable',
-          meta: { noShoot: true, chaseSpeed: 5.8, aggroRange: 48, auraRadius: 1.25, auraDamage: 16, auraInterval: 0.7 },
+            id: 'zombie-plaza-ambush-2',
+            kind: 'enemy',
+            prefab: 'zombie',
+            position: { x: 6, y: 0, z: -26 },
+            hp: 85,
+            size: { x: 0.9, y: 1.7, z: 0.9 },
+            color: 0x334155,
+            collisionMode: 'passable',
+            meta: { noShoot: true, chaseSpeed: 5.8, aggroRange: 48, auraRadius: 1.25, auraDamage: 16, auraInterval: 0.7 },
           },
         },
         {
           id: 'a-rel-obj',
           type: 'setObjective',
           text: {
-            ru: 'Барьер снят! Прорвитесь на северную площадь эвакуации!',
-            en: 'Barrier lowered! Break through to the northern extraction plaza!',
+            ru: 'Барьер снят! Одолейте Титана «Инферно» и прорвитесь на вертолётную площадку!',
+            en: 'Barrier lowered! Defeat Flame Titan "Inferno" and reach the helipad!',
           },
         },
         {
@@ -668,13 +706,13 @@ export const MISSION_8: ScenarioDefinition = {
             en: 'Evac Chopper',
           },
           text: {
-            ru: 'Маяки пойманы! Борт на снижении — прорывайся на северную площадь!',
-            en: 'Beacons locked! Chopper descending — push through to the northern plaza!',
+            ru: 'Маяки пойманы, но площадь перекрыта огнедышащим Титаном! Уничтожь его для посадки!',
+            en: 'Beacons locked, but a Flame Titan is blocking the plaza! Take him down so we can land!',
           },
         },
         { id: 'a-rel-wait', type: 'wait', ms: 3200 },
         { id: 'a-rel-clear', type: 'clearDialog' },
-                {
+        {
           id: 'a-spawn-plaza-z3',
           type: 'spawnEntity',
           spec: {
@@ -734,12 +772,8 @@ export const MISSION_8: ScenarioDefinition = {
             meta: { noShoot: true, chaseSpeed: 5.7, aggroRange: 48, auraRadius: 1.25, auraDamage: 15, auraInterval: 0.7 },
           },
         },
-
       ],
-      
     },
-
-    // Финал: игрок добежал до вертолётной площадки на северной площади
     {
       id: 'city-mission-victory',
       name: 'Эвакуация из мегаполиса',
@@ -752,5 +786,6 @@ export const MISSION_8: ScenarioDefinition = {
       ],
       actions: [{ id: 'a-city-win', type: 'completeMission' }],
     },
+    // === [SYNC:MISSION_8_FINALE_RULES:END] ===
   ],
 }

@@ -481,41 +481,44 @@ meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
 },
 ],
 rules: [
-// Шаг 1: Разговор с Фермером Билли по таксофону
-{
-id: 'farmer-gives-quest',
-name: 'Поручение Фермера Билли',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'c-farm-q', source: 'entity.state', targetId: 'farmer-quest-start', operator: 'eq', value: 'hacked' },
-],
-actions: [
-{
-id: 'a-farm-obj',
-type: 'setObjective',
-text: {
-            ru: 'Пройдите через кукурузное поле на восточную заправку и подберите ключ от ворот',
-            en: 'Cross the cornfield to the eastern gas station and pick up the gate key',
-          },
-},
-{
-id: 'a-farm-dlg',
-type: 'showDialog',
-speaker: {
-            ru: 'Фермер Билли',
-            en: 'Farmer Billy',
-          },
-          text: {
-            ru: 'Сынок, в северном загоне засел Жнец Полей! Ключ от замка ворот я оставил у кафе на придорожной заправке за кукурузным полем.',
-            en: 'Son, the Field Reaper has holed up in the north paddock! I left the gate key by the cafe at the roadside gas station across the cornfield.',
-          },
-},
-{ id: 'a-farm-wait', type: 'wait', ms: 4200 },
-{ id: 'a-farm-clear', type: 'clearDialog' },
-],
-},
+  // Шаг 1: Разговор с Фермером Билли по таксофону
+  // === [SYNC:MISSION_8A_INTRO_RULES:START] ===
+  {
+  id: 'farmer-gives-quest',
+  name: 'Поручение Фермера Билли',
+  once: true,
+  logic: 'AND',
+  conditions: [
+  { id: 'c-farm-q', source: 'entity.state', targetId: 'farmer-quest-start', operator: 'eq', value: 'hacked' },
+  ],
+  actions: [
+  {
+  id: 'a-farm-obj',
+  type: 'setObjective',
+  text: {
+              ru: 'Пройдите через кукурузное поле на восточную заправку и подберите ключ от ворот',
+              en: 'Cross the cornfield to the eastern gas station and pick up the gate key',
+            },
+  },
+  {
+  id: 'a-farm-dlg',
+  type: 'showDialog',
+  speaker: {
+              ru: 'Фермер Билли',
+              en: 'Farmer Billy',
+            },
+            text: {
+              ru: 'Сынок, в северном загоне засел Жнец Полей! Ключ от замка ворот я оставил у кафе на придорожной заправке за кукурузным полем.',
+              en: 'Son, the Field Reaper has holed up in the north paddock! I left the gate key by the cafe at the roadside gas station across the cornfield.',
+            },
+  },
+  { id: 'a-farm-wait', type: 'wait', ms: 4200 },
+  { id: 'a-farm-clear', type: 'clearDialog' },
+  ],
+  },
+  // === [SYNC:MISSION_8A_INTRO_RULES:END] ===
     // Шаг 2: Ключ подобран -> делаем ворота зелёными и ставим невидимую точку взаимодействия замка на [E]
+    // === [SYNC:MISSION_8A_GATE_RULES:START] ===
     {
       id: 'key-picked-up-on-gas-station',
       name: 'Подбор ключа от ворот на заправке',
@@ -709,5 +712,6 @@ speaker: {
         { id: 'a-farm-win-2', type: 'completeMission' },
       ],
     },
+    // === [SYNC:MISSION_8A_GATE_RULES:END] ===
 ],
 }

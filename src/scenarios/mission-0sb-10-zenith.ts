@@ -1,6 +1,6 @@
 import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
-export const MISSION_0K: ScenarioDefinition = {
+export const MISSION_0SB_10_ZENITH: ScenarioDefinition = {
   id: 'demo-zenith-finale-sandbox',
   nextMissionId: 'titan-protocol',
   previewBannerUrl: 'https://pravosleva.pro',
