@@ -162,4 +162,25 @@ describe('InputService', () => {
     }
     expect(input.pitch).toBeCloseTo(Math.PI * 0.42, 4)
   })
+
+})
+
+describe('InputService: блокировка ввода во время кат-сцены (isInputLocked)', () => {
+  it('должен обнулять вектор движения и игнорировать поворот камеры при isInputLocked = true', () => {
+    const engine = new ReactiveEngine()
+    const input = engine.inject(InputService)
+
+    input.setTouchMove(0.8, -0.6)
+    expect(input.getMoveAxis()).toEqual({ x: 0.8, z: -0.6 })
+
+    input.isInputLocked = true
+    expect(input.getMoveAxis()).toEqual({ x: 0, z: 0 })
+
+    const prevYaw = input.yaw
+    input.applyTouchLookDelta(50, 20)
+    expect(input.yaw).toBe(prevYaw)
+
+    input.isInputLocked = false
+    expect(input.getMoveAxis()).toEqual({ x: 0.8, z: -0.6 })
+  })
 })

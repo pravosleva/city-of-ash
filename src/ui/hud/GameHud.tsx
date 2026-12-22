@@ -285,6 +285,11 @@ export const GameHud = () => {
       <div class={() => `cinematic-bar top${scenarios.isCutscene.value ? ' active' : ''}`} />
       <div class={() => `cinematic-bar bottom${scenarios.isCutscene.value ? ' active' : ''}`} />
 
+        <div
+          class="cinematic-fade"
+          style={{ opacity: () => String(scenarios.screenFade.value) }}
+        />
+
       {/* Кнопка паузы */}
       <Show
         when={() =>

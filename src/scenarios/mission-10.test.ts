@@ -82,4 +82,59 @@ describe('MISSION_10: Орбитальная станция «Зенит-9»', (
     expect(world.getEntity('lead-scientist-npc')).toBeUndefined()
     expect(world.getEntity('fallen-lead-scientist')).toBeDefined()
   })
+
+  it('должен убить Главного инженера в стыковочном шлюзе, если Химера приблизится к нему (entity.distanceTo)', async () => {
+    expect(world.getEntity('chief-engineer-visual')).toBeDefined()
+    expect(world.getEntity('fallen-chief-engineer')).toBeUndefined()
+
+    // Выпускаем Химеру (уничтожаем 5 генераторов)
+    for (let i = 1; 5 >= i; i++) {
+      world.getEntity(`omega-gen-${i}`)!.isAlive.value = false
+    }
+    await vi.advanceTimersByTimeAsync(500)
+
+    const chimera = world.getEntity('boss-omega-chimera')!
+    expect(chimera).toBeDefined()
+
+    // Перемещаем Химеру вплотную к Главному инженеру (-4.2, 48) и обновляем тик времени
+    chimera.pos.x = -4.2
+    chimera.pos.z = 46.5
+    scenarios.missionElapsedSec.value += 0.1
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(world.getEntity('chief-engineer-visual')).toBeUndefined()
+    expect(world.getEntity('fallen-chief-engineer')).toBeDefined()
+    expect(scenarios.dialog.value?.text).toContain('Главный инженер')
+  })
+
+  it('должен при победе над Химерой запустить слоумо, взорвать капсулы, затемнить экран и завершить миссию', async () => {
+    // Уничтожаем 5 генераторов -> открывается шлюз и появляется Химера
+    for (let i = 1; 5 >= i; i++) {
+      world.getEntity(`omega-gen-${i}`)!.isAlive.value = false
+    }
+    await vi.advanceTimersByTimeAsync(3700)
+    expect(scenarios.isCutscene.value).toBe(false)
+
+    // Убиваем финального босса
+    const chimera = world.getEntity('boss-omega-chimera')!
+    chimera.isAlive.value = false
+    await vi.advanceTimersByTimeAsync(0)
+
+    // 1. Включились кат-сцена, слоумо, фокус камеры на зале Инкубатора и затемнение экрана
+    expect(scenarios.isCutscene.value).toBe(true)
+    expect(scenarios.timeScaleOverride.value).toBe(0.28)
+    expect(scenarios.cameraFocus.value?.z).toBe(-52)
+    expect(scenarios.screenFade.value).toBe(1)
+
+    // 2. Взорвалась первая биокапсула, миссия ещё ждёт окончания цепной детонации и затемнения
+    expect(world.getEntity('omega-pod-nw')).toBeUndefined()
+    expect(scenarios.isMissionCompleted.value).toBe(false)
+
+    // 3. После завершения цепной реакции (350 + 400 + 1350 = 2100 мс) взорваны остальные объекты и миссия завершена
+    await vi.advanceTimersByTimeAsync(2200)
+    expect(world.getEntity('omega-pod-ne')).toBeUndefined()
+    expect(world.getEntity('omega-rear-console')).toBeUndefined()
+    expect(scenarios.isMissionCompleted.value).toBe(true)
+  })
+
 })

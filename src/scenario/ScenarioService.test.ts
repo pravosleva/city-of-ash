@@ -628,4 +628,105 @@ vi.useRealTimers()
     scenarios.destroy()
   })
 
+    it('должен включать режим кат-сцены (isCutscene) при focusCamera и автоматически сбрасывать его по таймеру', async () => {
+    vi.useFakeTimers()
+    try {
+      scenarios.loadScenario({
+        id: 'cutscene-test',
+        previewBannerUrl: '',
+        title: 'Тест кат-сцены',
+        initialObjective: 'Тестовая цель',
+        bounds: { width: 20, depth: 20 },
+        entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 } }],
+        rules: [
+          {
+            id: 'r-cutscene',
+            once: true,
+            conditions: [{ id: 'c1', source: 'elapsedSec', operator: 'gte', value: 1 }],
+            actions: [
+              { id: 'a1', type: 'focusCamera', x: 5, z: -8, durationMs: 1500, heightScale: 0.8 },
+            ],
+          },
+        ],
+      })
+
+      expect(scenarios.isCutscene.value).toBe(false)
+      expect(scenarios.cameraFocus.value).toBeNull()
+
+      scenarios.missionElapsedSec.value = 1.0
+      await vi.advanceTimersByTimeAsync(0)
+
+      expect(scenarios.isCutscene.value).toBe(true)
+      expect(scenarios.cameraFocus.value).toEqual({ x: 5, z: -8, heightScale: 0.8 })
+
+      await vi.advanceTimersByTimeAsync(1500)
+      expect(scenarios.isCutscene.value).toBe(false)
+      expect(scenarios.cameraFocus.value).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('должен поддерживать замедление времени (setTimeScale и slowMo в explodeEntity), затемнение экрана (fadeScreen) и ashEffect в setAtmosphere', async () => {
+    vi.useFakeTimers()
+    try {
+      scenarios.loadScenario({
+        id: 'fx-test',
+        previewBannerUrl: '',
+        title: 'Тест киноэффектов',
+        initialObjective: 'Тестовая цель',
+        bounds: { width: 20, depth: 20 },
+        entities: [
+          { id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 } },
+          { id: 'desk', kind: 'prop', position: { x: 0, y: 0, z: -4 } },
+        ],
+        rules: [
+          {
+            id: 'r-fx',
+            once: true,
+            conditions: [{ id: 'c1', source: 'elapsedSec', operator: 'gte', value: 1 }],
+            actions: [
+              {
+                id: 'a-exp',
+                type: 'explodeEntity',
+                targetId: 'desk',
+                slowMo: { scale: 0.3, durationMs: 1000 },
+              },
+              {
+                id: 'a-atm',
+                type: 'setAtmosphere',
+                fogColor: 0x14060b,
+                fogDensity: 0.031,
+                ambientLightIntensity: 0.28,
+                transitionSec: 0.7,
+                ashEffect: true,
+              },
+              { id: 'a-fade', type: 'fadeScreen', opacity: 1 },
+            ],
+          },
+        ],
+      })
+
+      expect(scenarios.timeScaleOverride.value).toBe(1)
+      expect(scenarios.screenFade.value).toBe(0)
+
+      scenarios.missionElapsedSec.value = 1.0
+      await vi.advanceTimersByTimeAsync(0)
+
+      expect(scenarios.timeScaleOverride.value).toBe(0.3)
+      expect(scenarios.screenFade.value).toBe(1)
+      expect(scenarios.atmosphereOverride.value?.ashEffect).toBe(true)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(scenarios.timeScaleOverride.value).toBe(1)
+
+      // При перезапуске / остановке сценария все эффекты сбрасываются
+      scenarios.stopScenario()
+      expect(scenarios.screenFade.value).toBe(0)
+      expect(scenarios.isCutscene.value).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
 })

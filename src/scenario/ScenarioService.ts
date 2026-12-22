@@ -8,8 +8,16 @@ export type ConditionOperator = 'eq' | 'neq' | 'gt' | 'lt' | 'gte' | 'lte'
 
 export interface ScenarioCondition {
   id: string
-  source: 'entity.hp' | 'entity.isAlive' | 'entity.state' | 'flag' | 'playerZone' | 'elapsedSec'
+  source:
+    | 'entity.hp'
+    | 'entity.isAlive'
+    | 'entity.state'
+    | 'entity.distanceTo'
+    | 'flag'
+    | 'playerZone'
+    | 'elapsedSec'
   targetId?: string
+  otherId?: string
   operator: ConditionOperator
   value: string | number | boolean
 }
@@ -69,7 +77,7 @@ export type ScenarioAction =
       scale: number
       durationMs?: number
     }
-
+  | { id: string; type: 'fadeScreen'; opacity: number }
 
 export interface ScenarioContext {
   world: WorldService
@@ -92,6 +100,7 @@ export interface ScenarioContext {
   }) => void
   focusCamera?: (x: number, z: number, durationMs: number, heightScale?: number) => void
   setTimeScale?: (scale: number, durationMs?: number) => void
+  fadeScreen?: (opacity: number) => void
 }
 
 export interface ScenarioRule {
@@ -265,6 +274,15 @@ export function evaluateConditions(
         const entity = world.getEntity(cond.targetId)
         return entity ? compareValues(entity.state.value, cond.operator, cond.value) : false
       }
+      case 'entity.distanceTo': {
+        if (!cond.targetId || !cond.otherId) return false
+        void world.entityIds.value
+        const a = world.getEntity(cond.targetId)
+        const b = world.getEntity(cond.otherId)
+        if (!a || !b || !a.isAlive.value || !b.isActive.value) return false
+        const dist = Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z)
+        return compareValues(dist, cond.operator, cond.value)
+      }
       default:
         return false
     }
@@ -354,6 +372,10 @@ case 'spawnEntity':
 ctx.world.spawn(action.spec)
 lastActionWasDialog = false
 break
+case 'fadeScreen':
+        ctx.fadeScreen?.(action.opacity)
+        lastActionWasDialog = false
+        break
 case 'despawnEntity':
 ctx.world.despawn(action.targetId)
 lastActionWasDialog = false
@@ -383,6 +405,7 @@ break
 }
 }
 export class ScenarioService extends BaseREServiceEnhanced {
+  public readonly screenFade = this.engine.signal<number>(0)
 private readonly world = this.engine.inject(WorldService)
 public readonly timeScaleOverride = this.engine.signal<number>(1)
 private timeScaleTimer: ReturnType<typeof setTimeout> | null = null
@@ -472,6 +495,7 @@ this.activeDefeatScreen.value = this.resolveDefeat(this.rawDefeatScreen)
 })
 }
 public loadScenario(def: ScenarioDefinition): void {
+  this.screenFade.value = 0
 this.ensureLocaleWatcher()
 const wasPrevMusicKept =
 Boolean(this.activeScenario.value?.keepAmbientOnVictory) &&
@@ -769,6 +793,7 @@ public readonly isCutscene = this.engine.signal<boolean>(false)
 public stopScenario(): void {
   this.abortController?.abort()
   this.abortController = null
+  this.screenFade.value = 0
   if (this.timeScaleTimer) {
   clearTimeout(this.timeScaleTimer)
   this.timeScaleTimer = null

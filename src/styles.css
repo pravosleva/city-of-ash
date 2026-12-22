@@ -1845,3 +1845,13 @@ a.victory-banner img {
 .cinematic-bar.active {
   transform: translateY(0);
 }
+
+/* Затемнение кадра */
+.cinematic-fade {
+  position: fixed;
+  inset: 0;
+  background: #000000;
+  pointer-events: none;
+  z-index: 29;
+  transition: opacity 1.1s ease-in-out;
+}
