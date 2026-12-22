@@ -36,7 +36,7 @@ export const MISSION_9A: ScenarioDefinition = {
     },
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
-    bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
+    bannerLinkUrl: 'https://habr.com/ru/articles/1114418/',
   },
   defeatScreen: {
     title: {

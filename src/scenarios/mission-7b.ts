@@ -5,8 +5,8 @@ export const MISSION_7B: ScenarioDefinition = {
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   // isForDebugMode: false,
   title: {
-    ru: '[PRIMARY=Миссия 7B: Вечерний мегаполис][SECONDARY=Обзор]',
-    en: '[PRIMARY=Mission 7B: Evening Metropolis][SECONDARY=Recon]',
+    ru: '[PRIMARY=Вечерний мегаполис][SECONDARY=Обзор]',
+    en: '[PRIMARY=Evening Metropolis][SECONDARY=Recon]',
   },
   nextMissionId: 'neon-skyscrapers',
   unlockPlasma: true,

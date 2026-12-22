@@ -34,7 +34,7 @@ export const MISSION_10: ScenarioDefinition = {
       en: 'Back to Main Menu',
     },
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
-    bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
+    bannerLinkUrl: 'https://habr.com/ru/articles/1114418/',
   },
   defeatScreen: {
     title: {

@@ -1,6 +1,6 @@
 {
   "name": "reactive-3d-engine",
-  "version": "0.0.2-alpha.5",
+  "version": "0.0.2-alpha.6",
   "packageManager": "yarn@4.9.2",
   "scripts": {
     "dev": "vite --host",
@@ -14,7 +14,7 @@
     "deploy": "bash ./deploy.sh"
   },
   "dependencies": {
-    "@pravosleva/reactive-engine": "3.1.2-alpha.1",
+    "@pravosleva/reactive-engine": "3.1.2",
     "three": "^0.185.1"
   },
   "devDependencies": {

@@ -5,8 +5,8 @@ export const MISSION_7: ScenarioDefinition = {
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   isForDebugMode: false,
   title: {
-    ru: '[PRIMARY=Миссия 7: Протокол «Титан»]',
-    en: '[PRIMARY=Mission 7: Titan Protocol]',
+    ru: '[PRIMARY=Протокол «Титан»]',
+    en: '[PRIMARY=Titan Protocol]',
   },
   nextMissionId: 'city-recon-walk',
   unlockPlasma: true,
@@ -25,8 +25,8 @@ export const MISSION_7: ScenarioDefinition = {
       en: 'Exo-Guardian "Titan-01" is destroyed and the facility reactor is depressurized. You escape through the research lab emergency airlock into the evening city streets!',
     },
     continueLabel: {
-      ru: 'Выйти в город (Миссия 7b)',
-      en: 'Exit to the City (Mission 7b)',
+      ru: 'Выйти в город',
+      en: 'Exit to the City',
     },
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
