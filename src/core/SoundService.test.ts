@@ -93,6 +93,8 @@ describe('SoundService', () => {
 
     vi.stubGlobal('window', {
       AudioContext: vi.fn(() => mockAudioContext),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
     })
 
     engine = new ReactiveEngine()
