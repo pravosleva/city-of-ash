@@ -1410,57 +1410,55 @@ en: '🚨 AI access lost! All stabilizers destroyed — Zero Incubator lockdown 
       ],
       actions: [
         // Включаем замедление времени и кинорежим (блокируем управление, выезжают кино-полосы)
-        {
-          id: 'a-win-slowmo',
-          type: 'setTimeScale',
-          scale: 0.28,
-          durationMs: 2200,
-        },
-        {
-          id: 'a-win-focus',
-          type: 'focusCamera',
-          x: 0,
-          z: -52,
-          durationMs: 3200,
-          heightScale: 0.9,
-        },
-        // Цепная детонация биокапсул в зале Инкубатора «Омега»
-        {
-          id: 'a-win-boom-1',
-          type: 'explodeEntity',
-          targetId: 'omega-pod-nw',
-          color: 0xa855f7,
-        },
-        { id: 'a-win-w1', type: 'wait', ms: 350 },
-        {
-          id: 'a-win-boom-2',
-          type: 'explodeEntity',
-          targetId: 'omega-pod-ne',
-          color: 0xf43f5e,
-        },
-        { id: 'a-win-w2', type: 'wait', ms: 400 },
-        {
-          id: 'a-win-boom-3',
-          type: 'explodeEntity',
-          targetId: 'omega-rear-console',
-          color: 0x38bdf8,
-        },
-        // Плавное затемнение экрана в чёрный перед экраном победы и титрами
-        {
-          id: 'a-win-fade',
-          type: 'fadeScreen',
-          opacity: 1,
-        },
-        { id: 'a-win-fade-wait', type: 'wait', ms: 1350 },
-        {
-          id: 'a-zenith-win-1',
-          type: 'setObjective',
-          text: {
-            ru: 'Нулевой Инкубатор «Омега» уничтожен! Кампания завершена!',
-            en: 'Zero Incubator Omega destroyed! Campaign completed!',
-          },
-        },
-        { id: 'a-zenith-win-2', type: 'completeMission' },
+     {
+       id: 'a-win-slowmo',
+       type: 'setTimeScale',
+       scale: 0.28,
+       durationMs: 2200,
+       fade: {
+         fadeInBefore: false,
+         fadeOutAfter: true,
+       },
+     },
+     {
+       id: 'a-win-focus',
+       type: 'focusCamera',
+       x: 0,
+       z: -52,
+       durationMs: 2400,
+       heightScale: 0.9,
+     },
+     // Цепная детонация биокапсул в зале Инкубатора «Омега»
+     {
+       id: 'a-win-boom-1',
+       type: 'explodeEntity',
+       targetId: 'omega-pod-nw',
+       color: 0xa855f7,
+     },
+     { id: 'a-win-w1', type: 'wait', ms: 350 },
+     {
+       id: 'a-win-boom-2',
+       type: 'explodeEntity',
+       targetId: 'omega-pod-ne',
+       color: 0xf43f5e,
+     },
+     { id: 'a-win-w2', type: 'wait', ms: 400 },
+     {
+       id: 'a-win-boom-3',
+       type: 'explodeEntity',
+       targetId: 'omega-rear-console',
+       color: 0x38bdf8,
+     },
+     { id: 'a-win-fade-wait', type: 'wait', ms: 1450 },
+     {
+       id: 'a-zenith-win-1',
+       type: 'setObjective',
+       text: {
+         ru: 'Нулевой Инкубатор «Омега» уничтожен! Кампания завершена!',
+         en: 'Zero Incubator Omega destroyed! Campaign completed!',
+       },
+     },
+     { id: 'a-zenith-win-2', type: 'completeMission' },
       ],
     },
   ],

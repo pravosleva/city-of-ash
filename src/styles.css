@@ -1161,8 +1161,10 @@ a.victory-banner img {
   .hud-top-stack {
     position: fixed;
     top: 8px;
-    left: 102px;
-    right: 16px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(520px, calc(100vw - 208px));
     z-index: 22;
     display: flex;
     flex-direction: column;

@@ -128,15 +128,17 @@ describe('MISSION_10: Орбитальная станция «Зенит-9»', (
     expect(world.getEntity('omega-pod-nw')).toBeUndefined()
     expect(scenarios.isMissionCompleted.value).toBe(false)
 
-    // 2. После цепной детонации (350 + 400 = 750 мс) взорваны остальные капсулы/консоль и запущено затемнение экрана
+    // 2. После цепной детонации (350 + 400 = 750 мс) взорваны остальные капсулы/консоль, экран не перекрыт затемнением
     await vi.advanceTimersByTimeAsync(800)
     expect(world.getEntity('omega-pod-ne')).toBeUndefined()
     expect(world.getEntity('omega-rear-console')).toBeUndefined()
-    expect(scenarios.screenFade.value).toBe(1)
+    expect(scenarios.screenFade.value).toBe(0)
     expect(scenarios.isMissionCompleted.value).toBe(false)
 
-    // 3. После завершения затемнения (ещё 1350 мс) миссия завершена
-    await vi.advanceTimersByTimeAsync(1400)
+    // 3. После завершения слоумо и паузы (ещё 1450 мс) миссия завершена, а экран победы и титры полностью видны
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(scenarios.timeScaleOverride.value).toBe(1)
+    expect(scenarios.screenFade.value).toBe(0)
     expect(scenarios.isMissionCompleted.value).toBe(true)
   })
 

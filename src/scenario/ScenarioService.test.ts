@@ -729,4 +729,57 @@ vi.useRealTimers()
     }
   })
 
+  it('должен поддерживать автоматическое затемнение и восстановление экрана в setTimeScale (fadeInBefore / fadeOutAfter) и сброс при completeMission', async () => {
+    vi.useFakeTimers()
+    try {
+      scenarios.loadScenario({
+        id: 'slowmo-fade-test',
+        previewBannerUrl: '',
+        title: '[PRIMARY=Тест слоумо][SECONDARY=Затемнение]',
+        initialObjective: 'Проверка слоумо',
+        bounds: { width: 20, depth: 20 },
+        entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 } }],
+        rules: [
+          {
+            id: 'r-slowmo-fade',
+            once: true,
+            conditions: [{ id: 'c1', source: 'elapsedSec', operator: 'gte', value: 1 }],
+            actions: [
+              {
+                id: 'a-slow',
+                type: 'setTimeScale',
+                scale: 0.25,
+                durationMs: 1000,
+                fade: { fadeInBefore: true, fadeOutAfter: true, opacity: 0.8 },
+              },
+              { id: 'a-wait', type: 'wait', ms: 1200 },
+              { id: 'a-win', type: 'completeMission' },
+            ],
+          },
+        ],
+      })
+
+      expect(scenarios.activeScenarioTitle.value).toBe('Тест слоумо (Затемнение)')
+      expect(scenarios.screenFade.value).toBe(0)
+
+      // 1. Включение слоумо включает затемнение (0.8)
+      scenarios.missionElapsedSec.value = 1.0
+      await vi.advanceTimersByTimeAsync(0)
+      expect(scenarios.timeScaleOverride.value).toBe(0.25)
+      expect(scenarios.screenFade.value).toBe(0.8)
+
+      // 2. По окончании durationMs (1000 мс) слоумо и затемнение автоматически снимаются
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(scenarios.timeScaleOverride.value).toBe(1)
+      expect(scenarios.screenFade.value).toBe(0)
+
+      // 3. При завершении миссии screenFade гарантированно остаётся 0
+      await vi.advanceTimersByTimeAsync(300)
+      expect(scenarios.isMissionCompleted.value).toBe(true)
+      expect(scenarios.screenFade.value).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
 })

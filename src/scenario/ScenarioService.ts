@@ -3,6 +3,7 @@ import { ArenaBounds, WorldService, type EntitySpec } from '../core/WorldService
 import { SoundService } from '~/core/SoundService'
 import { I18nService, type LocalizedString } from '../core/I18nService'
 import { ALL_BUILT_IN_MISSIONS } from './ScenarioEditorService'
+import { formatCleanMissionTitle } from './missionTitle'
 
 export type ConditionOperator = 'eq' | 'neq' | 'gt' | 'lt' | 'gte' | 'lte'
 
@@ -20,6 +21,15 @@ export interface ScenarioCondition {
   otherId?: string
   operator: ConditionOperator
   value: string | number | boolean
+}
+
+export interface SlowMoFadeConfig {
+  /** Затемнить экран в начале слоумо */
+  fadeInBefore?: boolean
+  /** Убрать затемнение сразу после окончания слоумо */
+  fadeOutAfter?: boolean
+  /** Целевая непрозрачность затемнения (по умолчанию 0.85) */
+  opacity?: number
 }
 
 export type ScenarioAction =
@@ -52,7 +62,15 @@ export type ScenarioAction =
       targetId: string
       color?: number
       soundUrl?: string
-      slowMo?: { scale: number; durationMs: number }
+      slowMo?: {
+        scale: number;
+        durationMs: number;
+        fade?: {
+          fadeInBefore?: boolean   // плавно затемнить перед слоумо
+          fadeOutAfter?: boolean   // плавно осветлить (вернуть opacity = 0) сразу по окончании слоумо
+          fadeDurationMs?: number  // длительность перехода (по умолчанию 450 мс)
+        }
+      }
     }
   | {
       id: string
@@ -76,8 +94,20 @@ export type ScenarioAction =
       type: 'setTimeScale'
       scale: number
       durationMs?: number
+      fade?: {
+        fadeInBefore?: boolean   // плавно затемнить перед слоумо
+        fadeOutAfter?: boolean   // плавно осветлить (вернуть opacity = 0) сразу по окончании слоумо
+        fadeDurationMs?: number  // длительность перехода (по умолчанию 450 мс)
+      }
     }
   | { id: string; type: 'fadeScreen'; opacity: number }
+  | {
+      id: string
+      type: 'setTimeScale'
+      scale: number
+      durationMs?: number
+      fade?: SlowMoFadeConfig
+    }
 
 export interface ScenarioContext {
   world: WorldService
@@ -100,7 +130,7 @@ export interface ScenarioContext {
     ashEffect?: boolean
   }) => void
   focusCamera?: (x: number, z: number, durationMs: number, heightScale?: number) => void
-  setTimeScale?: (scale: number, durationMs?: number) => void
+  setTimeScale?: (scale: number, durationMs?: number, fade?: SlowMoFadeConfig) => void
   fadeScreen?: (opacity: number) => void
 }
 
@@ -445,12 +475,8 @@ private rawVictoryScreen: MissionVictoryConfig | null = null
 private rawDefeatScreen: MissionDefeatConfig | null = null
 private isLocaleWatcherBound = false
 private formatTitle(raw: LocalizedString): string {
-return this.i18n
-.text(raw)
-.replace(/PRIMARY=([^]+)]/g, '$1')
-.replace(/SECONDARY=([^]+)]/g, ' ($1)')
-.trim()
-}
+    return formatCleanMissionTitle(this.i18n.text(raw))
+  }
   public readonly cameraFocus = this.engine.signal<{
     x: number
     z: number
@@ -620,20 +646,29 @@ this.dialog.value = null
 playSound: (url) => {
 if (!controller.signal.aborted) this.sound.playAudioUrl(url)
 },
-setTimeScale: (scale, durationMs) => {
-  if (controller.signal.aborted) return
-  if (this.timeScaleTimer) {
-    clearTimeout(this.timeScaleTimer)
-    this.timeScaleTimer = null
-  }
-  this.timeScaleOverride.value = Math.max(0.05, Math.min(2.5, scale))
-  if (typeof durationMs === 'number' && durationMs > 0) {
-    this.timeScaleTimer = setTimeout(() => {
-      this.timeScaleOverride.value = 1
-      this.timeScaleTimer = null
-    }, durationMs)
-  }
-},
+      setTimeScale: (scale, durationMs, fade) => {
+        if (controller.signal.aborted) return
+        if (this.timeScaleTimer) {
+          clearTimeout(this.timeScaleTimer)
+          this.timeScaleTimer = null
+        }
+        this.timeScaleOverride.value = Math.max(0.05, Math.min(2.5, scale))
+
+        if (fade?.fadeInBefore) {
+          this.screenFade.value = Math.max(0, Math.min(1, fade.opacity ?? 0.85))
+        }
+
+        if (typeof durationMs === 'number' && durationMs > 0) {
+          this.timeScaleTimer = setTimeout(() => {
+            this.timeScaleOverride.value = 1
+            this.timeScaleTimer = null
+            if (fade?.fadeOutAfter) {
+              this.screenFade.value = 0
+            }
+          }, durationMs)
+        }
+      },
+
 changeMusic: (url, volume, loop = true) => {
 if (url) {
 this.sound.playAmbientMusic(url, volume ?? 0.35, loop)
@@ -706,7 +741,9 @@ resolve()
 controller.signal.addEventListener('abort', onAbort, { once: true })
 }),
 completeMission: (nextId?: string, overrideScreen?: MissionVictoryConfig) => {
-if (controller.signal.aborted) return
+        if (controller.signal.aborted) return
+        this.screenFade.value = 0
+        this.isCutscene.value = false
 if (nextId) this.nextMissionId.value = nextId
 if (overrideScreen) {
 this.rawVictoryScreen = {
