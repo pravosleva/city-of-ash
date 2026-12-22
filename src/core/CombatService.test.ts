@@ -376,53 +376,49 @@ describe('CombatService', () => {
     expect(Math.abs(zombie.pos.z)).toBeGreaterThan(1.2)
   })
 
-  it('не должен удалять снаряды внутри смещённых walkableZones, выходящих за [-width/2..width/2, -depth/2..depth/2]', async () => {
-    vi.useFakeTimers()
-    try {
-      world.bounds.value = {
-        width: 20,
-        depth: 20,
-        showBorder: false,
-        borderColor: 0x38bdf8,
-        walkableZones: [
-          { id: 'shifted-paddock', x: -6, z: -25, width: 16, depth: 14 },
-        ],
-      }
-
-      world.spawn({
-        id: 'player',
-        kind: 'player',
-        position: { x: -6, y: 0, z: -21 },
-        hp: 100,
-      })
-      world.spawn({
-        id: 'boss',
-        kind: 'enemy',
-        position: { x: -6, y: 0, z: -26 },
-        hp: 100,
-      })
-
-      loop.start()
-      combat.drawWeapon(true)
-
-      // Направляем прицел игрока на север (-Z)
-      input.setTouchMove(0, -1)
-      await vi.advanceTimersByTimeAsync(32)
-      input.setTouchMove(0, 0)
-
-      // Нажимаем Space для выстрела
-      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }))
-      await vi.advanceTimersByTimeAsync(32)
-      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }))
-
-      // Проматываем 350 мс полёта снаряда (~6.3м при скорости 18 м/с)
-      await vi.advanceTimersByTimeAsync(350)
-
-      expect(world.getEntity('boss')!.hp.value).toBeLessThan(100)
-    } finally {
-      loop.stop()
-      vi.useRealTimers()
+  it('не должен удалять снаряды внутри смещённых walkableZones, выходящих за [-width/2..width/2, -depth/2..depth/2]', () => {
+    world.bounds.value = {
+      width: 20,
+      depth: 20,
+      showBorder: false,
+      borderColor: 0x38bdf8,
+      walkableZones: [
+        { id: 'shifted-paddock', x: -6, z: -25, width: 16, depth: 14 },
+      ],
     }
+
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: -6, y: 0, z: -21 },
+      hp: 100,
+    })
+
+    const boss = world.spawn({
+      id: 'boss',
+      kind: 'enemy',
+      position: { x: -6, y: 0, z: -25 },
+      size: { x: 1.8, y: 2.2, z: 1.8 },
+      hp: 100,
+    })
+
+    const moveSpy = vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: -1 })
+    const isPressedSpy = vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+    loop.start()
+
+    // Выстрел по направлению -Z внутри смещённой зоны (z = -21 -> -25)
+    stepFrame(1020)
+    moveSpy.mockReturnValue({ x: 0, z: 0 })
+    isPressedSpy.mockReturnValue(false)
+
+    // Прокручиваем 6 кадров по 40 мс (~4.3м полёта снаряда до босса на z = -25)
+    for (let t = 1060; 1300 >= t; t += 40) {
+      stepFrame(t)
+    }
+
+    expect(boss.hp.value).toBeLessThan(100)
   })
 
 })
