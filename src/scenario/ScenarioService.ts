@@ -89,17 +89,6 @@ export type ScenarioAction =
     durationMs: number
     heightScale?: number
   }
-  | {
-      id: string
-      type: 'setTimeScale'
-      scale: number
-      durationMs?: number
-      fade?: {
-        fadeInBefore?: boolean   // плавно затемнить перед слоумо
-        fadeOutAfter?: boolean   // плавно осветлить (вернуть opacity = 0) сразу по окончании слоумо
-        fadeDurationMs?: number  // длительность перехода (по умолчанию 450 мс)
-      }
-    }
   | { id: string; type: 'fadeScreen'; opacity: number }
   | {
       id: string
@@ -358,7 +347,7 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         break
       }
       case 'setTimeScale':
-        ctx.setTimeScale?.(action.scale, action.durationMs)
+        ctx.setTimeScale?.(action.scale, action.durationMs, action.fade)
         lastActionWasDialog = false
         break
       case 'wait': {
@@ -413,7 +402,7 @@ lastActionWasDialog = false
 break
  case 'explodeEntity':
         if (action.slowMo) {
-          ctx.setTimeScale?.(action.slowMo.scale, action.slowMo.durationMs)
+          ctx.setTimeScale?.(action.slowMo.scale, action.slowMo.durationMs, action.slowMo.fade)
         }
         ctx.explodeEntity?.(action.targetId, action.color, action.soundUrl)
         lastActionWasDialog = false
