@@ -773,8 +773,9 @@ vi.useRealTimers()
       expect(scenarios.timeScaleOverride.value).toBe(1)
       expect(scenarios.screenFade.value).toBe(0)
 
-      // 3. При завершении миссии screenFade гарантированно остаётся 0
-      await vi.advanceTimersByTimeAsync(300)
+      // 3. Продвигаем игровое время миссии на +1.5 сек (после wait: 1200 мс) -> миссия завершена, screenFade = 0
+      scenarios.missionElapsedSec.value = 2.5
+      await vi.advanceTimersByTimeAsync(0)
       expect(scenarios.isMissionCompleted.value).toBe(true)
       expect(scenarios.screenFade.value).toBe(0)
     } finally {
