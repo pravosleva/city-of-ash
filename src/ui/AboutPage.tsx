@@ -1,24 +1,41 @@
 import { Show, inject, useEngine, domEffect } from '@pravosleva/reactive-engine/dom'
 import { Link } from '@pravosleva/reactive-engine/router'
-import { MenuService } from '../core/MenuService'
-import { I18nService, renderRichText } from '../core/I18nService'
+import { I18nService, renderRichText, type UiKey } from '../core/I18nService'
 import { APP_VERSION } from '../core/storageVersion'
 
 type AboutTab = 'overview' | 'stack' | 'controls'
 
 export const AboutPage = () => {
   const engine = useEngine()
-  const menu = inject(MenuService)
   const activeTab = engine.signal<AboutTab>('overview')
   const i18n = inject(I18nService)
-  let overviewEl: HTMLParagraphElement | null = null
 
-  domEffect(() => {
-    const text = i18n.t('about.overview.text')
-    if (overviewEl) {
-      overviewEl.replaceChildren(...renderRichText(text))
-    }
-  })
+  const RichText = (props: { textKey: UiKey }) => {
+    let spanEl: HTMLSpanElement | null = null
+    domEffect(() => {
+      const text = i18n.t(props.textKey)
+      if (spanEl) {
+        spanEl.replaceChildren(...renderRichText(text))
+      }
+    })
+    return (
+      <span
+        ref={(el: HTMLElement) => {
+          spanEl = el as HTMLSpanElement
+          spanEl.replaceChildren(...renderRichText(i18n.t(props.textKey)))
+        }}
+      />
+    )
+  }
+
+  const controlRows: ReadonlyArray<{ keyId: UiKey; labelId: UiKey }> = [
+    { keyId: 'about.controls.moveKey', labelId: 'about.controls.moveLabel' },
+    { keyId: 'about.controls.fireKey', labelId: 'about.controls.fireLabel' },
+    { keyId: 'about.controls.interactKey', labelId: 'about.controls.interactLabel' },
+    { keyId: 'about.controls.cameraKey', labelId: 'about.controls.cameraLabel' },
+    { keyId: 'about.controls.objectiveKey', labelId: 'about.controls.objectiveLabel' },
+    { keyId: 'about.controls.pauseKey', labelId: 'about.controls.pauseLabel' },
+  ]
 
   return (
     <div
@@ -72,13 +89,6 @@ export const AboutPage = () => {
             >
               v{APP_VERSION}
             </span>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            
-            <Link to="/" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
-              <span>{() => i18n.t('about.backMenu')}</span>
-            </Link>
             <Show when={() => i18n.isEnabled}>
               <button
                 type="button"
@@ -88,13 +98,14 @@ export const AboutPage = () => {
                 <span>{() => (i18n.locale.value === 'ru' ? '🌐 RU' : '🌐 EN')}</span>
               </button>
             </Show>
-            
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Link to="/" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
+              <span>{() => i18n.t('about.backMenu')}</span>
+            </Link>
           </div>
         </div>
-
-        {/* <h2 style={{ margin: 0, fontSize: '20px' }}>
-          {() => menu.config.value.title}
-        </h2> */}
 
         {/* Сегментированный переключатель вкладок Material You */}
         <div class="pixel-segmented-row" role="tablist">
@@ -116,7 +127,7 @@ export const AboutPage = () => {
               activeTab.value = 'stack'
             }}
           >
-            Архитектура
+            {() => i18n.t('about.tab.stack')}
           </button>
           <button
             type="button"
@@ -126,42 +137,31 @@ export const AboutPage = () => {
               activeTab.value = 'controls'
             }}
           >
-            Управление
+            {() => i18n.t('about.tab.controls')}
           </button>
         </div>
 
         {/* Контент активной вкладки */}
         <div class="pixel-tab-panel">
           <Show when={() => activeTab.value === 'overview'}>
-            <p
-              ref={(el: HTMLElement) => {
-                overviewEl = el as HTMLParagraphElement
-                overviewEl.replaceChildren(...renderRichText(i18n.t('about.overview.text')))
-              }}
-              style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.5, color: 'var(--md-on-surface)' }}
-            />
+            <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.5, color: 'var(--md-on-surface)' }}>
+              <RichText textKey="about.overview.text" />
+            </p>
           </Show>
 
           <Show when={() => activeTab.value === 'stack'}>
             <ul class="pixel-feature-list">
               <li class="pixel-feature-item">
                 <span class="pixel-feature-dot" />
-                <span>
-                  <strong>Zero-VDOM JSX</strong> и DI-контейнер на{' '}
-                  <code>@pravosleva/reactive-engine</code>
-                </span>
+                <RichText textKey="about.stack.item1" />
               </li>
               <li class="pixel-feature-item">
                 <span class="pixel-feature-dot" />
-                <span>
-                  <strong>Three.js</strong> с zero-allocation циклом симуляции и 2x радаром
-                </span>
+                <RichText textKey="about.stack.item2" />
               </li>
               <li class="pixel-feature-item">
                 <span class="pixel-feature-dot" />
-                <span>
-                  Встроенный <strong>hash-роутер</strong> и конструктор миссий с экспортом в JSON
-                </span>
+                <RichText textKey="about.stack.item3" />
               </li>
             </ul>
           </Show>
@@ -174,30 +174,12 @@ export const AboutPage = () => {
                 gap: '8px 18px',
               }}
             >
-              <div class="pixel-key-row">
-                <kbd class="pixel-kbd">WASD / Стик</kbd>
-                <span>Движение</span>
-              </div>
-              <div class="pixel-key-row">
-                <kbd class="pixel-kbd">ЛКМ / Огонь</kbd>
-                <span>Стрельба</span>
-              </div>
-              <div class="pixel-key-row">
-                <kbd class="pixel-kbd">E</kbd>
-                <span>Терминалы / шлюзы</span>
-              </div>
-              <div class="pixel-key-row">
-                <kbd class="pixel-kbd">V / H</kbd>
-                <span>Камера / оружие</span>
-              </div>
-              <div class="pixel-key-row">
-                <kbd class="pixel-kbd">Tab / J</kbd>
-                <span>Текущая задача</span>
-              </div>
-              <div class="pixel-key-row">
-                <kbd class="pixel-kbd">Esc</kbd>
-                <span>Пауза</span>
-              </div>
+              {controlRows.map((row) => (
+                <div class="pixel-key-row">
+                  <kbd class="pixel-kbd">{() => i18n.t(row.keyId)}</kbd>
+                  <span>{() => i18n.t(row.labelId)}</span>
+                </div>
+              ))}
             </div>
           </Show>
         </div>
@@ -212,7 +194,7 @@ export const AboutPage = () => {
             alignItems: 'center',
           }}
         >
-          Вернуться в главное меню
+          {() => i18n.t('about.backFull')}
         </Link>
       </div>
     </div>
