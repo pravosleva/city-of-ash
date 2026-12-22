@@ -745,9 +745,20 @@ export class CombatService extends BaseREServiceEnhanced {
   }
 
   private updateProjectiles(dt: number): void {
-    const { width, depth } = this.world.bounds.value
-    const maxX = width * 0.5
-    const maxZ = depth * 0.5
+    const { width, depth, walkableZones } = this.world.bounds.value
+    let minX = -width * 0.5
+    let maxX = width * 0.5
+    let minZ = -depth * 0.5
+    let maxZ = depth * 0.5
+
+    if (walkableZones && walkableZones.length > 0) {
+      for (const z of walkableZones) {
+        minX = Math.min(minX, z.x - z.width * 0.5 - 2)
+        maxX = Math.max(maxX, z.x + z.width * 0.5 + 2)
+        minZ = Math.min(minZ, z.z - z.depth * 0.5 - 2)
+        maxZ = Math.max(maxZ, z.z + z.depth * 0.5 + 2)
+      }
+    }
 
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const p = this.projectiles[i]
@@ -755,7 +766,14 @@ export class CombatService extends BaseREServiceEnhanced {
       p.x += p.vx * dt
       p.z += p.vz * dt
 
-      const outOfBounds = Math.abs(p.x) > maxX || Math.abs(p.z) > maxZ
+      const outOfBounds = p.x < minX || p.x > maxX || p.z < minZ || p.z > maxZ
+      if (outOfBounds && p.ownerId === 'player' && p.ttl > 1.1) {
+        this.debugLog.log('BULLET_OOB', 'Снаряд игрока мгновенно вышел за границы арены', {
+          mission: this.scenarios.activeScenario.value?.id,
+          bulletPos: { x: +p.x.toFixed(2), z: +p.z.toFixed(2) },
+          bounds: { minX, maxX, minZ, maxZ },
+        })
+      }
       if (0 >= p.ttl || outOfBounds) {
         this.projectiles.splice(i, 1)
         continue

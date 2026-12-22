@@ -22,8 +22,8 @@ export const MISSION_0SB_8A_INTRO: ScenarioDefinition = {
     en: 'Demo concept: cinematic intro for Mission 8A — arriving at the barn yard with letterbox bars (focusCamera), fading in from black (fadeScreen), and calling Farmer Billy on the payphone ([E]).',
   },
   bounds: {
-    width: 34,
-    depth: 22,
+    width: 48,
+    depth: 76,
     showBorder: true,
     borderColor: 0xd97706,
     walkableZones: [

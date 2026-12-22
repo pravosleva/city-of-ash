@@ -376,4 +376,53 @@ describe('CombatService', () => {
     expect(Math.abs(zombie.pos.z)).toBeGreaterThan(1.2)
   })
 
+  it('не должен удалять снаряды внутри смещённых walkableZones, выходящих за [-width/2..width/2, -depth/2..depth/2]', async () => {
+    vi.useFakeTimers()
+    try {
+      world.bounds.value = {
+        width: 20,
+        depth: 20,
+        showBorder: false,
+        borderColor: 0x38bdf8,
+        walkableZones: [
+          { id: 'shifted-paddock', x: -6, z: -25, width: 16, depth: 14 },
+        ],
+      }
+
+      world.spawn({
+        id: 'player',
+        kind: 'player',
+        position: { x: -6, y: 0, z: -21 },
+        hp: 100,
+      })
+      world.spawn({
+        id: 'boss',
+        kind: 'enemy',
+        position: { x: -6, y: 0, z: -26 },
+        hp: 100,
+      })
+
+      loop.start()
+      combat.drawWeapon(true)
+
+      // Направляем прицел игрока на север (-Z)
+      input.setTouchMove(0, -1)
+      await vi.advanceTimersByTimeAsync(32)
+      input.setTouchMove(0, 0)
+
+      // Нажимаем Space для выстрела
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }))
+      await vi.advanceTimersByTimeAsync(32)
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }))
+
+      // Проматываем 350 мс полёта снаряда (~6.3м при скорости 18 м/с)
+      await vi.advanceTimersByTimeAsync(350)
+
+      expect(world.getEntity('boss')!.hp.value).toBeLessThan(100)
+    } finally {
+      loop.stop()
+      vi.useRealTimers()
+    }
+  })
+
 })

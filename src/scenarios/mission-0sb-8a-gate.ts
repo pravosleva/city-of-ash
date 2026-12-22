@@ -22,8 +22,8 @@ export const MISSION_0SB_8A_GATE: ScenarioDefinition = {
     en: 'Demo concept: testing north paddock green gate unlock — pick up the gold key right in front of you, unlock the gate ([E]), and preview the camera dolly into the paddock with 0.35x slow-mo as the Field Reaper and his hound emerge.',
   },
   bounds: {
-    width: 34,
-    depth: 36,
+    width: 48,
+    depth: 76,
     showBorder: true,
     borderColor: 0xd97706,
     walkableZones: [
@@ -103,10 +103,10 @@ export const MISSION_0SB_8A_GATE: ScenarioDefinition = {
     },
   ],
   rules: [
-    // === [SYNC:MISSION_8A_GATE_RULES:START] ===
+        // === [SYNC:MISSION_8A_GATE_RULES:START] ===
     {
       id: 'key-picked-up-on-gas-station',
-      name: 'Подбор ключа от ворот',
+      name: 'Подбор ключа от ворот и появление силуэтов в глубине загона',
       once: true,
       logic: 'AND',
       conditions: [
@@ -149,12 +149,45 @@ export const MISSION_0SB_8A_GATE: ScenarioDefinition = {
             },
           },
         },
+        // Предпросмотр босса и пса в глубине загона (уникальные preview ID без конфликта с боевыми)
+        {
+          id: 'a-prespawn-reaper',
+          type: 'spawnEntity',
+          spec: {
+            id: 'preview-field-reaper',
+            kind: 'enemy',
+            prefab: 'fire-boss',
+            position: { x: -6, y: 0, z: -25.5 },
+            hp: 360,
+            maxHp: 360,
+            size: { x: 1.9, y: 2.5, z: 1.9 },
+            color: 0x78350f,
+            collisionMode: 'solid',
+            meta: { aggroRange: 0, noShoot: true },
+          },
+        },
+        {
+          id: 'a-prespawn-farm-dog',
+          type: 'spawnEntity',
+          spec: {
+            id: 'preview-guard-dog',
+            kind: 'enemy',
+            prefab: 'attack-dog',
+            position: { x: -4.2, y: 0, z: -23.0 },
+            hp: 100,
+            maxHp: 100,
+            size: { x: 0.8, y: 0.9, z: 0.9 },
+            color: 0x44403c,
+            collisionMode: 'passable',
+            meta: { aggroRange: 0, noShoot: true },
+          },
+        },
         {
           id: 'a-key-obj',
           type: 'setObjective',
           text: {
-            ru: 'Ключ найден! Подойдите к зелёным воротам северного загона и откройте их ([E])',
-            en: 'Key found! Approach the green gate of the north paddock and unlock it ([E])',
+            ru: 'Ключ найден! Вернитесь к воротам северного загона и откройте их ([E])',
+            en: 'Key found! Return to the north paddock gate and unlock it ([E])',
           },
         },
         {
@@ -162,8 +195,8 @@ export const MISSION_0SB_8A_GATE: ScenarioDefinition = {
           type: 'showDialog',
           speaker: { ru: 'Навигатор', en: 'Navigator' },
           text: {
-            ru: 'Ключ от северного загона у вас! Откройте зелёные ворота клавишей [E].',
-            en: 'You have the north paddock key! Unlock the green gate with [E].',
+            ru: 'Ключ от северного загона у вас! Возвращайтесь к зелёным воротам и откройте их клавишей [E].',
+            en: 'You have the north paddock key! Head back to the green gate and unlock it with [E].',
           },
           soundUrl: 'https://pravosleva.pro',
         },
@@ -173,21 +206,20 @@ export const MISSION_0SB_8A_GATE: ScenarioDefinition = {
     },
     {
       id: 'unlock-paddock-spawn-boss-and-dog',
-      name: 'Открытие ворот загона, пролёт камеры и выход босса со псом в слоумо',
+      name: 'Открытие ворот загона, общий план камеры и выход босса со псом',
       once: true,
       logic: 'AND',
       conditions: [
         { id: 'c-gate-unlocked', source: 'entity.state', targetId: 'paddock-gate-keyhole', operator: 'eq', value: 'hacked' },
       ],
       actions: [
-        // 1. Фокус камеры на распахивающихся зелёных воротах
         {
-          id: 'a-gate-cam-1',
+          id: 'a-gate-wide-cam',
           type: 'focusCamera',
           x: -6,
-          z: -16.5,
-          durationMs: 2800,
-          heightScale: 0.84,
+          z: -21.5,
+          durationMs: 2200,
+          heightScale: 1.04,
         },
         { id: 'a-despawn-keyhole', type: 'despawnEntity', targetId: 'paddock-gate-keyhole' },
         {
@@ -198,24 +230,6 @@ export const MISSION_0SB_8A_GATE: ScenarioDefinition = {
           soundUrl: 'https://pravosleva.pro',
         },
         { id: 'a-despawn-opened-gate', type: 'despawnEntity', targetId: 'paddock-gate' },
-        { id: 'a-gate-cam-wait', type: 'wait', ms: 550 },
-
-        // 2. Пролёт камеры вглубь загона + багровая атмосфера + слоумо при появлении Жнеца Полей
-        {
-          id: 'a-gate-cam-2',
-          type: 'focusCamera',
-          x: -6,
-          z: -21.5,
-          durationMs: 2250,
-          heightScale: 0.76,
-        },
-        {
-          id: 'a-reaper-slowmo',
-          type: 'setTimeScale',
-          scale: 0.35,
-          durationMs: 1300,
-          fade: { fadeInBefore: false, fadeOutAfter: true },
-        },
         {
           id: 'a-paddock-atmosphere',
           type: 'setAtmosphere',
@@ -224,6 +238,9 @@ export const MISSION_0SB_8A_GATE: ScenarioDefinition = {
           ambientLightIntensity: 0.52,
           transitionSec: 1.0,
         },
+        { id: 'a-gate-open-beat', type: 'wait', ms: 350 },
+        { id: 'a-despawn-idle-reaper', type: 'despawnEntity', targetId: 'preview-field-reaper' },
+        { id: 'a-despawn-idle-dog', type: 'despawnEntity', targetId: 'preview-guard-dog' },
         {
           id: 'a-spawn-reaper',
           type: 'spawnEntity',
@@ -231,7 +248,7 @@ export const MISSION_0SB_8A_GATE: ScenarioDefinition = {
             id: 'boss-field-reaper',
             kind: 'enemy',
             prefab: 'fire-boss',
-            position: { x: -6, y: 0, z: -20.5 },
+            position: { x: -6, y: 0, z: -25.5 },
             hp: 360,
             maxHp: 360,
             size: { x: 1.9, y: 2.5, z: 1.9 },
@@ -258,7 +275,7 @@ export const MISSION_0SB_8A_GATE: ScenarioDefinition = {
             id: 'reaper-guard-dog',
             kind: 'enemy',
             prefab: 'attack-dog',
-            position: { x: -3.6, y: 0, z: -19.5 },
+            position: { x: -4.2, y: 0, z: -23.0 },
             hp: 100,
             maxHp: 100,
             size: { x: 0.8, y: 0.9, z: 0.9 },
@@ -295,33 +312,34 @@ export const MISSION_0SB_8A_GATE: ScenarioDefinition = {
           text: {
             ru: 'Ворота открыты! Осторожнее — вместе со Жнецом на привязи был его бешеный пёс!',
             en: 'The gate is open! Watch out — his rabid guard hound was chained right next to the Reaper!',
-},
-},
-{ id: 'a-reaper-wait', type: 'wait', ms: 3400 },
-{ id: 'a-reaper-clear', type: 'clearDialog' },
-],
-},
-{
-id: 'farm-mission-victory',
-name: 'Победа над Жнецом Полей и его псом',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'c-reaper-dead', source: 'entity.isAlive', targetId: 'boss-field-reaper', operator: 'eq', value: false },
-{ id: 'c-dog-dead', source: 'entity.isAlive', targetId: 'reaper-guard-dog', operator: 'eq', value: false },
-],
-actions: [
-{
-id: 'a-farm-win-1',
-type: 'setObjective',
-text: {
-ru: 'Жнец Полей и его пёс обезврежены! Ферма спасена!',
-en: 'Field Reaper and his hound neutralized! The farm is saved!',
-},
-},
-{ id: 'a-farm-win-2', type: 'completeMission' },
-],
-},
-// === [SYNC:MISSION_8A_GATE_RULES:END] ===
+          },
+        },
+        { id: 'a-reaper-wait', type: 'wait', ms: 3400 },
+        { id: 'a-reaper-clear', type: 'clearDialog' },
+      ],
+    },
+    {
+      id: 'farm-mission-victory',
+      name: 'Победа над Жнецом Полей и его псом',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'c-reaper-dead', source: 'entity.isAlive', targetId: 'boss-field-reaper', operator: 'eq', value: false },
+        { id: 'c-dog-dead', source: 'entity.isAlive', targetId: 'reaper-guard-dog', operator: 'eq', value: false },
+      ],
+      actions: [
+        {
+          id: 'a-farm-win-1',
+          type: 'setObjective',
+          text: {
+            ru: 'Жнец Полей и его пёс обезврежены! Ферма спасена!',
+            en: 'Field Reaper and his hound neutralized! The farm is saved!',
+          },
+        },
+        { id: 'a-farm-win-2', type: 'completeMission' },
+      ],
+    },
+    // === [SYNC:MISSION_8A_GATE_RULES:END] ===
+
 ],
 }

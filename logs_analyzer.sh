@@ -92,6 +92,17 @@ for (let i = 0; i < entries.length; i++) {
     );
   }
 
+  // 1b. Преждевременная обрезка снарядов за границами bounds [BULLET_OOB]
+  if (e.tag === "BULLET_OOB") {
+    const d = e.data || {};
+    addAnomaly(
+      "HIGH",
+      e,
+      `Обрезка снаряда за границами арены: ${e.msg}`,
+      `Миссия=${d.mission}, bulletPos=${JSON.stringify(d.bulletPos)}, bounds=${JSON.stringify(d.bounds)}`
+    );
+  }
+
   // 2. Ошибки аудио [AUDIO_ERR] или запуск музыки на паузе
   if (e.tag === "AUDIO_ERR") {
     addAnomaly("HIGH", e, `Ошибка воспроизведения аудио: ${e.msg}`, JSON.stringify(e.data));
@@ -177,12 +188,14 @@ const stuckCount = anomalies.filter((a) => a.entry.tag === "STUCK").length;
 const audioErrCount = anomalies.filter((a) => a.entry.tag === "AUDIO_ERR" || a.entry.tag === "AUDIO").length;
 const escRaceCount = anomalies.filter((a) => a.entry.tag === "ESC_KEY").length;
 const flowErrCount = anomalies.filter((a) => a.severity === "CRITICAL").length;
+const bulletOobCount = anomalies.filter((a) => a.entry.tag === "BULLET_OOB").length;
 
 console.log(`${BOLD}Сводка проверок:${RESET}`);
 console.log(`  • Критические гонки переходов / побед: ${flowErrCount > 0 ? RED + flowErrCount : GREEN + "0"}${RESET}`);
 console.log(`  • Застревания ИИ ([STUCK]):            ${stuckCount > 0 ? YELLOW + stuckCount : GREEN + "0"}${RESET}`);
 console.log(`  • Проблемы аудио ([AUDIO*]):           ${audioErrCount > 0 ? YELLOW + audioErrCount : GREEN + "0"}${RESET}`);
 console.log(`  • Гонки Esc / PointerLock ([ESC_KEY]): ${escRaceCount > 0 ? YELLOW + escRaceCount : GREEN + "0"}${RESET}\n`);
+console.log(`  • Обрезка пуль за bounds ([BULLET_OOB]): ${bulletOobCount > 0 ? YELLOW + bulletOobCount : GREEN + "0"}${RESET}`);
 
 // 2. Детализация аномалий
 if (anomalies.length === 0) {
