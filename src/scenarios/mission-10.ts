@@ -4,8 +4,8 @@ export const MISSION_10: ScenarioDefinition = {
   id: 'orbital-zenith',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   title: {
-    ru: '[PRIMARY=Миссия 10: Орбитальная станция «Зенит-9»][SECONDARY=Биолаборатория и Инкубатор «Омега»]',
-    en: '[PRIMARY=Mission 10: Orbital Station Zenith-9][SECONDARY=Biolab & Omega Incubator]',
+    ru: '[PRIMARY=Орбитальная станция «Зенит-9»][SECONDARY=Биолаборатория и Инкубатор «Омега»]',
+    en: '[PRIMARY=Orbital Station Zenith-9][SECONDARY=Biolab & Omega Incubator]',
   },
   unlockPlasma: true,
   topDownCameraHeight: 19,

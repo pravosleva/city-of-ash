@@ -4,8 +4,8 @@ export const MISSION_8A: ScenarioDefinition = {
   id: 'haunted-farm',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   title: {
-    ru: '[PRIMARY=Миссия 8A: Заброшенная ферма и АЗС]',
-    en: '[PRIMARY=Mission 8A: Abandoned Farm & Gas Station]',
+    ru: '[PRIMARY=Заброшенная ферма и АЗС]',
+    en: '[PRIMARY=Abandoned Farm & Gas Station]',
   },
   nextMissionId: 'western-saloon',
   unlockPlasma: true,

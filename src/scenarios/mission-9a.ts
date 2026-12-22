@@ -4,8 +4,8 @@ export const MISSION_9A: ScenarioDefinition = {
   id: 'aurora-express-mystery',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   title: {
-    ru: '[PRIMARY=Миссия 9A: Экспресс «Аврора»][SECONDARY=Дело в вагоне-ресторане]',
-    en: '[PRIMARY=Mission 9A: Aurora Express][SECONDARY=Murder in the Dining Car]',
+    ru: '[PRIMARY=Экспресс «Аврора»][SECONDARY=Дело в вагоне-ресторане]',
+    en: '[PRIMARY=Aurora Express][SECONDARY=Murder in the Dining Car]',
   },
   nextMissionId: 'silent-ridge',
   unlockPlasma: true,

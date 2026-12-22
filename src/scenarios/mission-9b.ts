@@ -4,8 +4,8 @@ export const MISSION_9B: ScenarioDefinition = {
   id: 'silent-ridge',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   title: {
-    ru: '[PRIMARY=Миссия 9B: Пепельный городок Сайлент-Ридж]',
-    en: '[PRIMARY=Mission 9B: Ashen Town of Silent Ridge]',
+    ru: '[PRIMARY=Пепельный городок Сайлент-Ридж]',
+    en: '[PRIMARY=Ashen Town of Silent Ridge]',
   },
   nextMissionId: 'orbital-zenith',
   unlockPlasma: true,

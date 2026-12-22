@@ -4,8 +4,8 @@ export const MISSION_9: ScenarioDefinition = {
   id: 'western-saloon',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   title: {
-    ru: '[PRIMARY=Миссия 9: Салун «Пыльный каньон»]',
-    en: '[PRIMARY=Mission 9: Dusty Canyon Saloon]',
+    ru: '[PRIMARY=Салун «Пыльный каньон»]',
+    en: '[PRIMARY=Dusty Canyon Saloon]',
   },
   nextMissionId: 'aurora-express-mystery',
   unlockPlasma: true,
