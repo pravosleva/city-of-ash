@@ -97,6 +97,7 @@ export interface ScenarioContext {
     fogDensity?: number
     ambientLightIntensity?: number
     transitionSec?: number
+    ashEffect?: boolean
   }) => void
   focusCamera?: (x: number, z: number, durationMs: number, heightScale?: number) => void
   setTimeScale?: (scale: number, durationMs?: number) => void
@@ -392,15 +393,16 @@ ctx.completeMission(action.nextMissionId, action.victoryScreen)
 lastActionWasDialog = false
 break
 case 'setAtmosphere': {
-ctx.setAtmosphere?.({
-fogColor: action.fogColor,
-fogDensity: action.fogDensity,
-ambientLightIntensity: action.ambientLightIntensity,
-transitionSec: action.transitionSec,
-})
-lastActionWasDialog = false
-break
-}
+        ctx.setAtmosphere?.({
+          fogColor: action.fogColor,
+          fogDensity: action.fogDensity,
+          ambientLightIntensity: action.ambientLightIntensity,
+          transitionSec: action.transitionSec,
+          ashEffect: action.ashEffect,
+        })
+        lastActionWasDialog = false
+        break
+      }
 }
 }
 }
@@ -639,6 +641,21 @@ this.sound.playAmbientMusic(url, volume ?? 0.35, loop)
 this.sound.stopMusic()
 }
 },
+fadeScreen: (opacity) => {
+        if (!controller.signal.aborted) {
+          this.screenFade.value = Math.max(0, Math.min(1, opacity))
+        }
+      },
+      setAtmosphere: (cfg) => {
+        if (controller.signal.aborted) return
+        this.atmosphereOverride.value = {
+          fogColor: cfg.fogColor,
+          fogDensity: cfg.fogDensity,
+          ambientLightIntensity: cfg.ambientLightIntensity,
+          transitionSec: Math.max(0.05, Number(cfg.transitionSec ?? 1.8)),
+          ashEffect: cfg.ashEffect,
+        }
+      },
 wait: (ms) =>
 new Promise((resolve, reject) => {
 if (controller.signal.aborted) {
@@ -730,15 +747,6 @@ focusCamera: (x, z, durationMs, heightScale = 0.85) => {
           this.cameraFocusTimer = null
         }, Math.max(200, durationMs))
       },
-setAtmosphere: (cfg) => {
-if (controller.signal.aborted) return
-this.atmosphereOverride.value = {
-fogColor: cfg.fogColor,
-fogDensity: cfg.fogDensity,
-ambientLightIntensity: cfg.ambientLightIntensity,
-transitionSec: Math.max(0.05, Number(cfg.transitionSec ?? 1.8)),
-}
-},
 }
 this.world.setBounds({
 width: def.bounds?.width ?? 24,

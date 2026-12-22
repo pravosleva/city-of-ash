@@ -120,20 +120,23 @@ describe('MISSION_10: Орбитальная станция «Зенит-9»', (
     chimera.isAlive.value = false
     await vi.advanceTimersByTimeAsync(0)
 
-    // 1. Включились кат-сцена, слоумо, фокус камеры на зале Инкубатора и затемнение экрана
+    // 1. Сразу после гибели Химеры включились кат-сцена, слоумо и фокус камеры, взорвалась первая капсула
     expect(scenarios.isCutscene.value).toBe(true)
     expect(scenarios.timeScaleOverride.value).toBe(0.28)
     expect(scenarios.cameraFocus.value?.z).toBe(-52)
-    expect(scenarios.screenFade.value).toBe(1)
-
-    // 2. Взорвалась первая биокапсула, миссия ещё ждёт окончания цепной детонации и затемнения
+    expect(scenarios.screenFade.value).toBe(0)
     expect(world.getEntity('omega-pod-nw')).toBeUndefined()
     expect(scenarios.isMissionCompleted.value).toBe(false)
 
-    // 3. После завершения цепной реакции (350 + 400 + 1350 = 2100 мс) взорваны остальные объекты и миссия завершена
-    await vi.advanceTimersByTimeAsync(2200)
+    // 2. После цепной детонации (350 + 400 = 750 мс) взорваны остальные капсулы/консоль и запущено затемнение экрана
+    await vi.advanceTimersByTimeAsync(800)
     expect(world.getEntity('omega-pod-ne')).toBeUndefined()
     expect(world.getEntity('omega-rear-console')).toBeUndefined()
+    expect(scenarios.screenFade.value).toBe(1)
+    expect(scenarios.isMissionCompleted.value).toBe(false)
+
+    // 3. После завершения затемнения (ещё 1350 мс) миссия завершена
+    await vi.advanceTimersByTimeAsync(1400)
     expect(scenarios.isMissionCompleted.value).toBe(true)
   })
 
