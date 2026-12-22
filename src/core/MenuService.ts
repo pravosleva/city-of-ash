@@ -265,9 +265,13 @@ export class MenuService extends BaseREServiceEnhanced {
 
   public exitToMenu = (): void => {
     this.input.exitPointerLock()
-    const wasDeadOrCompleted = this.isPlayerDead.value || this.scenarios.isMissionCompleted.value
+    const isVictoryState =
+      this.scenarios.isMissionCompleted.value ||
+      Boolean(this.pendingNextMissionId.value) ||
+      this.isCampaignFinished.value
+    const wasDeadOrCompleted = this.isPlayerDead.value || isVictoryState
     const keepVictoryAmbient =
-      this.scenarios.isMissionCompleted.value &&
+      isVictoryState &&
       Boolean(this.scenarios.activeScenario.value?.keepAmbientOnVictory)
 
     this.engine.batch(() => {
@@ -281,6 +285,7 @@ export class MenuService extends BaseREServiceEnhanced {
 
     if (wasDeadOrCompleted) {
       this.scenarios.stopScenario()
+      this.world.clearWorld()
       if (!keepVictoryAmbient) {
         this.sound.stopMusic()
       }

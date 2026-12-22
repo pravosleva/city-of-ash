@@ -421,4 +421,42 @@ describe('CombatService', () => {
     expect(boss.hp.value).toBeLessThan(100)
   })
 
+  it('не должен наносить урон игроку от вражеских снарядов во время активной кат-сцены (isCutscene = true)', () => {
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 6 },
+      hp: 100,
+    })
+
+    world.spawn({
+      id: 'turret-1',
+      kind: 'enemy',
+      position: { x: 0, y: 0, z: 0 },
+      hp: 60,
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+
+    loop.start()
+
+    // Даём турели выстрелить ровно на 1.24с (31 кадр по 40 мс -> t = 2240)
+    for (let t = 1040; 2240 >= t; t += 40) {
+      stepFrame(t)
+    }
+    expect(combat.getProjectiles().length).toBeGreaterThan(0)
+
+    // Включаем режим кат-сцены до того, как снаряд долетит до игрока (z = 6)
+    scenario.isCutscene.value = true
+
+    for (let t = 2280; 2700 >= t; t += 40) {
+      stepFrame(t)
+    }
+
+    // Игрок не получил урон во время кат-сцены
+    expect(player.hp.value).toBe(100)
+  })
+
 })

@@ -347,7 +347,7 @@ describe('MenuService & Campaign Flow', () => {
 
     expect(menu.screenMode.value).toBe('menu')
     expect(menu.pendingNextMissionId.value).toBeNull()
-    expect(scenarios.activeScenario.value).toBeNull()
+    expect(world.getEntity('player')).toBeUndefined()
   })
 
   it('должен поддерживать навигацию стрелками ArrowLeft / ArrowRight и подтверждение Enter на экране победы между «В главное меню» (0) и «Продолжить» (1)', async () => {
@@ -368,7 +368,7 @@ describe('MenuService & Campaign Flow', () => {
     // Нажимаем Enter -> выходим в главное меню
     menu.handleKeyDown({ code: 'Enter', preventDefault: vi.fn() } as unknown as KeyboardEvent)
     expect(menu.screenMode.value).toBe('menu')
-    expect(scenarios.activeScenario.value).toBeNull()
+    expect(world.getEntity('player')).toBeUndefined()
   })
 
 })

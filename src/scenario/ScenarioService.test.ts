@@ -783,4 +783,58 @@ vi.useRealTimers()
     }
   })
 
+  it('должен поддерживать действие damageEntity и условие сближения entity.distanceTo', async () => {
+    vi.useFakeTimers()
+    try {
+      scenarios.loadScenario({
+        id: 'distance-and-damage-test',
+        previewBannerUrl: '',
+        title: 'Тест дистанции и урона',
+        initialObjective: 'Тест',
+        bounds: { width: 20, depth: 20 },
+        entities: [
+          { id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 } },
+          { id: 'boss', kind: 'enemy', position: { x: 0, y: 0, z: 10 }, hp: 200 },
+          { id: 'npc', kind: 'prop', position: { x: 0, y: 0, z: 2 }, hp: 50 },
+        ],
+        rules: [
+          {
+            id: 'r-kill-npc-on-approach',
+            once: true,
+            logic: 'AND',
+            conditions: [
+              { id: 'c-tick', source: 'elapsedSec', operator: 'gte', value: 0 },
+              {
+                id: 'c-dist',
+                source: 'entity.distanceTo',
+                targetId: 'boss',
+                otherId: 'npc',
+                operator: 'lte',
+                value: 3.0,
+              },
+            ],
+            actions: [
+              { id: 'a-dmg', type: 'damageEntity', targetId: 'npc', amount: 50 },
+            ],
+          },
+        ],
+      })
+
+      // На дистанции 8м NPC жив
+      expect(world.getEntity('npc')?.isAlive.value).toBe(true)
+
+      // Сближаем босса до 2.5м (<= 3.0) и обновляем тик
+      const boss = world.getEntity('boss')!
+      boss.pos.z = 4.5
+      scenarios.missionElapsedSec.value = 0.1
+      await vi.advanceTimersByTimeAsync(0)
+
+      // NPC погиб от damageEntity, но остался в мире (не despawn)
+      expect(world.getEntity('npc')).toBeDefined()
+      expect(world.getEntity('npc')?.isAlive.value).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
 })
