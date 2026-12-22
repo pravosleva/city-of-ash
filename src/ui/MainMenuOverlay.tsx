@@ -356,6 +356,35 @@ export const MainMenuOverlay = () => {
           </button>
         </Show>
 
+        <button
+          type="button"
+          class="pixel-log-chip"
+          title={i18n.locale.value === 'en' ? 'Audio settings' : 'Настройки звука'}
+          onClick={() => {
+            sound.isAudioModalOpen.value = true
+          }}
+        >
+          <span>{() => (sound.isMuted.value ? '🔇' : '🔊')}</span>
+        </button>
+
+        <Link to="/about" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
+          <span>{() => i18n.t('menu.about')}</span>
+        </Link>
+
+        <Show when={() => pwa.isInstalled.value}>
+          <button
+            type="button"
+            class="pixel-log-chip"
+            style={{ borderColor: 'rgba(248, 113, 113, 0.45)', color: '#fca5a5' }}
+            title={i18n.locale.value === 'en' ? 'Exit PWA' : 'Выйти из приложения'}
+            onClick={() => {
+              window.close()
+            }}
+          >
+            <span>{() => (i18n.locale.value === 'en' ? '✕ Exit' : '✕ Выйти')}</span>
+          </button>
+        </Show>
+
         <Link to="/about" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
           <span>{() => i18n.t('menu.about')}</span>
         </Link>

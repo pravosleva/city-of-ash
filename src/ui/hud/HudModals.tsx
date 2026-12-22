@@ -9,6 +9,7 @@ import { APP_VERSION, IS_DEBUG_MODE } from '~/core/storageVersion'
 import { DebugLogService } from '~/core/DebugLogService'
 import { I18nService } from '~/core/I18nService'
 import { formatCleanMissionTitle } from '~/scenario/missionTitle'
+import { SoundService } from '~/core/SoundService'
 
 export const HudModals = (props: { isObjectiveModalOpen: { value: boolean } }) => {
   const engine = useEngine()
@@ -20,6 +21,7 @@ export const HudModals = (props: { isObjectiveModalOpen: { value: boolean } }) =
   const pwa = inject(PwaService)
   const debugLog = inject(DebugLogService)
   const i18n = inject(I18nService)
+  const sound = inject(SoundService)
   const isEn = () => i18n.isEnabled && i18n.locale.value === 'en'
 
   const isVictoryInteractive = engine.signal(false)
@@ -721,6 +723,86 @@ export const HudModals = (props: { isObjectiveModalOpen: { value: boolean } }) =
           </div>
         </div>
       </Show>
+
+            {/* Модальное окно настроек звука */}
+      <Show when={() => sound.isAudioModalOpen.value}>
+        <div
+          class="pause-modal"
+          style={{ zIndex: 9997, background: 'rgba(8, 12, 20, 0.92)' }}
+          onClick={(e: MouseEvent) => {
+            if (e.target === e.currentTarget) sound.isAudioModalOpen.value = false
+          }}
+        >
+          <div class="victory-card" style={{ maxWidth: '380px', gap: '14px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span class="objective-card-badge">
+                {() => (isEn() ? 'AUDIO SETTINGS' : 'НАСТРОЙКИ ЗВУКА')}
+              </span>
+              <button
+                type="button"
+                class="pixel-log-chip"
+                onClick={sound.toggleMute}
+              >
+                <span>
+                  {() =>
+                    sound.isMuted.value
+                      ? isEn() ? '🔇 Muted' : '🔇 Без звука'
+                      : isEn() ? '🔊 Sound On' : '🔊 Звук вкл.'
+                  }
+                </span>
+              </button>
+            </div>
+
+            <label style={{ display: 'grid', gap: '6px', textAlign: 'left', fontSize: '13px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>{() => (isEn() ? 'Music volume' : 'Громкость музыки')}</span>
+                <strong>{() => `${Math.round(sound.musicVolume.value * 100)}%`}</strong>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={() => String(Math.round(sound.musicVolume.value * 100))}
+                onInput={(e: Event) => {
+                  const val = Number((e.currentTarget as HTMLInputElement).value) / 100
+                  sound.musicVolume.value = val
+                  if (val > 0 && sound.isMuted.value) sound.isMuted.value = false
+                }}
+              />
+            </label>
+
+            <label style={{ display: 'grid', gap: '6px', textAlign: 'left', fontSize: '13px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>{() => (isEn() ? 'SFX volume' : 'Громкость эффектов')}</span>
+                <strong>{() => `${Math.round(sound.sfxVolume.value * 100)}%`}</strong>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={() => String(Math.round(sound.sfxVolume.value * 100))}
+                onInput={(e: Event) => {
+                  const val = Number((e.currentTarget as HTMLInputElement).value) / 100
+                  sound.sfxVolume.value = val
+                  if (val > 0 && sound.isMuted.value) sound.isMuted.value = false
+                }}
+              />
+            </label>
+
+            <button
+              type="button"
+              class="menu-item-btn selected"
+              style={{ textAlign: 'center', marginTop: '4px' }}
+              onClick={() => {
+                sound.isAudioModalOpen.value = false
+              }}
+            >
+              {() => (isEn() ? 'Done' : 'Готово')}
+            </button>
+          </div>
+        </div>
+      </Show>
+
     </div>
   )
 }

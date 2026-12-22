@@ -371,4 +371,95 @@ describe('SoundService', () => {
     dispose()
   })
 
+    it('должен сохранять настройки громкости (musicVolume, sfxVolume, isMuted) в localStorage и восстанавливать их при инициализации', async () => {
+    const store = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: vi.fn((key: string) => store.get(key) ?? null),
+      setItem: vi.fn((key: string, val: string) => {
+        store.set(key, val)
+      }),
+      removeItem: vi.fn((key: string) => {
+        store.delete(key)
+      }),
+    })
+
+    const flush = () => new Promise((r) => setTimeout(r, 0))
+    await flush()
+
+    // 1. Изменяем громкость и проверяем запись в localStorage
+    sound.musicVolume.value = 0.45
+    sound.sfxVolume.value = 0.6
+    sound.isMuted.value = true
+    await flush()
+
+    const savedRaw = store.get('reactive-3d-engine:audio_v1')
+    expect(savedRaw).toBeTruthy()
+    expect(JSON.parse(savedRaw!)).toEqual({
+      musicVolume: 0.45,
+      sfxVolume: 0.6,
+      isMuted: true,
+    })
+
+    // 2. Создаём новый экземпляр движка и проверяем восстановление настроек
+    const freshEngine = new ReactiveEngine()
+    const freshSound = freshEngine.inject(SoundService)
+
+    expect(freshSound.musicVolume.value).toBe(0.45)
+    expect(freshSound.sfxVolume.value).toBe(0.6)
+    expect(freshSound.isMuted.value).toBe(true)
+
+    await flush()
+    freshSound.destroy()
+  })
+
+  it('должен масштабировать громкость фоновой музыки и аудио-эффектов в соответствии с musicVolume и sfxVolume', async () => {
+    const playedAudios: Array<{ volume: number }> = []
+
+    class MockAudio {
+      public src: string
+      public preload = ''
+      public loop = false
+      public currentTime = 0
+      public paused = true
+      public volume = 1
+      constructor(url = '') {
+        this.src = url
+      }
+      public load = vi.fn()
+      public play = vi.fn(() => {
+        this.paused = false
+        playedAudios.push(this)
+        return Promise.resolve()
+      })
+      public pause = vi.fn(() => {
+        this.paused = true
+      })
+      public cloneNode = vi.fn(() => {
+        const clone = new MockAudio(this.src)
+        return clone
+      })
+    }
+
+    vi.stubGlobal('Audio', MockAudio as unknown as typeof Audio)
+
+    const flush = () => new Promise((r) => setTimeout(r, 0))
+    await flush()
+
+    sound.musicVolume.value = 0.5
+    sound.sfxVolume.value = 0.4
+
+    // 1. Фоновая музыка с базовой громкостью 0.8 * musicVolume 0.5 = 0.4
+    sound.playAmbientMusic('https://example.com', 0.8, true)
+    expect(playedAudios[0]?.volume).toBeCloseTo(0.4, 5)
+
+    // Изменение musicVolume на лету сразу обновляет громкость играющего трека
+    sound.musicVolume.value = 0.25
+    await flush()
+    expect(playedAudios[0]?.volume).toBeCloseTo(0.2, 5)
+
+    // 2. Звуковой эффект по URL с базовой громкостью 0.75 * sfxVolume 0.4 = 0.3
+    sound.playAudioUrl('https://example.com')
+    expect(playedAudios[1]?.volume).toBeCloseTo(0.3, 5)
+  })
+
 })
