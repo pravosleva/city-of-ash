@@ -3,30 +3,54 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_10: ScenarioDefinition = {
   id: 'orbital-zenith',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
-  title: '[PRIMARY=Миссия 10: Орбитальная станция «Зенит-9»][SECONDARY=Биолаборатория и Инкубатор «Омега»]',
+  title: {
+    ru: '[PRIMARY=Миссия 10: Орбитальная станция «Зенит-9»][SECONDARY=Биолаборатория и Инкубатор «Омега»]',
+    en: '[PRIMARY=Mission 10: Orbital Station Zenith-9][SECONDARY=Biolab & Omega Incubator]',
+  },
   unlockPlasma: true,
   topDownCameraHeight: 19,
   fogColor: 0x090d16,
   fogDensity: 0.015,
   ambientLightIntensity: 0.9,
-  initialObjective: 'Поговорите с Главным инженером в стыковочном шлюзе ([E])',
+  initialObjective: {
+    ru: 'Поговорите с Главным инженером в стыковочном шлюзе ([E])',
+    en: 'Talk to the Chief Engineer in the docking airlock ([E])',
+  },
   timeLimitSec: 540,
   ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/load/audio/load-36-detective.mp3',
   ambientMusicVolume: 0.24,
   keepAmbientOnVictory: true,
   victoryScreen: {
-    title: 'КАМПАНИЯ ПРОЙДЕНА — ЗЕМЛЯ СПАСЕНА!',
-    message: 'Гидра-Архонт и Химера-Пиромант (Нулевой Инкубатор) уничтожены, орбита станции «Зенит-9» стабилизирована!',
-    continueLabel: 'В главное меню',
+    title: {
+      ru: 'КАМПАНИЯ ПРОЙДЕНА — ЗЕМЛЯ СПАСЕНА!',
+      en: 'CAMPAIGN COMPLETED — EARTH IS SAVED!',
+    },
+    message: {
+      ru: 'Гидра-Архонт и Химера-Пиромант (Нулевой Инкубатор) уничтожены, орбита станции «Зенит-9» стабилизирована!',
+      en: 'Hydra-Archon and Chimera Pyromancer (Zero Incubator) are destroyed, and Station Zenith-9’s orbit is stabilized!',
+    },
+    continueLabel: {
+      ru: 'В главное меню',
+      en: 'Back to Main Menu',
+    },
     // victorySoundUrl: 'https://pravosleva.ru/docs/_exp/music/limp_bizkit_gold_cobra_instrumental.mp3',
     // bannerUrl: 'https://pravosleva.pro/static/img/blog/2026-10-escape-to-angular-preview.webp',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
     bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
   },
   defeatScreen: {
-    title: '⚠️ Эксперимент «Омега» вышел из-под контроля',
-    message: 'Подберите шестиствольный пулемёт ([3]) перед финальным шлюзом, уворачивайтесь от огненного кольца Химеры и зачистите зомби в халатах.',
-    retryLabel: '↻ Повторить финальный штурм',
+    title: {
+      ru: '⚠️ Эксперимент «Омега» вышел из-под контроля',
+      en: '⚠️ Project Omega Out of Control',
+    },
+    message: {
+      ru: 'Подберите шестиствольный пулемёт ([3]) перед финальным шлюзом, уворачивайтесь от огненного кольца Химеры и зачистите зомби в халатах.',
+      en: 'Pick up the Rotary Minigun ([3]) before the final airlock, dodge Chimera’s flame ring, and clear out the lab-coat zombies.',
+    },
+    retryLabel: {
+      ru: '↻ Повторить финальный штурм',
+      en: '↻ Retry Final Assault',
+    },
     defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-4.mp3',
   },
   bounds: {
@@ -142,7 +166,10 @@ export const MISSION_10: ScenarioDefinition = {
         hidden: true,
         interactable: true,
         hackable: true,
-        actionLabel: 'разговора с Главным инженером',
+        actionLabel: {
+          ru: 'разговора с Главным инженером',
+          en: 'talk to Chief Engineer',
+        },
       },
     },
     {
@@ -223,7 +250,10 @@ export const MISSION_10: ScenarioDefinition = {
         pickupType: 'clue',
         interactable: true,
         hackable: true,
-        actionLabel: 'чтения чёрного ящика погибшего лаборанта',
+        actionLabel: {
+          ru: 'чтения чёрного ящика погибшего лаборанта',
+          en: 'read deceased lab technician’s black box',
+        },
       },
     },
     {
@@ -307,7 +337,10 @@ export const MISSION_10: ScenarioDefinition = {
       collisionMode: 'solid',
       meta: {
         isBoss: true,
-        bossTitle: 'КОМАНДОР КЕЙН (НАЧАЛЬНИК ОХРАНЫ)',
+        bossTitle: {
+          ru: 'КОМАНДОР КЕЙН (НАЧАЛЬНИК ОХРАНЫ)',
+          en: 'COMMANDER KANE (HEAD OF SECURITY)',
+        },
         chaseSpeed: 2.4,
         aggroRange: 24,
 auraRadius: 2.5,
@@ -327,7 +360,10 @@ meta: {
 pickupType: 'fuse',
 interactable: true,
 hackable: true,
-actionLabel: 'активации Биосканера №1 (Западный изолятор)',
+actionLabel: {
+          ru: 'активации Биосканера №1 (Западный изолятор)',
+          en: 'activate Bioscanner #1 (West Isolator)',
+        },
 },
 },
 {
@@ -351,7 +387,10 @@ meta: {
 pickupType: 'fuse',
 interactable: true,
 hackable: true,
-actionLabel: 'активации Биосканера №2 (Восточный изолятор)',
+actionLabel: {
+          ru: 'активации Биосканера №2 (Восточный изолятор)',
+          en: 'activate Bioscanner #2 (East Isolator)',
+        },
 },
 },
 {
@@ -374,7 +413,10 @@ color: 0xef4444,
 collisionMode: 'solid',
 meta: {
 unbreakable: true,
-deniedMessage: 'Гермозатвор заблокирован! Активируйте оба Биосканера в изоляторах.',
+deniedMessage: {
+          ru: 'Гермозатвор заблокирован! Активируйте оба Биосканера в изоляторах.',
+          en: 'Blast gate locked! Activate both Bioscanners in the isolators.',
+        },
 },
 },
 {
@@ -448,7 +490,10 @@ color: 0x06b6d4,
 collisionMode: 'solid',
 meta: {
 unbreakable: true,
-deniedMessage: 'Шлюз в Центр Управления Экспериментом «Омега» откроется после победы над Гидра-Архонтом!',
+deniedMessage: {
+          ru: 'Шлюз в Центр Управления Экспериментом «Омега» откроется после победы над Гидра-Архонтом!',
+          en: 'The airlock to Project Omega Control Room will unlock after defeating Hydra-Archon!',
+        },
 },
 },
   // Главный куратор эксперимента Доктор Артур Вэнс стоит лицом к столу с 6 мониторами
@@ -559,7 +604,10 @@ color: 0xf97316,
 collisionMode: 'solid',
 meta: {
 unbreakable: true,
-deniedMessage: 'Гермозатвор Нулевого Инкубатора запитан от 5 стабилизаторов вокруг командного пункта!',
+deniedMessage: {
+          ru: 'Гермозатвор Нулевого Инкубатора запитан от 5 стабилизаторов вокруг командного пункта!',
+          en: 'Zero Incubator blast gate is powered by the 5 stabilizers around the command console!',
+        },
 },
 },
 {
@@ -670,8 +718,14 @@ rules: [
         {
           id: 'a-tank1-dlg',
           type: 'showDialog',
-          speaker: 'ТРЕВОГА БИОЛАБОРАТОРИИ',
-          text: '⚠️ Внимание! Криокапсула №1 в секторе «Генезис» разгерметизирована — подопытный вырвался наружу!',
+          speaker: {
+            ru: 'ТРЕВОГА БИОЛАБОРАТОРИИ',
+            en: 'BIOLAB ALERT',
+          },
+          text: {
+            ru: '⚠️ Внимание! Криокапсула №1 в секторе «Генезис» разгерметизирована — подопытный вырвался наружу!',
+            en: '⚠️ Warning! Cryo-pod #1 in Sector Genesis has depressurized — a test subject has broken loose!',
+          },
         },
         { id: 'a-tank1-dlg-wait', type: 'wait', ms: 3400 },
         { id: 'a-tank1-dlg-clear', type: 'clearDialog' },
@@ -690,13 +744,22 @@ actions: [
 {
 id: 'a-eng-obj',
 type: 'setObjective',
-text: 'Пройдите через биолабораторию «Генезис» и активируйте 2 Биосканера в изоляторах ([E])',
+text: {
+            ru: 'Пройдите через биолабораторию «Генезис» и активируйте 2 Биосканера в изоляторах ([E])',
+            en: 'Cross Biolab Genesis and activate the 2 Bioscanners in the isolators ([E])',
+          },
 },
 {
 id: 'a-eng-dlg1',
 type: 'showDialog',
-speaker: 'Главный инженер',
-text: 'Образец «Альфа-0» разбил криокапсулу в биолаборатории и убил лаборантов! Не стреляй без нужды по плесени — из неё лезут мутанты!',
+speaker: {
+            ru: 'Главный инженер',
+            en: 'Chief Engineer',
+          },
+          text: {
+            ru: 'Образец «Альфа-0» разбил криокапсулу в биолаборатории и убил лаборантов! Не стреляй без нужды по плесени — из неё лезут мутанты!',
+            en: 'Specimen Alpha-0 shattered its cryo-pod in the biolab and killed the technicians! Avoid shooting the alien mold unnecessarily — mutants crawl out of it!',
+          },
 },
 { id: 'a-eng-wait1', type: 'wait', ms: 3600 },
 { id: 'a-eng-clear', type: 'clearDialog' },
@@ -717,8 +780,14 @@ actions: [
 {
 id: 'a-log-dlg',
 type: 'showDialog',
-speaker: 'Запись лаборанта (Аудиолог)',
-text: '«Капсула №4 разбита! Гидра-Архонт заблокировал путь к Доктору Вэнсу в секторе „Омега“, где он держит в инкубаторе ещё более страшную тварь!»',
+speaker: {
+            ru: 'Запись лаборанта (Аудиолог)',
+            en: 'Lab Tech Recording (Audio Log)',
+          },
+          text: {
+            ru: '«Капсула №4 разбита! Гидра-Архонт заблокировал путь к Доктору Вэнсу в секторе „Омега“, где он держит в инкубаторе ещё более страшную тварь!»',
+            en: '"Pod #4 is breached! Hydra-Archon blocked the way to Doctor Vance in Sector Omega, where he’s keeping an even deadlier beast inside the incubator!"',
+          },
 },
 { id: 'a-log-wait', type: 'wait', ms: 4200 },
 { id: 'a-log-clear', type: 'clearDialog' },
@@ -773,7 +842,10 @@ color: 0x7c3aed,
 collisionMode: 'solid',
 meta: {
 isBoss: true,
-bossTitle: 'ГИДРА-АРХОНТ (ОБРАЗЕЦ «АЛЬФА-0»)',
+bossTitle: {
+                ru: 'ГИДРА-АРХОНТ (ОБРАЗЕЦ «АЛЬФА-0»)',
+                en: 'HYDRA-ARCHON (SPECIMEN ALPHA-0)',
+              },
 auraRadius: 3.8,
 auraDamage: 22,
 auraInterval: 0.85,
@@ -797,13 +869,22 @@ volume: 0.2,
 {
 id: 'a-hydra-obj',
 type: 'setObjective',
-text: 'Уничтожьте Гидра-Архонта, чтобы открыть путь в командный пункт Доктора Вэнса!',
+text: {
+            ru: 'Уничтожьте Гидра-Архонта, чтобы открыть путь в командный пункт Доктора Вэнса!',
+            en: 'Destroy Hydra-Archon to unlock the path to Doctor Vance’s command center!',
+          },
 },
 {
 id: 'a-hydra-dlg',
 type: 'showDialog',
-speaker: 'Доктор Артур Вэнс (Интерком)',
-text: 'Остановись, глупец! Если ты убьёшь Гидра-Архонта, откроется шлюз в мой командный пункт — я не позволю сорвать проект «Омега»!',
+speaker: {
+            ru: 'Доктор Артур Вэнс (Интерком)',
+            en: 'Doctor Arthur Vance (Intercom)',
+          },
+          text: {
+            ru: 'Остановись, глупец! Если ты убьёшь Гидра-Архонта, откроется шлюз в мой командный пункт — я не позволю сорвать проект «Омега»!',
+            en: 'Stop, you fool! If you kill Hydra-Archon, the airlock to my command room will open — I won’t let you ruin Project Omega!',
+          },
 },
 { id: 'a-hydra-wait', type: 'wait', ms: 3400 },
 { id: 'a-hydra-clear', type: 'clearDialog' },
@@ -838,13 +919,22 @@ soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transi
 {
 id: 'a-sci-obj',
 type: 'setObjective',
-text: 'Подберите пулемёт ([3]) и уничтожьте 5 генераторов-стабилизаторов вокруг Доктора Вэнса!',
+text: {
+            ru: 'Подберите пулемёт ([3]) и уничтожьте 5 генераторов-стабилизаторов вокруг Доктора Вэнса!',
+            en: 'Pick up the Minigun ([3]) and destroy the 5 stabilizer generators around Doctor Vance!',
+          },
 },
 {
 id: 'a-sci-dlg',
 type: 'showDialog',
-speaker: 'Доктор Артур Вэнс',
-text: 'Нет! Не смей стрелять по пяти генераторам вокруг моего пульта! Они удерживают VPN-канал и энергоконтур Нулевого Инкубатора!',
+speaker: {
+            ru: 'Доктор Артур Вэнс',
+            en: 'Doctor Arthur Vance',
+          },
+          text: {
+            ru: 'Нет! Не смей стрелять по пяти генераторам вокруг моего пульта! Они удерживают VPN-канал и энергоконтур Нулевого Инкубатора!',
+            en: 'No! Don’t you dare shoot the five generators around my console! They maintain the VPN uplink and Zero Incubator containment loop!',
+          },
 },
 { id: 'a-sci-wait', type: 'wait', ms: 3600 },
 { id: 'a-sci-clear', type: 'clearDialog' },
@@ -897,8 +987,11 @@ actions: [
 {
 id: 'a-msg-g1',
 type: 'showDialog',
-speaker: 'СИСТЕМА (Узел №1)',
-text: '⚠️ VPN больше не доступен! Внешний защищённый канал связи с Землёй разорван.',
+speaker: { ru: 'СИСТЕМА (Узел №1)', en: 'SYSTEM (Node #1)' },
+          text: {
+            ru: '⚠️ VPN больше не доступен! Внешний защищённый канал связи с Землёй разорван.',
+            en: '⚠️ VPN is no longer available! External encrypted uplink to Earth severed.',
+          },
 },
 { id: 'a-wait-g1', type: 'wait', ms: 2600 },
 { id: 'a-clr-g1', type: 'clearDialog' },
@@ -914,8 +1007,11 @@ actions: [
 {
 id: 'a-msg-g2',
 type: 'showDialog',
-speaker: 'СИСТЕМА (Узел №2)',
-text: '⚠️ Телеметрия биокапсул отключена! Контур стабилизации мутагена вышел из строя.',
+speaker: { ru: 'СИСТЕМА (Узел №2)', en: 'SYSTEM (Node #2)' },
+          text: {
+            ru: '⚠️ Телеметрия биокапсул отключена! Контур стабилизации мутагена вышел из строя.',
+            en: '⚠️ Bio-pod telemetry offline! Mutagen stabilization loop failed.',
+          },
 },
 { id: 'a-wait-g2', type: 'wait', ms: 2600 },
 { id: 'a-clr-g2', type: 'clearDialog' },
@@ -931,8 +1027,11 @@ actions: [
 {
 id: 'a-msg-g3',
 type: 'showDialog',
-speaker: 'СИСТЕМА (Узел №3)',
-text: '⚠️ Резервные серверы обесточены! Протоколы сдерживания сектора «Омега» деактивированы.',
+speaker: { ru: 'СИСТЕМА (Узел №3)', en: 'SYSTEM (Node #3)' },
+          text: {
+            ru: '⚠️ Резервные серверы обесточены! Протоколы сдерживания сектора «Омега» деактивированы.',
+            en: '⚠️ Backup servers unpowered! Sector Omega containment protocols deactivated.',
+          },
 },
 { id: 'a-wait-g3', type: 'wait', ms: 2600 },
 { id: 'a-clr-g3', type: 'clearDialog' },
@@ -948,8 +1047,11 @@ actions: [
 {
 id: 'a-msg-g4',
 type: 'showDialog',
-speaker: 'СИСТЕМА (Узел №4)',
-text: '⚠️ Крио-контур разгерметизирован! Температура в Нулевом Инкубаторе стремительно растёт.',
+speaker: { ru: 'СИСТЕМА (Узел №4)', en: 'SYSTEM (Node #4)' },
+          text: {
+            ru: '⚠️ Крио-контур разгерметизирован! Температура в Нулевом Инкубаторе стремительно растёт.',
+            en: '⚠️ Cryo-loop depressurized! Temperature inside Zero Incubator rising rapidly.',
+          },
 },
 { id: 'a-wait-g4', type: 'wait', ms: 2600 },
 { id: 'a-clr-g4', type: 'clearDialog' },
@@ -965,8 +1067,11 @@ actions: [
 {
 id: 'a-msg-g5',
 type: 'showDialog',
-speaker: 'СИСТЕМА (Узел №5)',
-text: '🚨 Доступ к ИИ потерян! Все стабилизаторы уничтожены — блокировка Нулевого Инкубатора снята!',
+speaker: { ru: 'СИСТЕМА (Узел №5)', en: 'SYSTEM (Node #5)' },
+          text: {
+            ru: '🚨 Доступ к ИИ потерян! Все стабилизаторы уничтожены — блокировка Нулевого Инкубатора снята!',
+            en: '🚨 AI access lost! All stabilizers destroyed — Zero Incubator lockdown disengaged!',
+          },
 },
 { id: 'a-wait-g5', type: 'wait', ms: 2600 },
 { id: 'a-clr-g5', type: 'clearDialog' },
@@ -1021,7 +1126,10 @@ text: '🚨 Доступ к ИИ потерян! Все стабилизатор
             collisionMode: 'solid',
             meta: {
               isBoss: true,
-              bossTitle: 'ХИМЕРА-ПИРОМАНТ (НУЛЕВОЙ ИНКУБАТОР)',
+              bossTitle: {
+                ru: 'ХИМЕРА-ПИРОМАНТ (НУЛЕВОЙ ИНКУБАТОР)',
+                en: 'CHIMERA PYROMANCER (ZERO INCUBATOR)',
+              },
               chaseSpeed: 3.4,
               aggroRange: 55,
               shootInterval: 1.15,
@@ -1104,13 +1212,22 @@ text: '🚨 Доступ к ИИ потерян! Все стабилизатор
         {
           id: 'a-omega-obj',
           type: 'setObjective',
-          text: 'Химера-Пиромант разнесла командный пункт и убила учёного! Уничтожьте чудовище!',
+          text: {
+            ru: 'Химера-Пиромант разнесла командный пункт и убила учёного! Уничтожьте чудовище!',
+            en: 'Chimera Pyromancer smashed the command center and killed the scientist! Destroy the beast!',
+          },
         },
         {
           id: 'a-omega-dlg2',
           type: 'showDialog',
-          speaker: 'ТРЕВОГА ИНКУБАТОРА',
-          text: '⚠️ Командный пункт разрушен, Доктор Вэнс погиб! Используйте пулемёт ([3]) и не подпускайте Химеру вплотную!',
+          speaker: {
+            ru: 'ТРЕВОГА ИНКУБАТОРА',
+            en: 'INCUBATOR ALERT',
+          },
+          text: {
+            ru: '⚠️ Командный пункт разрушен, Доктор Вэнс погиб! Используйте пулемёт ([3]) и не подпускайте Химеру вплотную!',
+            en: '⚠️ Command center destroyed, Doctor Vance is dead! Use the Minigun ([3]) and keep Chimera from closing in!',
+          },
         },
         { id: 'a-omega-wait2', type: 'wait', ms: 3400 },
         { id: 'a-omega-clear', type: 'clearDialog' },
@@ -1127,7 +1244,14 @@ conditions: [
 { id: 'c-chimera-dead', source: 'entity.isAlive', targetId: 'boss-omega-chimera', operator: 'eq', value: false },
 ],
 actions: [
-{ id: 'a-zenith-win-1', type: 'setObjective', text: 'Нулевой Инкубатор «Омега» уничтожен! Кампания завершена!' },
+{
+  id: 'a-zenith-win-1',
+  type: 'setObjective',
+  text: {
+            ru: 'Нулевой Инкубатор «Омега» уничтожен! Кампания завершена!',
+            en: 'Zero Incubator Omega destroyed! Campaign completed!',
+          },
+},
 { id: 'a-zenith-win-2', type: 'completeMission' },
 ],
 },

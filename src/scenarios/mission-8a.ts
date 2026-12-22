@@ -3,11 +3,17 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_8A: ScenarioDefinition = {
   id: 'haunted-farm',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
-  title: '[PRIMARY=Миссия 8A: Заброшенная ферма и АЗС]',
+  title: {
+    ru: '[PRIMARY=Миссия 8A: Заброшенная ферма и АЗС]',
+    en: '[PRIMARY=Mission 8A: Abandoned Farm & Gas Station]',
+  },
   nextMissionId: 'western-saloon',
   unlockPlasma: true,
   topDownCameraHeight: 19,
-  initialObjective: 'Позвоните Фермеру Билли по таксофону у амбара ([E])',
+  initialObjective: {
+    ru: 'Позвоните Фермеру Билли по таксофону у амбара ([E])',
+    en: 'Call Farmer Billy from the payphone by the barn ([E])',
+  },
   timeLimitSec: 300,
   ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-14-dark-horror-film-ambient.mp3',
   ambientMusicVolume: 0.1,
@@ -16,17 +22,35 @@ export const MISSION_8A: ScenarioDefinition = {
   ambientLightIntensity: 0.72,
   skyPreset: 'moonlight',
   victoryScreen: {
-    title: 'Ферма и трасса очищены!',
-    message: 'Ключ найден, Жнец Полей и его пёс повержены. Путь в центральный мегаполис свободен!',
-    continueLabel: 'К штурму проспекта',
+    title: {
+      ru: 'Ферма и трасса очищены!',
+      en: 'Farm & Highway Cleared!',
+    },
+    message: {
+      ru: 'Ключ найден, Жнец Полей и его пёс повержены. Путь в центральный мегаполис свободен!',
+      en: 'The key is recovered, and the Field Reaper and his hound are defeated. The road to the central metropolis is clear!',
+    },
+    continueLabel: {
+      ru: 'К штурму проспекта',
+      en: 'Proceed to Next Sector',
+    },
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
     bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
   },
   defeatScreen: {
-    title: '🌾 Заражённые захватили трассу',
-    message: 'Используйте колонки АЗС и тюки сена как укрытия, а против пса и босса применяйте плазмоган ([2]).',
-    retryLabel: '↻ Повторить операцию на ферме',
+    title: {
+      ru: '🌾 Заражённые захватили трассу',
+      en: '🌾 The Infected Overran the Highway',
+    },
+    message: {
+      ru: 'Используйте колонки АЗС и тюки сена как укрытия, а против пса и босса применяйте плазмоган ([2]).',
+      en: 'Use gas pumps and hay bales as cover, and rely on the Plasma Rifle ([2]) against the hound and boss.',
+    },
+    retryLabel: {
+      ru: '↻ Повторить операцию на ферме',
+      en: '↻ Retry Farm Operation',
+    },
   },
   bounds: {
     width: 96,
@@ -79,7 +103,10 @@ export const MISSION_8A: ScenarioDefinition = {
         hackable: true,
         terminalStyle: 'payphone',
         rotY: 0,
-        actionLabel: 'звонка Фермеру Билли по таксофону',
+        actionLabel: {
+          ru: 'звонка Фермеру Билли по таксофону',
+          en: 'call Farmer Billy on payphone',
+        },
       },
     },
     {
@@ -417,7 +444,10 @@ color: 0xd97706,
 collisionMode: 'solid',
 meta: {
 unbreakable: true,
-deniedMessage: 'Ворота загона заперты на амбарный замок! Найдите ключ на заправке к востоку от поля.',
+deniedMessage: {
+          ru: 'Ворота загона заперты на амбарный замок! Найдите ключ на заправке к востоку от поля.',
+          en: 'Paddock gate is locked with a heavy padlock! Find the key at the gas station east of the cornfield.',
+        },
 },
 },
 {
@@ -463,13 +493,22 @@ actions: [
 {
 id: 'a-farm-obj',
 type: 'setObjective',
-text: 'Пройдите через кукурузное поле на восточную заправку и подберите ключ от ворот',
+text: {
+            ru: 'Пройдите через кукурузное поле на восточную заправку и подберите ключ от ворот',
+            en: 'Cross the cornfield to the eastern gas station and pick up the gate key',
+          },
 },
 {
 id: 'a-farm-dlg',
 type: 'showDialog',
-speaker: 'Фермер Билли',
-text: 'Сынок, в северном загоне засел Жнец Полей! Ключ от замка ворот я оставил у кафе на придорожной заправке за кукурузным полем.',
+speaker: {
+            ru: 'Фермер Билли',
+            en: 'Farmer Billy',
+          },
+          text: {
+            ru: 'Сынок, в северном загоне засел Жнец Полей! Ключ от замка ворот я оставил у кафе на придорожной заправке за кукурузным полем.',
+            en: 'Son, the Field Reaper has holed up in the north paddock! I left the gate key by the cafe at the roadside gas station across the cornfield.',
+          },
 },
 { id: 'a-farm-wait', type: 'wait', ms: 4200 },
 { id: 'a-farm-clear', type: 'clearDialog' },
@@ -516,20 +555,32 @@ text: 'Сынок, в северном загоне засел Жнец Поле
               hidden: true,
               interactable: true,
               hackable: true,
-              actionLabel: 'открытия ворот ключом',
+              actionLabel: {
+                ru: 'открытия ворот ключом',
+                en: 'unlock gate with key',
+              },
             },
           },
         },
         {
           id: 'a-key-obj',
           type: 'setObjective',
-          text: 'Ключ найден! Вернитесь к воротам северного загона и откройте их ([E])',
+          text: {
+            ru: 'Ключ найден! Вернитесь к воротам северного загона и откройте их ([E])',
+            en: 'Key found! Return to the north paddock gate and unlock it ([E])',
+          },
         },
         {
           id: 'a-key-dlg',
           type: 'showDialog',
-          speaker: 'Навигатор',
-          text: 'Ключ от северного загона у вас! Возвращайтесь к зелёным воротам и откройте их клавишей [E].',
+          speaker: {
+            ru: 'Навигатор',
+            en: 'Navigator',
+          },
+          text: {
+            ru: 'Ключ от северного загона у вас! Возвращайтесь к зелёным воротам и откройте их клавишей [E].',
+            en: 'You have the north paddock key! Head back to the green gate and unlock it with [E].',
+          },
           soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-13-hit-for-horror-movie-trailer-2.mp3',
         },
         { id: 'a-key-wait', type: 'wait', ms: 3400 },
@@ -570,7 +621,10 @@ text: 'Сынок, в северном загоне засел Жнец Поле
             collisionMode: 'solid',
             meta: {
               isBoss: true,
-              bossTitle: 'ЖНЕЦ ПОЛЕЙ (МУТАНТ-ПИРОМАН)',
+              bossTitle: {
+                ru: 'ЖНЕЦ ПОЛЕЙ (МУТАНТ-ПИРОМАН)',
+                en: 'FIELD REAPER (PYRO MUTANT)',
+              },
               chaseSpeed: 3.6,
               aggroRange: 36,
               auraRadius: 2.8,
@@ -611,13 +665,22 @@ text: 'Сынок, в северном загоне засел Жнец Поле
         {
           id: 'a-reaper-obj',
           type: 'setObjective',
-          text: 'Ворота открыты! Одолейте Жнеца Полей и его сторожевого пса!',
+          text: {
+            ru: 'Ворота открыты! Одолейте Жнеца Полей и его сторожевого пса!',
+            en: 'Gate open! Defeat the Field Reaper and his guard hound!',
+          },
         },
         {
           id: 'a-reaper-dlg',
           type: 'showDialog',
-          speaker: 'Фермер Билли',
-          text: 'Ворота открыты! Осторожнее — вместе со Жнецом на привязи был его бешеный пёс!',
+          speaker: {
+            ru: 'Фермер Билли',
+            en: 'Farmer Billy',
+          },
+          text: {
+            ru: 'Ворота открыты! Осторожнее — вместе со Жнецом на привязи был его бешеный пёс!',
+            en: 'The gate is open! Watch out — his rabid guard hound was chained right next to the Reaper!',
+          },
         },
         { id: 'a-reaper-wait', type: 'wait', ms: 3400 },
         { id: 'a-reaper-clear', type: 'clearDialog' },
@@ -634,7 +697,14 @@ text: 'Сынок, в северном загоне засел Жнец Поле
         { id: 'c-dog-dead', source: 'entity.isAlive', targetId: 'reaper-guard-dog', operator: 'eq', value: false },
       ],
       actions: [
-        { id: 'a-farm-win-1', type: 'setObjective', text: 'Жнец Полей и его пёс обезврежены! Ферма спасена!' },
+        {
+          id: 'a-farm-win-1',
+          type: 'setObjective',
+          text: {
+            ru: 'Жнец Полей и его пёс обезврежены! Ферма спасена!',
+            en: 'Field Reaper and his hound neutralized! The farm is saved!',
+          },
+        },
         { id: 'a-farm-win-2', type: 'completeMission' },
       ],
     },

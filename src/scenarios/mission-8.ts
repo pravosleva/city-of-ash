@@ -3,32 +3,56 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_8: ScenarioDefinition = {
   id: 'neon-skyscrapers',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
-  title: '[PRIMARY=Миссия 8: Неоновый проспект]',
+  title: {
+    ru: '[PRIMARY=Миссия 8: Неоновый проспект]',
+    en: '[PRIMARY=Mission 8: Neon Avenue]',
+  },
   nextMissionId: 'haunted-farm',
   unlockPlasma: true,
   topDownCameraHeight: 19,
   fogColor: 0x0b101b,
   fogDensity: 0.024,
   ambientLightIntensity: 0.62,
-  initialObjective: 'Осмотрите тихий квартал и подготовьтесь к обороне (16 сек до прорыва)',
+  initialObjective: {
+    ru: 'Осмотрите тихий квартал и подготовьтесь к обороне (16 сек до прорыва)',
+    en: 'Scout the quiet district and prepare for defense (16 sec until breach)',
+  },
   timeLimitSec: 220,
   // Укажите здесь URL трека с нарастающей динамикой на 16-й секунде:
   ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/slaves_sockets.mp3',
   ambientMusicVolume: 0.1,
   skyPreset: 'moonlight',
   victoryScreen: {
-    title: 'Эвакуация успешна!',
-    message: 'Вы пережили прорыв орды в мегаполисе, активировали ретрансляторы и добрались до борта!',
-    continueLabel: 'К Миссии 9',
+    title: {
+      ru: 'Эвакуация успешна!',
+      en: 'Extraction Successful!',
+    },
+    message: {
+      ru: 'Вы пережили прорыв орды в мегаполисе, активировали ретрансляторы и добрались до борта!',
+      en: 'You survived the horde outbreak in the metropolis, activated the relays, and reached the evac chopper!',
+    },
+    continueLabel: {
+      ru: 'К Миссии 9',
+      en: 'Proceed to Mission 9',
+    },
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
     // bannerUrl: 'https://pravosleva.pro/static/img/blog/2026-10-escape-to-angular-preview.webp',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
     bannerLinkUrl: 'https://habr.com/ru/articles/1114418/',
   },
   defeatScreen: {
-    title: '☣️ Орда настигла вас',
-    message: 'Не стойте на месте после 16-й секунды — используйте авто и баррикады для манёвра и плазмоган ([2]) против толпы.',
-    retryLabel: '↻ Повторить зачистку квартала',
+    title: {
+      ru: '☣️ Орда настигла вас',
+      en: '☣️ Overrun by the Horde',
+    },
+    message: {
+      ru: 'Не стойте на месте после 16-й секунды — используйте авто и баррикады для манёвра и плазмоган ([2]) против толпы.',
+      en: 'Do not stand still after the 16-second mark — use cars and barricades to kite the crowd and the Plasma Rifle ([2]) to clear groups.',
+    },
+    retryLabel: {
+      ru: '↻ Повторить зачистку квартала',
+      en: '↻ Retry District Defense',
+    },
     defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
   },
   bounds: {
@@ -277,7 +301,14 @@ export const MISSION_8: ScenarioDefinition = {
       size: { x: 1.4, y: 1.6, z: 1.4 },
       color: 0x06b6d4,
       collisionMode: 'solid',
-      meta: { interactable: true, hackable: true, actionLabel: 'взлома западного ретранслятора' },
+      meta: {
+        interactable: true,
+        hackable: true,
+        actionLabel: {
+          ru: 'взлома западного ретранслятора',
+          en: 'hack west relay',
+        },
+      },
     },
     {
       id: 'east-relay-terminal',
@@ -287,7 +318,14 @@ export const MISSION_8: ScenarioDefinition = {
       size: { x: 1.4, y: 1.6, z: 1.4 },
       color: 0x06b6d4,
       collisionMode: 'solid',
-      meta: { interactable: true, hackable: true, actionLabel: 'взлома восточного ретранслятора' },
+      meta: {
+        interactable: true,
+        hackable: true,
+        actionLabel: {
+          ru: 'взлома восточного ретранслятора',
+          en: 'hack east relay',
+        },
+      },
     },
     {
       id: 'cross-overdrive',
@@ -337,7 +375,10 @@ export const MISSION_8: ScenarioDefinition = {
       collisionMode: 'solid',
       meta: {
         unbreakable: true,
-        deniedMessage: 'Периметр площади перекрыт! Взломайте западный и восточный ретрансляторы.',
+        deniedMessage: {
+          ru: 'Периметр площади перекрыт! Взломайте западный и восточный ретрансляторы.',
+          en: 'Plaza perimeter is sealed! Hack both the west and east relays.',
+        },
       },
     },
     {
@@ -391,8 +432,14 @@ export const MISSION_8: ScenarioDefinition = {
         {
           id: 'a-intro-dlg',
           type: 'showDialog',
-          speaker: 'Координатор',
-          text: 'Улицы пусты... Слишком тихо. Осмотрите проспект и приготовьте оружие — сканеры фиксируют прорыв через 16 секунд!',
+          speaker: {
+            ru: 'Координатор',
+            en: 'Coordinator',
+          },
+          text: {
+            ru: 'Улицы пусты... Слишком тихо. Осмотрите проспект и приготовьте оружие — сканеры фиксируют прорыв через 16 секунд!',
+            en: 'The streets are empty... Too quiet. Scout the avenue and ready your weapons — scanners detect a breach in 16 seconds!',
+          },
         },
         { id: 'a-intro-wait', type: 'wait', ms: 4500 },
         { id: 'a-intro-clear', type: 'clearDialog' },
@@ -508,13 +555,22 @@ export const MISSION_8: ScenarioDefinition = {
         {
           id: 'a-outbreak-obj',
           type: 'setObjective',
-          text: 'Оторвитесь от орды и взломайте западный и восточный ретрансляторы ([E])!',
+          text: {
+            ru: 'Оторвитесь от орды и взломайте западный и восточный ретрансляторы ([E])!',
+            en: 'Outrun the horde and hack both the west and east relays ([E])!',
+          },
         },
         {
           id: 'a-outbreak-dlg',
           type: 'showDialog',
-          speaker: 'ТРЕВОГА',
-          text: 'ОНИ ПОВСЮДУ! Не дай им зажать тебя в угол — двигайся и взламывай ретрансляторы на перекрёстках!',
+          speaker: {
+            ru: 'ТРЕВОГА',
+            en: 'ALERT',
+          },
+          text: {
+            ru: 'ОНИ ПОВСЮДУ! Не дай им зажать тебя в угол — двигайся и взламывай ретрансляторы на перекрёстках!',
+            en: 'THEY ARE EVERYWHERE! Do not get cornered — keep moving and hack the relays at the intersections!',
+          },
         },
         { id: 'a-outbreak-wait', type: 'wait', ms: 3500 },
         { id: 'a-outbreak-clear', type: 'clearDialog' },
@@ -547,7 +603,10 @@ export const MISSION_8: ScenarioDefinition = {
             collisionMode: 'solid',
             meta: {
               isBoss: true,
-              bossTitle: 'ОГНЕДЫШАЩИЙ ТИТАН «ИНФЕРНО»',
+              bossTitle: {
+                ru: 'ОГНЕДЫШАЩИЙ ТИТАН «ИНФЕРНО»',
+                en: 'FLAME TITAN "INFERNO"',
+              },
               chaseSpeed: 2.3,
               aggroRange: 26,
               auraRadius: 2.6,
@@ -596,13 +655,22 @@ export const MISSION_8: ScenarioDefinition = {
         {
           id: 'a-rel-obj',
           type: 'setObjective',
-          text: 'Барьер снят! Прорвитесь на северную площадь эвакуации!',
+          text: {
+            ru: 'Барьер снят! Прорвитесь на северную площадь эвакуации!',
+            en: 'Barrier lowered! Break through to the northern extraction plaza!',
+          },
         },
         {
           id: 'a-rel-dlg',
           type: 'showDialog',
-          speaker: 'Эвакуационный борт',
-          text: 'Маяки пойманы! Борт на снижении — прорывайся на северную площадь!',
+          speaker: {
+            ru: 'Эвакуационный борт',
+            en: 'Evac Chopper',
+          },
+          text: {
+            ru: 'Маяки пойманы! Борт на снижении — прорывайся на северную площадь!',
+            en: 'Beacons locked! Chopper descending — push through to the northern plaza!',
+          },
         },
         { id: 'a-rel-wait', type: 'wait', ms: 3200 },
         { id: 'a-rel-clear', type: 'clearDialog' },

@@ -13,6 +13,7 @@ import { MenuService } from './core/MenuService'
 import { ProgressService } from './core/ProgressService'
 import { SoundService } from './core/SoundService'
 import { APP_VERSION, IS_DEBUG_MODE, syncStorageWithAppVersion } from './core/storageVersion'
+import { I18nService, type LocalizedString } from './core/I18nService'
 
 // Принудительно сбрасываем localStorage при изменении версии в package.json
 syncStorageWithAppVersion()
@@ -56,6 +57,7 @@ const progress = engine.inject(ProgressService)
 const sound = engine.inject(SoundService)
 const analytics = engine.inject(AnalyticsService)
 const debugLog = engine.inject(DebugLogService)
+const i18n = engine.inject(I18nService)
 
 debugLog.log('BOOT', `App started v${APP_VERSION}`, {
   debug: IS_DEBUG_MODE,
@@ -174,11 +176,13 @@ engine.effect(() => {
 
     if (target.meta.unbreakable) {
       sound.playAccessDenied()
+      const isEn = i18n.isEnabled && i18n.locale.value === 'en'
       scenarios.dialog.value = {
-        speaker: 'Система безопасности',
-        text:
-          typeof target.meta.deniedMessage === 'string'
-            ? target.meta.deniedMessage
+        speaker: isEn ? 'Security System' : 'Система безопасности',
+        text: target.meta.deniedMessage
+          ? i18n.text(target.meta.deniedMessage as LocalizedString)
+          : isEn
+            ? 'Access denied! The gate is locked by the security system.'
             : 'Доступ запрещён! Шлюз заблокирован системой защиты.',
       }
       return

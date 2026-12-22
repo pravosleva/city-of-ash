@@ -3,11 +3,17 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_9: ScenarioDefinition = {
   id: 'western-saloon',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
-  title: '[PRIMARY=Миссия 9: Салун «Пыльный каньон»]',
+  title: {
+    ru: '[PRIMARY=Миссия 9: Салун «Пыльный каньон»]',
+    en: '[PRIMARY=Mission 9: Dusty Canyon Saloon]',
+  },
   nextMissionId: 'aurora-express-mystery',
   unlockPlasma: true,
   topDownCameraHeight: 17,
-  initialObjective: 'Зайдите в салун «Пыльный каньон» и поговорите с барменом у стойки ([E])',
+  initialObjective: {
+    ru: 'Зайдите в салун «Пыльный каньон» и поговорите с барменом у стойки ([E])',
+    en: 'Enter the Dusty Canyon Saloon and talk to the bartender at the counter ([E])',
+  },
   timeLimitSec: 210,
   ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/vestern/audio/sound-5-epic-melody.mp3',
   ambientMusicVolume: 0.2,
@@ -23,17 +29,35 @@ export const MISSION_9: ScenarioDefinition = {
   // },
 
   victoryScreen: {
-    title: 'Каньон освобождён!',
-    message: 'Банда Красной Кепки и Шериф-ренегат Блэквуд повержены. В таверне снова царит мир!',
-    continueLabel: 'Сесть на экспресс «Аврора»',
+    title: {
+      ru: 'Каньон освобождён!',
+      en: 'Canyon Liberated!',
+    },
+    message: {
+      ru: 'Банда Красной Кепки и Шериф-ренегат Блэквуд повержены. В таверне снова царит мир!',
+      en: 'The Red Cap gang and Renegade Sheriff Blackwood are defeated. Peace returns to the tavern!',
+    },
+    continueLabel: {
+      ru: 'Сесть на экспресс «Аврора»',
+      en: 'Board the Aurora Express',
+    },
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
     bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
   },
   defeatScreen: {
-    title: '🤠 Дуэль проиграна',
-    message: 'Сначала устраните бандита в красной кепке в восточном переулке, а в финале не подпускайте пса близко.',
-    retryLabel: '↻ Повторить миссию',
+    title: {
+      ru: '🤠 Дуэль проиграна',
+      en: '🤠 Duel Lost',
+    },
+    message: {
+      ru: 'Сначала устраните бандита в красной кепке в восточном переулке, а в финале не подпускайте пса близко.',
+      en: 'Take out the Red Cap outlaw in the eastern alley first, and keep the guard hound at a distance during the showdown.',
+    },
+    retryLabel: {
+      ru: '↻ Повторить миссию',
+      en: '↻ Retry Mission',
+    },
     // defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
   },
   bounds: {
@@ -140,7 +164,10 @@ export const MISSION_9: ScenarioDefinition = {
         hidden: true,
         interactable: true,
         hackable: true,
-        actionLabel: 'разговора с барменом Джо',
+        actionLabel: {
+          ru: 'разговора с барменом Джо',
+          en: 'talk to Bartender Joe',
+        },
       },
     },
 
@@ -221,7 +248,10 @@ export const MISSION_9: ScenarioDefinition = {
       collisionMode: 'solid',
       meta: {
         unbreakable: true,
-        deniedMessage: 'Дверь на задний двор заперта! Выполните поручение бармена Джо.',
+        deniedMessage: {
+          ru: 'Дверь на задний двор заперта! Выполните поручение бармена Джо.',
+          en: 'The backyard door is locked! Complete Bartender Joe’s bounty first.',
+        },
       },
     },
     {
@@ -430,20 +460,35 @@ export const MISSION_9: ScenarioDefinition = {
         {
           id: 'a-q1-obj',
           type: 'setObjective',
-          text: 'Отправляйтесь в восточный переулок и устраните бандита в красной кепке!',
+          text: {
+            ru: 'Отправляйтесь в восточный переулок и устраните бандита в красной кепке!',
+            en: 'Head to the eastern alley and eliminate the Red Cap outlaw!',
+          },
         },
         {
           id: 'a-q1-dlg1',
           type: 'showDialog',
-          speaker: 'Бармен Джо',
-          text: 'Путник, выручай! В восточном переулке засел головорез в красной кепке — он перекрыл поставки в салун.',
+          speaker: {
+            ru: 'Бармен Джо',
+            en: 'Bartender Joe',
+          },
+          text: {
+            ru: 'Путник, выручай! В восточном переулке засел головорез в красной кепке — он перекрыл поставки в салун.',
+            en: 'Stranger, help us out! A thug in a red cap has holed up in the eastern alley and cut off supplies to the saloon.',
+          },
         },
         { id: 'a-q1-wait1', type: 'wait', ms: 2600 },
         {
           id: 'a-q1-dlg2',
           type: 'showDialog',
-          speaker: 'Бармен Джо',
-          text: 'Разберись с ним и возвращайся ко мне — тогда я открою дверь на задний двор, где прячется Шериф Блэквуд!',
+          speaker: {
+            ru: 'Бармен Джо',
+            en: 'Bartender Joe',
+          },
+          text: {
+            ru: 'Разберись с ним и возвращайся ко мне — тогда я открою дверь на задний двор, где прячется Шериф Блэквуд!',
+            en: 'Deal with him and come back to me — then I’ll unlock the backyard door where Sheriff Blackwood is hiding!',
+          },
         },
         { id: 'a-q1-wait2', type: 'wait', ms: 2600 },
         { id: 'a-q1-clear', type: 'clearDialog' },
@@ -479,20 +524,32 @@ export const MISSION_9: ScenarioDefinition = {
               hidden: true,
               interactable: true,
               hackable: true,
-              actionLabel: 'доклада бармену о выполнении задания',
+              actionLabel: {
+                ru: 'доклада бармену о выполнении задания',
+                en: 'report bounty completion to bartender',
+              },
             },
           },
         },
         {
           id: 'a-rc-obj',
           type: 'setObjective',
-          text: 'Бандит в красной кепке устранён! Вернитесь к бармену в салун ([E])',
+          text: {
+            ru: 'Бандит в красной кепке устранён! Вернитесь к бармену в салун ([E])',
+            en: 'Red Cap outlaw eliminated! Return to the bartender in the saloon ([E])',
+          },
         },
         {
           id: 'a-rc-dlg',
           type: 'showDialog',
-          speaker: 'Рация',
-          text: 'С Красной Кепкой покончено! Пора вернуться в таверну к бармену Джо.',
+          speaker: {
+            ru: 'Рация',
+            en: 'Radio',
+          },
+          text: {
+            ru: 'С Красной Кепкой покончено! Пора вернуться в таверну к бармену Джо.',
+            en: 'Red Cap is down! Time to head back to the tavern and talk to Bartender Joe.',
+          },
         },
         { id: 'a-rc-wait', type: 'wait', ms: 2200 },
         { id: 'a-rc-clear', type: 'clearDialog' },
@@ -562,7 +619,10 @@ export const MISSION_9: ScenarioDefinition = {
             collisionMode: 'solid',
             meta: {
               isBoss: true,
-              bossTitle: 'ШЕРИФ-РЕНЕГАТ БЛЭКВУД',
+              bossTitle: {
+                ru: 'ШЕРИФ-РЕНЕГАТ БЛЭКВУД',
+                en: 'RENEGADE SHERIFF BLACKWOOD',
+              },
               // avatarUrl: 'https://avatars.githubusercontent.com/u/19761493?v=4',
               auraRadius: 3.0,
               auraDamage: 18,
@@ -573,13 +633,22 @@ export const MISSION_9: ScenarioDefinition = {
         {
           id: 'a-yard-obj',
           type: 'setObjective',
-          text: 'Дверь открыта! Выйдите на задний двор и победите Шерифа Блэквуда и его пса',
+          text: {
+            ru: 'Дверь открыта! Выйдите на задний двор и победите Шерифа Блэквуда и его пса',
+            en: 'Door unlocked! Step into the backyard and defeat Sheriff Blackwood and his hound',
+          },
         },
         {
           id: 'a-yard-dlg',
           type: 'showDialog',
-          speaker: 'Бармен Джо',
-          text: 'Отличная работа! Я открыл засов на задний двор. Осторожнее — с Блэквудом его бешеный пёс!',
+          speaker: {
+            ru: 'Бармен Джо',
+            en: 'Bartender Joe',
+          },
+          text: {
+            ru: 'Отличная работа! Я открыл засов на задний двор. Осторожнее — с Блэквудом его бешеный пёс!',
+            en: 'Great job! I’ve unbolted the backyard door. Watch out — Blackwood has his rabid hound with him!',
+          },
         },
         
         { id: 'a-yard-wait', type: 'wait', ms: 2600 },
@@ -599,7 +668,14 @@ export const MISSION_9: ScenarioDefinition = {
         { id: 'c-dog-dead', source: 'entity.isAlive', targetId: 'sheriff-guard-dog', operator: 'eq', value: false },
       ],
       actions: [
-        { id: 'a-saloon-win-1', type: 'setObjective', text: 'Шериф Блэквуд и его пёс обезврежены!' },
+        {
+          id: 'a-saloon-win-1',
+          type: 'setObjective',
+          text: {
+            ru: 'Шериф Блэквуд и его пёс обезврежены!',
+            en: 'Sheriff Blackwood and his hound neutralized!',
+          },
+        },
         { id: 'a-saloon-win-2', type: 'completeMission' },
       ],
     },

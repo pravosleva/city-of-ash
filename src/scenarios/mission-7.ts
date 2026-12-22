@@ -4,23 +4,47 @@ export const MISSION_7: ScenarioDefinition = {
   id: 'titan-protocol',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   isForDebugMode: false,
-  title: '[PRIMARY=Миссия 7: Протокол «Титан»]',
+  title: {
+    ru: '[PRIMARY=Миссия 7: Протокол «Титан»]',
+    en: '[PRIMARY=Mission 7: Titan Protocol]',
+  },
   nextMissionId: 'city-recon-walk',
   unlockPlasma: true,
-  initialObjective: 'Прорвитесь через аванпост и отключите оба терминала блокировки ([E])',
+  initialObjective: {
+    ru: 'Прорвитесь через аванпост и отключите оба терминала блокировки ([E])',
+    en: 'Break through the outpost and disable both lockdown terminals ([E])',
+  },
   timeLimitSec: 180,
   victoryScreen: {
-    title: 'Титан повержен!',
-    message: 'Экзо-страж «Титан-01» уничтожен, реактор комплекса разгерметизирован. Вы выбираетесь через аварийный шлюз НИИ на улицы вечернего города!',
-    continueLabel: 'Выйти в город (Миссия 7b)',
+    title: {
+      ru: 'Титан повержен!',
+      en: 'Titan Defeated!',
+    },
+    message: {
+      ru: 'Экзо-страж «Титан-01» уничтожен, реактор комплекса разгерметизирован. Вы выбираетесь через аварийный шлюз НИИ на улицы вечернего города!',
+      en: 'Exo-Guardian "Titan-01" is destroyed and the facility reactor is depressurized. You escape through the research lab emergency airlock into the evening city streets!',
+    },
+    continueLabel: {
+      ru: 'Выйти в город (Миссия 7b)',
+      en: 'Exit to the City (Mission 7b)',
+    },
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
     bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
   },
   defeatScreen: {
-    title: '💀 Экзо-страж удержал Цитадель',
-    message: 'Используйте плазмоган ([2]) на средней дистанции и следите за красной аурой ближнего боя Титана.',
-    retryLabel: '↻ Повторить штурм босса',
+    title: {
+      ru: '💀 Экзо-страж удержал Цитадель',
+      en: '💀 Exo-Guardian Held the Citadel',
+    },
+    message: {
+      ru: 'Используйте плазмоган ([2]) на средней дистанции и следите за красной аурой ближнего боя Титана.',
+      en: 'Use the Plasma Rifle ([2]) at mid-range and watch out for Titan’s red melee shockwave aura.',
+    },
+    retryLabel: {
+      ru: '↻ Повторить штурм босса',
+      en: '↻ Retry Boss Assault',
+    },
     defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
   },
   bounds: {
@@ -77,7 +101,14 @@ export const MISSION_7: ScenarioDefinition = {
       size: { x: 1.4, y: 1.6, z: 1.4 },
       color: 0x06b6d4,
       collisionMode: 'solid',
-      meta: { interactable: true, hackable: true, actionLabel: 'отключения левого замка' },
+      meta: {
+        interactable: true,
+        hackable: true,
+        actionLabel: {
+          ru: 'отключения левого замка',
+          en: 'disable left lock',
+        },
+      },
     },
     {
       id: 'outpost-terminal-r',
@@ -87,7 +118,14 @@ export const MISSION_7: ScenarioDefinition = {
       size: { x: 1.4, y: 1.6, z: 1.4 },
       color: 0x06b6d4,
       collisionMode: 'solid',
-      meta: { interactable: true, hackable: true, actionLabel: 'отключения правого замка' },
+      meta: {
+        interactable: true,
+        hackable: true,
+        actionLabel: {
+          ru: 'отключения правого замка',
+          en: 'disable right lock',
+        },
+      },
     },
 
     // Припасы перед входом на арену босса
@@ -121,7 +159,10 @@ export const MISSION_7: ScenarioDefinition = {
       collisionMode: 'solid',
       meta: {
         unbreakable: true,
-        deniedMessage: 'Гермозатвор арены Титана заблокирован! Отключите оба терминала в аванпосте.',
+        deniedMessage: {
+          ru: 'Гермозатвор арены Титана заблокирован! Отключите оба терминала в аванпосте.',
+          en: 'Titan arena blast door is locked! Disable both terminals in the outpost.',
+        },
       },
     },
 
@@ -148,7 +189,10 @@ export const MISSION_7: ScenarioDefinition = {
       collisionMode: 'solid',
       meta: {
         isBoss: true,
-        bossTitle: 'ЭКЗО-СТРАЖ «ТИТАН-01»',
+        bossTitle: {
+          ru: 'ЭКЗО-СТРАЖ «ТИТАН-01»',
+          en: 'EXO-GUARDIAN "TITAN-01"',
+        },
         avatarUrl: 'https://avatars.githubusercontent.com/u/19761493?v=4',
         auraRadius: 3.4,
         auraDamage: 20,
@@ -254,7 +298,14 @@ export const MISSION_7: ScenarioDefinition = {
           state: 'open',
           soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/transition/audio/transition-16-cyberpank.mp3',
         },
-        { id: 'a-obj', type: 'setObjective', text: 'Затвор открыт! Войдите в зал и уничтожьте экзо-стража «Титан-01»' },
+        {
+          id: 'a-obj',
+          type: 'setObjective',
+          text: {
+            ru: 'Затвор открыт! Войдите в зал и уничтожьте экзо-стража «Титан-01»',
+            en: 'Blast door open! Enter the chamber and destroy Exo-Guardian "Titan-01"',
+          },
+        },
         {
           id: 'a-boss-music',
           type: 'changeMusic',
@@ -264,8 +315,14 @@ export const MISSION_7: ScenarioDefinition = {
         {
           id: 'a-dlg',
           type: 'showDialog',
-          speaker: 'Система безопасности',
-          text: 'Внимание! Активирован протокол «Титан». Экзо-страж переведён в боевой режим.',
+          speaker: {
+            ru: 'Система безопасности',
+            en: 'Security System',
+          },
+          text: {
+            ru: 'Внимание! Активирован протокол «Титан». Экзо-страж переведён в боевой режим.',
+            en: 'Warning! Titan Protocol activated. Exo-Guardian switched to combat mode.',
+          },
         },
         { id: 'a-wait', type: 'wait', ms: 2400 },
         { id: 'a-clear', type: 'clearDialog' },
@@ -282,7 +339,10 @@ export const MISSION_7: ScenarioDefinition = {
           id: 'a-boss-dlg',
           type: 'showDialog',
           speaker: 'ТИТАН-01',
-          text: 'ОБНАРУЖЕН НАРУШИТЕЛЬ ПЕРИМЕТРА. УНИЧТОЖЕНИЕ НЕИЗБЕЖНО.',
+          text: {
+            ru: 'ОБНАРУЖЕН НАРУШИТЕЛЬ ПЕРИМЕТРА. УНИЧТОЖЕНИЕ НЕИЗБЕЖНО.',
+            en: 'PERIMETER INTRUDER DETECTED. TERMINATION IS INEVITABLE.',
+          },
         },
         { id: 'a-boss-wait', type: 'wait', ms: 2200 },
         { id: 'a-boss-clear', type: 'clearDialog' },
@@ -301,8 +361,14 @@ export const MISSION_7: ScenarioDefinition = {
         {
           id: 'a-p2-dlg',
           type: 'showDialog',
-          speaker: 'ТИТАН-01',
-          text: 'КРИТИЧЕСКОЕ ПОВРЕЖДЕНИЕ БРОНИ. ВЫЗОВ ДРОНОВ ПОДДЕРЖКИ.',
+          speaker: {
+            ru: 'ТИТАН-01',
+            en: 'TITAN-01',
+          },
+          text: {
+            ru: 'КРИТИЧЕСКОЕ ПОВРЕЖДЕНИЕ БРОНИ. ВЫЗОВ ДРОНОВ ПОДДЕРЖКИ.',
+            en: 'CRITICAL ARMOR DAMAGE. DEPLOYING SUPPORT DRONES.',
+          },
         },
         {
           id: 'a-p2-g1',
@@ -347,7 +413,14 @@ export const MISSION_7: ScenarioDefinition = {
       actions: [
         { id: 'a-despawn-escort-l', type: 'despawnEntity', targetId: 'titan-escort-left' },
         { id: 'a-despawn-escort-r', type: 'despawnEntity', targetId: 'titan-escort-right' },
-        { id: 'a-win-obj', type: 'setObjective', text: 'Протокол «Титан» нейтрализован!' },
+        {
+          id: 'a-win-obj',
+          type: 'setObjective',
+          text: {
+            ru: 'Протокол «Титан» нейтрализован!',
+            en: 'Titan Protocol neutralized!',
+          },
+        },
         { id: 'a-win-end', type: 'completeMission' },
       ],
     },

@@ -4,29 +4,53 @@ export const MISSION_7B: ScenarioDefinition = {
   id: 'city-recon-walk',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   // isForDebugMode: false,
-  title: '[PRIMARY=Миссия 7B: Вечерний мегаполис][SECONDARY=Обзор]',
+  title: {
+    ru: '[PRIMARY=Миссия 7B: Вечерний мегаполис][SECONDARY=Обзор]',
+    en: '[PRIMARY=Mission 7B: Evening Metropolis][SECONDARY=Recon]',
+  },
   nextMissionId: 'neon-skyscrapers',
   unlockPlasma: true,
   topDownCameraHeight: 21,
-  initialObjective: 'Прогуляйтесь по вечернему городу, посетите сквер, закрытое кафе и дойдите до зелёной зоны на востоке',
+  initialObjective: {
+    ru: 'Прогуляйтесь по вечернему городу, посетите сквер, закрытое кафе и дойдите до зелёной зоны на востоке',
+    en: 'Explore the evening city, visit the park square and closed cafe, and reach the green extraction zone in the east',
+  },
   timeLimitSec: 360,
   ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/snowy_white_rabbit_bundrick_looking_for_somebody.mp3',
   ambientMusicVolume: 0.28,
   skyPreset: 'moonlight',
   victoryScreen: {
-    title: 'Городской квартал изучен!',
+    title: {
+      ru: 'Городской квартал изучен!',
+      en: 'City District Recon Complete!',
+    },
     // bannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-5.webp',
     // bannerLinkUrl: 'https://pravosleva.pro/p/reactive-engine-ru/',
     bannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
     bannerLinkUrl: 'https://pravosleva.pro/reactive-engine/',
-    message: 'Вы осмотрели южный проспект, подземный переход, закрытое кафе и зелёный сквер. Впереди — боевой сектор!',
-    continueLabel: 'К штурму проспекта',
+    message: {
+      ru: 'Вы осмотрели южный проспект, подземный переход, закрытое кафе и зелёный сквер. Впереди — боевой сектор!',
+      en: 'You scouted the southern avenue, underground underpass, closed cafe, and green park square. Combat sector ahead!',
+    },
+    continueLabel: {
+      ru: 'К штурму проспекта',
+      en: 'Proceed to Avenue Assault',
+    },
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/gong/audio/gong-5.mp3',
   },
   defeatScreen: {
-    title: 'Fuckup',
-    message: 'Wtf?',
-    retryLabel: 'Try again',
+    title: {
+      ru: '💀 Разведка сорвана',
+      en: '💀 Recon Compromised',
+    },
+    message: {
+      ru: 'Оперативник потерял связь в вечернем секторе. Попробуйте ещё раз.',
+      en: 'Operative lost contact in the evening sector. Try again.',
+    },
+    retryLabel: {
+      ru: '↻ Повторить вылазку',
+      en: '↻ Retry Recon',
+    },
     defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
   },
   bounds: {
@@ -772,7 +796,10 @@ meta: { noBulletDamage: true, axis: 'x', span: 84, speed: 16, altitude: 9.2, pha
             id: 'a-walk-dlg',
             type: 'showDialog',
             speaker: 'Навигатор',
-            text: 'Гермошлюз НИИ «Титан-7» за спиной заблокирован. Вы в вечернем секторе города — спуститесь в подземный переход, осмотрите сквер на западе и выходите к точке эвакуации на востоке!',
+            text: {
+              ru: 'Гермошлюз НИИ «Титан-7» за спиной заблокирован. Вы в вечернем секторе города — спуститесь в подземный переход, осмотрите сквер на западе и выходите к точке эвакуации на востоке!',
+              en: 'The Titan-7 Research Lab blast gate behind you is sealed. You are in the evening city sector — take the underground underpass, scout the park square to the west, and head to the extraction point in the east!',
+            },
           },
       { id: 'a-walk-wait', type: 'wait', ms: 4600 },
       { id: 'a-walk-clear', type: 'clearDialog' },
@@ -800,8 +827,14 @@ meta: { noBulletDamage: true, axis: 'x', span: 84, speed: 16, altitude: 9.2, pha
         {
           id: 'a-forest-dlg',
           type: 'showDialog',
-          speaker: 'Навигатор',
-          text: 'Вы в городском сквере. Дальше на север за колесом обозрения начинается дикий лес — будьте осторожны, там замечена стая бродячих псов!',
+          speaker: {
+            ru: 'Навигатор',
+            en: 'Navigator',
+          },
+          text: {
+            ru: 'Вы в городском сквере. Дальше на север за колесом обозрения начинается дикий лес — будьте осторожны, там замечена стая бродячих псов!',
+            en: 'You are in the city park square. Further north beyond the Ferris wheel lies the wild forest — stay sharp, a pack of stray hounds has been spotted there!',
+          },
         },
         { id: 'a-forest-wait', type: 'wait', ms: 4200 },
         { id: 'a-forest-clear', type: 'clearDialog' },

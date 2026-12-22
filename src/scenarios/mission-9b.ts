@@ -3,7 +3,10 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_9B: ScenarioDefinition = {
   id: 'silent-ridge',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
-  title: '[PRIMARY=Миссия 9B: Пепельный городок Сайлент-Ридж]',
+  title: {
+    ru: '[PRIMARY=Миссия 9B: Пепельный городок Сайлент-Ридж]',
+    en: '[PRIMARY=Mission 9B: Ashen Town of Silent Ridge]',
+  },
   nextMissionId: 'orbital-zenith',
   unlockPlasma: true,
   topDownCameraHeight: 18,
@@ -19,23 +22,44 @@ export const MISSION_9B: ScenarioDefinition = {
     nightFogDensity: 0.032,
     nightAmbientIntensity: 0.35,
   },
-  initialObjective: 'Обыщите переулки за домами Сайлент-Ридж и найдите 3 предохранителя ([E])',
+  initialObjective: {
+    ru: 'Обыщите переулки за домами Сайлент-Ридж и найдите 3 предохранителя ([E])',
+    en: 'Search the alleys behind the buildings of Silent Ridge and find 3 fuses ([E])',
+  },
   timeLimitSec: 360,
   ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-15-visualize-the-atmosphere-of-horror-movie-sound-effects.mp3',
   ambientMusicLoop: false,
   ambientMusicVolume: 0.16,
   victoryScreen: {
-    title: 'Космодром запущен!',
-    message: 'Предохранители установлены, Палач с Пирамидой повержен. Челнок «Зенит-Шаттл» уносит вас на орбиту!',
-    continueLabel: 'К следующей миссии',
+    title: {
+      ru: 'Космодром запущен!',
+      en: 'Spaceport Powered Up!',
+    },
+    message: {
+      ru: 'Предохранители установлены, Палач с Пирамидой повержен. Челнок «Зенит-Шаттл» уносит вас на орбиту!',
+      en: 'Fuses installed, Pyramid Executioner defeated. The Zenith-Shuttle carries you into orbit!',
+    },
+    continueLabel: {
+      ru: 'К следующей миссии',
+      en: 'Proceed to Next Mission',
+    },
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-11.mp3',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
     bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
   },
   defeatScreen: {
-    title: 'Тьма поглотила Сайлент-Ридж',
-    message: 'Обыщите задворки за отелем, клиникой и складом. Когда звучит сирена, используйте плазмоган ([2]) против Медсестёр и держите дистанцию от Палача.',
-    retryLabel: '↻ Вернуться в пепельный город',
+    title: {
+      ru: 'Тьма поглотила Сайлент-Ридж',
+      en: 'Darkness Consumed Silent Ridge',
+    },
+    message: {
+      ru: 'Обыщите задворки за отелем, клиникой и складом. Когда звучит сирена, используйте плазмоган ([2]) против Медсестёр и держите дистанцию от Палача.',
+      en: 'Search the backyards behind the hotel, clinic, and warehouse. When the siren sounds, use the Plasma Rifle ([2]) against the Nurses and keep your distance from the Executioner.',
+    },
+    retryLabel: {
+      ru: '↻ Вернуться в пепельный город',
+      en: '↻ Return to the Ashen Town',
+    },
   },
   bounds: {
     width: 88,
@@ -197,7 +221,10 @@ export const MISSION_9B: ScenarioDefinition = {
       meta: {
         interactable: true,
         hackable: true,
-        actionLabel: 'извлечения Предохранителя №1 (в переулке за клиникой)',
+        actionLabel: {
+          ru: 'извлечения Предохранителя №1 (в переулке за клиникой)',
+          en: 'retrieve Fuse #1 (alley behind the clinic)',
+        },
         pickupType: 'fuse',
       },
     },
@@ -213,7 +240,10 @@ export const MISSION_9B: ScenarioDefinition = {
       meta: {
         interactable: true,
         hackable: true,
-        actionLabel: 'извлечения Предохранителя №2 (за старым складом)',
+         actionLabel: {
+          ru: 'извлечения Предохранителя №2 (за старым складом)',
+          en: 'retrieve Fuse #2 (behind the old warehouse)',
+        },
         pickupType: 'fuse',
       },
     },
@@ -229,7 +259,10 @@ export const MISSION_9B: ScenarioDefinition = {
       meta: {
         interactable: true,
         hackable: true,
-        actionLabel: 'извлечения Предохранителя №3 (на заднем дворе отеля)',
+        actionLabel: {
+          ru: 'извлечения Предохранителя №3 (на заднем дворе отеля)',
+          en: 'retrieve Fuse #3 (in the hotel backyard)',
+        },
         pickupType: 'fuse',
       },
     },
@@ -254,7 +287,10 @@ export const MISSION_9B: ScenarioDefinition = {
       collisionMode: 'solid',
       meta: {
         unbreakable: true,
-        deniedMessage: 'Гермоворота космодрома обесточены! Соберите все 3 предохранителя за зданиями города.',
+        deniedMessage: {
+          ru: 'Гермоворота космодрома обесточены! Соберите все 3 предохранителя за зданиями города.',
+          en: 'Spaceport blast gates have no power! Collect all 3 fuses behind the town buildings.',
+        },
       },
     },
     {
@@ -310,8 +346,14 @@ actions: [
 {
 id: 'a-ash-dlg1',
 type: 'showDialog',
-speaker: 'Навигатор',
-text: 'Поезд встал у заброшенного городка Сайлент-Ридж. Обыщите переулки за домами и найдите 3 предохранителя до наступления темноты!',
+speaker: {
+            ru: 'Навигатор',
+            en: 'Navigator',
+          },
+          text: {
+            ru: 'Поезд встал у заброшенного городка Сайлент-Ридж. Обыщите переулки за домами и найдите 3 предохранителя до наступления темноты!',
+            en: 'The train stopped outside the abandoned town of Silent Ridge. Search the alleys behind the buildings and find 3 fuses before nightfall!',
+          },
 },
 { id: 'a-ash-wait1', type: 'wait', ms: 4600 },
 { id: 'a-ash-clear1', type: 'clearDialog' },
@@ -371,8 +413,14 @@ meta: { noShoot: true, chaseSpeed: 5.6, aggroRange: 28, auraRadius: 1.3, auraDam
 {
 id: 'a-night-siren-dlg',
 type: 'showDialog',
-speaker: 'ТРЕВОГА',
-text: 'На город опустилась тьма! В тумане зашевелились силуэты — быстрее соберите предохранители!',
+speaker: {
+            ru: 'ТРЕВОГА',
+            en: 'ALERT',
+          },
+          text: {
+            ru: 'На город опустилась тьма! В тумане зашевелились силуэты — быстрее соберите предохранители!',
+            en: 'Darkness has fallen over the town! Silhouettes are moving in the fog — gather the fuses quickly!',
+          },
 },
 { id: 'a-night-wait', type: 'wait', ms: 3400 },
 { id: 'a-night-clear', type: 'clearDialog' },
@@ -447,7 +495,10 @@ collisionMode: 'solid',
 meta: {
 isBoss: true,
 noShoot: true,
-bossTitle: 'ПАЛАЧ С ПИРАМИДОЙ',
+bossTitle: {
+                ru: 'ПАЛАЧ С ПИРАМИДОЙ',
+                en: 'PYRAMID EXECUTIONER',
+              },
 chaseSpeed: 3.1,
 aggroRange: 28,
 auraRadius: 2.3,
@@ -459,13 +510,22 @@ auraInterval: 0.75,
 {
 id: 'a-warden-obj',
 type: 'setObjective',
-text: 'Гермоворота открыты! Одолейте Палача с Пирамидой и войдите в шлюз шаттла «Зенит»!',
+text: {
+            ru: 'Гермоворота открыты! Одолейте Палача с Пирамидой и войдите в шлюз шаттла «Зенит»!',
+            en: 'Blast gates open! Defeat the Pyramid Executioner and board the Zenith-Shuttle airlock!',
+          },
 },
 {
 id: 'a-warden-dlg',
 type: 'showDialog',
-speaker: 'Навигатор',
-text: 'Питание подано, ворота космодрома открыты! Осторожно — перед шлюзом стоит Палач с гигантским тесаком!',
+speaker: {
+            ru: 'Навигатор',
+            en: 'Navigator',
+          },
+          text: {
+            ru: 'Питание подано, ворота космодрома открыты! Осторожно — перед шлюзом стоит Палач с гигантским тесаком!',
+            en: 'Power restored, spaceport gates open! Watch out — the Executioner is standing before the airlock with a giant cleaver!',
+          },
 },
 { id: 'a-warden-wait', type: 'wait', ms: 3400 },
 { id: 'a-warden-clear', type: 'clearDialog' },

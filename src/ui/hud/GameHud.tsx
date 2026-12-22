@@ -7,7 +7,7 @@ import { MainMenuOverlay } from '../MainMenuOverlay'
 import { InputService } from '~/core/InputService'
 import { CombatService } from '~/core/CombatService'
 import { ThreeRenderService } from '~/render/ThreeRenderService'
-import { I18nService } from '~/core/I18nService'
+import { I18nService, LocalizedString } from '~/core/I18nService'
 import { RouterView } from '@pravosleva/reactive-engine/router'
 import { HudRadar } from './HudRadar'
 import { HudStatusCard } from './HudStatusCard'
@@ -147,15 +147,15 @@ export const GameHud = () => {
   onCleanup(() => {
     if (dialogHideTimer) clearTimeout(dialogHideTimer)
   })
-    const interactLabel = () => {
+  const interactLabel = () => {
     const id = targetId()
     if (!id) return ''
     const entity = world.getEntity(id)
     const en = isEn()
     if (!entity) return en ? `interact with ${id}` : `взаимодействия с ${id}`
 
-    if (typeof entity.meta.actionLabel === 'string') {
-      return entity.meta.actionLabel
+    if (entity.meta.actionLabel) {
+      return i18n.text(entity.meta.actionLabel as LocalizedString)
     }
     if (entity.id.includes('terminal')) {
       const side = entity.id.includes('left')
@@ -256,12 +256,7 @@ export const GameHud = () => {
         const hp = Math.max(0, Math.round(ent.hp.value))
         const maxHp = ent.maxHp || 100
         const pct = Math.min(100, Math.round((hp / maxHp) * 100))
-        const title =
-          typeof ent.meta.bossTitle === 'string'
-            ? ent.meta.bossTitle
-            : isEn()
-              ? 'EXO-GUARDIAN "TITAN-01"'
-              : 'ЭКЗО-СТРАЖ «ТИТАН-01»'
+        const title = i18n.text(ent.meta.bossTitle as LocalizedString)
         const avatarUrl =
           typeof ent.meta.avatarUrl === 'string' && ent.meta.avatarUrl.trim()
             ? ent.meta.avatarUrl.trim()

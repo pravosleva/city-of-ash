@@ -3,7 +3,10 @@ import type { ScenarioDefinition } from '../scenario/ScenarioService'
 export const MISSION_9A: ScenarioDefinition = {
   id: 'aurora-express-mystery',
   previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
-  title: '[PRIMARY=Миссия 9A: Экспресс «Аврора»][SECONDARY=Дело в вагоне-ресторане]',
+  title: {
+    ru: '[PRIMARY=Миссия 9A: Экспресс «Аврора»][SECONDARY=Дело в вагоне-ресторане]',
+    en: '[PRIMARY=Mission 9A: Aurora Express][SECONDARY=Murder in the Dining Car]',
+  },
   nextMissionId: 'silent-ridge',
   unlockPlasma: true,
   topDownCameraHeight: 14,
@@ -11,22 +14,43 @@ export const MISSION_9A: ScenarioDefinition = {
   fogColor: 0x1e293b,
   fogDensity: 0.011,
   ambientLightIntensity: 1.15,
-  initialObjective: 'Поговорите с Начальником поезда в хвостовом тамбуре ([E])',
+  initialObjective: {
+    ru: 'Поговорите с Начальником поезда в хвостовом тамбуре ([E])',
+    en: 'Talk to the Train Conductor in the rear vestibule ([E])',
+  },
   timeLimitSec: 360,
   ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/atmosphere/audio/slow-moving-train-noise-from-inside.mp3',
   ambientMusicVolume: 0.22, // jay_z_99_problems.mp3
   victoryScreen: {
-    title: 'Дело раскрыто, Крио-ключ у вас!',
-    message: 'Полковник Вэнс разоблачён и обезврежен. Поезд экстренно остановился у заваленного туннеля перед пепельным городком Сайлент-Ридж!',
-    continueLabel: 'Выйти к Сайлент-Ридж',
+    title: {
+      ru: 'Дело раскрыто, Крио-ключ у вас!',
+      en: 'Case Solved, Cryo-Key Recovered!',
+    },
+    message: {
+      ru: 'Полковник Вэнс разоблачён и обезврежен. Поезд экстренно остановился у заваленного туннеля перед пепельным городком Сайлент-Ридж!',
+      en: 'Colonel Vance has been exposed and neutralized. The train made an emergency stop by the collapsed tunnel outside the ashen town of Silent Ridge!',
+    },
+    continueLabel: {
+      ru: 'Выйти к Сайлент-Ридж',
+      en: 'Step Out to Silent Ridge',
+    },
     // victorySoundUrl: 'https://pravosleva.pro',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
     bannerLinkUrl: 'https://habr.com/ru/articles/1108938/',
   },
   defeatScreen: {
-    title: '🚂 Заговорщики захватили состав',
-    message: 'В узком вагоне используйте столик как укрытие и переключитесь на плазмоган ([2]) против Полковника Вэнса.',
-    retryLabel: '↻ Повторить расследование в поезде',
+    title: {
+      ru: '🚂 Заговорщики захватили состав',
+      en: '🚂 Conspirators Seized the Train',
+    },
+    message: {
+      ru: 'В узком вагоне используйте столик как укрытие и переключитесь на плазмоган ([2]) против Полковника Вэнса.',
+      en: 'In the narrow carriage, use tables for cover and switch to the Plasma Rifle ([2]) against Colonel Vance.',
+    },
+    retryLabel: {
+      ru: '↻ Повторить расследование в поезде',
+      en: '↻ Retry Train Investigation',
+    },
     defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
   },
   bounds: {
@@ -370,7 +394,10 @@ meta: {
 hidden: true,
 interactable: true,
 hackable: true,
-actionLabel: 'разговора с Начальником поезда',
+actionLabel: {
+          ru: 'разговора с Начальником поезда',
+          en: 'talk to Train Conductor',
+        },
 },
 },
 // === 2. КУПЕ №3 (С ОКНОМ СЛЕВА): ГРАФИНЯ МОРОЗОВА ===
@@ -404,7 +431,10 @@ actionLabel: 'разговора с Начальником поезда',
         hidden: true,
         interactable: true,
         hackable: true,
-        actionLabel: 'опроса Графини Морозовой',
+        actionLabel: {
+          ru: 'опроса Графини Морозовой',
+          en: 'question Countess Morozova',
+        },
       },
     },
 
@@ -449,7 +479,10 @@ actionLabel: 'разговора с Начальником поезда',
         hidden: true,
         interactable: true,
         hackable: true,
-        actionLabel: 'опроса Доктора Штерна',
+        actionLabel: {
+          ru: 'опроса Доктора Штерна',
+          en: 'question Doctor Stern',
+        },
       },
     },
     // Тело убитого курьера рядом с Доктором Штерном (место осмотра)
@@ -494,7 +527,10 @@ actionLabel: 'разговора с Начальником поезда',
         hidden: true,
         interactable: true,
         hackable: true,
-        actionLabel: 'опроса Полковника Вэнса',
+        actionLabel: {
+          ru: 'опроса Полковника Вэнса',
+          en: 'question Colonel Vance',
+        },
       },
     },
 
@@ -512,7 +548,10 @@ actionLabel: 'разговора с Начальником поезда',
         pickupType: 'clue',
         interactable: true,
         hackable: true,
-        actionLabel: 'осмотра Улики №1 (Разбитые часы)',
+        actionLabel: {
+          ru: 'осмотра Улики №1 (Разбитые часы)',
+          en: 'inspect Clue #1 (Shattered Pocket Watch)',
+        },
       },
     },
     // УЛИКА №2: Пепельница и схема космодрома (центр правой стороны)
@@ -528,7 +567,10 @@ actionLabel: 'разговора с Начальником поезда',
         pickupType: 'clue',
         interactable: true,
         hackable: true,
-        actionLabel: 'осмотра Улики №2 (Пепельница и схема космодрома)',
+        actionLabel: {
+          ru: 'осмотра Улики №2 (Пепельница и схема космодрома)',
+          en: 'inspect Clue #2 (Ashtray & Spaceport Blueprint)',
+        },
       },
     },
     // УЛИКА №3: Оторванная золотая пуговица мундира (север правой стороны, у двери багажного отсека)
@@ -544,7 +586,10 @@ actionLabel: 'разговора с Начальником поезда',
         pickupType: 'clue',
         interactable: true,
         hackable: true,
-        actionLabel: 'осмотра Улики №3 (Золотая пуговица у двери багажного отсека)',
+        actionLabel: {
+          ru: 'осмотра Улики №3 (Золотая пуговица у двери багажного отсека)',
+          en: 'inspect Clue #3 (Gold Uniform Button by Baggage Door)',
+        },
       },
     },
 
@@ -559,7 +604,10 @@ actionLabel: 'разговора с Начальником поезда',
       collisionMode: 'solid',
       meta: {
         unbreakable: true,
-        deniedMessage: 'Багажный отсек заперт! Сначала осмотрите все 3 улики в поезде.',
+        deniedMessage: {
+          ru: 'Багажный отсек заперт! Сначала осмотрите все 3 улики в поезде.',
+          en: 'Baggage compartment is locked! Inspect all 3 clues on the train first.',
+        },
       },
     },
 // Припасы в салоне
@@ -596,13 +644,22 @@ actions: [
 {
 id: 'a-cond-obj',
 type: 'setObjective',
-text: 'Осмотрите 3 улики в вагоне и опросите троих пассажиров ([E])',
+text: {
+            ru: 'Осмотрите 3 улики в вагоне и опросите троих пассажиров ([E])',
+            en: 'Inspect the 3 clues in the carriage and question the three passengers ([E])',
+          },
 },
 {
 id: 'a-cond-dlg',
 type: 'showDialog',
-speaker: 'Начальник поезда',
-text: 'В купе №3 найден убитым курьер станции «Зенит-9»! У него пропал Крио-ключ. Осмотрите 3 улики и опросите троих пассажиров!',
+speaker: {
+            ru: 'Начальник поезда',
+            en: 'Train Conductor',
+          },
+          text: {
+            ru: 'В купе №3 найден убитым курьер станции «Зенит-9»! У него пропал Крио-ключ. Осмотрите 3 улики и опросите троих пассажиров!',
+            en: 'A courier from Station Zenith-9 was found murdered in Compartment #3! His Cryo-Key is missing. Inspect the 3 clues and question the three passengers!',
+          },
 },
 { id: 'a-cond-wait', type: 'wait', ms: 4200 },
 { id: 'a-cond-clear', type: 'clearDialog' },
@@ -622,8 +679,14 @@ actions: [
 {
 id: 'a-cnt-dlg',
 type: 'showDialog',
-speaker: 'Графиня Морозова',
-text: 'Я весь вечер читала в купе №3. Около 23:15 мимо двери прошёл Полковник Вэнс — от него пахло дорогими сигарами и машинным маслом!',
+speaker: {
+            ru: 'Графиня Морозова',
+            en: 'Countess Morozova',
+          },
+          text: {
+            ru: 'Я весь вечер читала в купе №3. Около 23:15 мимо двери прошёл Полковник Вэнс — от него пахло дорогими сигарами и машинным маслом!',
+            en: 'I was reading in Compartment #3 all evening. Around 23:15, Colonel Vance walked past my door — he smelled of expensive cigars and machine oil!',
+          },
 },
 { id: 'a-cnt-wait', type: 'wait', ms: 4000 },
 { id: 'a-cnt-clear', type: 'clearDialog' },
@@ -642,8 +705,14 @@ actions: [
 {
 id: 'a-doc-dlg',
 type: 'showDialog',
-speaker: 'Доктор Штерн',
-text: 'Я осматривал тело в купе №3. Удар нанесён тяжёлой армейской перчаткой ровно в 23:15 — в этот момент разбились карманные часы курьера.',
+speaker: {
+            ru: 'Доктор Штерн',
+            en: 'Doctor Stern',
+          },
+          text: {
+            ru: 'Я осматривал тело в купе №3. Удар нанесён тяжёлой армейской перчаткой ровно в 23:15 — в этот момент разбились карманные часы курьера.',
+            en: 'I examined the body in Compartment #3. The blow was struck with a heavy military gauntlet at exactly 23:15 — shattering the courier’s pocket watch.',
+          },
 },
 { id: 'a-doc-wait', type: 'wait', ms: 4000 },
 { id: 'a-doc-clear', type: 'clearDialog' },
@@ -662,8 +731,14 @@ actions: [
 {
 id: 'a-col-dlg',
 type: 'showDialog',
-speaker: 'Полковник Вэнс',
-text: 'Вздор! Я не выходил из своего купе до самого утра и понятия не имею, где находится багажный отсек этого старого состава.',
+speaker: {
+            ru: 'Полковник Вэнс',
+            en: 'Colonel Vance',
+          },
+          text: {
+            ru: 'Вздор! Я не выходил из своего купе до самого утра и понятия не имею, где находится багажный отсек этого старого состава.',
+            en: 'Nonsense! I haven’t left my compartment all night and have no idea where the baggage car is on this old train.',
+          },
 },
 { id: 'a-col-wait', type: 'wait', ms: 3800 },
 { id: 'a-col-clear', type: 'clearDialog' },
@@ -685,8 +760,14 @@ actions: [
 {
 id: 'a-cl1-dlg',
 type: 'showDialog',
-speaker: 'Детектив (Мысли)',
-text: 'Улика №1: Стрелки часов курьера замерли на 23:15. Значит, преступление совершено ровно в этот момент.',
+speaker: {
+            ru: 'Детектив (Мысли)',
+            en: 'Detective (Thoughts)',
+          },
+          text: {
+            ru: 'Улика №1: Стрелки часов курьера замерли на 23:15. Значит, преступление совершено ровно в этот момент.',
+            en: 'Clue #1: The courier’s watch hands stopped at 23:15. That means the crime occurred at that exact moment.',
+          },
 },
 { id: 'a-cl1-wait', type: 'wait', ms: 3400 },
 { id: 'a-cl1-clear', type: 'clearDialog' },
@@ -706,8 +787,14 @@ actions: [
 {
 id: 'a-cl2-dlg',
 type: 'showDialog',
-speaker: 'Детектив (Мысли)',
-text: 'Улика №2: В пепельнице пепел редкой сигары и обгоревший план секретного космодрома за городом Сайлент-Ридж!',
+speaker: {
+            ru: 'Детектив (Мысли)',
+            en: 'Detective (Thoughts)',
+          },
+          text: {
+            ru: 'Улика №2: В пепельнице пепел редкой сигары и обгоревший план секретного космодрома за городом Сайлент-Ридж!',
+            en: 'Clue #2: Rare cigar ash in the ashtray and a charred blueprint of a secret spaceport beyond Silent Ridge!',
+          },
 },
 { id: 'a-cl2-wait', type: 'wait', ms: 3600 },
 { id: 'a-cl2-clear', type: 'clearDialog' },
@@ -727,8 +814,14 @@ actions: [
 {
 id: 'a-cl3-dlg',
 type: 'showDialog',
-speaker: 'Детектив (Мысли)',
-text: 'Улика №3: Оторванная золотая пуговица с гербом генштаба прямо у двери багажного отсека. На зелёном мундире Полковника Вэнса как раз не хватает одной!',
+speaker: {
+            ru: 'Детектив (Мысли)',
+            en: 'Detective (Thoughts)',
+          },
+          text: {
+            ru: 'Улика №3: Оторванная золотая пуговица с гербом генштаба прямо у двери багажного отсека. На зелёном мундире Полковника Вэнса как раз не хватает одной!',
+            en: 'Clue #3: A torn gold button with the General Staff crest right by the baggage door. Colonel Vance’s green uniform is missing one!',
+          },
 },
 { id: 'a-cl3-wait', type: 'wait', ms: 3800 },
 { id: 'a-cl3-clear', type: 'clearDialog' },
@@ -760,20 +853,32 @@ meta: {
 hidden: true,
 interactable: true,
 hackable: true,
-actionLabel: 'оглашения выводов расследования перед пассажирами',
+actionLabel: {
+            ru: 'оглашения выводов расследования перед пассажирами',
+            en: 'announce deduction findings to passengers',
+          },
 },
 },
 },
 {
 id: 'a-all-obj',
 type: 'setObjective',
-text: 'Все 3 улики собраны! Встаньте в центре салона у столика и разоблачите убийцу ([E])',
+text: {
+            ru: 'Все 3 улики собраны! Встаньте в центре салона у столика и разоблачите убийцу ([E])',
+            en: 'All 3 clues gathered! Stand by the central table and expose the killer ([E])',
+          },
 },
 {
 id: 'a-all-dlg',
 type: 'showDialog',
-speaker: 'Детектив',
-text: 'Картина ясна! Пора встать у столика в центре вагона и назвать имя преступника ([E]).',
+speaker: {
+            ru: 'Детектив',
+            en: 'Detective',
+          },
+          text: {
+            ru: 'Картина ясна! Пора встать у столика в центре вагона и назвать имя преступника ([E]).',
+            en: 'Everything fits! Time to stand by the table in the center of the car and name the culprit ([E]).',
+          },
 },
 { id: 'a-all-wait', type: 'wait', ms: 3200 },
 { id: 'a-all-clear', type: 'clearDialog' },
@@ -820,7 +925,10 @@ text: 'Картина ясна! Пора встать у столика в це�
           collisionMode: 'solid',
           meta: {
             isBoss: true,
-            bossTitle: 'ПОЛКОВНИК ВЭНС (АГЕНТ «ЗЕНИТА»)',
+            bossTitle: {
+              ru: 'ПОЛКОВНИК ВЭНС (АГЕНТ «ЗЕНИТА»)',
+              en: 'COLONEL VANCE (ZENITH AGENT)',
+            },
             chaseSpeed: 2.2,
             aggroRange: 28,
             auraRadius: 2.0,
@@ -920,13 +1028,22 @@ text: 'Картина ясна! Пора встать у столика в це�
       {
         id: 'a-den-obj',
         type: 'setObjective',
-        text: 'Полковник Вэнс сорвал стоп-кран! Одолейте Вэнса и его наёмников из багажного отсека!',
+        text: {
+            ru: 'Полковник Вэнс сорвал стоп-кран! Одолейте Вэнса и его наёмников из багажного отсека!',
+            en: 'Colonel Vance pulled the emergency brake! Defeat Vance and his mercenaries from the baggage car!',
+          },
       },
       {
         id: 'a-den-dlg',
         type: 'showDialog',
-        speaker: 'Полковник Вэнс',
-        text: 'Проклятый сыщик! Крио-ключ достанется мне — я уже дёрнул стоп-кран у перевала Сайлент-Ридж! Взять его!',
+        speaker: {
+            ru: 'Полковник Вэнс',
+            en: 'Colonel Vance',
+          },
+          text: {
+            ru: 'Проклятый сыщик! Крио-ключ достанется мне — я уже дёрнул стоп-кран у перевала Сайлент-Ридж! Взять его!',
+            en: 'Meddling detective! The Cryo-Key is mine — I already pulled the emergency brake at Silent Ridge pass! Get him!',
+          },
       },
       { id: 'a-den-wait', type: 'wait', ms: 3800 },
       { id: 'a-den-clear', type: 'clearDialog' },
@@ -948,7 +1065,14 @@ text: 'Картина ясна! Пора встать у столика в це�
     { id: 'c-v-z4', source: 'entity.isAlive', targetId: 'baggage-zombie-4', operator: 'eq', value: false },
   ],
   actions: [
-    { id: 'a-train-win-1', type: 'setObjective', text: 'Крио-ключ возвращён! Выходим к пепельному городку Сайлент-Ридж!' },
+    {
+      id: 'a-train-win-1',
+      type: 'setObjective',
+      text: {
+        ru: 'Крио-ключ возвращён! Выходим к пепельному городку Сайлент-Ридж!',
+        en: 'Cryo-Key recovered! Stepping out into the ashen town of Silent Ridge!',
+      },
+    },
     { id: 'a-train-win-2', type: 'completeMission' },
   ],
 },
