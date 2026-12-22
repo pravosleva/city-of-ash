@@ -371,12 +371,19 @@ describe('MenuService & Campaign Flow', () => {
     expect(world.getEntity('player')).toBeUndefined()
   })
 
-    it('регрессия: выход в главное меню после финальных титров (когда isCampaignFinished сброшен перед exitToMenu) всё равно очищает мир и не даёт вернуться в завершённый бой', async () => {
-    editor.selectMissionById('orbital-zenith') // последняя миссия кампании
+  it('регрессия: выход в главное меню после финальных титров (когда isCampaignFinished сброшен перед exitToMenu) всё равно очищает мир и не даёт вернуться в завершённый бой', async () => {
+    const lastMission = BUILT_IN_MISSIONS[BUILT_IN_MISSIONS.length - 1]!
+    progress.state.value = {
+      ...progress.state.value,
+      unlockedIds: [...progress.state.value.unlockedIds, lastMission.id],
+    }
+
+    editor.selectMissionById(lastMission.id)
     menu.startGame()
     await vi.advanceTimersByTimeAsync(0)
 
     // Имитируем победу в финальной миссии -> открываются титры (isCampaignFinished = true)
+    scenarios.nextMissionId.value = null
     scenarios.isMissionCompleted.value = true
     await vi.advanceTimersByTimeAsync(0)
     expect(menu.isCampaignFinished.value).toBe(true)

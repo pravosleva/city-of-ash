@@ -70,6 +70,8 @@ export class MenuService extends BaseREServiceEnhanced {
   
   private readonly pwa = this.engine.inject(PwaService)
 
+  private isCurrentRunFinished = false
+
   public onInit(): void {
     this.loop.isPaused.value = true
 
@@ -87,6 +89,7 @@ export class MenuService extends BaseREServiceEnhanced {
       const deadInPlay = Boolean(this.isPlayerDead.value && this.screenMode.value === 'playing')
       if (deadInPlay && !wasPlayerDead) {
         wasPlayerDead = true
+        this.isCurrentRunFinished = true
         this.engine.untrack(() => {
           this.gameOverCursor.value = 0
           this.input.exitPointerLock()
@@ -106,6 +109,7 @@ export class MenuService extends BaseREServiceEnhanced {
     this.engine.effect(() => {
       if (!this.scenarios.isMissionCompleted.value || this.screenMode.value !== 'playing') return
 
+      this.isCurrentRunFinished = true
       this.engine.untrack(() => {
         this.input.exitPointerLock()
 
@@ -209,6 +213,7 @@ export class MenuService extends BaseREServiceEnhanced {
 
   public startGame = (): void => {
     this.isVictoryMusicKept.value = false
+    this.isCurrentRunFinished = false
     const targetId = this.editor.draft.value.id
     if (!this.progress.isUnlocked(targetId)) return
 
@@ -460,7 +465,6 @@ export class MenuService extends BaseREServiceEnhanced {
     }
   }
 
-  private isCurrentRunFinished = false
   public canResumeActiveRun(): boolean {
     const active = this.scenarios.activeScenario.value
     const player = this.world.getEntity('player')
