@@ -247,9 +247,9 @@ select,
   text-align: center;
 }
 
-.mission-slider-card:not(:has(.mission-slider-thumb)) .mission-slider-dots {
+/* .mission-slider-card:not(:has(.mission-slider-thumb)) .mission-slider-dots {
   justify-content: center;
-}
+} */
 
 /* ==========================================================================
    PIXEL / MATERIAL YOU: ЕДИНЫЙ ДИЗАЙН ВЕРХНИХ ПЛАШЕК (БОСС, ДИАЛОГИ, ПОДСКАЗКИ)
@@ -540,10 +540,10 @@ select,
   padding-bottom: 1px;
 }
 
-.mission-slider-body .mission-slider-dots {
+/* .mission-slider-body .mission-slider-dots {
   justify-content: flex-start;
   margin-top: 3px;
-}
+} */
 
 @media (max-height: 540px) {
   .mission-slider-card {
@@ -973,4 +973,98 @@ select,
   flex-direction: column;
   justify-content: center;
   text-align: left;
+}
+
+/* SLIDER */
+.mission-slider-thumb-wrap {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--md-surface-container-high, #25211e);
+  border: 1px solid var(--md-outline-variant, #4a433d);
+  display: grid;
+  place-items: center;
+}
+
+.mission-slider-skeleton {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.03) 25%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.03) 75%
+  );
+  background-size: 200% 100%;
+  animation: missionShimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes missionShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.mission-slider-fallback {
+  font-size: 26px;
+  opacity: 0.45;
+  user-select: none;
+}
+
+.mission-slider-thumb-wrap .mission-slider-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.22s ease;
+}
+
+.mission-slider-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 112px;
+}
+
+.mission-slider-body {
+  flex: 1;
+  min-width: 0;
+  height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  text-align: left;
+}
+
+.mission-slider-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mission-slider-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+.mission-slider-subtitle {
+  min-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+.mission-slider-dots {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  margin-top: auto;
 }

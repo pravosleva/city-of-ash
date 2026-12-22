@@ -1,4 +1,4 @@
-import { Show, inject } from '@pravosleva/reactive-engine/dom'
+import { Show, inject, useEngine } from '@pravosleva/reactive-engine/dom'
 import { MenuService } from '../core/MenuService'
 import { BUILT_IN_MISSIONS, ScenarioEditorService } from '../scenario/ScenarioEditorService'
 import { SoundService } from '../core/SoundService'
@@ -9,7 +9,6 @@ import { WorldService } from '../core/WorldService'
 import { LoopService } from '../core/LoopService'
 import { APP_VERSION, IS_DEBUG_MODE } from '../core/storageVersion'
 import { PwaService } from '~/core/PwaService'
-import { DebugLogService } from '~/core/DebugLogService'
 import { I18nService } from '~/core/I18nService'
 import { Link, useRouter } from '@pravosleva/reactive-engine/router'
 
@@ -34,9 +33,21 @@ export const parseMissionTitle = (rawTitle: string): { main: string; sub: string
 }
 
 const MissionSlider = () => {
+  const engine = useEngine()
   const editor = inject(ScenarioEditorService)
   const progress = inject(ProgressService)
   const i18n = inject(I18nService)
+  const bannerStatus = engine.signal<'loading' | 'loaded' | 'error'>('loading')
+
+  const getBannerUrl = () =>
+    (
+      editor.draft.value.previewBannerUrl ??
+      editor.draft.value.victoryScreen?.bannerUrl
+    )?.trim() ?? ''
+
+  const resetBannerForNextMission = () => {
+    bannerStatus.value = getBannerUrl() ? 'loading' : 'error'
+  }
 
   let touchStartX = 0
 
@@ -48,6 +59,7 @@ const MissionSlider = () => {
     )
     const nextIdx = (curIdx + delta + total) % total
     editor.selectMissionById(BUILT_IN_MISSIONS[nextIdx].id)
+    resetBannerForNextMission()
   }
 
   const getDraftTitle = () => parseMissionTitle(i18n.text(editor.draft.value.title))
@@ -74,27 +86,35 @@ const MissionSlider = () => {
       />
 
       <div class="mission-slider-card">
-        <Show
-          when={() =>
-            Boolean(
-              (
-                editor.draft.value.previewBannerUrl ??
-                editor.draft.value.victoryScreen?.bannerUrl
-              )?.trim()
-            )
-          }
-        >
-          <img
-            class="mission-slider-thumb"
-            src={() =>
-              (
-                editor.draft.value.previewBannerUrl ??
-                editor.draft.value.victoryScreen?.bannerUrl
-              )?.trim() ?? ''
-            }
-            alt="Mission preview"
-          />
-        </Show>
+        {/* Фиксированный слот 84x84: скелетон при загрузке, картинка или иконка-заглушка */}
+        <div class="mission-slider-thumb-wrap">
+          <Show when={() => bannerStatus.value === 'loading' && Boolean(getBannerUrl())}>
+            <div class="mission-slider-skeleton" />
+          </Show>
+
+          <Show when={() => !getBannerUrl() || bannerStatus.value === 'error'}>
+            <span class="mission-slider-fallback" aria-hidden="true">
+              🎯
+            </span>
+          </Show>
+
+          <Show when={() => Boolean(getBannerUrl()) && bannerStatus.value !== 'error'}>
+            <img
+              class="mission-slider-thumb"
+              style={{
+                opacity: () => (bannerStatus.value === 'loaded' ? '1' : '0'),
+              }}
+              src={getBannerUrl}
+              alt="Mission preview"
+              onLoad={() => {
+                bannerStatus.value = 'loaded'
+              }}
+              onError={() => {
+                bannerStatus.value = 'error'
+              }}
+            />
+          </Show>
+        </div>
 
         <div class="mission-slider-body">
           <div class="mission-slider-meta">
@@ -130,7 +150,7 @@ const MissionSlider = () => {
 
           <Show when={() => getDraftTitle().sub !== null}>
             <div class="mission-slider-subtitle">
-              {() => getDraftTitle().sub ?? ''}
+              {() => getDraftTitle().sub ?? '\u00A0'}
             </div>
           </Show>
 
@@ -142,7 +162,10 @@ const MissionSlider = () => {
                   `mission-dot${editor.draft.value.id === m.id ? ' active' : ''}`
                 }
                 title={() => i18n.text(m.title)}
-                onClick={() => editor.selectMissionById(m.id)}
+                onClick={() => {
+                  editor.selectMissionById(m.id)
+                  resetBannerForNextMission()
+                }}
               />
             ))}
           </div>
@@ -170,7 +193,6 @@ export const MainMenuOverlay = () => {
   const world = inject(WorldService)
   const loop = inject(LoopService)
   const pwa = inject(PwaService)
-  const debugLog = inject(DebugLogService)
   const i18n = inject(I18nService)
 
   const canResumeCurrentRun = () => {
@@ -311,7 +333,18 @@ export const MainMenuOverlay = () => {
         </div>
       </div>
 
-      <div class="pixel-version-bar">
+      {/* Верхний правый угол: язык и переход в «О проекте» */}
+      <div
+        style={{
+          position: 'fixed',
+          top: '16px',
+          right: '20px',
+          zIndex: 25,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+        }}
+      >
         <Show when={() => i18n.isEnabled}>
           <button
             type="button"
@@ -323,29 +356,21 @@ export const MainMenuOverlay = () => {
           </button>
         </Show>
 
-        <button
-          type="button"
-          class="pixel-log-chip"
-          onClick={() => {
-            debugLog.isModalOpen.value = true
-          }}
-        >
-          <span>{() => i18n.t('menu.logs')}</span>
-          <span class="pixel-log-chip-count">{() => debugLog.entries.value.length}</span>
-        </button>
-
-        <Show when={() => IS_DEBUG_MODE}>
-          <span class="debug-mode-badge">DEBUG</span>
-        </Show>
-
         <Link to="/about" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
           <span>{() => i18n.t('menu.about')}</span>
         </Link>
+      </div>
 
+      {/* Нижний правый угол: лаконичный статус сборки */}
+      <div class="pixel-version-bar">
+        <Show when={() => IS_DEBUG_MODE}>
+          <span class="debug-mode-badge">DEBUG</span>
+        </Show>
         <span>
           v{APP_VERSION} {() => (pwa.isInstalled.value ? '(PWA)' : '')}
         </span>
       </div>
+
     </Show>
   )
 }

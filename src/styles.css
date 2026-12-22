@@ -676,13 +676,6 @@ a.victory-banner img {
   text-overflow: ellipsis;
 }
 
-.mission-slider-dots {
-  display: flex;
-  justify-content: center;
-  gap: 5px;
-  margin-top: 2px;
-}
-
 .mission-dot {
   width: 7px;
   height: 7px;

@@ -1,14 +1,18 @@
 import { Show, inject, useEngine, domEffect } from '@pravosleva/reactive-engine/dom'
 import { Link } from '@pravosleva/reactive-engine/router'
 import { I18nService, renderRichText, type UiKey } from '../core/I18nService'
-import { APP_VERSION } from '../core/storageVersion'
+import { APP_VERSION, IS_DEBUG_MODE } from '../core/storageVersion'
+import { DebugLogService } from '../core/DebugLogService'
+import { PwaService } from '../core/PwaService'
 
-type AboutTab = 'overview' | 'stack' | 'controls'
+type AboutTab = 'overview' | 'stack' | 'controls' | 'system'
 
 export const AboutPage = () => {
   const engine = useEngine()
   const activeTab = engine.signal<AboutTab>('overview')
   const i18n = inject(I18nService)
+  const debugLog = inject(DebugLogService)
+  const pwa = inject(PwaService)
 
   const RichText = (props: { textKey: UiKey }) => {
     let spanEl: HTMLSpanElement | null = null
@@ -73,22 +77,6 @@ export const AboutPage = () => {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <span class="objective-card-badge">{() => i18n.t('about.badge')}</span>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                padding: '3px 10px',
-                borderRadius: '9999px',
-                background: 'var(--md-surface-container)',
-                border: '1px solid var(--md-outline-variant)',
-                color: 'var(--md-on-surface-variant)',
-                fontFamily: "'Roboto Mono', monospace",
-                fontSize: '11px',
-                fontWeight: '600',
-              }}
-            >
-              v{APP_VERSION}
-            </span>
             <Show when={() => i18n.isEnabled}>
               <button
                 type="button"
@@ -139,6 +127,16 @@ export const AboutPage = () => {
           >
             {() => i18n.t('about.tab.controls')}
           </button>
+          <button
+            type="button"
+            role="tab"
+            class={() => `pixel-segment-btn${activeTab.value === 'system' ? ' active' : ''}`}
+            onClick={() => {
+              activeTab.value = 'system'
+            }}
+          >
+            {() => i18n.t('about.tab.system')}
+          </button>
         </div>
 
         {/* Контент активной вкладки */}
@@ -180,6 +178,55 @@ export const AboutPage = () => {
                   <span>{() => i18n.t(row.labelId)}</span>
                 </div>
               ))}
+            </div>
+          </Show>
+
+          <Show when={() => activeTab.value === 'system'}>
+            <div style={{ display: 'grid', gap: '10px', fontSize: '13px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ color: 'var(--md-on-surface-variant)' }}>
+                  {() => i18n.t('about.system.version')}
+                </span>
+                <code style={{ fontFamily: "'Roboto Mono', monospace" }}>v{APP_VERSION}</code>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ color: 'var(--md-on-surface-variant)' }}>
+                  {() => i18n.t('about.system.mode')}
+                </span>
+                <span style={{ fontWeight: '600', color: IS_DEBUG_MODE ? '#fbbf24' : '#34d399' }}>
+                  {() =>
+                    IS_DEBUG_MODE
+                      ? i18n.t('about.system.modeDebug')
+                      : i18n.t('about.system.modeProd')
+                  }
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ color: 'var(--md-on-surface-variant)' }}>
+                  {() => i18n.t('about.system.pwa')}
+                </span>
+                <span>
+                  {() =>
+                    pwa.isInstalled.value
+                      ? i18n.t('about.system.pwaInstalled')
+                      : i18n.t('about.system.pwaBrowser')
+                  }
+                </span>
+              </div>
+
+              <button
+                type="button"
+                class="pixel-log-chip"
+                style={{ justifySelf: 'start', marginTop: '4px' }}
+                onClick={() => {
+                  debugLog.isModalOpen.value = true
+                }}
+              >
+                <span>{() => i18n.t('about.system.openLogs')}</span>
+                <span class="pixel-log-chip-count">{() => debugLog.entries.value.length}</span>
+              </button>
             </div>
           </Show>
         </div>
