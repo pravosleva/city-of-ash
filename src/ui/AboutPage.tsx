@@ -231,25 +231,20 @@ export const AboutPage = () => {
               </button>
 
               <Show when={() => themeService.isEnabled}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ color: 'var(--md-on-surface-variant, var(--adw-fg-muted))' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span style={{ color: 'var(--md-on-surface-variant, var(--adw-fg-muted, #000))' }}>
                     {() => i18n.t('about.system.theme')}
                   </span>
                   <div class="pixel-segmented-row">
-                    <button
-                      type="button"
-                      class={() => `pixel-segment-btn${themeService.theme.value === 'pixel' ? ' active' : ''}`}
-                      onClick={() => themeService.setTheme('pixel')}
-                    >
-                      {() => i18n.t('about.system.themePixel')}
-                    </button>
-                    <button
-                      type="button"
-                      class={() => `pixel-segment-btn${themeService.theme.value === 'gnome' ? ' active' : ''}`}
-                      onClick={() => themeService.setTheme('gnome')}
-                    >
-                      {() => i18n.t('about.system.themeGnome')}
-                    </button>
+                    {themeService.availableThemes.map((item) => (
+                      <button
+                        type="button"
+                        class={() => `pixel-segment-btn${themeService.theme.value === item.id ? ' active' : ''}`}
+                        onClick={() => themeService.setTheme(item.id)}
+                      >
+                        {() => i18n.t(item.labelKey)}
+                      </button>
+                    ))}
                   </div>
                 </div>
               </Show>

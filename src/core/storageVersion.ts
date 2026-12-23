@@ -37,5 +37,20 @@ const rawMultilingualFlag =
 
 export const IS_MULTILINGUAL_ENABLED = String(rawMultilingualFlag).trim() === '1'
 
-export const IS_THEME_SWITCHER_ENABLED =
-  String((import.meta as { env?: Record<string, unknown> }).env?.VITE_UI_THEME_SWITCHER_ENABLED ?? '0') === '1'
+export type UiThemeId = 'pixel' | 'gnome' | 'win95'
+
+const ALL_KNOWN_THEMES: readonly UiThemeId[] = ['pixel', 'gnome', 'win95']
+
+const rawThemesEnv = String(
+  (metaEnv?.VITE_UI_THEMES ?? process.env?.VITE_UI_THEMES ?? 'pixel')
+)
+
+export const ENABLED_UI_THEMES: readonly UiThemeId[] = (() => {
+  const parsed = rawThemesEnv
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter((id): id is UiThemeId => ALL_KNOWN_THEMES.includes(id as UiThemeId))
+  return parsed.length > 0 ? Array.from(new Set(parsed)) : ['pixel']
+})()
+
+export const IS_THEME_SWITCHER_ENABLED = ENABLED_UI_THEMES.length > 1

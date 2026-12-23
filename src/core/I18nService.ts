@@ -52,6 +52,7 @@ export const UI_DICT = {
     'about.system.theme': 'Тема интерфейса',
     'about.system.themePixel': 'Pixel (Material You)',
     'about.system.themeGnome': 'GNOME (Libadwaita)',
+    'about.system.themeWin95': 'Windows 95'
   },
   en: {
     'menu.play': 'Start Mission',
@@ -98,6 +99,7 @@ export const UI_DICT = {
     'about.system.theme': 'UI Theme',
     'about.system.themePixel': 'Pixel (Material You)',
     'about.system.themeGnome': 'GNOME (Libadwaita)',
+    'about.system.themeWin95': 'Windows 95',
   },
 } as const
 

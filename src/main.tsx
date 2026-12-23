@@ -1,5 +1,4 @@
 import './styles.css'
-import './theme-gnome.css'
 import { mount } from '@pravosleva/reactive-engine/dom'
 import { InputService } from './core/InputService'
 import { LoopService } from './core/LoopService'
@@ -59,7 +58,9 @@ const sound = engine.inject(SoundService)
 const analytics = engine.inject(AnalyticsService)
 const debugLog = engine.inject(DebugLogService)
 const i18n = engine.inject(I18nService)
+
 const theme = engine.inject(ThemeService)
+void theme.applyThemeCss(theme.theme.value)
 
 debugLog.log('BOOT', `App started v${APP_VERSION}`, {
   debug: IS_DEBUG_MODE,
