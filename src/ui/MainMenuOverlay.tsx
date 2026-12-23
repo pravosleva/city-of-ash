@@ -297,6 +297,7 @@ export const MainMenuOverlay = () => {
                 }
               </div>
             </Show>
+            
             <Show when={() => !pwa.isInstalled.value && (pwa.canInstall.value || pwa.isIosSafari)}>
               <button
                 type="button"

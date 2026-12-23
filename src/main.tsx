@@ -23,15 +23,32 @@ import { AnalyticsService } from './core/AnalyticsService'
 import { DebugLogService } from './core/DebugLogService'
 import { createRouter } from '@pravosleva/reactive-engine/router'
 import { AboutPage } from './ui/AboutPage'
+import { LandingPage } from './ui/LandingPage'
 
 const engine = new ReactiveEngine()
 
 // <RouterView /> создаёт изолированный реактивный ScopeOwner при входе на /about и при возврате на / полностью удаляет DOM-узлы и отписывается от всех эффектов.
-createRouter({
+const router = createRouter({
   engine,
   mode: 'hash',
   routes: [
-    { path: '/', component: () => null },
+    {
+      path: '/',
+      beforeEnter: () => {
+        input.exitPointerLock()
+        loop.isPaused.value = true
+        menu.screenMode.value = 'menu'
+        return true
+      },
+      component: LandingPage,
+    },
+    {
+      path: '/play',
+      beforeEnter: () => {
+        return true
+      },
+      component: () => null,
+    },
     {
       path: '/about',
       beforeEnter: () => {
@@ -44,7 +61,6 @@ createRouter({
     },
   ],
 })
-
 const input = engine.inject(InputService)
 const world = engine.inject(WorldService)
 const loop = engine.inject(LoopService)

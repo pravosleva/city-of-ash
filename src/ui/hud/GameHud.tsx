@@ -8,11 +8,11 @@ import { InputService } from '~/core/InputService'
 import { CombatService } from '~/core/CombatService'
 import { ThreeRenderService } from '~/render/ThreeRenderService'
 import { I18nService, LocalizedString } from '~/core/I18nService'
-import { RouterView } from '@pravosleva/reactive-engine/router'
 import { HudRadar } from './HudRadar'
 import { HudStatusCard } from './HudStatusCard'
 import { TouchControls } from './TouchControls'
 import { HudModals } from './HudModals'
+import { useRouter, RouterView } from '@pravosleva/reactive-engine/router'
 
 export const GameHud = () => {
   const engine = useEngine()
@@ -25,6 +25,7 @@ export const GameHud = () => {
   const render = inject(ThreeRenderService)
   const i18n = inject(I18nService)
   const isEn = () => i18n.isEnabled && i18n.locale.value === 'en'
+  const router = useRouter()
 
   const targetId = () => world.interactTargetId.value
   const isObjectiveModalOpen = engine.signal(false)
@@ -520,7 +521,9 @@ export const GameHud = () => {
       <HudStatusCard />
       <TouchControls />
       <HudModals isObjectiveModalOpen={isObjectiveModalOpen} />
-      <MainMenuOverlay />
+      <Show when={() => menu.screenMode.value === 'menu' && router.path.value === '/play'}>
+        <MainMenuOverlay />
+      </Show>
       <RouterView />
     </div>
   )
