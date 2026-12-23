@@ -64,6 +64,7 @@ export const UI_DICT = {
     'about.system.themeOneUi': 'Samsung One UI',
     'about.system.themeFlat': 'Flat Design',
     'about.system.themeGlass': 'Glassmorphism',
+    'about.system.themeBrutal': 'Neobrutalism',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -122,6 +123,7 @@ export const UI_DICT = {
     'about.system.themeOneUi': 'Samsung One UI',
     'about.system.themeFlat': 'Flat Design',
     'about.system.themeGlass': 'Glassmorphism',
+    'about.system.themeBrutal': 'Neobrutalism',
   },
 } as const
 
