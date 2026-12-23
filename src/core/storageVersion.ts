@@ -55,6 +55,7 @@ export type UiThemeId =
   | 'brutal'
   | 'brutal-dark'
   | 'brutal-lime'
+  | 'mts'
 
 const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'pixel',
@@ -74,6 +75,7 @@ const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'brutal',
   'brutal-dark',
   'brutal-lime',
+  'mts',
 ]
 
 const rawThemesEnv = String(
