@@ -99,10 +99,15 @@ export const UI_THEMES_REGISTRY: Record<UiThemeId, UiThemeMeta> = {
     labelKey: 'about.system.themeMts',
     loadCss: () => import('../theme-mts.css'),
   },
-    beeline: {
+  beeline: {
     id: 'beeline',
     labelKey: 'about.system.themeBeeline',
     loadCss: () => import('../theme-beeline.css'),
+  },
+  tele2: {
+    id: 'tele2',
+    labelKey: 'about.system.themeTele2',
+    loadCss: () => import('../theme-tele2.css'),
   },
 }
 

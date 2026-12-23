@@ -69,6 +69,7 @@ export const UI_DICT = {
     'about.system.themeBrutalLime': 'Neobrutalism Lime',
     'about.system.themeMts': 'МТС (MTS Red)',
     'about.system.themeBeeline': 'Билайн (Beeline)',
+    'about.system.themeTele2': 'Tele2 (Другие правила)',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -132,6 +133,7 @@ export const UI_DICT = {
     'about.system.themeBrutalLime': 'Neobrutalism Lime',
     'about.system.themeMts': 'MTS Red',
     'about.system.themeBeeline': 'Beeline',
+    'about.system.themeTele2': 'Tele2',
   },
 } as const
 
