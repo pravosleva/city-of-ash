@@ -61,6 +61,7 @@ export const UI_DICT = {
     'about.system.themeApple': 'Apple HIG (macOS)',
     'about.system.themeFluent': 'Fluent (Windows 11)',
     'about.system.themeBreeze': 'KDE Breeze',
+    'about.system.themeOneUi': 'Samsung One UI',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -116,6 +117,7 @@ export const UI_DICT = {
     'about.system.themeApple': 'Apple HIG (macOS)',
     'about.system.themeFluent': 'Fluent (Windows 11)',
     'about.system.themeBreeze': 'KDE Breeze',
+    'about.system.themeOneUi': 'Samsung One UI',
   },
 } as const
 
