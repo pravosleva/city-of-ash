@@ -545,4 +545,49 @@ describe('CombatService', () => {
     expect(combat.totalDamageDealt.value).toBe(170)
   })
 
+  it('регрессия: пули игрока свободно пролетают сквозь скрытые passable-зоны взаимодействия (kind: door, collisionMode: passable) и поражают дальних врагов', () => {
+    world.setBounds({ width: 14, depth: 70 })
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 4 },
+      hp: 100,
+    })
+
+    // Скрытая зона разговора в проходе (как в MISSION_9A)
+    world.spawn({
+      id: 'hidden-talk-zone',
+      kind: 'door',
+      prefab: 'terminal',
+      position: { x: 0, y: 0, z: -2 },
+      size: { x: 2.5, y: 1.5, z: 2.5 },
+      collisionMode: 'passable',
+      meta: { hidden: true, interactable: true, hackable: true },
+    })
+
+    // Дальний зомби на дистанции 32 м (z = -28)
+    const farZombie = world.spawn({
+      id: 'far-zombie',
+      kind: 'enemy',
+      prefab: 'zombie',
+      position: { x: 0, y: 0, z: -28 },
+      hp: 100,
+      collisionMode: 'passable',
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: -1 })
+    vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+
+    loop.start()
+    stepFrame(1050) // выстрел
+
+    // Симулируем 2 секунды полёта пули (36 метров при скорости 18 м/с)
+    for (let t = 1100; t <= 3000; t += 50) {
+      stepFrame(t)
+    }
+
+    expect(farZombie.hp.value).toBeLessThan(100)
+  })
+
 })

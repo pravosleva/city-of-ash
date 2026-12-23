@@ -816,7 +816,9 @@ export class CombatService extends BaseREServiceEnhanced {
         if (target.kind === 'door' && target.state.value === 'open') continue
         if (target.kind === 'prop' && target.collisionMode.value !== 'solid') continue
 
-        // Прострел перегородок
+        // Прострел перегородок (без учета триггерных зон)
+        if (target.kind === 'door' && target.state.value === 'open') continue
+        if (target.collisionMode.value !== 'solid' && target.kind !== 'enemy' && target.kind !== 'player') continue
         if (target.meta.bulletPassable) continue
 
         const minHalf = target.kind === 'enemy' ? 0.65 : 0.25

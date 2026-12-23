@@ -1,41 +1,41 @@
+// musicUrl: 'https://pravosleva.ru/docs/_exp/music/jay_z_99_problems.mp3',
 import type { ScenarioDefinition } from '../scenario/ScenarioService'
 
-// musicUrl: 'https://pravosleva.ru/docs/_exp/music/jay_z_99_problems.mp3',
 export const MISSION_0SB_9A_FINAL: ScenarioDefinition = {
   id: 'demo-sb-9a-final',
   previewBannerUrl: 'https://pravosleva.pro',
   isForDebugMode: true,
   title: {
-    ru: '[PRIMARY=Песочница 9A: Развязка в экспрессе][SECONDARY=Кат-сцена выхода Вэнса]',
-    en: '[PRIMARY=Sandbox 9A: Express Denouement][SECONDARY=Vance Slow-Mo Entrance]',
+    ru: '[PRIMARY=Песочница 9A: Развязка в экспрессе][SECONDARY=Кат-сцена выхода Вэнса и орда]',
+    en: '[PRIMARY=Sandbox 9A: Express Denouement][SECONDARY=Vance Slow-Mo & Zombie Horde]',
   },
-  unlockPlasma: true,
+  // unlockPlasma: true,
   topDownCameraHeight: 14,
   skyPreset: 'sunrise',
   fogColor: 0x1e293b,
   fogDensity: 0.011,
   ambientLightIntensity: 1.15,
   initialObjective: {
-    ru: 'Подойдите к центральному столику в вагоне-ресторане ([E]), чтобы запустить кат-сцену разоблачения Полковника Вэнса',
-    en: 'Approach the central table in the dining car ([E]) to trigger Colonel Vance’s slow-mo reveal cutscene',
+    ru: 'Встаньте у барной стойки ([E]), чтобы разоблачить Полковника Вэнса и запустить финальную сцену',
+    en: 'Stand by the bar counter ([E]) to expose Colonel Vance and trigger the final cutscene',
   },
   timeLimitSec: 240,
   ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/atmosphere/audio/slow-moving-train-noise-from-inside.mp3',
   ambientMusicVolume: 0.22,
   victoryScreen: {
     title: {
-      ru: 'Сцена отработана: Вэнс повержен!',
-      en: 'Cutscene Verified: Vance Defeated!',
+      ru: 'Сцена отработана: Вэнс и орда повержены!',
+      en: 'Cutscene Verified: Vance & Horde Defeated!',
     },
     message: {
-      ru: 'Кат-сцена с киношными полосами, фокусом камеры, слоумо и выходом босса из-за угла купе отработала штатно.',
-      en: 'Letterbox cutscene, camera focus, slow-mo, and boss corner emergence executed cleanly.',
+      ru: 'Кат-сцена выхода Вэнса под слоумо, выдача минигана у бармена и натиск зомби из багажного вагона отработали штатно.',
+      en: 'Vance slow-mo entrance, bartender minigun stash, and baggage car zombie horde executed cleanly.',
     },
     continueLabel: {
-      ru: 'В главное меню',
-      en: 'Back to Main Menu',
+      ru: 'Далее',
+      en: 'Next',
     },
-    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
+    victorySoundUrl: 'https://pravosleva.pro',
   },
   bounds: {
     width: 14,
@@ -50,16 +50,16 @@ export const MISSION_0SB_9A_FINAL: ScenarioDefinition = {
     ],
   },
   entities: [
-    // Игрок стартует прямо у бара в центре вагона — 2 шага до точки оглашения выводов
+    // Игрок стартует прямо возле барной стойки в центре салона
     {
       id: 'player',
       kind: 'player',
-      position: { x: 0.4, y: 0, z: 0.8 },
+      position: { x: 0.6, y: 0, z: 4.5 },
       hp: 100,
       color: 0x38bdf8,
     },
 
-    // Стены и окна вагона-ресторана + купе Полковника (слева впереди)
+    // Стены и окна вагона-ресторана + купе Полковника
     {
       id: 'main-west-sill',
       kind: 'prop',
@@ -124,7 +124,7 @@ export const MISSION_0SB_9A_FINAL: ScenarioDefinition = {
       meta: { noBulletDamage: true },
     },
 
-    // Барная стойка и перегородка купе Полковника Вэнса (из-за которой он выходит!)
+    // Барная стойка с роботом-барменом и перегородка купе Полковника Вэнса
     {
       id: 'dining-bar-counter',
       kind: 'prop',
@@ -165,12 +165,12 @@ export const MISSION_0SB_9A_FINAL: ScenarioDefinition = {
       meta: { noBulletDamage: true },
     },
 
-    // Точка запуска кульминации прямо перед игроком
+    // Точка оглашения выводов у барной стойки (запускает кат-сцену)
     {
       id: 'poirot-denouement-point',
       kind: 'door',
       prefab: 'terminal',
-      position: { x: 0, y: 0, z: -1.4 },
+      position: { x: 0.4, y: 0, z: 3.2 },
       size: { x: 2.2, y: 1.5, z: 2.2 },
       collisionMode: 'passable',
       meta: {
@@ -178,8 +178,8 @@ export const MISSION_0SB_9A_FINAL: ScenarioDefinition = {
         interactable: true,
         hackable: true,
         actionLabel: {
-          ru: 'разоблачения Полковника Вэнса (старт кат-сцены)',
-          en: 'expose Colonel Vance (start cutscene)',
+          ru: 'оглашения выводов расследования у барной стойки',
+          en: 'announce deduction findings by the bar counter',
         },
       },
     },
@@ -196,21 +196,21 @@ export const MISSION_0SB_9A_FINAL: ScenarioDefinition = {
       meta: { unbreakable: true },
     },
 
-    // Припасы в салоне для тестирования боя
+    // Аптечка в салоне (лишние патроны убраны — без минигана бармена их не хватит!)
     {
       id: 'dining-medkit',
       kind: 'trigger',
       prefab: 'pickup',
-      position: { x: 1.7, y: 0, z: 2.2 },
+      position: { x: 1.7, y: 0, z: 5.2 },
       size: { x: 1, y: 1, z: 1 },
       color: 0x10b981,
       meta: { pickupType: 'medkit', healAmount: 55 },
     },
   ],
-    rules: [
+  rules: [
     {
       id: 'poirot-denouement-action',
-      name: 'Кинематографичный выход Полковника Вэнса под слоумо',
+      name: 'Разоблачение Полковника Вэнса, выход под слоумо и натиск орды',
       once: true,
       logic: 'AND',
       conditions: [
@@ -223,148 +223,221 @@ export const MISSION_0SB_9A_FINAL: ScenarioDefinition = {
         },
       ],
       actions: [
-        // 1. Вместо двух охранников — 6 быстрых зомби волнами из конца багажного вагона
-      {
-        id: 'a-spawn-baggage-z1',
-        type: 'spawnEntity',
-        spec: {
-          id: 'baggage-zombie-1',
-          kind: 'enemy',
-          prefab: 'zombie',
-          position: { x: -1.3, y: 0, z: -13.5 },
-          hp: 75,
-          size: { x: 0.9, y: 1.7, z: 0.9 },
-          color: 0x475569,
-          collisionMode: 'passable',
-          meta: { noShoot: true, chaseSpeed: 4.8, aggroRange: 50, auraRadius: 1.2, auraDamage: 12, auraInterval: 0.75 },
+        { id: 'a-den-despawn-zone', type: 'despawnEntity', targetId: 'poirot-denouement-point' },
+        { id: 'a-den-despawn-npc', type: 'despawnEntity', targetId: 'suspect-colonel-visual' },
+        {
+          id: 'a-den-music',
+          type: 'changeMusic',
+          musicUrl: 'https://pravosleva.ru/docs/_exp/music/jay_z_99_problems.mp3',
+          volume: 0.25,
         },
-      },
-      {
-        id: 'a-spawn-baggage-z2',
-        type: 'spawnEntity',
-        spec: {
-          id: 'baggage-zombie-2',
-          kind: 'enemy',
-          prefab: 'zombie',
-          position: { x: 1.3, y: 0, z: -16.5 },
-          hp: 75,
-          size: { x: 0.9, y: 1.7, z: 0.9 },
-          color: 0x3f6212,
-          collisionMode: 'passable',
-          meta: { noShoot: true, chaseSpeed: 5.0, aggroRange: 50, auraRadius: 1.2, auraDamage: 12, auraInterval: 0.75 },
+        {
+          id: 'a-den-cam',
+          type: 'focusCamera',
+          x: -0.4,
+          z: -5.2,
+          durationMs: 3600,
+          heightScale: 0.72,
         },
-      },
-      {
-        id: 'a-spawn-baggage-z3',
-        type: 'spawnEntity',
-        spec: {
-          id: 'baggage-zombie-3',
-          kind: 'enemy',
-          prefab: 'zombie',
-          position: { x: -1.1, y: 0, z: -19.5 },
-          hp: 80,
-          size: { x: 0.9, y: 1.7, z: 0.9 },
-          color: 0x334155,
-          collisionMode: 'passable',
-          meta: { noShoot: true, chaseSpeed: 5.2, aggroRange: 50, auraRadius: 1.2, auraDamage: 14, auraInterval: 0.75 },
+        {
+          id: 'a-den-slowmo',
+          type: 'setTimeScale',
+          scale: 0.35,
+          durationMs: 3600,
         },
-      },
-      {
-        id: 'a-spawn-baggage-z4',
-        type: 'spawnEntity',
-        spec: {
-          id: 'baggage-zombie-4',
-          kind: 'enemy',
-          prefab: 'zombie',
-          position: { x: 1.1, y: 0, z: -22.5 },
-          hp: 80,
-          size: { x: 0.9, y: 1.7, z: 0.9 },
-          color: 0x475569,
-          collisionMode: 'passable',
-          meta: { noShoot: true, chaseSpeed: 5.4, aggroRange: 50, auraRadius: 1.2, auraDamage: 14, auraInterval: 0.75 },
+        {
+          id: 'a-spawn-boss-vance',
+          type: 'spawnEntity',
+          spec: {
+            id: 'boss-colonel-vance',
+            kind: 'enemy',
+            prefab: 'juggernaut',
+            position: { x: -1.6, y: 0, z: -6.0 },
+            hp: 450, maxHp: 450,
+            size: { x: 1.4, y: 2.1, z: 1.4 },
+            color: 0x15803d,
+            collisionMode: 'solid',
+            meta: {
+              isBoss: true,
+              bossTitle: {
+                ru: 'ПОЛКОВНИК ВЭНС (АГЕНТ «ЗЕНИТА»)',
+                en: 'COLONEL VANCE (ZENITH AGENT)',
+              },
+              scriptedWaypoints: [
+                { x: 0.0, z: -6.0 },
+                { x: 0.0, z: -4.2 },
+              ],
+              scriptedSpeed: 3.2,
+              chaseSpeed: 1.55,
+              aggroRange: 45,
+              auraRadius: 2.0,
+              auraDamage: 14,
+              auraInterval: 0.85,
+            },
+          },
         },
-      },
-      {
-        id: 'a-spawn-baggage-z5',
-        type: 'spawnEntity',
-        spec: {
-          id: 'baggage-zombie-5',
-          kind: 'enemy',
-          prefab: 'zombie',
-          position: { x: -1.2, y: 0, z: -25.5 },
-          hp: 85,
-          size: { x: 0.9, y: 1.7, z: 0.9 },
-          color: 0x3f6212,
-          collisionMode: 'passable',
-          meta: { noShoot: true, chaseSpeed: 5.6, aggroRange: 50, auraRadius: 1.2, auraDamage: 14, auraInterval: 0.75 },
+        {
+          id: 'a-den-dlg',
+          type: 'showDialog',
+          speaker: {
+            ru: 'Полковник Вэнс',
+            en: 'Colonel Vance',
+          },
+          text: {
+            ru: 'Проклятый сыщик! Крио-ключ достанется мне — я уже дёрнул стоп-кран у перевала Сайлент-Ридж! Взять его!',
+            en: 'Meddling detective! The Cryo-Key is mine — I already pulled the emergency brake at Silent Ridge pass! Get him!',
+          },
         },
-      },
-      {
-        id: 'a-spawn-baggage-z6',
-        type: 'spawnEntity',
-        spec: {
-          id: 'baggage-zombie-6',
-          kind: 'enemy',
-          prefab: 'zombie',
-          position: { x: 1.2, y: 0, z: -28.5 },
-          hp: 85,
-          size: { x: 0.9, y: 1.7, z: 0.9 },
-          color: 0x334155,
-          collisionMode: 'passable',
-          meta: { noShoot: true, chaseSpeed: 5.8, aggroRange: 50, auraRadius: 1.2, auraDamage: 14, auraInterval: 0.75 },
+        { id: 'a-den-wait', type: 'wait', ms: 3400 },
+        { id: 'a-den-clear', type: 'clearDialog' },
+        {
+          id: 'a-open-baggage',
+          type: 'setEntityState',
+          targetId: 'baggage-door',
+          state: 'open',
         },
-      },
-
-      // 2. Бармен открывает тайник под стойкой и подсвечивает пикап минигана [3]
-      {
-        id: 'a-spawn-bar-minigun',
-        type: 'spawnEntity',
-        spec: {
-          id: 'bar-secret-minigun',
-          kind: 'trigger',
-          prefab: 'pickup',
-          position: { x: -0.95, y: 0, z: 3.2 },
-          size: { x: 1.2, y: 1.2, z: 1.2 },
-          color: 0xfbbf24,
-          meta: { pickupType: 'minigun', ammoAmount: 180 },
+        {
+          id: 'a-spawn-baggage-z1',
+          type: 'spawnEntity',
+          spec: {
+            id: 'baggage-zombie-1',
+            kind: 'enemy',
+            prefab: 'zombie',
+            position: { x: -1.3, y: 0, z: -13.5 },
+            hp: 135,
+            size: { x: 0.9, y: 1.7, z: 0.9 },
+            color: 0x475569,
+            collisionMode: 'passable',
+            meta: { noShoot: true, chaseSpeed: 4.8, aggroRange: 50, auraRadius: 1.2, auraDamage: 12, auraInterval: 0.75 },
+          },
         },
-      },
-      {
-        id: 'a-den-obj',
-        type: 'setObjective',
-        text: {
-          ru: 'Возьмите Миниган ([3]) у бармена за стойкой и сдержите натиск Вэнса и зомби!',
-          en: 'Grab the Minigun ([3]) from the bartender at the counter and hold off Vance and the zombies!',
-        },
-      },
-      {
-        id: 'a-bartender-dlg',
-        type: 'showDialog',
-        speaker: {
-          ru: 'Робот-бармен «Авроры»',
-          en: 'Aurora Robot Bartender',
-        },
-        text: {
-          ru: 'Патронов на всех не хватит, сэр! Я открыл оружейный сейф под стойкой — забирайте тяжёлый миниган ([3])!',
-          en: 'You won’t have enough ammo for all of them, sir! I opened the under-counter gun safe — take the heavy minigun ([3])!',
-        },
-      },
-      { id: 'a-bartender-wait', type: 'wait', ms: 3400 },
-      { id: 'a-bartender-clear', type: 'clearDialog' },
-    ],
-
-    },
-    {
-      id: 'sandbox-9a-victory',
-      name: 'Завершение песочницы 9A',
-      once: true,
-      logic: 'AND',
-      conditions: [
-        { id: 'c-v-boss', source: 'entity.isAlive', targetId: 'boss-colonel-vance', operator: 'eq', value: false },
-        { id: 'c-v-m1', source: 'entity.isAlive', targetId: 'baggage-merc-1', operator: 'eq', value: false },
-        { id: 'c-v-m2', source: 'entity.isAlive', targetId: 'baggage-merc-2', operator: 'eq', value: false },
-      ],
-      actions: [{ id: 'a-win', type: 'completeMission' }],
-    },
-  ],
+        {
+          id: 'a-spawn-baggage-z2',
+          type: 'spawnEntity',
+          spec: {
+            id: 'baggage-zombie-2',
+            kind: 'enemy',
+            prefab: 'zombie',
+            position: { x: 1.3, y: 0, z: -16.5 },
+            hp: 135,
+            size: { x: 0.9, y: 1.7, z: 0.9 },
+color: 0x3f6212,
+collisionMode: 'passable',
+meta: { noShoot: true, chaseSpeed: 5.0, aggroRange: 50, auraRadius: 1.2, auraDamage: 12, auraInterval: 0.75 },
+},
+},
+{
+id: 'a-spawn-baggage-z3',
+type: 'spawnEntity',
+spec: {
+id: 'baggage-zombie-3',
+kind: 'enemy',
+prefab: 'zombie',
+position: { x: -1.1, y: 0, z: -19.5 },
+hp: 135,
+size: { x: 0.9, y: 1.7, z: 0.9 },
+color: 0x334155,
+collisionMode: 'passable',
+meta: { noShoot: true, chaseSpeed: 5.2, aggroRange: 50, auraRadius: 1.2, auraDamage: 14, auraInterval: 0.75 },
+},
+},
+{
+id: 'a-spawn-baggage-z4',
+type: 'spawnEntity',
+spec: {
+id: 'baggage-zombie-4',
+kind: 'enemy',
+prefab: 'zombie',
+position: { x: 1.1, y: 0, z: -22.5 },
+hp: 135,
+size: { x: 0.9, y: 1.7, z: 0.9 },
+color: 0x475569,
+collisionMode: 'passable',
+meta: { noShoot: true, chaseSpeed: 5.4, aggroRange: 50, auraRadius: 1.2, auraDamage: 14, auraInterval: 0.75 },
+},
+},
+{
+id: 'a-spawn-baggage-z5',
+type: 'spawnEntity',
+spec: {
+id: 'baggage-zombie-5',
+kind: 'enemy',
+prefab: 'zombie',
+position: { x: -1.2, y: 0, z: -25.5 },
+hp: 135,
+size: { x: 0.9, y: 1.7, z: 0.9 },
+color: 0x3f6212,
+collisionMode: 'passable',
+meta: { noShoot: true, chaseSpeed: 5.6, aggroRange: 50, auraRadius: 1.2, auraDamage: 14, auraInterval: 0.75 },
+},
+},
+{
+id: 'a-spawn-baggage-z6',
+type: 'spawnEntity',
+spec: {
+id: 'baggage-zombie-6',
+kind: 'enemy',
+prefab: 'zombie',
+position: { x: 1.2, y: 0, z: -28.5 },
+hp: 135,
+size: { x: 0.9, y: 1.7, z: 0.9 },
+color: 0x334155,
+collisionMode: 'passable',
+meta: { noShoot: true, chaseSpeed: 5.8, aggroRange: 50, auraRadius: 1.2, auraDamage: 14, auraInterval: 0.75 },
+},
+},
+{
+id: 'a-spawn-bar-minigun',
+type: 'spawnEntity',
+spec: {
+id: 'bar-secret-minigun',
+kind: 'trigger',
+prefab: 'pickup',
+position: { x: -0.95, y: 0, z: 3.2 },
+size: { x: 1.2, y: 1.2, z: 1.2 },
+color: 0xfbbf24,
+meta: { pickupType: 'weapon-minigun', ammoAmount: 180 },
+},
+},
+{
+id: 'a-den-obj',
+type: 'setObjective',
+text: {
+ru: 'Возьмите Миниган ([3]) у бармена за стойкой и сдержите натиск Вэнса и зомби!',
+en: 'Grab the Minigun ([3]) from the bartender at the counter and hold off Vance and the zombies!',
+},
+},
+{
+id: 'a-bartender-dlg',
+type: 'showDialog',
+speaker: {
+ru: 'Робот-бармен «Авроры»',
+en: 'Aurora Robot Bartender',
+},
+text: {
+ru: 'Патронов на всех не хватит, сэр! Я открыл оружейный сейф под стойкой — забирайте тяжёлый миниган ([3])!',
+en: 'You won’t have enough ammo for all of them, sir! I opened the under-counter gun safe — take the heavy minigun ([3])!',
+},
+},
+{ id: 'a-bartender-wait', type: 'wait', ms: 3400 },
+{ id: 'a-bartender-clear', type: 'clearDialog' },
+],
+},
+{
+id: 'sandbox-9a-victory',
+name: 'Завершение песочницы 9A',
+once: true,
+logic: 'AND',
+conditions: [
+{ id: 'c-v-boss', source: 'entity.isAlive', targetId: 'boss-colonel-vance', operator: 'eq', value: false },
+{ id: 'c-v-z1', source: 'entity.isAlive', targetId: 'baggage-zombie-1', operator: 'eq', value: false },
+{ id: 'c-v-z2', source: 'entity.isAlive', targetId: 'baggage-zombie-2', operator: 'eq', value: false },
+{ id: 'c-v-z3', source: 'entity.isAlive', targetId: 'baggage-zombie-3', operator: 'eq', value: false },
+{ id: 'c-v-z4', source: 'entity.isAlive', targetId: 'baggage-zombie-4', operator: 'eq', value: false },
+{ id: 'c-v-z5', source: 'entity.isAlive', targetId: 'baggage-zombie-5', operator: 'eq', value: false },
+{ id: 'c-v-z6', source: 'entity.isAlive', targetId: 'baggage-zombie-6', operator: 'eq', value: false },
+],
+actions: [{ id: 'a-win', type: 'completeMission' }],
+},
+],
 }
