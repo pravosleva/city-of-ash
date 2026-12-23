@@ -73,6 +73,7 @@ export const UI_DICT = {
     'about.system.themeNfs': 'Need for Speed',
     'about.system.themeComic': 'Комикс (Pop-Art)',
     'about.system.themeNoir': 'Нуар (Sin City)',
+    'about.system.themeSpiderverse': 'Spider-Verse (Кибер-комикс)',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -140,6 +141,7 @@ export const UI_DICT = {
     'about.system.themeNfs': 'Need for Speed',
     'about.system.themeComic': 'Comic (Pop-Art)',
     'about.system.themeNoir': 'Dark Noir (Sin City)',
+    'about.system.themeSpiderverse': 'Cyber-Comic (Spider-Verse)',
   },
 } as const
 

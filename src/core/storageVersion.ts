@@ -61,6 +61,7 @@ export type UiThemeId =
   | 'nfs'
   | 'comic'
   | 'noir'
+  | 'spiderverse'
 
 const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'pixel',
@@ -86,6 +87,7 @@ const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'nfs',
   'comic',
   'noir',
+  'spiderverse',
 ]
 
 const rawThemesEnv = String(

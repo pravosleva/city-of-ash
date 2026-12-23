@@ -124,6 +124,11 @@ export const UI_THEMES_REGISTRY: Record<UiThemeId, UiThemeMeta> = {
     labelKey: 'about.system.themeNoir',
     loadCss: () => import('../theme-noir.css'),
   },
+  spiderverse: {
+    id: 'spiderverse',
+    labelKey: 'about.system.themeSpiderverse',
+    loadCss: () => import('../theme-spiderverse.css'),
+  },
 }
 
 const STORAGE_THEME_KEY = 'reactive-3d-engine:ui_theme_v1'
