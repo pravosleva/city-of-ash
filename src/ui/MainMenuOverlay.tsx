@@ -215,7 +215,7 @@ export const MainMenuOverlay = () => {
   }
 
   return (
-    <Show when={() => menu.screenMode.value === 'menu' && isRootRoute()}>
+    <Show when={() => menu.screenMode.value === 'menu'}>
       <div class="main-menu-backdrop">
         <div class="main-menu-card">
           {/* Селектор миссии перед стартом */}
@@ -297,7 +297,7 @@ export const MainMenuOverlay = () => {
                 }
               </div>
             </Show>
-            
+
             <Show when={() => !pwa.isInstalled.value && (pwa.canInstall.value || pwa.isIosSafari)}>
               <button
                 type="button"

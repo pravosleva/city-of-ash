@@ -91,7 +91,7 @@ export const AboutPage = () => {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Link to="/" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
+            <Link to="/play" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
               <span>{() => i18n.t('about.backMenu')}</span>
             </Link>
           </div>
@@ -275,18 +275,38 @@ export const AboutPage = () => {
           </Show>
         </div>
 
-        <Link
-          to="/"
-          class="menu-item-btn selected"
-          style={{
-            textDecoration: 'none',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          {() => i18n.t('about.backFull')}
-        </Link>
+        <div class="menu-primary-row" style={{ marginTop: '4px' }}>
+          <Link
+            to="/"
+            class="menu-item-btn"
+            style={{
+              textDecoration: 'none',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <span>
+              {() => (i18n.locale.value === 'en' ? '← Home' : '← На главную')}
+            </span>
+          </Link>
+
+          <Link
+            to="/play"
+            class="menu-item-btn selected"
+            style={{
+              textDecoration: 'none',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <span>
+              {() => (i18n.locale.value === 'en' ? 'Game Menu →' : 'В меню игры →')}
+            </span>
+          </Link>
+        </div>
+
       </div>
     </div>
   )

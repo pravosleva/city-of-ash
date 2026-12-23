@@ -217,15 +217,14 @@ export const LandingPage = () => {
               {() =>
                 getCompletedCount() > 0
                   ? isEn()
-                    ? `▶ Play (${getCompletedCount()}/${BUILT_IN_MISSIONS.length})`
-                    : `▶ Играть (${getCompletedCount()}/${BUILT_IN_MISSIONS.length})`
+                    ? `Select Mission (${getCompletedCount()}/${BUILT_IN_MISSIONS.length})`
+                    : `Выбор миссии (${getCompletedCount()}/${BUILT_IN_MISSIONS.length})`
                   : isEn()
-                    ? '▶ Launch Game'
-                    : '▶ Запустить игру'
+                    ? 'Open Game Menu'
+                    : 'Открыть меню игры'
               }
             </span>
           </Link>
-
           <Link
             to="/about"
             class="menu-item-btn"
