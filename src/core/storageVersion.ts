@@ -36,3 +36,6 @@ const rawMultilingualFlag =
   '0'
 
 export const IS_MULTILINGUAL_ENABLED = String(rawMultilingualFlag).trim() === '1'
+
+export const IS_THEME_SWITCHER_ENABLED =
+  String((import.meta as { env?: Record<string, unknown> }).env?.VITE_UI_THEME_SWITCHER_ENABLED ?? '0') === '1'

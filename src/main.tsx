@@ -1,5 +1,5 @@
 import './styles.css'
-import './theme-pixel.css'
+import './theme-gnome.css'
 import { mount } from '@pravosleva/reactive-engine/dom'
 import { InputService } from './core/InputService'
 import { LoopService } from './core/LoopService'
@@ -14,6 +14,7 @@ import { ProgressService } from './core/ProgressService'
 import { SoundService } from './core/SoundService'
 import { APP_VERSION, IS_DEBUG_MODE, syncStorageWithAppVersion } from './core/storageVersion'
 import { I18nService, type LocalizedString } from './core/I18nService'
+import { ThemeService } from './core/ThemeService'
 
 // Принудительно сбрасываем localStorage при изменении версии в package.json
 syncStorageWithAppVersion()
@@ -58,6 +59,7 @@ const sound = engine.inject(SoundService)
 const analytics = engine.inject(AnalyticsService)
 const debugLog = engine.inject(DebugLogService)
 const i18n = engine.inject(I18nService)
+const theme = engine.inject(ThemeService)
 
 debugLog.log('BOOT', `App started v${APP_VERSION}`, {
   debug: IS_DEBUG_MODE,
@@ -263,6 +265,8 @@ console.log('AFTER LOOP')
 render.mountCanvas(canvasRoot)
 // scenarios.loadScenario(structuredClone(editor.draft.value))
 editor.selectMissionById(progress.state.value.lastMissionId)
+
+document.documentElement.setAttribute('data-ui-theme', theme.theme.value)
 
 mount(hudRoot, GameHud, engine)
 

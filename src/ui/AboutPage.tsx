@@ -4,6 +4,7 @@ import { I18nService, renderRichText, type UiKey } from '../core/I18nService'
 import { APP_VERSION, IS_DEBUG_MODE } from '../core/storageVersion'
 import { DebugLogService } from '../core/DebugLogService'
 import { PwaService } from '../core/PwaService'
+import { ThemeService } from '~/core/ThemeService'
 
 type AboutTab = 'overview' | 'stack' | 'controls' | 'system'
 
@@ -13,6 +14,7 @@ export const AboutPage = () => {
   const i18n = inject(I18nService)
   const debugLog = inject(DebugLogService)
   const pwa = inject(PwaService)
+  const themeService = inject(ThemeService)
 
   const RichText = (props: { textKey: UiKey }) => {
     let spanEl: HTMLSpanElement | null = null
@@ -227,6 +229,30 @@ export const AboutPage = () => {
                 <span>{() => i18n.t('about.system.openLogs')}</span>
                 <span class="pixel-log-chip-count">{() => debugLog.entries.value.length}</span>
               </button>
+
+              <Show when={() => themeService.isEnabled}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ color: 'var(--md-on-surface-variant, var(--adw-fg-muted))' }}>
+                    {() => i18n.t('about.system.theme')}
+                  </span>
+                  <div class="pixel-segmented-row">
+                    <button
+                      type="button"
+                      class={() => `pixel-segment-btn${themeService.theme.value === 'pixel' ? ' active' : ''}`}
+                      onClick={() => themeService.setTheme('pixel')}
+                    >
+                      {() => i18n.t('about.system.themePixel')}
+                    </button>
+                    <button
+                      type="button"
+                      class={() => `pixel-segment-btn${themeService.theme.value === 'gnome' ? ' active' : ''}`}
+                      onClick={() => themeService.setTheme('gnome')}
+                    >
+                      {() => i18n.t('about.system.themeGnome')}
+                    </button>
+                  </div>
+                </div>
+              </Show>
             </div>
           </Show>
         </div>

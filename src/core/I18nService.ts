@@ -48,6 +48,10 @@ export const UI_DICT = {
     'about.system.pwaInstalled': 'Установлено как приложение',
     'about.system.pwaBrowser': 'Запущено в браузере',
     'about.system.openLogs': 'Открыть журнал событий',
+
+    'about.system.theme': 'Тема интерфейса',
+    'about.system.themePixel': 'Pixel (Material You)',
+    'about.system.themeGnome': 'GNOME (Libadwaita)',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -90,6 +94,10 @@ export const UI_DICT = {
     'about.system.pwaInstalled': 'Installed as app',
     'about.system.pwaBrowser': 'Running in browser',
     'about.system.openLogs': 'Open event log',
+
+    'about.system.theme': 'UI Theme',
+    'about.system.themePixel': 'Pixel (Material You)',
+    'about.system.themeGnome': 'GNOME (Libadwaita)',
   },
 } as const
 
