@@ -493,6 +493,7 @@ export class CombatService extends BaseREServiceEnhanced {
 
     this.loop.onFrame((dt) => {
       if (this.scenarios.isCutscene.value) {
+        this.updateScriptedMovement(dt)
         this.updateProjectiles(dt)
         return
       }
@@ -505,6 +506,31 @@ export class CombatService extends BaseREServiceEnhanced {
       this.updateKnockback(dt)
       this.updateProjectiles(dt)
     })
+  }
+
+  private updateScriptedMovement(dt: number): void {
+    for (const entity of this.world.getAllEntities()) {
+      if (!entity.isAlive.value || !entity.isActive.value) continue
+      const waypoints = entity.meta.scriptedWaypoints as Array<{ x: number; z: number }> | undefined
+      if (!waypoints || waypoints.length === 0) continue
+
+      const target = waypoints[0]
+      const dx = target.x - entity.pos.x
+      const dz = target.z - entity.pos.z
+      const dist = Math.hypot(dx, dz)
+      const speed = Number(entity.meta.scriptedSpeed ?? entity.meta.chaseSpeed ?? 2.4)
+
+      if (dist <= 0.12) {
+        entity.pos.x = target.x
+        entity.pos.z = target.z
+        waypoints.shift()
+        continue
+      }
+
+      const step = Math.min(dist, speed * dt)
+      entity.pos.x += (dx / dist) * step
+      entity.pos.z += (dz / dist) * step
+    }
   }
 
   private updateAim(): void {
