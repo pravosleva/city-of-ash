@@ -409,7 +409,7 @@ export const HudModals = (props: { isObjectiveModalOpen: { value: boolean } }) =
             >
               {() =>
                 scenarios.activeDefeatScreen.value?.retryLabel ??
-                (isEn() ? '↻ Try Again' : '↻ Попробовать снова')
+                (isEn() ? 'Try Again' : 'Попробовать снова')
               }
             </button>
 
@@ -584,22 +584,22 @@ export const HudModals = (props: { isObjectiveModalOpen: { value: boolean } }) =
                 {() =>
                   pwa.isUpdating.value
                     ? isEn()
-                      ? '⏳ Updating...'
-                      : '⏳ Обновление...'
+                      ? 'Updating...'
+                      : 'Обновление...'
                     : isEn()
-                      ? '↻ Update Now'
-                      : '↻ Обновить сейчас'
+                      ? 'Update Now'
+                      : 'Обновить сейчас'
                 }
               </button>
 
-              <button
+              {/* <button
                 type="button"
                 class="menu-item-btn"
                 style={{ textAlign: 'center', fontSize: '13px', color: '#94a3b8' }}
                 onClick={() => pwa.dismissUpdate()}
               >
                 {() => (isEn() ? 'Later' : 'Позже')}
-              </button>
+              </button> */}
             </div>
           </div>
         </div>

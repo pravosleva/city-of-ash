@@ -284,7 +284,7 @@ export const MainMenuOverlay = () => {
                     onClick={menu.startGame}
                   >
                     <span>
-                      {() => (i18n.locale.value === 'en' ? '↻ Restart' : '↻ Начать заново')}
+                      {() => (i18n.locale.value === 'en' ? 'Restart' : 'Начать заново')}
                     </span>
                   </button>
                 </div>
@@ -339,7 +339,7 @@ export const MainMenuOverlay = () => {
           }}
         >
           <Link to="/" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
-            <span>{() => (i18n.locale.value === 'en' ? '← Home' : '← На главную')}</span>
+            <span>{() => (i18n.locale.value === 'en' ? 'Home' : 'На главную')}</span>
           </Link>
 
           <Show when={() => i18n.isEnabled}>
