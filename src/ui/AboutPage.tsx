@@ -1,7 +1,7 @@
 import { Show, inject, useEngine, domEffect } from '@pravosleva/reactive-engine/dom'
 import { Link } from '@pravosleva/reactive-engine/router'
 import { I18nService, renderRichText, type UiKey } from '../core/I18nService'
-import { APP_VERSION, IS_DEBUG_MODE } from '../core/storageVersion'
+import { APP_VERSION, IS_DEBUG_MODE, UiThemeId } from '../core/storageVersion'
 import { DebugLogService } from '../core/DebugLogService'
 import { PwaService } from '../core/PwaService'
 import { ThemeService } from '~/core/ThemeService'
@@ -230,24 +230,47 @@ export const AboutPage = () => {
                 <span class="pixel-log-chip-count">{() => debugLog.entries.value.length}</span>
               </button>
 
-              <Show when={() => themeService.isEnabled}>
+                            <Show when={() => themeService.isEnabled}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <span style={{ color: 'var(--md-on-surface-variant, var(--adw-fg-muted, #000))' }}>
                     {() => i18n.t('about.system.theme')}
                   </span>
-                  <div class="pixel-segmented-row">
-                    {themeService.availableThemes.map((item) => (
-                      <button
-                        type="button"
-                        class={() => `pixel-segment-btn${themeService.theme.value === item.id ? ' active' : ''}`}
-                        onClick={() => themeService.setTheme(item.id)}
+
+                  <Show
+                    when={() => themeService.availableThemes.length <= 3}
+                    fallback={
+                      <select
+                        class="menu-select"
+                        style={{ height: '34px', lineHeight: '32px', fontSize: '12.5px' }}
+                        value={() => themeService.theme.value}
+                        onChange={(e: Event) => {
+                          const val = (e.currentTarget as HTMLSelectElement).value as UiThemeId
+                          themeService.setTheme(val)
+                        }}
                       >
-                        {() => i18n.t(item.labelKey)}
-                      </button>
-                    ))}
-                  </div>
+                        {themeService.availableThemes.map((item) => (
+                          <option value={item.id}>
+                            {() => i18n.t(item.labelKey)}
+                          </option>
+                        ))}
+                      </select>
+                    }
+                  >
+                    <div class="pixel-segmented-row">
+                      {themeService.availableThemes.map((item) => (
+                        <button
+                          type="button"
+                          class={() => `pixel-segment-btn${themeService.theme.value === item.id ? ' active' : ''}`}
+                          onClick={() => themeService.setTheme(item.id)}
+                        >
+                          {() => i18n.t(item.labelKey)}
+                        </button>
+                      ))}
+                    </div>
+                  </Show>
                 </div>
               </Show>
+
             </div>
           </Show>
         </div>

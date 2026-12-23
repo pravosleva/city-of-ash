@@ -52,7 +52,12 @@ export const UI_DICT = {
     'about.system.theme': 'Тема интерфейса',
     'about.system.themePixel': 'Pixel (Material You)',
     'about.system.themeGnome': 'GNOME (Libadwaita)',
-    'about.system.themeWin95': 'Windows 95'
+    'about.system.themeWin95': 'Windows 95',
+    'about.system.themeQuake3': 'Quake III Arena',
+    'about.system.themeDoom': 'DOOM (1993)',
+    'about.system.themeGtaSa': 'GTA: San Andreas',
+    'about.system.themeNeumorphism': 'Neumorphism',
+    'about.system.themeMui': 'Material UI',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -100,6 +105,11 @@ export const UI_DICT = {
     'about.system.themePixel': 'Pixel (Material You)',
     'about.system.themeGnome': 'GNOME (Libadwaita)',
     'about.system.themeWin95': 'Windows 95',
+    'about.system.themeQuake3': 'Quake III Arena',
+    'about.system.themeDoom': 'DOOM (1993)',
+    'about.system.themeGtaSa': 'GTA: San Andreas',
+    'about.system.themeNeumorphism': 'Neumorphism',
+    'about.system.themeMui': 'Material UI',
   },
 } as const
 

@@ -1,0 +1,651 @@
+/* ==========================================================================
+   THEME: MATERIAL UI (MUI Dark Elevation, #90CAF9 Primary & 4-8px Radii)
+   ========================================================================== */
+
+:root[data-ui-theme='mui'] {
+  --mui-bg: #121212;
+  --mui-paper-1: #1e1e1e;
+  --mui-paper-2: #242424;
+  --mui-paper-3: #2c2c2c;
+  --mui-divider: rgba(255, 255, 255, 0.12);
+  --mui-border-outlined: rgba(144, 202, 249, 0.5);
+
+  --mui-primary: #90caf9;
+  --mui-primary-hover: #a6d5fa;
+  --mui-on-primary: rgba(0, 0, 0, 0.87);
+  --mui-secondary: #ce93d8;
+  --mui-success: #66bb6a;
+  --mui-warning: #ffa726;
+  --mui-error: #f44336;
+  --mui-text: #ffffff;
+  --mui-text-secondary: rgba(255, 255, 255, 0.7);
+
+  --mui-elev-4:
+    0 2px 4px -1px rgba(0, 0, 0, 0.2),
+    0 4px 5px 0 rgba(0, 0, 0, 0.14),
+    0 1px 10px 0 rgba(0, 0, 0, 0.12);
+  --mui-elev-8:
+    0 5px 5px -3px rgba(0, 0, 0, 0.2),
+    0 8px 10px 1px rgba(0, 0, 0, 0.14),
+    0 3px 14px 2px rgba(0, 0, 0, 0.12);
+  --mui-elev-16:
+    0 8px 10px -5px rgba(0, 0, 0, 0.2),
+    0 16px 24px 2px rgba(0, 0, 0, 0.14),
+    0 6px 30px 5px rgba(0, 0, 0, 0.12);
+}
+
+html[data-ui-theme='mui'],
+html[data-ui-theme='mui'] body {
+  background: var(--mui-bg);
+  color: var(--mui-text);
+  font-family: 'Roboto', 'Helvetica', 'Arial', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-ui-theme='mui'] {
+  /* ========================================================================
+     OVERLAYS & PAPER ELEVATION SURFACES
+     ======================================================================== */
+
+  .main-menu-backdrop,
+  .pause-modal,
+  .portrait-rotate-overlay {
+    background: rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(6px);
+  }
+
+  .main-menu-card,
+  .victory-card,
+  .objective-card {
+    background: var(--mui-paper-1);
+    color: var(--mui-text);
+    border: 1px solid var(--mui-divider);
+    border-radius: 8px;
+    box-shadow: var(--mui-elev-16);
+  }
+
+  .menu-badge,
+  .objective-card-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 16px;
+    background: rgba(144, 202, 249, 0.16);
+    border: 1px solid rgba(144, 202, 249, 0.35);
+    color: var(--mui-primary) !important;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .menu-hint {
+    color: var(--mui-text-secondary);
+  }
+
+  /* ========================================================================
+     MUI CONTAINED / OUTLINED BUTTONS & CHIPS
+     ======================================================================== */
+
+  .menu-item-btn,
+  .menu-item-btn-icon {
+    border-radius: 4px;
+    border: 1px solid var(--mui-border-outlined);
+    background: transparent;
+    color: var(--mui-primary);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.02857em;
+  }
+
+  .menu-item-btn:hover {
+    background: rgba(144, 202, 249, 0.08);
+    border-color: var(--mui-primary);
+    color: var(--mui-primary);
+  }
+
+  .menu-item-btn.selected {
+    border-color: transparent;
+    background: var(--mui-primary);
+    color: var(--mui-on-primary);
+    font-weight: 600;
+    box-shadow: var(--mui-elev-4);
+  }
+
+  .menu-item-btn.selected:hover {
+    background: var(--mui-primary-hover);
+    color: var(--mui-on-primary);
+    box-shadow: var(--mui-elev-8);
+  }
+
+  .menu-item-btn.danger-opt.selected {
+    border-color: transparent;
+    background: var(--mui-error);
+    color: #ffffff;
+  }
+
+  .hud-btn {
+    border-radius: 4px;
+    background: var(--mui-primary);
+    color: var(--mui-on-primary);
+    text-transform: uppercase;
+    box-shadow: var(--mui-elev-4);
+  }
+
+  .hud-btn.secondary {
+    background: transparent;
+    color: var(--mui-primary);
+    border: 1px solid var(--mui-border-outlined);
+  }
+
+  select,
+  .menu-select,
+  .editor-select {
+    border-radius: 4px;
+    background-color: var(--mui-paper-2);
+    border: 1px solid rgba(255, 255, 255, 0.23);
+    color: var(--mui-text);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2390caf9' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  }
+
+  select:hover:not(:disabled),
+  .menu-select:hover:not(:disabled),
+  .editor-select:hover:not(:disabled) {
+    border-color: var(--mui-text);
+  }
+
+  select option {
+    background-color: var(--mui-paper-2);
+    color: var(--mui-text);
+  }
+
+  .pixel-log-chip {
+    border-radius: 16px;
+    border: 1px solid var(--mui-divider);
+    background: rgba(30, 30, 30, 0.9);
+    color: var(--mui-text);
+    box-shadow: var(--mui-elev-4);
+  }
+
+  .pixel-log-chip:hover {
+    background: rgba(144, 202, 249, 0.12);
+    border-color: var(--mui-primary);
+    color: var(--mui-primary);
+  }
+
+  .pixel-log-chip-count {
+    color: var(--mui-primary);
+  }
+
+  .pixel-version-bar {
+    font-family: 'Roboto Mono', monospace;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .debug-mode-badge {
+    background: rgba(255, 167, 38, 0.16);
+    border: 1px solid rgba(255, 167, 38, 0.5);
+    color: var(--mui-warning);
+    border-radius: 4px;
+  }
+
+  /* ========================================================================
+     MISSION SLIDER (MUI Outlined Card & IconButtons)
+     ======================================================================== */
+
+  .mission-slider-arrow {
+    border-radius: 50%;
+    border: 1px solid var(--mui-divider);
+    background: var(--mui-paper-2);
+    color: var(--mui-text-secondary);
+    box-shadow: var(--mui-elev-4);
+  }
+
+  .mission-slider-arrow:hover {
+    background: rgba(144, 202, 249, 0.12);
+    border-color: var(--mui-primary);
+    color: var(--mui-primary);
+  }
+
+  .mission-slider-card {
+    border-radius: 8px;
+    background: var(--mui-paper-2);
+    border: 1px solid var(--mui-divider);
+    box-shadow: var(--mui-elev-4);
+  }
+
+  .mission-slider-thumb-wrap {
+    border-radius: 4px;
+    background: var(--mui-paper-3);
+    border: 1px solid var(--mui-divider);
+  }
+
+  .mission-slider-skeleton {
+    background: linear-gradient(
+      110deg,
+      rgba(255, 255, 255, 0.04) 25%,
+      rgba(144, 202, 249, 0.12) 50%,
+      rgba(255, 255, 255, 0.04) 75%
+    );
+  }
+
+  .mission-slider-meta {
+    color: var(--mui-primary);
+  }
+
+  .mission-slider-title {
+    color: var(--mui-text);
+    font-weight: 500;
+  }
+
+  .mission-slider-subtitle {
+    color: var(--mui-text-secondary);
+  }
+
+  .mission-dot {
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .mission-dot:hover {
+    background: rgba(144, 202, 249, 0.6);
+  }
+
+  .mission-dot.active {
+    background: var(--mui-primary);
+  }
+
+    /* ========================================================================
+     VICTORY SCREEN & CREDITS
+     ======================================================================== */
+
+  .victory-card .menu-badge {
+    justify-self: start;
+    background: rgba(102, 187, 106, 0.16);
+    border: 1px solid rgba(102, 187, 106, 0.4);
+    color: var(--mui-success) !important;
+  }
+
+  .victory-card:not(:has(.victory-banner)) .menu-badge {
+    justify-self: center;
+  }
+
+  .victory-banner {
+    background: var(--mui-paper-2);
+    border: 1px solid var(--mui-divider);
+    border-radius: 6px;
+  }
+
+  a.victory-banner:hover {
+    border-color: var(--mui-primary);
+  }
+
+  .victory-card h2 {
+    color: var(--mui-text) !important;
+    font-weight: 500;
+  }
+
+  .victory-card p {
+    color: var(--mui-text-secondary) !important;
+  }
+
+  .victory-stat-cell {
+    background: var(--mui-paper-2);
+    border: 1px solid var(--mui-divider);
+    border-radius: 6px;
+  }
+
+  .victory-stat-label {
+    color: var(--mui-text-secondary);
+  }
+
+  .victory-stat-val {
+    color: var(--mui-text);
+  }
+
+  .victory-stat-cell:nth-child(2) .victory-stat-val { color: var(--mui-primary) !important; }
+  .victory-stat-cell:nth-child(3) .victory-stat-val { color: var(--mui-error) !important; }
+  .victory-stat-cell:nth-child(4) .victory-stat-val { color: var(--mui-warning) !important; }
+
+  .credits-viewport {
+    border: 1px solid var(--mui-divider);
+    border-radius: 6px;
+    background: var(--mui-bg);
+  }
+
+  .credits-role {
+    color: var(--mui-primary);
+  }
+
+  .credits-name {
+    color: var(--mui-text);
+  }
+
+  /* ========================================================================
+     IN-GAME HUD: MUI CHIPS, SNACKBAR DIALOGS & LINEAR PROGRESS
+     ======================================================================== */
+
+  .hud-pause-btn {
+    background: rgba(30, 30, 30, 0.92);
+    border: 1px solid var(--mui-divider);
+    border-radius: 50%;
+    color: var(--mui-text);
+    box-shadow: var(--mui-elev-4);
+  }
+
+  .hud-pause-btn:hover {
+    background: rgba(144, 202, 249, 0.14);
+    border-color: var(--mui-primary);
+    color: var(--mui-primary);
+  }
+
+  .hud-objective-chip {
+    border-radius: 16px;
+    border: 1px solid var(--mui-divider);
+    background: rgba(30, 30, 30, 0.92);
+    color: var(--mui-text);
+    box-shadow: var(--mui-elev-4);
+  }
+
+  .hud-objective-chip:hover {
+    background: rgba(144, 202, 249, 0.12);
+    border-color: var(--mui-primary);
+  }
+
+  .hud-objective-chip.updated {
+    border-color: var(--mui-primary);
+    background: rgba(30, 48, 68, 0.96);
+    box-shadow: var(--mui-elev-8);
+  }
+
+  .hud-objective-chip-dot {
+    border-radius: 50%;
+    background: var(--mui-primary);
+  }
+
+  .interact-prompt {
+    background: rgba(30, 30, 30, 0.95);
+    border: 1px solid var(--mui-divider);
+    color: var(--mui-text);
+    border-radius: 4px;
+    box-shadow: var(--mui-elev-8);
+  }
+
+  .interact-prompt strong {
+    display: inline-block;
+    background: var(--mui-primary);
+    color: var(--mui-on-primary);
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-weight: 700;
+    margin: 0 3px;
+  }
+
+  .hud-boss-bar {
+    background: rgba(30, 30, 30, 0.95);
+    border: 1px solid rgba(244, 67, 54, 0.45);
+    border-radius: 8px;
+    box-shadow: var(--mui-elev-8);
+  }
+
+  .hud-boss-avatar {
+    border-radius: 50%;
+    border: 2px solid var(--mui-error);
+    background: var(--mui-paper-2);
+  }
+
+  .hud-boss-name {
+    color: var(--mui-text);
+    font-weight: 500;
+  }
+
+  .hud-boss-hp {
+    color: var(--mui-error);
+  }
+
+  .hud-boss-track {
+    background: rgba(244, 67, 54, 0.22);
+    border-radius: 2px;
+  }
+
+  .hud-boss-fill {
+    background: var(--mui-error);
+    border-radius: 2px;
+  }
+
+  /* Диалоги в стиле MUI Snackbar / Alert */
+  .hud-dialog {
+    background: rgba(30, 30, 30, 0.95);
+    border: 1px solid var(--mui-divider);
+    border-left: 4px solid var(--mui-primary);
+    border-radius: 4px;
+    box-shadow: var(--mui-elev-8);
+  }
+
+  .hud-dialog-speaker {
+    background: rgba(144, 202, 249, 0.16);
+    color: var(--mui-primary);
+    border-radius: 4px;
+  }
+
+  .hud-dialog-text {
+    color: var(--mui-text);
+  }
+
+  .hud-radar-corner canvas {
+    border-radius: 50%;
+    border: 2px solid rgba(144, 202, 249, 0.55);
+    box-shadow: var(--mui-elev-8);
+  }
+
+  .hud-radar-legend {
+    color: var(--mui-text-secondary);
+    background: rgba(30, 30, 30, 0.92);
+    border-radius: 16px;
+    border: 1px solid var(--mui-divider);
+  }
+
+  .hud-status-card {
+    background: rgba(30, 30, 30, 0.94);
+    border: 1px solid var(--mui-divider);
+    border-radius: 8px;
+    box-shadow: var(--mui-elev-8);
+  }
+
+  .hud-status-card .hud-hp-label,
+  .hud-status-card .hud-weapon-title {
+    color: var(--mui-text-secondary);
+  }
+
+  .hud-status-card .hud-hp-bar-track {
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .hud-status-card .hud-hp-bar-fill {
+    border-radius: 2px;
+  }
+
+  .hud-status-divider {
+    background: var(--mui-divider);
+  }
+
+  .hud-status-card .weapon-slot-pill {
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--mui-divider);
+    color: var(--mui-text-secondary);
+  }
+
+  .hud-status-card .weapon-slot-pill.active.blaster {
+    color: var(--mui-primary);
+    border-color: var(--mui-primary);
+    background: rgba(144, 202, 249, 0.16);
+  }
+
+  .hud-status-card .weapon-slot-pill.active.plasma {
+    color: var(--mui-secondary);
+    border-color: var(--mui-secondary);
+    background: rgba(206, 147, 216, 0.16);
+  }
+
+  .hud-status-card .weapon-slot-pill.active.minigun {
+    color: var(--mui-warning);
+    border-color: var(--mui-warning);
+    background: rgba(255, 167, 38, 0.16);
+  }
+
+  /* ========================================================================
+     VIGNETTES, ABOUT PAGE, EDITOR & TOUCH CONTROLS
+     ======================================================================== */
+
+  .damage-vignette {
+    background: radial-gradient(circle at center, transparent 52%, rgba(244, 67, 54, 0.35) 82%, rgba(183, 28, 28, 0.72) 100%);
+    box-shadow: inset 0 0 70px rgba(244, 67, 54, 0.55);
+  }
+
+  .damage-vignette.hit-flash { box-shadow: inset 0 0 110px rgba(244, 67, 54, 0.85); }
+  .damage-vignette.heal-flash {
+    background: radial-gradient(circle at center, transparent 52%, rgba(102, 187, 106, 0.3) 82%, rgba(46, 125, 50, 0.62) 100%);
+    box-shadow: inset 0 0 100px rgba(102, 187, 106, 0.72);
+  }
+  .damage-vignette.overdrive-flash {
+    background: radial-gradient(circle at center, transparent 52%, rgba(255, 167, 38, 0.32) 82%, rgba(239, 108, 0, 0.65) 100%);
+    box-shadow: inset 0 0 105px rgba(255, 167, 38, 0.78);
+  }
+
+  .pwa-ver-box {
+    background: var(--mui-paper-2);
+    border: 1px solid var(--mui-divider);
+    border-radius: 6px;
+  }
+
+  .pwa-ver-box span { color: var(--mui-text-secondary); }
+  .pwa-ver-box.old strong { color: var(--mui-text-secondary); }
+  .pwa-ver-box.new { border-color: rgba(102, 187, 106, 0.5); background: rgba(102, 187, 106, 0.12); }
+  .pwa-ver-box.new strong { color: var(--mui-success); }
+  .pwa-ver-arrow { color: var(--mui-primary); }
+
+  .pixel-feature-item { color: var(--mui-text); }
+  .pixel-feature-dot { border-radius: 50%; background: var(--mui-primary); }
+  .pixel-key-row { color: var(--mui-text-secondary); }
+
+  .pixel-kbd {
+    border-radius: 4px;
+    background: var(--mui-paper-3);
+    border: 1px solid var(--mui-divider);
+    color: var(--mui-primary);
+    font-family: 'Roboto Mono', monospace;
+  }
+
+  /* Вкладки в стиле MUI Tabs с нижней полоской индикатора */
+  .pixel-segmented-row {
+    border-radius: 0;
+    background: transparent;
+    border-bottom: 1px solid var(--mui-divider);
+    padding: 0;
+    gap: 4px;
+  }
+
+  .pixel-segment-btn {
+    color: var(--mui-text-secondary);
+    border-radius: 0;
+    text-transform: uppercase;
+    border-bottom: 2px solid transparent;
+  }
+
+  .pixel-segment-btn:hover:not(.active) {
+    color: var(--mui-text);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .pixel-segment-btn.active {
+    background: transparent;
+    color: var(--mui-primary);
+    border-bottom: 2px solid var(--mui-primary);
+  }
+
+  .pixel-tab-panel {
+    background: var(--mui-paper-2);
+    border: 1px solid var(--mui-divider);
+    border-radius: 6px;
+  }
+
+  /* Scenario Editor Drawer */
+  .editor-drawer {
+    background: var(--mui-paper-1);
+    border-left: 1px solid var(--mui-divider);
+    box-shadow: var(--mui-elev-16);
+  }
+
+  .editor-header, .editor-tabs { border-bottom: 1px solid var(--mui-divider); }
+  .editor-footer { border-top: 1px solid var(--mui-divider); }
+  .editor-sub, .field-group, .coords-row, .rule-summary { color: var(--mui-text-secondary); }
+  .tab-btn { color: var(--mui-text-secondary); text-transform: uppercase; }
+  .tab-btn.active { color: var(--mui-primary); border-bottom-color: var(--mui-primary); background: rgba(144, 202, 249, 0.08); }
+
+  .field-group input, .coords-row input, .json-textarea, .editor-card-item {
+    background: var(--mui-paper-2);
+    border: 1px solid rgba(255, 255, 255, 0.23);
+    border-radius: 4px;
+    color: var(--mui-text);
+  }
+
+  .section-block { border-top: 1px solid var(--mui-divider); }
+  .badge-kind { background: rgba(144, 202, 249, 0.16); color: var(--mui-primary); border-radius: 16px; }
+  .btn-del, .json-error { color: var(--mui-error); }
+
+  /* Mobile Touch Controls */
+  .touch-joystick-base {
+    background: rgba(30, 30, 30, 0.65);
+    border: 1.5px solid rgba(144, 202, 249, 0.45);
+  }
+
+  .touch-joystick-knob {
+    background: var(--mui-primary);
+    box-shadow: var(--mui-elev-4);
+  }
+
+  .touch-btn {
+    border: 1px solid var(--mui-divider);
+    background: rgba(30, 30, 30, 0.88);
+    color: var(--mui-text);
+    box-shadow: var(--mui-elev-4);
+  }
+
+  .touch-btn.fire {
+    border-color: var(--mui-error);
+    background: rgba(211, 47, 47, 0.82);
+    color: #ffffff;
+    box-shadow: var(--mui-elev-8);
+  }
+
+  .touch-btn.interact, .touch-btn.btn-e { border-color: var(--mui-warning); color: var(--mui-warning); }
+.touch-left-cluster .btn-fs-orbit.active { border-color: var(--mui-primary); color: var(--mui-primary); background: rgba(144, 202, 249, 0.16); }
+@keyframes reloadBtnPulse {
+0%, 100% { border-color: var(--mui-warning); box-shadow: var(--mui-elev-4); }
+50% { border-color: #ffffff; box-shadow: 0 0 14px rgba(255, 167, 38, 0.65); }
+}
+@keyframes emptyAmmoPulse {
+0%, 100% { border-color: var(--mui-error); box-shadow: var(--mui-elev-4); }
+50% { border-color: #ffffff; box-shadow: 0 0 14px rgba(244, 67, 54, 0.7); }
+}
+.touch-btn.btn-r.low-ammo,
+.touch-btn.btn-q.switch-ammo {
+color: var(--mui-warning);
+background: rgba(70, 48, 16, 0.85);
+animation: reloadBtnPulse 1.1s infinite ease-in-out;
+}
+.touch-btn.btn-q.no-ammo {
+color: var(--mui-error);
+background: rgba(85, 22, 22, 0.88);
+animation: emptyAmmoPulse 1.1s infinite ease-in-out;
+}
+.touch-look-hint {
+background: rgba(30, 30, 30, 0.6);
+border: 1px solid var(--mui-divider);
+}
+.touch-look-hint .look-arrow { color: var(--mui-text-secondary); }
+.touch-look-hint .look-icon { color: var(--mui-primary); }
+@media (max-height: 540px) {
+.hud-objective-chip.updated { transform: scale(1.06); }
+}
+}

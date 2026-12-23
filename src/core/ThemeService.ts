@@ -24,6 +24,31 @@ export const UI_THEMES_REGISTRY: Record<UiThemeId, UiThemeMeta> = {
     labelKey: 'about.system.themeWin95',
     loadCss: () => import('../theme-win95.css'),
   },
+  quake3: {
+    id: 'quake3',
+    labelKey: 'about.system.themeQuake3',
+    loadCss: () => import('../theme-quake3.css'),
+  },
+  doom: {
+    id: 'doom',
+    labelKey: 'about.system.themeDoom',
+    loadCss: () => import('../theme-doom.css'),
+  },
+  gtasa: {
+    id: 'gtasa',
+    labelKey: 'about.system.themeGtaSa',
+    loadCss: () => import('../theme-gtasa.css'),
+  },
+  neumorphism: {
+    id: 'neumorphism',
+    labelKey: 'about.system.themeNeumorphism',
+    loadCss: () => import('../theme-neumorphism.css'),
+  },
+  mui: {
+    id: 'mui',
+    labelKey: 'about.system.themeMui',
+    loadCss: () => import('../theme-mui.css'),
+  },
 }
 
 const STORAGE_THEME_KEY = 'reactive-3d-engine:ui_theme_v1'

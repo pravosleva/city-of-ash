@@ -37,9 +37,18 @@ const rawMultilingualFlag =
 
 export const IS_MULTILINGUAL_ENABLED = String(rawMultilingualFlag).trim() === '1'
 
-export type UiThemeId = 'pixel' | 'gnome' | 'win95'
+export type UiThemeId = 'pixel' | 'gnome' | 'win95' | 'quake3' | 'doom' | 'gtasa' | 'neumorphism' | 'mui'
 
-const ALL_KNOWN_THEMES: readonly UiThemeId[] = ['pixel', 'gnome', 'win95']
+const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
+  'pixel',
+  'gnome',
+  'win95',
+  'quake3',
+  'doom',
+  'gtasa',
+  'neumorphism',
+  'mui',
+]
 
 const rawThemesEnv = String(
   (metaEnv?.VITE_UI_THEMES ?? process.env?.VITE_UI_THEMES ?? 'pixel')
