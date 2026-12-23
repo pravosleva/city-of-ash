@@ -60,6 +60,7 @@ export const UI_DICT = {
     'about.system.themeMui': 'Material UI',
     'about.system.themeApple': 'Apple HIG (macOS)',
     'about.system.themeFluent': 'Fluent (Windows 11)',
+    'about.system.themeBreeze': 'KDE Breeze',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -114,6 +115,7 @@ export const UI_DICT = {
     'about.system.themeMui': 'Material UI',
     'about.system.themeApple': 'Apple HIG (macOS)',
     'about.system.themeFluent': 'Fluent (Windows 11)',
+    'about.system.themeBreeze': 'KDE Breeze',
   },
 } as const
 

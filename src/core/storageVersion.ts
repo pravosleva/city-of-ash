@@ -48,6 +48,7 @@ export type UiThemeId =
   | 'mui'
   | 'apple'
   | 'fluent'
+  | 'breeze'
 
 const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'pixel',
@@ -60,6 +61,7 @@ const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'mui',
   'apple',
   'fluent',
+  'breeze',
 ]
 
 const rawThemesEnv = String(

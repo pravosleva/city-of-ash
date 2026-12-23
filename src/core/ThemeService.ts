@@ -59,6 +59,11 @@ export const UI_THEMES_REGISTRY: Record<UiThemeId, UiThemeMeta> = {
     labelKey: 'about.system.themeFluent',
     loadCss: () => import('../theme-fluent.css'),
   },
+  breeze: {
+    id: 'breeze',
+    labelKey: 'about.system.themeBreeze',
+    loadCss: () => import('../theme-breeze.css'),
+  },
 }
 
 const STORAGE_THEME_KEY = 'reactive-3d-engine:ui_theme_v1'
