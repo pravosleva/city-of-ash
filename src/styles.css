@@ -885,12 +885,13 @@ white-space: nowrap;
 flex-shrink: 0;
 }
 .pixel-segmented-row {
-display: inline-flex;
-align-items: center;
-gap: 4px;
-padding: 4px;
-width: fit-content;
-max-width: 100%;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  width: fit-content;
+  max-width: 100%;
 }
 .pixel-segment-btn {
 border: none;

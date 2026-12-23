@@ -71,6 +71,8 @@ export const UI_DICT = {
     'about.system.themeBeeline': 'Билайн (Beeline)',
     'about.system.themeTele2': 'Tele2 (Другие правила)',
     'about.system.themeNfs': 'Need for Speed',
+    'about.system.themeComic': 'Комикс (Pop-Art)',
+    'about.system.themeNoir': 'Нуар (Sin City)',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -136,6 +138,8 @@ export const UI_DICT = {
     'about.system.themeBeeline': 'Beeline',
     'about.system.themeTele2': 'Tele2',
     'about.system.themeNfs': 'Need for Speed',
+    'about.system.themeComic': 'Comic (Pop-Art)',
+    'about.system.themeNoir': 'Dark Noir (Sin City)',
   },
 } as const
 

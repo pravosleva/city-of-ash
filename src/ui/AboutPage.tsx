@@ -223,18 +223,29 @@ export const AboutPage = () => {
                 <span class="pixel-log-chip-count">{() => debugLog.entries.value.length}</span>
               </button>
 
-                            <Show when={() => themeService.isEnabled}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <Show when={() => themeService.isEnabled}>
+                <div
+                  style={{
+                    gridColumn: '1 / -1',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '8px 12px',
+                    paddingTop: '4px',
+                  }}
+                >
                   <span
                     style={{
-                      color: 'var(--md-on-surface-variant, var(--adw-fg-muted, var(--hig-label-secondary, rgba(255, 255, 255, 0.72))))',
+                      color:
+                        'var(--md-on-surface-variant, var(--adw-fg-muted, var(--hig-label-secondary, rgba(255, 255, 255, 0.72))))',
                     }}
                   >
                     {() => i18n.t('about.system.theme')}
                   </span>
 
                   <Show
-                    when={() => themeService.availableThemes.length <= 2}
+                    when={() => themeService.availableThemes.length === 2}
                     fallback={
                       <select
                         class="menu-select"
@@ -256,11 +267,15 @@ export const AboutPage = () => {
                       </select>
                     }
                   >
-                    <div class="pixel-segmented-row">
+                    <div class="pixel-segmented-row" role="radiogroup">
                       {themeService.availableThemes.map((item) => (
                         <button
                           type="button"
-                          class={() => `pixel-segment-btn${themeService.theme.value === item.id ? ' active' : ''}`}
+                          role="radio"
+                          class={() =>
+                            `pixel-segment-btn${themeService.theme.value === item.id ? ' active' : ''}`
+                          }
+                          style={{ padding: '5px 11px', fontSize: '11.5px' }}
                           onClick={() => themeService.setTheme(item.id)}
                         >
                           {() => i18n.t(item.labelKey)}

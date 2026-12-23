@@ -114,6 +114,16 @@ export const UI_THEMES_REGISTRY: Record<UiThemeId, UiThemeMeta> = {
     labelKey: 'about.system.themeNfs',
     loadCss: () => import('../theme-nfs.css'),
   },
+  comic: {
+    id: 'comic',
+    labelKey: 'about.system.themeComic',
+    loadCss: () => import('../theme-comic.css'),
+  },
+  noir: {
+    id: 'noir',
+    labelKey: 'about.system.themeNoir',
+    loadCss: () => import('../theme-noir.css'),
+  },
 }
 
 const STORAGE_THEME_KEY = 'reactive-3d-engine:ui_theme_v1'
