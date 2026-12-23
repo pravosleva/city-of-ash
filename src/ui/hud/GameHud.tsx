@@ -521,7 +521,13 @@ export const GameHud = () => {
       <HudStatusCard />
       <TouchControls />
       <HudModals isObjectiveModalOpen={isObjectiveModalOpen} />
-      <Show when={() => menu.screenMode.value === 'menu' && router.path.value === '/play'}>
+      <Show
+        when={() =>
+          menu.screenMode.value === 'menu' &&
+          router.path.value !== '/' &&
+          router.path.value !== '/about'
+        }
+      >
         <MainMenuOverlay />
       </Show>
       <RouterView router={router} />

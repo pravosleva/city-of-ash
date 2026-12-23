@@ -234,6 +234,9 @@ export class MenuService extends BaseREServiceEnhanced {
       this.scenarios.isMissionCompleted.value = false
       this.loop.isPaused.value = false
       this.screenMode.value = 'playing'
+      if (typeof window !== 'undefined' && window.location.hash !== '#/play') {
+        window.location.hash = '#/play'
+      }
       this.gameOverCursor.value = 0
     })
     this.sound.setMusicPaused(false)
@@ -280,6 +283,9 @@ export class MenuService extends BaseREServiceEnhanced {
       Boolean(this.scenarios.activeScenario.value?.keepAmbientOnVictory)
 
     this.engine.batch(() => {
+      if (typeof window !== 'undefined' && window.location.hash !== '#/play') {
+        window.location.hash = '#/play'
+      }
       this.scenarios.isMissionCompleted.value = false
       this.pendingNextMissionId.value = null
       this.isCampaignFinished.value = false
