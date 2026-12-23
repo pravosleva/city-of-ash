@@ -594,14 +594,14 @@ from { opacity: 1; transform: translateY(0); }
 to { opacity: 0; transform: translateY(-8px); }
 }
 .hud-dialog {
-position: fixed;
-left: 50%;
-bottom: 108px;
-transform: translateX(-50%);
-z-index: 22;
-width: min(560px, calc(100vw - 40px));
-pointer-events: none;
-padding: 10px 16px;
+  position: fixed;
+  left: 50%;
+  bottom: 108px;
+  transform: translateX(-50%);
+  z-index: 30;
+  width: min(560px, calc(100vw - 40px));
+  pointer-events: none;
+  padding: 10px 16px;
 }
 .hud-dialog.dialog-enter {
 animation: dialogSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -1169,6 +1169,24 @@ text-align: left;
     transform: translateX(-50%);
     width: min(520px, calc(100vw - 208px));
     z-index: 22;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    pointer-events: none;
+  }
+  .cinematic-bar {
+    height: 34px;
+  }
+
+  .hud-top-stack {
+    position: fixed;
+    top: 8px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(520px, calc(100vw - 208px));
+    z-index: 30;
     display: flex;
     flex-direction: column;
     align-items: center;
