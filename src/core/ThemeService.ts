@@ -129,6 +129,11 @@ export const UI_THEMES_REGISTRY: Record<UiThemeId, UiThemeMeta> = {
     labelKey: 'about.system.themeSpiderverse',
     loadCss: () => import('../theme-spiderverse.css'),
   },
+  gtavc: {
+    id: 'gtavc',
+    labelKey: 'about.system.themeGtavc',
+    loadCss: () => import('../theme-gtavc.css'),
+  },
 }
 
 const STORAGE_THEME_KEY = 'reactive-3d-engine:ui_theme_v1'

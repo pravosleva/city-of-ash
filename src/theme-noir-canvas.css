@@ -1,0 +1,18 @@
+/* ==========================================================================
+   PATCH: SIN CITY SELECTIVE RED + B&W CANVAS FILTER FOR THEME "NOIR"
+   Подключается первой строкой в theme-noir.css. Для отката удалить @import.
+   ========================================================================== */
+
+:root[data-ui-theme='noir'] {
+  /* Чёрно-белый мир с сохранением красной крови и вспышек */
+  canvas:not(.hud-radar-corner canvas),
+  .landing-bg-canvas {
+    filter: url(#sin-city-red) contrast(1.12);
+    transition: filter 0.25s ease;
+  }
+
+  /* Мини-радар в углу оставляем читаемым */
+  .hud-radar-corner canvas {
+    filter: contrast(1.22) saturate(1.35);
+  }
+}
