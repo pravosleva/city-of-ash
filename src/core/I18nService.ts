@@ -63,6 +63,7 @@ export const UI_DICT = {
     'about.system.themeBreeze': 'KDE Breeze',
     'about.system.themeOneUi': 'Samsung One UI',
     'about.system.themeFlat': 'Flat Design',
+    'about.system.themeGlass': 'Glassmorphism',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -120,6 +121,7 @@ export const UI_DICT = {
     'about.system.themeBreeze': 'KDE Breeze',
     'about.system.themeOneUi': 'Samsung One UI',
     'about.system.themeFlat': 'Flat Design',
+    'about.system.themeGlass': 'Glassmorphism',
   },
 } as const
 

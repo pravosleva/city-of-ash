@@ -51,6 +51,7 @@ export type UiThemeId =
   | 'breeze'
   | 'oneui'
   | 'flat'
+  | 'glass'
 
 const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'pixel',
@@ -66,6 +67,7 @@ const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'breeze',
   'oneui',
   'flat',
+  'glass',
 ]
 
 const rawThemesEnv = String(
