@@ -433,14 +433,19 @@ slot.vz = (dirZ + dirX * spread) * (power * (0.7 + Math.random() * 0.75))
 slot.vy = 2.6 + Math.random() * (power * 0.9)
 }
 }
-const placePuddle = (x: number, z: number) => {
-const puddle = puddles[puddleCursor]
-puddleCursor = (puddleCursor + 1) % PUDDLE_POOL_SIZE
-puddle.visible = true
-puddle.position.set(x, 0.015, z)
-puddle.rotation.y = Math.random() * Math.PI * 2
-puddle.scale.setScalar(0.85 + Math.random() * 1.25)
+const placePuddle = (localX: number, localZ: number) => {
+  const puddle = puddles[puddleCursor]
+  puddleCursor = (puddleCursor + 1) % PUDDLE_POOL_SIZE
+  const sceneParent = root.parent
+  if (sceneParent && puddle.parent !== sceneParent) {
+    sceneParent.add(puddle)
+  }
+  puddle.visible = true
+  puddle.position.set(root.position.x + localX, 0.015, root.position.z + localZ)
+  puddle.rotation.y = Math.random() * Math.PI * 2
+  puddle.scale.setScalar(0.85 + Math.random() * 1.25)
 }
+
 let lastBreathStamp = 0
 let spawnTimer = 0
 let hitTiltX = 0
@@ -491,12 +496,16 @@ const hasActiveDrops = droplets.some((d) => d.active)
 const hasVisiblePuddles = puddles.some((p) => p.visible)
 root.visible = active && (alive || hasActiveDrops || hasVisiblePuddles)
 }),
-() => {
-for (const item of disposables) {
-item.dispose()
-}
-},
+  () => {
+    for (const p of puddles) {
+      p.parent?.remove(p)
+    }
+    for (const item of disposables) {
+      item.dispose()
+    }
+  },
 ]
+
 return {
 root,
 disposeBindings,

@@ -141,7 +141,9 @@ export class CombatService extends BaseREServiceEnhanced {
 
       // 2. Преследование игрока быстрыми врагами (зомби, сторожевые собаки, Хаундай вне фазы зарядки волны)
       const chaseSpeed = Number(entity.meta.chaseSpeed ?? 0)
-      const aggroRange = Number(entity.meta.aggroRange ?? 14)
+      const baseAggroRange = Number(entity.meta.aggroRange ?? 14)
+      const isAlerted = entity.hp.value < entity.maxHp || Boolean(entity.meta.isBoss)
+      const aggroRange = isAlerted ? Infinity : baseAggroRange
       const isChargingSonic =
         hasSonicAttack &&
         (Number(entity.meta.sonicCharge ?? 0) > 0 ||

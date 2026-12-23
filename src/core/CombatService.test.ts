@@ -459,4 +459,76 @@ describe('CombatService', () => {
     expect(player.hp.value).toBe(100)
   })
 
+  it('должен продолжать преследование раненым боссом даже если игрок отбежал дальше исходного aggroRange', () => {
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 45 },
+      hp: 100,
+    })
+
+    const boss = world.spawn({
+      id: 'boss-1',
+      kind: 'enemy',
+      prefab: 'fire-boss',
+      position: { x: 0, y: 0, z: 0 },
+      hp: 360,
+      maxHp: 360,
+      meta: {
+        isBoss: true,
+        chaseSpeed: 4.0,
+        aggroRange: 20, // дистанция до игрока 45 > 20
+      },
+    })
+
+    // Раним босса -> он переходит в режим постоянной охоты за игроком
+    world.damage('boss-1', 20)
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+
+    loop.start()
+    stepFrame(1100) // 100 мс шага
+
+    // Босс должен сдвинуться в сторону игрока (по +Z), несмотря на дистанцию 45 > aggroRange (20)
+    expect(boss.pos.z).toBeGreaterThan(0)
+  })
+
+  it('должен начинать преследование на любой дистанции после получения урона (даже за пределами исходного aggroRange)', () => {
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 30 },
+      hp: 100,
+    })
+
+    const enemy = world.spawn({
+      id: 'stalker-1',
+      kind: 'enemy',
+      position: { x: 0, y: 0, z: 0 },
+      hp: 100,
+      maxHp: 100,
+      meta: {
+        chaseSpeed: 5.0,
+        aggroRange: 10, // игрок на дистанции 30 > 10
+      },
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+
+    loop.start()
+
+    // 1. Пока враг не ранен и игрок дальше aggroRange (30 > 10), враг стоит на месте
+    stepFrame(1100)
+    expect(enemy.pos.z).toBe(0)
+
+    // 2. Раним врага -> он переходит в режим преследования на всей карте
+    world.damage('stalker-1', 15)
+    stepFrame(1200)
+    expect(enemy.pos.z).toBeGreaterThan(0)
+  })
+
 })

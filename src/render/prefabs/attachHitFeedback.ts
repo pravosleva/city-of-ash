@@ -55,10 +55,14 @@ export function attachHitFeedback(
     const { x: dx, z: dz } = entity.lastHitDir
     const hitHeight = Math.min(1.1, entity.size.y * 0.55)
 
+    const targetParent = root.parent ?? root
+    const offsetX = targetParent === root ? 0 : root.position.x
+    const offsetZ = targetParent === root ? 0 : root.position.z
+
     for (let i = 0; 12 > i; i++) {
       const m = new THREE.Mesh(sparkGeo, sparkMat)
-      m.position.set(0, hitHeight, 0)
-      root.add(m)
+      m.position.set(offsetX, hitHeight, offsetZ)
+      targetParent.add(m)
 
       const speed = 3.0 + Math.random() * 5.0
       sparks.push({
