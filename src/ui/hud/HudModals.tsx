@@ -534,7 +534,7 @@ export const HudModals = (props: { isObjectiveModalOpen: { value: boolean } }) =
         }
       >
         <div class="pause-modal" style={{ zIndex: 9998, background: 'rgba(8, 12, 20, 0.92)' }}>
-          <div class="victory-card" style={{ borderColor: '#38bdf8', maxWidth: '420px' }}>
+          <div class="victory-card" style={{ maxWidth: '420px' }}>
             <div class="menu-badge" style={{ color: '#38bdf8' }}>
               {() => (isEn() ? 'PWA UPDATE AVAILABLE' : 'ДОСТУПНО ОБНОВЛЕНИЕ PWA')}
             </div>
@@ -724,7 +724,7 @@ export const HudModals = (props: { isObjectiveModalOpen: { value: boolean } }) =
         </div>
       </Show>
 
-            {/* Модальное окно настроек звука */}
+      {/* Модальное окно настроек звука */}
       <Show when={() => sound.isAudioModalOpen.value}>
         <div
           class="pause-modal"

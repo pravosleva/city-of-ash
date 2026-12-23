@@ -55,6 +55,17 @@ html[data-ui-theme='win95'] body {
       4px 4px 0 rgba(0, 0, 0, 0.45);
   }
 
+  .menu-item-btn:not(.selected) {
+    color: var(--w95-text) !important;
+  }
+
+  .victory-card {
+    border-top: 2px solid var(--w95-light) !important;
+    border-left: 2px solid var(--w95-light) !important;
+    border-right: 2px solid var(--w95-dark) !important;
+    border-bottom: 2px solid var(--w95-dark) !important;
+  }
+
   .menu-badge,
   .objective-card-badge {
     display: inline-flex;

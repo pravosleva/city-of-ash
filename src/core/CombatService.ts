@@ -438,8 +438,10 @@ export class CombatService extends BaseREServiceEnhanced {
     this.engine.effect(() => {
       const runId = this.scenarios.scenarioRunId.value
       if (runId > 0) {
-        this.resetMissionStats()
-        this.manualHolsterOverride = null
+        this.engine.untrack(() => {
+          this.resetMissionStats()
+          this.manualHolsterOverride = null
+        })
       }
     })
     // Автоматически достаём оружие при появлении живых врагов и убираем в мирной обстановке

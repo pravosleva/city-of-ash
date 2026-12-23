@@ -531,4 +531,18 @@ describe('CombatService', () => {
     expect(enemy.pos.z).toBeGreaterThan(0)
   })
 
+  it('регрессия: статистика боя (enemiesDefeated, totalDamageDealt) не сбрасывается при обновлении activeScenario.value посреди миссии', () => {
+    scenario.scenarioRunId.value = 1
+    combat.enemiesDefeated.value = 2
+    combat.totalDamageDealt.value = 170
+
+    // Имитируем обновление activeScenario.value во время прохождения миссии
+    if (scenario.activeScenario.value) {
+      scenario.activeScenario.value = { ...scenario.activeScenario.value }
+    }
+
+    expect(combat.enemiesDefeated.value).toBe(2)
+    expect(combat.totalDamageDealt.value).toBe(170)
+  })
+
 })
