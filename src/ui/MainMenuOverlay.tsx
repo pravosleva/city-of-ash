@@ -216,181 +216,183 @@ export const MainMenuOverlay = () => {
 
   return (
     <Show when={() => menu.screenMode.value === 'menu'}>
-      <Link to="/" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
-        <span>{() => (i18n.locale.value === 'en' ? '← Home' : '← На главную')}</span>
-      </Link>
+      <div style={{ display: 'contents' }}>
       
-      <div class="main-menu-backdrop">
-        <div class="main-menu-card">
-          {/* Селектор миссии перед стартом */}
-          <MissionSlider />
+        <div class="main-menu-backdrop">
+          <div class="main-menu-card">
+            {/* Селектор миссии перед стартом */}
+            <MissionSlider />
 
-          {/* Кнопки меню: если выбранная миссия уже идёт — даём продолжить без сброса или начать заново */}
-          <div class="menu-actions">
-            <Show
-              when={canResumeCurrentRun}
-              fallback={
-                <button
-                  type="button"
-                  class={() =>
-                    `menu-item-btn ${
-                      progress.isUnlocked(editor.draft.value.id) && menu.menuCursor.value === 0
-                        ? 'selected'
-                        : ''
-                    }`
-                  }
-                  style={{
-                    opacity: () => (progress.isUnlocked(editor.draft.value.id) ? 1 : 0.55),
-                  }}
-                  onMouseEnter={() => {
-                    menu.menuCursor.value = 0
-                  }}
-                  onClick={() => {
-                    if (progress.isUnlocked(editor.draft.value.id)) {
-                      menu.startGame()
-                    } else {
-                      editor.selectMissionById(progress.state.value.lastMissionId)
+            {/* Кнопки меню: если выбранная миссия уже идёт — даём продолжить без сброса или начать заново */}
+            <div class="menu-actions">
+              <Show
+                when={canResumeCurrentRun}
+                fallback={
+                  <button
+                    type="button"
+                    class={() =>
+                      `menu-item-btn ${
+                        progress.isUnlocked(editor.draft.value.id) && menu.menuCursor.value === 0
+                          ? 'selected'
+                          : ''
+                      }`
                     }
-                  }}
-                >
-                  <span>
-                    {() =>
-                      progress.isUnlocked(editor.draft.value.id)
-                        ? i18n.t('menu.play')
-                        : i18n.locale.value === 'en'
-                          ? '🔒 Complete previous mission first'
-                          : '🔒 Пройдите предыдущую миссию'
-                    }
-                  </span>
-                </button>
-              }
-            >
-              <div class="menu-primary-row">
-                <button
-                  type="button"
-                  class={() => `menu-item-btn ${menu.menuCursor.value === 0 ? 'selected' : ''}`}
-                  onMouseEnter={() => {
-                    menu.menuCursor.value = 0
-                  }}
-                  onClick={resumeCurrentRun}
-                >
-                  <span>{() => i18n.t('menu.resume')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  class={() => `menu-item-btn ${menu.menuCursor.value === 1 ? 'selected' : ''}`}
-                  onMouseEnter={() => {
-                    menu.menuCursor.value = 1
-                  }}
-                  onClick={menu.startGame}
-                >
-                  <span>
-                    {() => (i18n.locale.value === 'en' ? '↻ Restart' : '↻ Начать заново')}
-                  </span>
-                </button>
-              </div>
-            </Show>
-
-            <Show when={() => pwa.isIosHintVisible.value}>
-              <div style={{ fontSize: '12px', color: '#94a3b8', textAlign: 'center' }}>
-                {() =>
-                  i18n.locale.value === 'en'
-                    ? 'Tap Share (□↑) at the bottom of Safari → "Add to Home Screen"'
-                    : 'Нажмите «Поделиться» (□↑) внизу Safari → «На экран „Домой“»'
+                    style={{
+                      opacity: () => (progress.isUnlocked(editor.draft.value.id) ? 1 : 0.55),
+                    }}
+                    onMouseEnter={() => {
+                      menu.menuCursor.value = 0
+                    }}
+                    onClick={() => {
+                      if (progress.isUnlocked(editor.draft.value.id)) {
+                        menu.startGame()
+                      } else {
+                        editor.selectMissionById(progress.state.value.lastMissionId)
+                      }
+                    }}
+                  >
+                    <span>
+                      {() =>
+                        progress.isUnlocked(editor.draft.value.id)
+                          ? i18n.t('menu.play')
+                          : i18n.locale.value === 'en'
+                            ? '🔒 Complete previous mission first'
+                            : '🔒 Пройдите предыдущую миссию'
+                      }
+                    </span>
+                  </button>
                 }
-              </div>
-            </Show>
-
-            <Show when={() => !pwa.isInstalled.value && (pwa.canInstall.value || pwa.isIosSafari)}>
-              <button
-                type="button"
-                class="hud-btn"
-                style={{ borderColor: 'rgba(16, 185, 129, 0.5)', color: '#34d399' }}
-                onClick={() => {
-                  void pwa.promptInstall()
-                }}
               >
-                {() =>
-                  i18n.locale.value === 'en' ? 'Install App (PWA)' : 'Установить приложение (PWA)'
-                }
-              </button>
-            </Show>
-          </div>
+                <div class="menu-primary-row">
+                  <button
+                    type="button"
+                    class={() => `menu-item-btn ${menu.menuCursor.value === 0 ? 'selected' : ''}`}
+                    onMouseEnter={() => {
+                      menu.menuCursor.value = 0
+                    }}
+                    onClick={resumeCurrentRun}
+                  >
+                    <span>{() => i18n.t('menu.resume')}</span>
+                  </button>
 
-          <div class="menu-hint">
-            {() =>
-              i18n.locale.value === 'en'
-                ? 'In battle: [ V ] — switch camera | In menu: [ ↑ / ↓ ] — select, [ Enter ] — confirm'
-                : 'В бою: [ V ] — сменить камеру | В меню: [ ↑ / ↓ ] — выбор, [ Enter ] — подтвердить'
-            }
+                  <button
+                    type="button"
+                    class={() => `menu-item-btn ${menu.menuCursor.value === 1 ? 'selected' : ''}`}
+                    onMouseEnter={() => {
+                      menu.menuCursor.value = 1
+                    }}
+                    onClick={menu.startGame}
+                  >
+                    <span>
+                      {() => (i18n.locale.value === 'en' ? '↻ Restart' : '↻ Начать заново')}
+                    </span>
+                  </button>
+                </div>
+              </Show>
+
+              <Show when={() => pwa.isIosHintVisible.value}>
+                <div style={{ fontSize: '12px', color: '#94a3b8', textAlign: 'center' }}>
+                  {() =>
+                    i18n.locale.value === 'en'
+                      ? 'Tap Share (□↑) at the bottom of Safari → "Add to Home Screen"'
+                      : 'Нажмите «Поделиться» (□↑) внизу Safari → «На экран „Домой“»'
+                  }
+                </div>
+              </Show>
+
+              <Show when={() => !pwa.isInstalled.value && (pwa.canInstall.value || pwa.isIosSafari)}>
+                <button
+                  type="button"
+                  class="hud-btn"
+                  style={{ borderColor: 'rgba(16, 185, 129, 0.5)', color: '#34d399' }}
+                  onClick={() => {
+                    void pwa.promptInstall()
+                  }}
+                >
+                  {() =>
+                    i18n.locale.value === 'en' ? 'Install App (PWA)' : 'Установить приложение (PWA)'
+                  }
+                </button>
+              </Show>
+            </div>
+
+            <div class="menu-hint">
+              {() =>
+                i18n.locale.value === 'en'
+                  ? 'In battle: [ V ] — switch camera | In menu: [ ↑ / ↓ ] — select, [ Enter ] — confirm'
+                  : 'В бою: [ V ] — сменить камеру | В меню: [ ↑ / ↓ ] — выбор, [ Enter ] — подтвердить'
+              }
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Верхний правый угол: язык и переход в «О проекте» */}
-      <div
-        style={{
-          position: 'fixed',
-          top: '16px',
-          right: '20px',
-          zIndex: 25,
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-        }}
-      >
-        <Show when={() => i18n.isEnabled}>
-          <button
-            type="button"
-            class="pixel-log-chip"
-            title="Переключить язык / Switch language"
-            onClick={() => i18n.toggleLocale()}
-          >
-            <span>{() => (i18n.locale.value === 'ru' ? '🌐 RU' : '🌐 EN')}</span>
-          </button>
-        </Show>
-
-        <button
-          type="button"
-          class="pixel-log-chip"
-          title={i18n.locale.value === 'en' ? 'Audio settings' : 'Настройки звука'}
-          onClick={() => {
-            sound.isAudioModalOpen.value = true
+        {/* Верхний правый угол: на главную, язык, звук и «О проекте» */}
+        <div
+          style={{
+            position: 'fixed',
+            top: '16px',
+            right: '20px',
+            zIndex: 25,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
           }}
         >
-          <span>{() => (sound.isMuted.value ? '🔇' : '🔊')}</span>
-        </button>
+          <Link to="/" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
+            <span>{() => (i18n.locale.value === 'en' ? '← Home' : '← На главную')}</span>
+          </Link>
 
-        <Link to="/about" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
-          <span>{() => i18n.t('menu.about')}</span>
-        </Link>
+          <Show when={() => i18n.isEnabled}>
+            <button
+              type="button"
+              class="pixel-log-chip"
+              title="Переключить язык / Switch language"
+              onClick={() => i18n.toggleLocale()}
+            >
+              <span>{() => (i18n.locale.value === 'ru' ? '🌐 RU' : '🌐 EN')}</span>
+            </button>
+          </Show>
 
-        <Show when={() => pwa.isInstalled.value}>
           <button
             type="button"
             class="pixel-log-chip"
-            style={{ borderColor: 'rgba(248, 113, 113, 0.45)', color: '#fca5a5' }}
-            title={i18n.locale.value === 'en' ? 'Exit PWA' : 'Выйти из приложения'}
+            title={i18n.locale.value === 'en' ? 'Audio settings' : 'Настройки звука'}
             onClick={() => {
-              window.close()
+              sound.isAudioModalOpen.value = true
             }}
           >
-            <span>{() => (i18n.locale.value === 'en' ? '✕ Exit' : '✕ Выйти')}</span>
+            <span>{() => (sound.isMuted.value ? '🔇' : '🔊')}</span>
           </button>
-        </Show>
-      </div>
 
-      {/* Нижний правый угол: лаконичный статус сборки */}
-      <div class="pixel-version-bar">
-        <Show when={() => IS_DEBUG_MODE}>
-          <span class="debug-mode-badge">DEBUG</span>
-        </Show>
-        <span>
-          v{APP_VERSION} {() => (pwa.isInstalled.value ? '(PWA)' : '')}
-        </span>
-      </div>
+          <Link to="/about" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
+            <span>{() => i18n.t('menu.about')}</span>
+          </Link>
 
+          <Show when={() => pwa.isInstalled.value}>
+            <button
+              type="button"
+              class="pixel-log-chip"
+              style={{ borderColor: 'rgba(248, 113, 113, 0.45)', color: '#fca5a5' }}
+              title={i18n.locale.value === 'en' ? 'Exit PWA' : 'Выйти из приложения'}
+              onClick={() => {
+                window.close()
+              }}
+            >
+              <span>{() => (i18n.locale.value === 'en' ? '✕ Exit' : '✕ Выйти')}</span>
+            </button>
+          </Show>
+        </div>
+
+        {/* Нижний правый угол: лаконичный статус сборки */}
+        <div class="pixel-version-bar">
+          <Show when={() => IS_DEBUG_MODE}>
+            <span class="debug-mode-badge">DEBUG</span>
+          </Show>
+          <span>
+            v{APP_VERSION} {() => (pwa.isInstalled.value ? '(PWA)' : '')}
+          </span>
+        </div>
+      </div>
     </Show>
   )
 }

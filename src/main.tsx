@@ -24,6 +24,7 @@ import { DebugLogService } from './core/DebugLogService'
 import { createRouter } from '@pravosleva/reactive-engine/router'
 import { AboutPage } from './ui/AboutPage'
 import { LandingPage } from './ui/LandingPage'
+import { MainMenuOverlay } from './ui/MainMenuOverlay'
 
 const engine = new ReactiveEngine()
 
@@ -34,7 +35,11 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      beforeEnter: () => {
+      beforeEnter: (ctx) => {
+        debugLog.log('ROUTER', `beforeEnter -> ${ctx.path}`, {
+          screenMode: menu.screenMode.value,
+          paused: loop.isPaused.value,
+        })
         input.exitPointerLock()
         loop.isPaused.value = true
         menu.screenMode.value = 'menu'
@@ -47,11 +52,15 @@ const router = createRouter({
       beforeEnter: () => {
         return true
       },
-      component: () => null,
+      component: MainMenuOverlay,
     },
     {
       path: '/about',
-      beforeEnter: () => {
+      beforeEnter: (ctx) => {
+        debugLog.log('ROUTER', `beforeEnter -> ${ctx.path}`, {
+          screenMode: menu.screenMode.value,
+          paused: loop.isPaused.value,
+        })
         input.exitPointerLock()
         loop.isPaused.value = true
         menu.screenMode.value = 'menu'

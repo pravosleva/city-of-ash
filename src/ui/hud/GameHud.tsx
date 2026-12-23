@@ -3,7 +3,6 @@ import { LoopService } from '~/core/LoopService'
 import { WorldService } from '~/core/WorldService'
 import { ScenarioService } from '~/scenario/ScenarioService'
 import { MenuService } from '~/core/MenuService'
-import { MainMenuOverlay } from '../MainMenuOverlay'
 import { InputService } from '~/core/InputService'
 import { CombatService } from '~/core/CombatService'
 import { ThreeRenderService } from '~/render/ThreeRenderService'
@@ -43,6 +42,13 @@ export const GameHud = () => {
       }, 1800)
     }
     lastObjectiveText = obj
+  })
+
+  domEffect(() => {
+    const mode = menu.screenMode.value
+    const path = router.path.value
+    const shouldShow = mode === 'menu' && path === '/play'
+    console.log('[HUD_DEBUG] MainMenuOverlay check:', { mode, path, shouldShow })
   })
 
   const onObjectiveKeyDown = (e: KeyboardEvent) => {
@@ -521,15 +527,6 @@ export const GameHud = () => {
       <HudStatusCard />
       <TouchControls />
       <HudModals isObjectiveModalOpen={isObjectiveModalOpen} />
-      <Show
-        when={() =>
-          menu.screenMode.value === 'menu' &&
-          router.path.value !== '/' &&
-          router.path.value !== '/about'
-        }
-      >
-        <MainMenuOverlay />
-      </Show>
       <RouterView router={router} />
     </div>
   )

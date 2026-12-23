@@ -52,22 +52,9 @@ export const LandingPage = () => {
   ] as const
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 35,
-        display: 'grid',
-        placeItems: 'center',
-        padding: '14px 16px',
-        overflowY: 'auto',
-        background: 'rgba(10, 12, 16, 0.84)',
-        backdropFilter: 'blur(16px)',
-        pointerEvents: 'auto',
-      }}
-    >
+    <div class="main-menu-backdrop landing-backdrop">
       <div
-        class="victory-card"
+        class="victory-card landing-card"
         style={{
           width: 'min(660px, 95vw)',
           display: 'grid',
@@ -78,15 +65,7 @@ export const LandingPage = () => {
         }}
       >
         {/* Верхняя панель: бейдж версии + быстрые настройки */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '8px',
-            flexWrap: 'wrap',
-          }}
-        >
+        <div class='landing-header'>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span class="objective-card-badge">REACTIVE 3D ENGINE</span>
             <span
@@ -129,14 +108,14 @@ export const LandingPage = () => {
 
         {/* Заголовок и описание витрины */}
         <div style={{ display: 'grid', gap: '6px' }}>
-          <h1 style={{ fontSize: '26px', lineHeight: 1.2, margin: 0 }}>
+          <h1 class="landing-title">
             {() =>
               isEn()
                 ? 'Chronicles of Zenith: 3D Action & Scenario Engine'
                 : 'Хроники «Зенита»: 3D-экшен и движок сценариев'
             }
           </h1>
-          <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.45, opacity: 0.85 }}>
+          <p class="landing-desc">
             {() =>
               isEn()
                 ? 'First- and third-person WebGL shooter powered by @pravosleva/reactive-engine and Three.js. Play through the story campaign, switch retro & modern UI skins, or build your own levels.'
@@ -146,23 +125,9 @@ export const LandingPage = () => {
         </div>
 
         {/* Сетка 2x2 ключевых возможностей */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-            gap: '8px',
-          }}
-        >
+        <div class='landing-features-grid'>
           {features.map((feat) => (
-            <div
-              class="victory-stat-cell"
-              style={{
-                alignItems: 'flex-start',
-                textAlign: 'left',
-                padding: '10px 12px',
-                gap: '4px',
-              }}
-            >
+            <div class="victory-stat-cell landing-feature-cell">
               <strong style={{ fontSize: '13px' }}>
                 {() => (isEn() ? feat.title.en : feat.title.ru)}
               </strong>
