@@ -47,6 +47,7 @@ export type UiThemeId =
   | 'neumorphism'
   | 'mui'
   | 'apple'
+  | 'fluent'
 
 const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'pixel',
@@ -58,6 +59,7 @@ const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'neumorphism',
   'mui',
   'apple',
+  'fluent',
 ]
 
 const rawThemesEnv = String(

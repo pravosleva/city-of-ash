@@ -54,6 +54,11 @@ export const UI_THEMES_REGISTRY: Record<UiThemeId, UiThemeMeta> = {
     labelKey: 'about.system.themeApple',
     loadCss: () => import('../theme-apple.css'),
   },
+  fluent: {
+    id: 'fluent',
+    labelKey: 'about.system.themeFluent',
+    loadCss: () => import('../theme-fluent.css'),
+  },
 }
 
 const STORAGE_THEME_KEY = 'reactive-3d-engine:ui_theme_v1'

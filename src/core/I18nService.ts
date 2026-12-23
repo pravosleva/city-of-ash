@@ -59,6 +59,7 @@ export const UI_DICT = {
     'about.system.themeNeumorphism': 'Neumorphism',
     'about.system.themeMui': 'Material UI',
     'about.system.themeApple': 'Apple HIG (macOS)',
+    'about.system.themeFluent': 'Fluent (Windows 11)',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -112,6 +113,7 @@ export const UI_DICT = {
     'about.system.themeNeumorphism': 'Neumorphism',
     'about.system.themeMui': 'Material UI',
     'about.system.themeApple': 'Apple HIG (macOS)',
+    'about.system.themeFluent': 'Fluent (Windows 11)',
   },
 } as const
 
