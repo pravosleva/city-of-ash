@@ -575,15 +575,18 @@ describe('CombatService', () => {
       collisionMode: 'passable',
     })
 
+    input.cameraMode.value = 'top-down'
+    combat.drawWeapon(true)
+
     vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: -1 })
     vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
     vi.spyOn(performance, 'now').mockReturnValue(1000)
 
     loop.start()
-    stepFrame(1050) // выстрел
+    stepFrame(1050) // выстрел в сторону -Z
 
-    // Симулируем 2 секунды полёта пули (36 метров при скорости 18 м/с)
-    for (let t = 1100; t <= 3000; t += 50) {
+    // Симулируем 2 секунды полёта пули (36 м > дистанции 32 м до farZombie)
+    for (let t = 1100; t <= 3100; t += 50) {
       stepFrame(t)
     }
 

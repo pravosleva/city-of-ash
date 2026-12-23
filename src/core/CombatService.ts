@@ -599,7 +599,8 @@ export class CombatService extends BaseREServiceEnhanced {
         this.lastAim.x,
         this.lastAim.z,
         isOverdrive ? 26 : 20,
-        isOverdrive ? 0xfbbf24 : 0x38bdf8
+        isOverdrive ? 0xfbbf24 : 0x38bdf8,
+        2.4
       )
     } else if (w === 'plasma') {
       // Веерный залп из 5 плазменных зарядов
