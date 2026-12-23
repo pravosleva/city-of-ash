@@ -35,7 +35,14 @@ export class MenuService extends BaseREServiceEnhanced {
   private readonly sound = this.engine.inject(SoundService)
   private readonly input = this.engine.inject(InputService)
   private readonly analytics = this.engine.inject(AnalyticsService)
-  private readonly router = useRouter()
+  
+  private getRouter() {
+    try {
+      return useRouter()
+    } catch {
+      return null
+    }
+  }
 
   private readonly debugLog = this.engine.inject(DebugLogService)
   private lastPointerUnlockAt = -1000
@@ -214,22 +221,20 @@ export class MenuService extends BaseREServiceEnhanced {
   }
 
   private ensurePlayRoute(): void {
-    try {
-      const router = useRouter()
+    const router = this.getRouter()
+    if (router) {
       if (router.path.value !== '/play') {
         router.navigate('/play')
       }
-    } catch {
-      if (typeof window !== 'undefined' && window.location.hash !== '#/play') {
-        window.location.hash = '#/play'
-      }
+      return
+    }
+    if (typeof window !== 'undefined' && window.location.hash !== '#/play') {
+      window.location.hash = '#/play'
     }
   }
 
   public startGame = (): void => {
-    if (this.router.path.value !== '/play') {
-      this.ensurePlayRoute()
-    }
+    this.ensurePlayRoute()
     this.isVictoryMusicKept.value = false
     this.isCurrentRunFinished = false
     const targetId = this.editor.draft.value.id
@@ -306,13 +311,7 @@ export class MenuService extends BaseREServiceEnhanced {
       Boolean(this.scenarios.activeScenario.value?.keepAmbientOnVictory)
 
     this.engine.batch(() => {
-      if (this.router.path.value !== '/play') {
-        this.ensurePlayRoute()
-        this.debugLog.log('EXIT_MENU', 'After ensurePlayRoute', {
-          hash: typeof window !== 'undefined' ? window.location.hash : 'no-win',
-          screenModeAfter: this.screenMode.value,
-        })
-      }
+      this.ensurePlayRoute()
       this.scenarios.isMissionCompleted.value = false
       this.pendingNextMissionId.value = null
       this.isCampaignFinished.value = false
