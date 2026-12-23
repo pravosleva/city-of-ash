@@ -371,8 +371,11 @@ export const MainMenuOverlay = () => {
           <Show when={() => pwa.isInstalled.value}>
             <button
               type="button"
-              class="pixel-log-chip"
-              style={{ borderColor: 'rgba(248, 113, 113, 0.45)', color: '#fca5a5' }}
+              class="pixel-log-chip pixel-exit-chip"
+              style={{
+                borderColor: 'var(--exit-chip-border, rgba(248, 113, 113, 0.45))',
+                color: 'var(--exit-chip-color, #fca5a5)',
+              }}
               title={i18n.locale.value === 'en' ? 'Exit PWA' : 'Выйти из приложения'}
               onClick={() => {
                 window.close()
