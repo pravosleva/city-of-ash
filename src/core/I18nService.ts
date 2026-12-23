@@ -65,6 +65,7 @@ export const UI_DICT = {
     'about.system.themeFlat': 'Flat Design',
     'about.system.themeGlass': 'Glassmorphism',
     'about.system.themeBrutal': 'Neobrutalism',
+    'about.system.themeBrutalDark': 'Neobrutalism Dark',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -124,6 +125,7 @@ export const UI_DICT = {
     'about.system.themeFlat': 'Flat Design',
     'about.system.themeGlass': 'Glassmorphism',
     'about.system.themeBrutal': 'Neobrutalism',
+    'about.system.themeBrutalDark': 'Neobrutalism Dark',
   },
 } as const
 
