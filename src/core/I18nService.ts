@@ -62,6 +62,7 @@ export const UI_DICT = {
     'about.system.themeFluent': 'Fluent (Windows 11)',
     'about.system.themeBreeze': 'KDE Breeze',
     'about.system.themeOneUi': 'Samsung One UI',
+    'about.system.themeFlat': 'Flat Design',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -118,6 +119,7 @@ export const UI_DICT = {
     'about.system.themeFluent': 'Fluent (Windows 11)',
     'about.system.themeBreeze': 'KDE Breeze',
     'about.system.themeOneUi': 'Samsung One UI',
+    'about.system.themeFlat': 'Flat Design',
   },
 } as const
 

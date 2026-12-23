@@ -69,6 +69,11 @@ export const UI_THEMES_REGISTRY: Record<UiThemeId, UiThemeMeta> = {
     labelKey: 'about.system.themeOneUi',
     loadCss: () => import('../theme-oneui.css'),
   },
+  flat: {
+    id: 'flat',
+    labelKey: 'about.system.themeFlat',
+    loadCss: () => import('../theme-flat.css'),
+  },
 }
 
 const STORAGE_THEME_KEY = 'reactive-3d-engine:ui_theme_v1'
