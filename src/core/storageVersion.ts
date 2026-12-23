@@ -63,3 +63,13 @@ export const ENABLED_UI_THEMES: readonly UiThemeId[] = (() => {
 })()
 
 export const IS_THEME_SWITCHER_ENABLED = ENABLED_UI_THEMES.length > 1
+
+// SOUND SETTINGS
+
+export const AUDIO_PREVIEW_AMBIENT_URL = String(
+  metaEnv?.VITE_AUDIO_PREVIEW_AMBIENT_URL ?? process.env?.VITE_AUDIO_PREVIEW_AMBIENT_URL ?? ''
+).trim()
+
+export const AUDIO_PREVIEW_SFX_URL = String(
+  metaEnv?.VITE_AUDIO_PREVIEW_SFX_URL ?? process.env?.VITE_AUDIO_PREVIEW_SFX_URL ?? ''
+).trim()

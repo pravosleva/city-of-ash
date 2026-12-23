@@ -84,7 +84,7 @@ describe('SoundService — защита от наложения ambient-трек
     // Создан ровно один экземпляр Audio без дублирования
     const playingTracks = FakeAudio.instances.filter((a) => a.play.mock.calls.length > 0 && !a.paused)
     expect(playingTracks.length).toBe(1)
-    expect(playingTracks[0]?.volume).toBe(0.28)
+    expect(playingTracks[0]?.volume).toBeCloseTo(0.14, 5)
     expect(playingTracks[0]?.play).toHaveBeenCalledTimes(2)
   })
 

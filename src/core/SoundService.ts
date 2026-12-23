@@ -1,5 +1,6 @@
 import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
 import { DebugLogService } from './DebugLogService'
+import { AUDIO_PREVIEW_AMBIENT_URL, AUDIO_PREVIEW_SFX_URL } from './storageVersion'
 
 const STORAGE_AUDIO_KEY = 'reactive-3d-engine:audio_v1'
 
@@ -15,13 +16,13 @@ const loadAudioPrefs = (): AudioPrefs => {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<AudioPrefs>
       return {
-        musicVolume: Math.max(0, Math.min(1, Number(parsed.musicVolume ?? 1))),
-        sfxVolume: Math.max(0, Math.min(1, Number(parsed.sfxVolume ?? 1))),
+        musicVolume: Math.max(0, Math.min(1, Number(parsed.musicVolume ?? 0.5))),
+        sfxVolume: Math.max(0, Math.min(1, Number(parsed.sfxVolume ?? 0.5))),
         isMuted: Boolean(parsed.isMuted),
       }
     }
   } catch {}
-  return { musicVolume: 1, sfxVolume: 1, isMuted: false }
+  return { musicVolume: 0.5, sfxVolume: 0.5, isMuted: false }
 }
 
 export class SoundService extends BaseREServiceEnhanced {
@@ -45,6 +46,54 @@ export class SoundService extends BaseREServiceEnhanced {
   private fadeTimer: ReturnType<typeof setInterval> | null = null
 
   private playPromise: Promise<void> | null = null
+
+  private previewMusic: HTMLAudioElement | null = null
+  private pausedMainMusicForPreview = false
+
+  private startPreviewAmbient(): void {
+    if (this.isMuted.value || !AUDIO_PREVIEW_AMBIENT_URL || typeof Audio === 'undefined') return
+
+    // Если сейчас играет трек активной миссии — временно ставим его на паузу
+    if (this.activeMusic && !this.activeMusic.paused) {
+      this.activeMusic.pause()
+      this.pausedMainMusicForPreview = true
+    }
+
+    if (!this.previewMusic) {
+      const audio = new Audio(AUDIO_PREVIEW_AMBIENT_URL)
+      audio.loop = true
+      this.previewMusic = audio
+    }
+
+    this.previewMusic.volume = Math.max(0, Math.min(1, 0.35 * this.musicVolume.value))
+    if (this.previewMusic.paused) {
+      this.previewMusic.play().catch(() => {})
+    }
+  }
+
+  private stopPreviewAmbient(): void {
+    if (this.previewMusic) {
+      this.previewMusic.pause()
+      this.previewMusic.currentTime = 0
+      this.previewMusic = null
+    }
+
+    // Если ставили основной трек миссии на паузу ради предпросмотра — возвращаем его (если игра не на паузе)
+    if (this.pausedMainMusicForPreview) {
+      this.pausedMainMusicForPreview = false
+      if (this.activeMusic && !this.isMuted.value && !this.isMusicPaused) {
+        this.activeMusic.play().catch(() => {})
+      }
+    }
+  }
+
+  /** Проигрывает тестовый эффект при изменении ползунка громкости SFX */
+  public playPreviewSfx(): void {
+    if (this.isMuted.value || this.sfxVolume.value <= 0) return
+    this.playAudioUrl(AUDIO_PREVIEW_SFX_URL || undefined, () => {
+      this.playObjectiveUpdate()
+    })
+  }
 
   private getAudioContext(): AudioContext | null {
     return this.ensureContext()?.ctx ?? null
@@ -70,6 +119,24 @@ export class SoundService extends BaseREServiceEnhanced {
           ? 0
           : Math.max(0, Math.min(1, this.baseTrackVolume * prefs.musicVolume))
       }
+
+      if (this.previewMusic) {
+        this.previewMusic.volume = prefs.isMuted
+          ? 0
+          : Math.max(0, Math.min(1, 0.35 * prefs.musicVolume))
+      }
+    })
+
+    this.engine.effect(() => {
+      const isOpen = this.isAudioModalOpen.value
+      const muted = this.isMuted.value
+      this.engine.untrack(() => {
+        if (isOpen && !muted) {
+          this.startPreviewAmbient()
+        } else {
+          this.stopPreviewAmbient()
+        }
+      })
     })
   }
 

@@ -786,6 +786,9 @@ export const HudModals = (props: { isObjectiveModalOpen: { value: boolean } }) =
                   sound.sfxVolume.value = val
                   if (val > 0 && sound.isMuted.value) sound.isMuted.value = false
                 }}
+                onChange={() => {
+                  sound.playPreviewSfx()
+                }}
               />
             </label>
 

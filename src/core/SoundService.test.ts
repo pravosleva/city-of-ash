@@ -334,7 +334,7 @@ describe('SoundService', () => {
 
     expect(instances).toHaveLength(1)
     expect(track.currentTime).toBe(42.5)
-    expect(track.volume).toBe(0.35)
+    expect(track.volume).toBeCloseTo(0.175, 5)
     expect(track.play).toHaveBeenCalledTimes(1)
   })
 
