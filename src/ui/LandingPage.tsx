@@ -6,6 +6,7 @@ import { ThemeService } from '../core/ThemeService'
 import { ProgressService } from '../core/ProgressService'
 import { BUILT_IN_MISSIONS } from '../scenario/ScenarioEditorService'
 import { APP_VERSION, IS_DEBUG_MODE, type UiThemeId } from '../core/storageVersion'
+import { parseMissionTitle } from '~/scenario/missionTitle'
 
 type LandingTab = 'hero' | 'features' | 'sectors'
 
@@ -74,6 +75,7 @@ export const LandingPage = () => {
       note: { ru: 'Скоростной состав и финальный реактор', en: 'High-speed express & final reactor' },
     },
   ] as const
+
     return (
     <div class="main-menu-backdrop landing-backdrop">
       {/* Фоновое изображение на весь экран + тематическое затемнение */}
@@ -197,20 +199,29 @@ export const LandingPage = () => {
             </div>
           </Show>
 
-          {/* Таб 3: Сюжетные сектора кампании */}
+          {/* Таб 3: Все сюжетные локации кампании */}
           <Show when={() => activeTab.value === 'sectors'}>
             <div class="landing-sectors-grid">
-              {sectors.map((sec) => (
-                <div class="victory-stat-cell landing-sector-cell">
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
-                    <kbd class="pixel-kbd" style={{ padding: '1px 6px', fontSize: '10.5px', marginTop: '1px' }}>
-                      {sec.badge}
-                    </kbd>
-                    <strong>{() => (isEn() ? sec.name.en : sec.name.ru)}</strong>
+              {BUILT_IN_MISSIONS.map((mission, idx) => {
+                const badge = String(idx + 1).padStart(2, '0')
+                const getParts = () => parseMissionTitle(i18n.text(mission.title))
+                const getFallbackDesc = () => i18n.text(mission.initialObjective)
+
+                return (
+                  <div class="victory-stat-cell landing-sector-cell">
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+                      <kbd
+                        class="pixel-kbd"
+                        style={{ padding: '1px 6px', fontSize: '10.5px', marginTop: '1px' }}
+                      >
+                        {badge}
+                      </kbd>
+                      <strong>{() => getParts().main}</strong>
+                    </div>
+                    <span>{() => getParts().sub || getFallbackDesc()}</span>
                   </div>
-                  <span>{() => (isEn() ? sec.note.en : sec.note.ru)}</span>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </Show>
 
