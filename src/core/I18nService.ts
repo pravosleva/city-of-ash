@@ -66,6 +66,7 @@ export const UI_DICT = {
     'about.system.themeGlass': 'Glassmorphism',
     'about.system.themeBrutal': 'Neobrutalism',
     'about.system.themeBrutalDark': 'Neobrutalism Dark',
+    'about.system.themeBrutalLime': 'Neobrutalism Lime',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -126,6 +127,7 @@ export const UI_DICT = {
     'about.system.themeGlass': 'Glassmorphism',
     'about.system.themeBrutal': 'Neobrutalism',
     'about.system.themeBrutalDark': 'Neobrutalism Dark',
+    'about.system.themeBrutalLime': 'Neobrutalism Lime',
   },
 } as const
 
