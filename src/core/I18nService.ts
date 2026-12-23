@@ -68,6 +68,7 @@ export const UI_DICT = {
     'about.system.themeBrutalDark': 'Neobrutalism Dark',
     'about.system.themeBrutalLime': 'Neobrutalism Lime',
     'about.system.themeMts': 'МТС (MTS Red)',
+    'about.system.themeBeeline': 'Билайн (Beeline)',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -130,6 +131,7 @@ export const UI_DICT = {
     'about.system.themeBrutalDark': 'Neobrutalism Dark',
     'about.system.themeBrutalLime': 'Neobrutalism Lime',
     'about.system.themeMts': 'MTS Red',
+    'about.system.themeBeeline': 'Beeline',
   },
 } as const
 
