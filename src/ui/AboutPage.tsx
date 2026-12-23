@@ -225,7 +225,11 @@ export const AboutPage = () => {
 
                             <Show when={() => themeService.isEnabled}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <span style={{ color: 'var(--md-on-surface-variant, var(--adw-fg-muted, #000))' }}>
+                  <span
+                    style={{
+                      color: 'var(--md-on-surface-variant, var(--adw-fg-muted, var(--hig-label-secondary, rgba(255, 255, 255, 0.72))))',
+                    }}
+                  >
                     {() => i18n.t('about.system.theme')}
                   </span>
 

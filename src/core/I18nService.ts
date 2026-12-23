@@ -42,7 +42,7 @@ export const UI_DICT = {
     'about.tab.system': 'Система',
     'about.system.version': 'Версия сборки',
     'about.system.mode': 'Режим работы',
-    'about.system.modeDebug': 'DEBUG (отладочные миссии и логи)',
+    'about.system.modeDebug': 'DEBUG',
     'about.system.modeProd': 'Стандартный (кампания)',
     'about.system.pwa': 'Установка PWA',
     'about.system.pwaInstalled': 'Установлено как приложение',
@@ -58,6 +58,7 @@ export const UI_DICT = {
     'about.system.themeGtaSa': 'GTA: San Andreas',
     'about.system.themeNeumorphism': 'Neumorphism',
     'about.system.themeMui': 'Material UI',
+    'about.system.themeApple': 'Apple HIG (macOS)',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -94,7 +95,7 @@ export const UI_DICT = {
     'about.tab.system': 'System',
     'about.system.version': 'Build version',
     'about.system.mode': 'Build mode',
-    'about.system.modeDebug': 'DEBUG (sandbox missions & logs)',
+    'about.system.modeDebug': 'DEBUG',
     'about.system.modeProd': 'Standard (campaign)',
     'about.system.pwa': 'PWA status',
     'about.system.pwaInstalled': 'Installed as app',
@@ -110,6 +111,7 @@ export const UI_DICT = {
     'about.system.themeGtaSa': 'GTA: San Andreas',
     'about.system.themeNeumorphism': 'Neumorphism',
     'about.system.themeMui': 'Material UI',
+    'about.system.themeApple': 'Apple HIG (macOS)',
   },
 } as const
 

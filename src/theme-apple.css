@@ -1,0 +1,685 @@
+/* ==========================================================================
+   THEME: APPLE HUMAN INTERFACE GUIDELINES (macOS Dark Vibrancy & System Blue)
+   ========================================================================== */
+
+:root[data-ui-theme='apple'] {
+  --hig-bg: #000000;
+  --hig-material-thick: rgba(28, 28, 30, 0.82);
+  --hig-material-regular: rgba(44, 44, 46, 0.76);
+  --hig-material-thin: rgba(58, 58, 60, 0.68);
+  --hig-fill-secondary: rgba(120, 120, 128, 0.32);
+  --hig-fill-tertiary: rgba(118, 118, 128, 0.24);
+  --hig-separator: rgba(255, 255, 255, 0.14);
+  --hig-separator-subtle: rgba(255, 255, 255, 0.08);
+
+  --hig-blue: #0a84ff;
+  --hig-blue-hover: #409cff;
+  --hig-green: #30d158;
+  --hig-yellow: #ffd60a;
+  --hig-orange: #ff9f0a;
+  --hig-red: #ff453a;
+  --hig-purple: #bf5af2;
+
+  --hig-label: #ffffff;
+  --hig-label-secondary: rgba(235, 235, 245, 0.68);
+  --hig-label-tertiary: rgba(235, 235, 245, 0.42);
+}
+
+html[data-ui-theme='apple'],
+html[data-ui-theme='apple'] body {
+  background: var(--hig-bg);
+  color: var(--hig-label);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-ui-theme='apple'] {
+  /* ========================================================================
+     VIBRANCY OVERLAYS & WINDOWS (macOS Glass Panels)
+     ======================================================================== */
+
+  .main-menu-backdrop,
+  .pause-modal,
+  .portrait-rotate-overlay {
+    background: rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+  }
+
+  .landing-bg-vignette {
+    background: radial-gradient(circle at center, rgba(18, 18, 22, 0.48) 0%, rgba(0, 0, 0, 0.86) 100%);
+    backdrop-filter: blur(8px) saturate(140%);
+  }
+
+  .main-menu-card,
+  .victory-card,
+  .objective-card {
+    background: var(--hig-material-thick);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    color: var(--hig-label);
+    border: 0.5px solid var(--hig-separator);
+    border-radius: 18px;
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.65),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+  }
+
+  .objective-card {
+    border-radius: 16px;
+  }
+
+  .menu-badge,
+  .objective-card-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: rgba(10, 132, 255, 0.18);
+    border: 0.5px solid rgba(10, 132, 255, 0.42);
+    color: #64d2ff !important;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .menu-hint {
+    color: var(--hig-label-tertiary);
+  }
+
+  /* ========================================================================
+     BUTTONS, SELECTS & CHIPS (macOS Push Buttons & PopUp Controls)
+     ======================================================================== */
+
+  .menu-item-btn,
+  .menu-item-btn-icon,
+  .hud-btn {
+    border-radius: 10px;
+    border: 0.5px solid var(--hig-separator);
+    background: var(--hig-fill-secondary);
+    color: var(--hig-label);
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .menu-item-btn:hover {
+    background: rgba(120, 120, 128, 0.44);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+  }
+
+  .menu-item-btn:active {
+    transform: scale(0.985);
+  }
+
+  .menu-item-btn.selected {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: var(--hig-blue);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow:
+      0 4px 14px rgba(10, 132, 255, 0.38),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .menu-item-btn.selected:hover {
+    background: var(--hig-blue-hover);
+    color: #ffffff;
+  }
+
+  .menu-item-btn.danger-opt.selected {
+    background: var(--hig-red);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(255, 69, 58, 0.38);
+  }
+
+  select,
+  .menu-select,
+  .editor-select {
+    border-radius: 9px;
+    background-color: var(--hig-fill-secondary);
+    border: 0.5px solid var(--hig-separator);
+    color: var(--hig-label);
+    font-weight: 500;
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='7 15 12 20 17 15'%3E%3C/polyline%3E%3Cpolyline points='7 9 12 4 17 9'%3E%3C/polyline%3E%3C/svg%3E");
+  }
+
+  select:hover:not(:disabled),
+  .menu-select:hover:not(:disabled),
+  .editor-select:hover:not(:disabled) {
+    background-color: rgba(120, 120, 128, 0.45);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  select option {
+    background-color: #1c1c1e;
+    color: #ffffff;
+  }
+
+  .pixel-log-chip {
+    border-radius: 9999px;
+    border: 0.5px solid var(--hig-separator);
+    background: var(--hig-material-regular);
+    backdrop-filter: blur(18px) saturate(160%);
+    color: var(--hig-label);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .pixel-log-chip:hover {
+    background: rgba(72, 72, 74, 0.85);
+    border-color: rgba(255, 255, 255, 0.26);
+  }
+
+  .pixel-log-chip-count {
+    color: #64d2ff;
+  }
+
+  .pixel-version-bar {
+    font-family: 'SF Mono', ui-monospace, Menlo, monospace;
+    color: var(--hig-label-tertiary);
+  }
+
+  .debug-mode-badge {
+    background: rgba(255, 214, 10, 0.18);
+    border: 0.5px solid rgba(255, 214, 10, 0.45);
+    color: var(--hig-yellow);
+    border-radius: 6px;
+  }
+
+  /* ========================================================================
+     MISSION SLIDER (macOS Grouped Card & Round Navigation Controls)
+     ======================================================================== */
+
+  .mission-slider-arrow {
+    border-radius: 50%;
+    border: 0.5px solid var(--hig-separator);
+    background: var(--hig-fill-secondary);
+    color: var(--hig-label);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .mission-slider-arrow:hover {
+    background: var(--hig-blue);
+    border-color: transparent;
+    color: #ffffff;
+  }
+
+  .mission-slider-card {
+    border-radius: 14px;
+    background: var(--hig-fill-tertiary);
+    border: 0.5px solid var(--hig-separator-subtle);
+  }
+
+  .mission-slider-thumb-wrap {
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 0.5px solid var(--hig-separator-subtle);
+  }
+
+  .mission-slider-skeleton {
+    background: linear-gradient(
+      110deg,
+      rgba(255, 255, 255, 0.03) 25%,
+      rgba(10, 132, 255, 0.14) 50%,
+      rgba(255, 255, 255, 0.03) 75%
+    );
+  }
+
+  .mission-slider-meta {
+    color: #64d2ff;
+  }
+
+  .mission-slider-title {
+    color: var(--hig-label);
+    font-weight: 600;
+  }
+
+  .mission-slider-subtitle {
+    color: var(--hig-label-secondary);
+  }
+
+  .mission-dot {
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  .mission-dot:hover {
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .mission-dot.active {
+    background: var(--hig-blue);
+  }
+
+    /* ========================================================================
+     VICTORY SCREEN & CREDITS
+     ======================================================================== */
+
+  .victory-card .menu-badge {
+    justify-self: start;
+    background: rgba(48, 209, 88, 0.16);
+    border: 0.5px solid rgba(48, 209, 88, 0.42);
+    color: var(--hig-green) !important;
+  }
+
+  .victory-card:not(:has(.victory-banner)) .menu-badge {
+    justify-self: center;
+  }
+
+  .victory-banner {
+    background: rgba(0, 0, 0, 0.4);
+    border: 0.5px solid var(--hig-separator);
+    border-radius: 12px;
+  }
+
+  a.victory-banner:hover {
+    border-color: var(--hig-blue);
+  }
+
+  .victory-card h2 {
+    color: var(--hig-label) !important;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .victory-card p {
+    color: var(--hig-label-secondary) !important;
+  }
+
+  .victory-stat-cell {
+    background: var(--hig-fill-tertiary);
+    border: 0.5px solid var(--hig-separator-subtle);
+    border-radius: 12px;
+  }
+
+  .victory-stat-label {
+    color: var(--hig-label-secondary);
+  }
+
+  .victory-stat-val {
+    color: var(--hig-label);
+  }
+
+  .victory-stat-cell:nth-child(2) .victory-stat-val { color: #64d2ff !important; }
+  .victory-stat-cell:nth-child(3) .victory-stat-val { color: var(--hig-red) !important; }
+  .victory-stat-cell:nth-child(4) .victory-stat-val { color: var(--hig-yellow) !important; }
+
+  .credits-viewport {
+    border: 0.5px solid var(--hig-separator);
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.72);
+  }
+
+  .credits-role {
+    color: #64d2ff;
+  }
+
+  .credits-name {
+    color: var(--hig-label);
+  }
+
+  /* ========================================================================
+     IN-GAME HUD: DYNAMIC ISLAND PILLS, CONTROL CENTER WIDGETS & RADAR
+     ======================================================================== */
+
+  .hud-pause-btn {
+    background: var(--hig-material-regular);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 0.5px solid var(--hig-separator);
+    border-radius: 50%;
+    color: var(--hig-label);
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.45),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .hud-pause-btn:hover {
+    background: rgba(72, 72, 74, 0.85);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  /* Чип текущей задачи в стиле Dynamic Island */
+  .hud-objective-chip {
+    border-radius: 9999px;
+    border: 0.5px solid var(--hig-separator);
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    color: var(--hig-label);
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.55),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+  }
+
+  .hud-objective-chip:hover {
+    background: rgba(28, 28, 30, 0.92);
+    border-color: rgba(10, 132, 255, 0.55);
+  }
+
+  .hud-objective-chip.updated {
+    border-color: var(--hig-blue);
+    background: rgba(10, 45, 90, 0.9);
+    box-shadow:
+      0 0 0 2px rgba(10, 132, 255, 0.35),
+      0 10px 28px rgba(0, 0, 0, 0.6);
+  }
+
+  .hud-objective-chip-dot {
+    border-radius: 50%;
+    background: var(--hig-blue);
+    box-shadow: 0 0 8px var(--hig-blue);
+  }
+
+  .interact-prompt {
+    background: rgba(0, 0, 0, 0.84);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 0.5px solid var(--hig-separator);
+    color: var(--hig-label);
+    border-radius: 9999px;
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.55),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+  }
+
+  .interact-prompt strong {
+    display: inline-block;
+    background: var(--hig-blue);
+    color: #ffffff;
+    padding: 1px 8px;
+    border-radius: 9999px;
+    font-weight: 600;
+    margin: 0 3px;
+  }
+
+  .hud-boss-bar {
+    background: rgba(0, 0, 0, 0.84);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 0.5px solid rgba(255, 69, 58, 0.45);
+    border-radius: 22px;
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.6),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .hud-boss-avatar {
+    border-radius: 50%;
+    border: 1.5px solid var(--hig-red);
+    background: #1c1c1e;
+  }
+
+  .hud-boss-name {
+    color: var(--hig-label);
+    font-weight: 600;
+  }
+
+  .hud-boss-hp {
+    color: var(--hig-red);
+  }
+
+  .hud-boss-track {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 9999px;
+  }
+
+  .hud-boss-fill {
+    background: linear-gradient(90deg, var(--hig-red) 0%, var(--hig-orange) 100%);
+    border-radius: 9999px;
+  }
+
+  /* Диалоги в стиле macOS Notification Banner */
+  .hud-dialog {
+    background: var(--hig-material-thick);
+    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    border: 0.5px solid var(--hig-separator);
+    border-radius: 16px;
+    box-shadow:
+      0 16px 40px rgba(0, 0, 0, 0.6),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .hud-dialog-speaker {
+    background: rgba(10, 132, 255, 0.2);
+    color: #64d2ff;
+    border-radius: 9999px;
+  }
+
+  .hud-dialog-text {
+    color: var(--hig-label);
+  }
+
+  .hud-radar-corner canvas {
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.65),
+      inset 0 0 16px rgba(10, 132, 255, 0.16);
+  }
+
+  .hud-radar-legend {
+    color: var(--hig-label-secondary);
+    background: var(--hig-material-regular);
+    backdrop-filter: blur(18px);
+    border-radius: 9999px;
+    border: 0.5px solid var(--hig-separator-subtle);
+  }
+
+  /* Статус-виджет в стиле iOS / macOS Control Center */
+  .hud-status-card {
+    background: var(--hig-material-thick);
+    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    border: 0.5px solid var(--hig-separator);
+    border-radius: 16px;
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.55),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .hud-status-card .hud-hp-label,
+  .hud-status-card .hud-weapon-title {
+    color: var(--hig-label-secondary);
+  }
+
+  .hud-status-card .hud-hp-bar-track {
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .hud-status-card .hud-hp-bar-fill {
+    border-radius: 9999px;
+  }
+
+  .hud-status-divider {
+    background: var(--hig-separator-subtle);
+  }
+
+  .hud-status-card .weapon-slot-pill {
+    border-radius: 9999px;
+    background: var(--hig-fill-tertiary);
+    border: 0.5px solid var(--hig-separator-subtle);
+    color: var(--hig-label-tertiary);
+  }
+
+  .hud-status-card .weapon-slot-pill.active.blaster {
+    color: #64d2ff;
+    border-color: rgba(10, 132, 255, 0.5);
+    background: rgba(10, 132, 255, 0.22);
+  }
+
+  .hud-status-card .weapon-slot-pill.active.plasma {
+    color: #da8fff;
+    border-color: rgba(191, 90, 242, 0.5);
+    background: rgba(191, 90, 242, 0.22);
+  }
+
+  .hud-status-card .weapon-slot-pill.active.minigun {
+    color: var(--hig-yellow);
+    border-color: rgba(255, 214, 10, 0.5);
+    background: rgba(255, 214, 10, 0.2);
+  }
+
+  /* ========================================================================
+     VIGNETTES, ABOUT PAGE, EDITOR & TOUCH CONTROLS
+     ======================================================================== */
+
+  .damage-vignette {
+    background: radial-gradient(circle at center, transparent 52%, rgba(255, 69, 58, 0.35) 82%, rgba(215, 0, 21, 0.72) 100%);
+    box-shadow: inset 0 0 70px rgba(255, 69, 58, 0.55);
+  }
+
+  .damage-vignette.hit-flash { box-shadow: inset 0 0 110px rgba(255, 69, 58, 0.85); }
+  .damage-vignette.heal-flash {
+    background: radial-gradient(circle at center, transparent 52%, rgba(48, 209, 88, 0.3) 82%, rgba(36, 138, 61, 0.62) 100%);
+    box-shadow: inset 0 0 100px rgba(48, 209, 88, 0.72);
+  }
+  .damage-vignette.overdrive-flash {
+    background: radial-gradient(circle at center, transparent 52%, rgba(255, 214, 10, 0.32) 82%, rgba(255, 159, 10, 0.65) 100%);
+    box-shadow: inset 0 0 105px rgba(255, 214, 10, 0.78);
+  }
+
+  .pwa-ver-box {
+    background: var(--hig-fill-tertiary);
+    border: 0.5px solid var(--hig-separator-subtle);
+    border-radius: 12px;
+  }
+
+  .pwa-ver-box span { color: var(--hig-label-secondary); }
+  .pwa-ver-box.old strong { color: var(--hig-label-secondary); }
+  .pwa-ver-box.new { border-color: rgba(48, 209, 88, 0.45); background: rgba(48, 209, 88, 0.14); }
+  .pwa-ver-box.new strong { color: var(--hig-green); }
+  .pwa-ver-arrow { color: var(--hig-blue); }
+
+  .pixel-feature-item { color: var(--hig-label); }
+  .pixel-feature-dot { border-radius: 50%; background: var(--hig-blue); }
+  .pixel-key-row { color: var(--hig-label-secondary); }
+
+  .pixel-kbd {
+    border-radius: 7px;
+    background: var(--hig-fill-secondary);
+    border: 0.5px solid var(--hig-separator);
+    color: var(--hig-label);
+    font-family: 'SF Mono', ui-monospace, Menlo, monospace;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Вкладки в стиле Apple UISegmentedControl */
+  .pixel-segmented-row {
+    border-radius: 9px;
+    background: var(--hig-fill-tertiary);
+    border: 0.5px solid var(--hig-separator-subtle);
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .pixel-segment-btn {
+    color: var(--hig-label-secondary);
+    border-radius: 7px;
+    font-weight: 500;
+  }
+
+  .pixel-segment-btn:hover:not(.active) {
+    color: var(--hig-label);
+  }
+
+  .pixel-segment-btn.active {
+    background: rgba(99, 99, 102, 0.85);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.35),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+  }
+
+  .pixel-tab-panel {
+    background: var(--hig-fill-tertiary);
+    border: 0.5px solid var(--hig-separator-subtle);
+    border-radius: 14px;
+  }
+
+  /* Scenario Editor Drawer */
+  .editor-drawer {
+    background: var(--hig-material-thick);
+    backdrop-filter: blur(28px) saturate(180%);
+    border-left: 0.5px solid var(--hig-separator);
+    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.65);
+}
+.editor-header, .editor-tabs { border-bottom: 0.5px solid var(--hig-separator-subtle); }
+.editor-footer { border-top: 0.5px solid var(--hig-separator-subtle); }
+.editor-sub, .field-group, .coords-row, .rule-summary { color: var(--hig-label-secondary); }
+.tab-btn { color: var(--hig-label-secondary); }
+.tab-btn.active { color: #64d2ff; border-bottom-color: var(--hig-blue); background: rgba(10, 132, 255, 0.12); }
+.field-group input, .coords-row input, .json-textarea, .editor-card-item {
+background: var(--hig-fill-tertiary);
+border: 0.5px solid var(--hig-separator);
+border-radius: 10px;
+color: var(--hig-label);
+}
+.section-block { border-top: 0.5px solid var(--hig-separator-subtle); }
+.badge-kind { background: rgba(10, 132, 255, 0.18); color: #64d2ff; border-radius: 9999px; }
+.btn-del, .json-error { color: var(--hig-red); }
+/* Mobile Touch Controls (iOS AssistiveTouch Glass) */
+.touch-joystick-base {
+background: rgba(44, 44, 46, 0.52);
+backdrop-filter: blur(14px);
+border: 0.5px solid rgba(255, 255, 255, 0.24);
+}
+.touch-joystick-knob {
+background: rgba(255, 255, 255, 0.85);
+box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.touch-btn {
+border: 0.5px solid rgba(255, 255, 255, 0.22);
+background: rgba(44, 44, 46, 0.72);
+backdrop-filter: blur(16px) saturate(160%);
+color: var(--hig-label);
+box-shadow:
+0 6px 18px rgba(0, 0, 0, 0.45),
+inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+}
+.touch-btn.fire {
+border-color: rgba(255, 69, 58, 0.8);
+background: rgba(255, 69, 58, 0.78);
+color: #ffffff;
+box-shadow: 0 6px 22px rgba(255, 69, 58, 0.45);
+}
+.touch-btn.interact, .touch-btn.btn-e { border-color: rgba(255, 214, 10, 0.65); color: var(--hig-yellow); }
+.touch-left-cluster .btn-fs-orbit.active { border-color: var(--hig-blue); color: #ffffff; background: var(--hig-blue); }
+@keyframes reloadBtnPulse {
+0%, 100% { border-color: rgba(255, 214, 10, 0.55); }
+50% { border-color: var(--hig-yellow); box-shadow: 0 0 16px rgba(255, 214, 10, 0.5); }
+}
+@keyframes emptyAmmoPulse {
+0%, 100% { border-color: rgba(255, 69, 58, 0.55); }
+50% { border-color: var(--hig-red); box-shadow: 0 0 16px rgba(255, 69, 58, 0.55); }
+}
+.touch-btn.btn-r.low-ammo,
+.touch-btn.btn-q.switch-ammo {
+color: var(--hig-yellow);
+background: rgba(70, 58, 18, 0.78);
+animation: reloadBtnPulse 1.1s infinite ease-in-out;
+}
+.touch-btn.btn-q.no-ammo {
+color: #ffffff;
+background: rgba(120, 24, 24, 0.82);
+animation: emptyAmmoPulse 1.1s infinite ease-in-out;
+}
+.touch-look-hint {
+background: rgba(44, 44, 46, 0.5);
+border: 0.5px solid var(--hig-separator-subtle);
+}
+.touch-look-hint .look-arrow { color: var(--hig-label-secondary); }
+.touch-look-hint .look-icon { color: #64d2ff; }
+@media (max-height: 540px) {
+.victory-card { border-radius: 16px; }
+.victory-banner { border-radius: 10px; }
+.victory-stat-cell { border-radius: 10px; }
+.hud-boss-bar, .hud-dialog, .hud-status-card { border-radius: 14px; }
+.hud-objective-chip.updated { transform: scale(1.06); }
+}
+}

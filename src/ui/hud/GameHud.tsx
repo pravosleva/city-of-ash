@@ -426,16 +426,30 @@ export const GameHud = () => {
           <div style={{ position: 'absolute', top: '8px', right: '0', width: '6px', height: '2px', background: '#4ade80' }} />
         </div>
 
-        <Show when={() => !input.isPointerLocked.value && !input.isTouchDevice.value}>
+         <Show
+          when={() =>
+            input.cameraMode.value === 'fps' &&
+            !input.isPointerLocked.value &&
+            !loop.isPaused.value &&
+            !input.isTouchDevice.value
+          }
+        >
           <div
-            class="dialog-box"
-            style={{ bottom: '80px', cursor: 'pointer', pointerEvents: 'auto' }}
-            onClick={() => input.requestPointerLock()}
+            class="interact-prompt"
+            style={{
+              top: 'auto',
+              bottom: '20px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              fontSize: '12.5px',
+              padding: '6px 16px',
+              zIndex: 15,
+            }}
           >
             {() =>
-              isEn()
-                ? '🖱 Click screen to lock mouse (LMB — fire, WASD — move)'
-                : '🖱 Кликните по экрану, чтобы захватить мышь (ЛКМ — огонь, WASD — движение)'
+              i18n.locale.value === 'en'
+                ? 'Click the screen to capture mouse (LMB — fire, WASD — move)'
+                : 'Кликните по экрану, чтобы захватить мышь (ЛКМ — огонь, WASD — движение)'
             }
           </div>
         </Show>

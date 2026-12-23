@@ -37,7 +37,16 @@ const rawMultilingualFlag =
 
 export const IS_MULTILINGUAL_ENABLED = String(rawMultilingualFlag).trim() === '1'
 
-export type UiThemeId = 'pixel' | 'gnome' | 'win95' | 'quake3' | 'doom' | 'gtasa' | 'neumorphism' | 'mui'
+export type UiThemeId =
+  | 'pixel'
+  | 'gnome'
+  | 'win95'
+  | 'quake3'
+  | 'doom'
+  | 'gtasa'
+  | 'neumorphism'
+  | 'mui'
+  | 'apple'
 
 const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'pixel',
@@ -48,6 +57,7 @@ const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'gtasa',
   'neumorphism',
   'mui',
+  'apple',
 ]
 
 const rawThemesEnv = String(
