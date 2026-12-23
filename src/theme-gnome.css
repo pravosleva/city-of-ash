@@ -676,4 +676,13 @@ border: 1px solid var(--adw-border-subtle);
 .hud-objective-chip { border-radius: 9999px; }
 .hud-objective-chip.updated { transform: scale(1.06); box-shadow: 0 0 0 3px rgba(53, 132, 228, 0.36); }
 }
+
+.landing-bg-vignette {
+  background: radial-gradient(circle at center, rgba(24, 24, 28, 0.56) 0%, rgba(16, 16, 18, 0.9) 100%);
+}
+.landing-card {
+  background: rgba(36, 36, 36, 0.9);
+  backdrop-filter: blur(16px);
+}
+
 }

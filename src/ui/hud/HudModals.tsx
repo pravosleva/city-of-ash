@@ -526,7 +526,7 @@ export const HudModals = (props: { isObjectiveModalOpen: { value: boolean } }) =
         </div>
       </Show>
       
-            {/* Модальное окно обновления PWA */}
+      {/* Модальное окно обновления PWA */}
       <Show
         when={() =>
           pwa.needRefresh.value &&
@@ -734,7 +734,7 @@ export const HudModals = (props: { isObjectiveModalOpen: { value: boolean } }) =
           }}
         >
           <div class="victory-card" style={{ maxWidth: '380px', gap: '14px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
               <span class="objective-card-badge">
                 {() => (isEn() ? 'AUDIO SETTINGS' : 'НАСТРОЙКИ ЗВУКА')}
               </span>

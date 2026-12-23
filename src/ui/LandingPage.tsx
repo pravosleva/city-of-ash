@@ -1,4 +1,4 @@
-import { Show, inject } from '@pravosleva/reactive-engine/dom'
+import { Show, inject, useEngine } from '@pravosleva/reactive-engine/dom'
 import { Link } from '@pravosleva/reactive-engine/router'
 import { I18nService } from '../core/I18nService'
 import { SoundService } from '../core/SoundService'
@@ -7,13 +7,19 @@ import { ProgressService } from '../core/ProgressService'
 import { BUILT_IN_MISSIONS } from '../scenario/ScenarioEditorService'
 import { APP_VERSION, IS_DEBUG_MODE, type UiThemeId } from '../core/storageVersion'
 
+type LandingTab = 'hero' | 'features' | 'sectors'
+
 export const LandingPage = () => {
+  const engine = useEngine()
   const i18n = inject(I18nService)
   const sound = inject(SoundService)
   const themeService = inject(ThemeService)
   const progress = inject(ProgressService)
 
+  const activeTab = engine.signal<LandingTab>('hero')
   const isEn = () => i18n.isEnabled && i18n.locale.value === 'en'
+
+  const bgUrl = `${import.meta.env.BASE_URL}landing-bg.webp`
 
   const getCompletedCount = () => {
     const completed = progress.state.value.completedIds
@@ -51,28 +57,43 @@ export const LandingPage = () => {
     },
   ] as const
 
-  return (
+  const sectors = [
+    {
+      badge: '01',
+      name: { ru: 'НИИ «Сектор-7» и Мегаполис', en: 'Sector-7 Lab & Metropolis' },
+      note: { ru: 'Ночные улицы, прорыв барьеров и титаны', en: 'Night avenues, barrier breaches & titans' },
+    },
+    {
+      badge: '02',
+      name: { ru: 'Заброшенная ферма и Салун', en: 'Abandoned Farm & Saloon' },
+      note: { ru: 'Кукурузные поля, перестрелки и засады', en: 'Cornfields, shootouts & ambushes' },
+    },
+    {
+      badge: '03',
+      name: { ru: 'Бронепоезд и Орбита «Зенит»', en: 'Armored Train & Zenith Orbit' },
+      note: { ru: 'Скоростной состав и финальный реактор', en: 'High-speed express & final reactor' },
+    },
+  ] as const
+    return (
     <div class="main-menu-backdrop landing-backdrop">
+      {/* Фоновое изображение на весь экран + тематическое затемнение */}
       <div
-        class="victory-card landing-card"
-        style={{
-          width: 'min(660px, 95vw)',
-          display: 'grid',
-          gridTemplateColumns: '1fr',
-          gap: '14px',
-          textAlign: 'left',
-          margin: 'auto',
-        }}
-      >
+        class="landing-bg-layer"
+        style={{ backgroundImage: `url("${bgUrl}")` }}
+        aria-hidden="true"
+      />
+      <div class="landing-bg-vignette" aria-hidden="true" />
+
+      <div class="victory-card landing-card">
         {/* Верхняя панель: бейдж версии + быстрые настройки */}
-        <div class='landing-header'>
+        <div class="landing-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span class="objective-card-badge">REACTIVE 3D ENGINE</span>
             <span
               style={{
                 fontFamily: "'Roboto Mono', monospace",
                 fontSize: '11.5px',
-                opacity: 0.75,
+                opacity: 0.78,
               }}
             >
               v{APP_VERSION}
@@ -105,52 +126,100 @@ export const LandingPage = () => {
             </button>
           </div>
         </div>
+        
+                {/* Сегментированный переключатель вкладок (адаптируется под все 8 тем) */}
+        <div class="pixel-segmented-row" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            class={() => `pixel-segment-btn${activeTab.value === 'hero' ? ' active' : ''}`}
+            onClick={() => {
+              activeTab.value = 'hero'
+            }}
+          >
+            {() => (isEn() ? 'Overview' : 'Обзор')}
+          </button>
 
-        {/* Заголовок и описание витрины */}
-        <div style={{ display: 'grid', gap: '6px' }}>
-          <h1 class="landing-title">
-            {() =>
-              isEn()
-                ? 'Chronicles of Zenith: 3D Action & Scenario Engine'
-                : 'Хроники «Зенита»: 3D-экшен и движок сценариев'
-            }
-          </h1>
-          <p class="landing-desc">
-            {() =>
-              isEn()
-                ? 'First- and third-person WebGL shooter powered by @pravosleva/reactive-engine and Three.js. Play through the story campaign, switch retro & modern UI skins, or build your own levels.'
-                : 'Шутер от 1-го и 3-го лица на базе @pravosleva/reactive-engine и Three.js. Пройдите сюжетную кампанию, переключайте ретро и современные UI-темы или создавайте свои уровни.'
-            }
-          </p>
+          <button
+            type="button"
+            role="tab"
+            class={() => `pixel-segment-btn${activeTab.value === 'features' ? ' active' : ''}`}
+            onClick={() => {
+              activeTab.value = 'features'
+            }}
+          >
+            {() => (isEn() ? 'Features' : 'Возможности')}
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            class={() => `pixel-segment-btn${activeTab.value === 'sectors' ? ' active' : ''}`}
+            onClick={() => {
+              activeTab.value = 'sectors'
+            }}
+          >
+            {() => (isEn() ? 'Sectors' : 'Локации')}
+          </button>
         </div>
 
-        {/* Сетка 2x2 ключевых возможностей */}
-        <div class='landing-features-grid'>
-          {features.map((feat) => (
-            <div class="victory-stat-cell landing-feature-cell">
-              <strong style={{ fontSize: '13px' }}>
-                {() => (isEn() ? feat.title.en : feat.title.ru)}
-              </strong>
-              <span style={{ fontSize: '12px', lineHeight: 1.38, opacity: 0.82 }}>
-                {() => (isEn() ? feat.desc.en : feat.desc.ru)}
-              </span>
+        {/* Контент активного таба */}
+        <div class="pixel-tab-panel landing-tab-body">
+          {/* Таб 1: Главный экран / описание */}
+          <Show when={() => activeTab.value === 'hero'}>
+            <div style={{ display: 'grid', gap: '8px' }}>
+              <h1 class="landing-title">
+                {() =>
+                  isEn()
+                    ? 'Chronicles of Zenith: 3D Action & Scenario Engine'
+                    : 'Хроники «Зенита»: 3D-экшен и движок сценариев'
+                }
+              </h1>
+              <p class="landing-desc">
+                {() =>
+                  isEn()
+                    ? 'First- and third-person WebGL shooter powered by @pravosleva/reactive-engine and Three.js. Play through the story campaign, switch retro & modern UI skins, or build your own levels.'
+                    : 'Шутер от 1-го и 3-го лица на базе @pravosleva/reactive-engine и Three.js. Пройдите сюжетную кампанию, переключайте ретро и современные UI-темы или создавайте свои уровни.'
+                }
+              </p>
             </div>
-          ))}
+          </Show>
+
+          {/* Таб 2: Сетка 2x2 ключевых возможностей */}
+          <Show when={() => activeTab.value === 'features'}>
+            <div class="landing-features-grid">
+              {features.map((feat) => (
+                <div class="victory-stat-cell landing-feature-cell">
+                  <strong>{() => (isEn() ? feat.title.en : feat.title.ru)}</strong>
+                  <span>{() => (isEn() ? feat.desc.en : feat.desc.ru)}</span>
+                </div>
+              ))}
+            </div>
+          </Show>
+
+          {/* Таб 3: Сюжетные сектора кампании */}
+          <Show when={() => activeTab.value === 'sectors'}>
+            <div class="landing-sectors-grid">
+              {sectors.map((sec) => (
+                <div class="victory-stat-cell landing-sector-cell">
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+                    <kbd class="pixel-kbd" style={{ padding: '1px 6px', fontSize: '10.5px', marginTop: '1px' }}>
+                      {sec.badge}
+                    </kbd>
+                    <strong>{() => (isEn() ? sec.name.en : sec.name.ru)}</strong>
+                  </div>
+                  <span>{() => (isEn() ? sec.note.en : sec.note.ru)}</span>
+                </div>
+              ))}
+            </div>
+          </Show>
+
         </div>
 
         {/* Быстрый выбор темы прямо с главной страницы (если включено в .env) */}
         <Show when={() => themeService.isEnabled}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '10px',
-              flexWrap: 'wrap',
-              paddingTop: '2px',
-            }}
-          >
-            <span style={{ fontSize: '12.5px', opacity: 0.8 }}>
+          <div class="landing-theme-row">
+            <span style={{ fontSize: '12.5px', opacity: 0.85 }}>
               {() => i18n.t('about.system.theme')}
             </span>
             <select
@@ -163,7 +232,10 @@ export const LandingPage = () => {
               }}
             >
               {themeService.availableThemes.map((item) => (
-                <option value={item.id}>
+                <option
+                  value={item.id}
+                  selected={() => themeService.theme.value === item.id}
+                >
                   {() => i18n.t(item.labelKey)}
                 </option>
               ))}
@@ -172,7 +244,7 @@ export const LandingPage = () => {
         </Show>
 
         {/* Главные кнопки действий */}
-        <div class="menu-primary-row" style={{ marginTop: '4px' }}>
+        <div class="menu-primary-row">
           <Link
             to="/play"
             class="menu-item-btn selected"
@@ -190,6 +262,7 @@ export const LandingPage = () => {
               }
             </span>
           </Link>
+
           <Link
             to="/about"
             class="menu-item-btn"

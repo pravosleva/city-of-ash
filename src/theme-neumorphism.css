@@ -632,4 +632,13 @@ box-shadow: var(--nm-pressed);
 @media (max-height: 540px) {
 .hud-objective-chip.updated { transform: scale(1.06); }
 }
+
+.landing-bg-vignette {
+  background: radial-gradient(circle at center, rgba(35, 39, 48, 0.64) 0%, rgba(22, 25, 31, 0.92) 100%);
+}
+.landing-card {
+  background: rgba(35, 39, 48, 0.9);
+  backdrop-filter: blur(16px);
+}
+
 }

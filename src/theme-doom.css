@@ -557,4 +557,13 @@ html[data-ui-theme='doom'] body {
   .touch-look-hint .look-icon {
     color: var(--doom-green);
   }
+
+  .landing-bg-vignette {
+  background: radial-gradient(circle at center, rgba(90, 0, 0, 0.5) 0%, rgba(12, 4, 4, 0.92) 100%);
+  backdrop-filter: none;
+}
+.landing-bg-layer {
+  filter: contrast(1.2) saturate(1.15);
+}
+
 }

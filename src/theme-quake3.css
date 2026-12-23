@@ -616,4 +616,13 @@ border: 1px solid var(--q3-border);
 @media (max-height: 540px) {
 .hud-objective-chip.updated { transform: scale(1.06); box-shadow: 0 0 14px rgba(249, 115, 22, 0.55); }
 }
+
+.landing-bg-vignette {
+  background: radial-gradient(circle at center, rgba(60, 12, 12, 0.52) 0%, rgba(10, 8, 8, 0.92) 100%);
+}
+.landing-card {
+  background: rgba(24, 18, 18, 0.9);
+}
+
+
 }

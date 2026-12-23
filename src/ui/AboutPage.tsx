@@ -44,31 +44,8 @@ export const AboutPage = () => {
   ]
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 40,
-        display: 'grid',
-        placeItems: 'center',
-        padding: '12px 16px',
-        overflowY: 'auto',
-        background: 'rgba(15, 13, 12, 0.88)',
-        backdropFilter: 'blur(18px)',
-        pointerEvents: 'auto',
-      }}
-    >
-      <div
-        class="victory-card"
-        style={{
-          width: 'min(560px, 94vw)',
-          display: 'grid',
-          gridTemplateColumns: '1fr',
-          gap: '12px',
-          textAlign: 'left',
-          margin: 'auto',
-        }}
-      >
+    <div class="main-menu-backdrop about-backdrop">
+      <div class="victory-card about-card">
         <div
           style={{
             display: 'flex',
@@ -184,7 +161,16 @@ export const AboutPage = () => {
           </Show>
 
           <Show when={() => activeTab.value === 'system'}>
-            <div style={{ display: 'grid', gap: '10px', fontSize: '13px' }}>
+            <div
+  style={{
+    display: 'grid',
+    gridColumn: '1 / -1',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+    gap: '8px 16px',
+    alignItems: 'center',
+    fontSize: '12.5px',
+  }}
+>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ color: 'var(--md-on-surface-variant)' }}>
                   {() => i18n.t('about.system.version')}
@@ -196,7 +182,14 @@ export const AboutPage = () => {
                 <span style={{ color: 'var(--md-on-surface-variant)' }}>
                   {() => i18n.t('about.system.mode')}
                 </span>
-                <span style={{ fontWeight: '600', color: IS_DEBUG_MODE ? '#fbbf24' : '#34d399' }}>
+                <span
+                  style={{
+                    fontWeight: '700',
+                    color: IS_DEBUG_MODE
+                      ? 'var(--md-warning, var(--adw-warning, var(--w95-navy, #b45309)))'
+                      : 'var(--md-success, var(--adw-success, #15803d))',
+                  }}
+                >
                   {() =>
                     IS_DEBUG_MODE
                       ? i18n.t('about.system.modeDebug')
@@ -237,7 +230,7 @@ export const AboutPage = () => {
                   </span>
 
                   <Show
-                    when={() => themeService.availableThemes.length <= 3}
+                    when={() => themeService.availableThemes.length <= 2}
                     fallback={
                       <select
                         class="menu-select"
@@ -249,7 +242,10 @@ export const AboutPage = () => {
                         }}
                       >
                         {themeService.availableThemes.map((item) => (
-                          <option value={item.id}>
+                          <option
+                            value={item.id}
+                            selected={() => themeService.theme.value === item.id}
+                          >
                             {() => i18n.t(item.labelKey)}
                           </option>
                         ))}
