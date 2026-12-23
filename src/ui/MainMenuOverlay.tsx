@@ -216,6 +216,10 @@ export const MainMenuOverlay = () => {
 
   return (
     <Show when={() => menu.screenMode.value === 'menu'}>
+      <Link to="/" class="pixel-log-chip" style={{ textDecoration: 'none' }}>
+        <span>{() => (i18n.locale.value === 'en' ? '← Home' : '← На главную')}</span>
+      </Link>
+      
       <div class="main-menu-backdrop">
         <div class="main-menu-card">
           {/* Селектор миссии перед стартом */}

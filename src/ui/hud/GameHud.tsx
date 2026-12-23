@@ -524,7 +524,7 @@ export const GameHud = () => {
       <Show when={() => menu.screenMode.value === 'menu' && router.path.value === '/play'}>
         <MainMenuOverlay />
       </Show>
-      <RouterView />
+      <RouterView router={router} />
     </div>
   )
 }

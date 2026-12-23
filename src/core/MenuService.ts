@@ -364,6 +364,13 @@ export class MenuService extends BaseREServiceEnhanced {
 
     // 1. Навигация в Главном меню
     if (this.screenMode.value === 'menu') {
+      // - Защита от перехвата клавиш на / и /about
+      const hash = typeof window !== 'undefined' ? window.location.hash : ''
+      const isPlayRoute = !hash || hash === '#' || hash.startsWith('#/play')
+      if (this.screenMode.value === 'menu' && !isPlayRoute) {
+        return
+      }
+      // -
       if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
         e.preventDefault()
         const total = BUILT_IN_MISSIONS.length
