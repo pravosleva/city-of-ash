@@ -100,7 +100,7 @@ export function attachHitFeedback(
         const s = sparks[i]
         s.life -= dt
         if (0 >= s.life) {
-          root.remove(s.mesh)
+          s.mesh.parent?.remove(s.mesh)
           sparks.splice(i, 1)
           continue
         }
@@ -117,7 +117,7 @@ export function attachHitFeedback(
       restoreColors()
       originalColors.clear()
       for (const s of sparks) {
-        root.remove(s.mesh)
+        s.mesh.parent?.remove(s.mesh)
       }
       sparks.length = 0
       sparkGeo.dispose()

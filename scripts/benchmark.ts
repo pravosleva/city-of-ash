@@ -9,7 +9,7 @@ import { LoopService } from '../src/core/LoopService'
 import { CombatService } from '../src/core/CombatService'
 import { SoundService } from '../src/core/SoundService'
 import { ScenarioService } from '../src/scenario/ScenarioService'
-import { MISSION_5 } from '../src/scenarios/mission-0d'
+import { MISSION_0D } from '../src/scenarios/mission-0d'
 
 interface BenchmarkRecord {
   version: string
@@ -229,7 +229,7 @@ async function runBenchmark() {
   engine.inject(CombatService)
 
   // 1. Стресс-тест 10 000 кадров
-  scenarios.loadScenario(MISSION_5)
+  scenarios.loadScenario(MISSION_0D)
 
   for (let i = 0; i < 60; i++) {
     world.spawn({
@@ -290,7 +290,7 @@ async function runBenchmark() {
   const memBeforeReloads = process.memoryUsage().heapUsed
 
   for (let i = 0; i < RELOAD_CYCLES; i++) {
-    scenarios.loadScenario(MISSION_5)
+    scenarios.loadScenario(MISSION_0D)
     fakeNow += 16.67
     rafCallback?.(fakeNow)
   }

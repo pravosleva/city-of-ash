@@ -481,5 +481,110 @@
       "deltaMb": 0.04,
       "kbPerCycle": 0.082
     }
+  },
+  {
+    "version": "0.0.2-alpha.22",
+    "timestamp": "2026-12-23T11:53:15.875Z",
+    "dateFormatted": "23.12.2026, 14:53:15",
+    "nodeVersion": "v22.20.0",
+    "frames": {
+      "count": 10000,
+      "avgMs": 0.0072,
+      "p95Ms": 0.0245,
+      "maxMs": 0.4893,
+      "theoreticalFps": 139308,
+      "heapDeltaMb": 0.063
+    },
+    "leakCheck": {
+      "cycles": 500,
+      "heapBeforeMb": 11.95,
+      "heapAfterMb": 11.989,
+      "deltaMb": 0.039,
+      "kbPerCycle": 0.079
+    }
+  },
+  {
+    "version": "0.0.2-alpha.22",
+    "timestamp": "2026-12-23T11:59:06.325Z",
+    "dateFormatted": "23.12.2026, 14:59:06",
+    "nodeVersion": "v22.20.0",
+    "frames": {
+      "count": 10000,
+      "avgMs": 0.0078,
+      "p95Ms": 0.0258,
+      "maxMs": 0.4035,
+      "theoreticalFps": 128888,
+      "heapDeltaMb": 0.057
+    },
+    "leakCheck": {
+      "cycles": 500,
+      "heapBeforeMb": 11.942,
+      "heapAfterMb": 11.981,
+      "deltaMb": 0.038,
+      "kbPerCycle": 0.079
+    }
+  },
+  {
+    "version": "0.0.2-alpha.22",
+    "timestamp": "2026-12-23T12:01:12.529Z",
+    "dateFormatted": "23.12.2026, 15:01:12",
+    "nodeVersion": "v22.20.0",
+    "frames": {
+      "count": 10000,
+      "avgMs": 0.0082,
+      "p95Ms": 0.0282,
+      "maxMs": 0.6025,
+      "theoreticalFps": 122430,
+      "heapDeltaMb": 0.034
+    },
+    "leakCheck": {
+      "cycles": 500,
+      "heapBeforeMb": 11.953,
+      "heapAfterMb": 11.992,
+      "deltaMb": 0.039,
+      "kbPerCycle": 0.08
+    }
+  },
+  {
+    "version": "0.0.2-alpha.22",
+    "timestamp": "2026-12-23T12:03:02.631Z",
+    "dateFormatted": "23.12.2026, 15:03:02",
+    "nodeVersion": "v22.20.0",
+    "frames": {
+      "count": 10000,
+      "avgMs": 0.0082,
+      "p95Ms": 0.028,
+      "maxMs": 0.4388,
+      "theoreticalFps": 122651,
+      "heapDeltaMb": 0.058
+    },
+    "leakCheck": {
+      "cycles": 500,
+      "heapBeforeMb": 11.874,
+      "heapAfterMb": 11.913,
+      "deltaMb": 0.04,
+      "kbPerCycle": 0.081
+    }
+  },
+  {
+    "version": "0.0.2-alpha.22",
+    "timestamp": "2026-12-23T12:06:50.752Z",
+    "dateFormatted": "23.12.2026, 15:06:50",
+    "nodeVersion": "v22.20.0",
+    "frames": {
+      "count": 10000,
+      "avgMs": 0.0074,
+      "p95Ms": 0.0257,
+      "maxMs": 0.5603,
+      "theoreticalFps": 134322,
+      "heapDeltaMb": 0.06
+    },
+    "leakCheck": {
+      "cycles": 500,
+      "heapBeforeMb": 11.942,
+      "heapAfterMb": 11.978,
+      "deltaMb": 0.036,
+      "kbPerCycle": 0.074
+    }
   }
 ]

@@ -1,17 +1,30 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { performance } from 'node:perf_hooks'
+// import { performance } from 'node:perf_hooks'
 import * as THREE from 'three'
 import { ReactiveEngine } from '@pravosleva/reactive-engine'
 import pkg from '../package.json'
-import { WorldService } from '../src/core/WorldService'
-import { LoopService } from '../src/core/LoopService'
-import { MenuService } from '../src/core/MenuService'
-import { SoundService } from '../src/core/SoundService'
-import { ScenarioService } from '../src/scenario/ScenarioService'
-import { ThreeRenderService } from '../src/render/ThreeRenderService'
-import { MISSION_8A } from '../src/scenarios/mission-8a'
+// import { WorldService } from '../src/core/WorldService'
+// import { LoopService } from '../src/core/LoopService'
+// import { MenuService } from '../src/core/MenuService'
+// import { SoundService } from '../src/core/SoundService'
+// import { ScenarioService } from '../src/scenario/ScenarioService'
+// import { ThreeRenderService } from '../src/render/ThreeRenderService'
+// import { MISSION_8A } from '../src/scenarios/mission-8a'
+import Module from 'node:module'
+import { pathToFileURL } from 'node:url'
 
+if (typeof (Module as unknown as { registerHooks?: unknown }).registerHooks === 'function') {
+  ;(Module as unknown as { registerHooks: (hooks: { resolve: (specifier: string, context: unknown, nextResolve: (s: string, c: unknown) => unknown) => unknown }) => void }).registerHooks({
+    resolve(specifier, context, nextResolve) {
+      if (specifier === '@pravosleva/reactive-engine/router') {
+        const target = path.resolve(process.cwd(), 'node_modules/@pravosleva/reactive-engine/dist/router/index.mjs')
+        return { url: pathToFileURL(target).href, shortCircuit: true }
+      }
+      return nextResolve(specifier, context)
+    },
+  })
+}
 interface RenderBenchRecord {
   version: string
   timestamp: string
@@ -161,6 +174,23 @@ function saveHistory(records: RenderBenchRecord[]): void {
 }
 
 async function runRenderBenchmark() {
+  const [
+    { WorldService },
+    { LoopService },
+    { MenuService },
+    { SoundService },
+    { ScenarioService },
+    { ThreeRenderService },
+    { MISSION_8A },
+  ] = await Promise.all([
+    import('../src/core/WorldService'),
+    import('../src/core/LoopService'),
+    import('../src/core/MenuService'),
+    import('../src/core/SoundService'),
+    import('../src/scenario/ScenarioService'),
+    import('../src/render/ThreeRenderService'),
+    import('../src/scenarios/mission-8a'),
+  ])
   const now = new Date()
   const dateFormatted = now.toLocaleString('ru-RU', {
     year: 'numeric',
