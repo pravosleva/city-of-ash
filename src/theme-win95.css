@@ -14,6 +14,7 @@
   --w95-text: #000000;
   --w95-text-muted: #333333;
   --w95-field-bg: #ffffff;
+  --hud-ammo-color: #000080;
 }
 
 html[data-ui-theme='win95'],
@@ -223,10 +224,13 @@ html[data-ui-theme='win95'] body {
     border-bottom: 2px solid var(--w95-dark);
     box-shadow: inset -1px -1px 0 var(--w95-shadow);
   }
-  .hud-status-card .hud-hp-value,
   .hud-status-card .hud-ammo-counter {
-    color: var(--w95-navy);
+    color: var(--w95-navy) !important;
     text-shadow: none;
+  }
+
+  .hud-status-card .hud-weapon-title {
+    color: var(--w95-navy) !important;
   }
 
   .hud-objective-chip.updated {
@@ -509,5 +513,21 @@ html[data-ui-theme='win95'] body {
 .landing-bg-layer {
   filter: contrast(1.12) saturate(0.9);
 }
+
+/* Контрастный светлый текст с тенью для экрана паузы без подложки окна */
+  .pause-modal > h2 {
+    color: #ffffff;
+    text-shadow: 2px 2px 0 #000000;
+  }
+
+  .pause-modal > p {
+    color: #dfdfdf;
+    text-shadow: 1px 1px 0 #000000;
+  }
+
+  .pause-modal > .menu-hint {
+    color: #ffff00;
+    text-shadow: 1px 1px 0 #000000;
+  }
 
 }

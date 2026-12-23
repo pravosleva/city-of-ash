@@ -180,7 +180,7 @@ export const HudStatusCard = () => {
                         return hasOtherAmmo() ? '#f59e0b' : '#ef4444'
                       }
                       if (st.isLow) return '#f59e0b'
-                      return '#f0f6fc'
+                      return 'var(--hud-ammo-color, #f0f6fc)'
                     },
                   }}
                 >
