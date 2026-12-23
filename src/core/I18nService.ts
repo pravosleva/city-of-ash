@@ -70,6 +70,7 @@ export const UI_DICT = {
     'about.system.themeMts': 'МТС (MTS Red)',
     'about.system.themeBeeline': 'Билайн (Beeline)',
     'about.system.themeTele2': 'Tele2 (Другие правила)',
+    'about.system.themeNfs': 'Need for Speed',
   },
   en: {
     'menu.play': 'Start Mission',
@@ -134,6 +135,7 @@ export const UI_DICT = {
     'about.system.themeMts': 'MTS Red',
     'about.system.themeBeeline': 'Beeline',
     'about.system.themeTele2': 'Tele2',
+    'about.system.themeNfs': 'Need for Speed',
   },
 } as const
 

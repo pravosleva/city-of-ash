@@ -109,6 +109,11 @@ export const UI_THEMES_REGISTRY: Record<UiThemeId, UiThemeMeta> = {
     labelKey: 'about.system.themeTele2',
     loadCss: () => import('../theme-tele2.css'),
   },
+  nfs: {
+    id: 'nfs',
+    labelKey: 'about.system.themeNfs',
+    loadCss: () => import('../theme-nfs.css'),
+  },
 }
 
 const STORAGE_THEME_KEY = 'reactive-3d-engine:ui_theme_v1'

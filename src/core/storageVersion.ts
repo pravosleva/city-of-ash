@@ -58,6 +58,7 @@ export type UiThemeId =
   | 'mts'
   | 'beeline'
   | 'tele2'
+  | 'nfs'
 
 const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'pixel',
@@ -80,6 +81,7 @@ const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'mts',
   'beeline',
   'tele2',
+  'nfs',
 ]
 
 const rawThemesEnv = String(
