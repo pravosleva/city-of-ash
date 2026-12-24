@@ -7,6 +7,7 @@ import { ProgressService } from '../core/ProgressService'
 import { BUILT_IN_MISSIONS } from '../scenario/ScenarioEditorService'
 import { APP_VERSION, IS_DEBUG_MODE, type UiThemeId } from '../core/storageVersion'
 import { parseMissionTitle } from '~/scenario/missionTitle'
+import { getGameTitle } from '~/core/appConfig'
 
 type LandingTab = 'hero' | 'features' | 'sectors'
 
@@ -170,13 +171,7 @@ export const LandingPage = () => {
           {/* Таб 1: Главный экран / описание */}
           <Show when={() => activeTab.value === 'hero'}>
             <div style={{ display: 'grid', gap: '8px' }}>
-              <h1 class="landing-title">
-                {() =>
-                  isEn()
-                    ? 'Chronicles of Zenith: 3D Action & Scenario Engine'
-                    : 'Хроники «Зенита»: 3D-экшен и движок сценариев'
-                }
-              </h1>
+              <h1>{() => getGameTitle(i18n.locale.value)}</h1>
               <p class="landing-desc">
                 {() =>
                   isEn()

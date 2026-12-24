@@ -1,5 +1,6 @@
 import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
 import { IS_MULTILINGUAL_ENABLED } from './storageVersion'
+import { getGameTitle } from './appConfig';
 
 export type Locale = 'ru' | 'en'
 export type LocalizedString = string | { ru: string; en?: string }
@@ -153,6 +154,13 @@ export class I18nService extends BaseREServiceEnhanced {
   public readonly isEnabled = IS_MULTILINGUAL_ENABLED
   public readonly locale = this.engine.signal<Locale>(this.loadInitialLocale())
 
+  constructor(...args: ConstructorParameters<typeof BaseREServiceEnhanced>) {
+    super(...args)
+    if (typeof document !== 'undefined') {
+      document.title = getGameTitle(this.locale.value)
+    }
+  }
+
   private loadInitialLocale(): Locale {
     if (!this.isEnabled) return 'ru'
     try {
@@ -169,6 +177,9 @@ export class I18nService extends BaseREServiceEnhanced {
     if (!this.isEnabled) return
     if (this.locale.value === next) return
     this.locale.value = next
+    if (typeof document !== 'undefined') {
+      document.title = getGameTitle(next)
+    }
     try {
       localStorage.setItem(STORAGE_KEY, next)
     } catch {}
@@ -176,6 +187,7 @@ export class I18nService extends BaseREServiceEnhanced {
 
   public toggleLocale(): void {
     this.setLocale(this.locale.value === 'ru' ? 'en' : 'ru')
+    document.title = getGameTitle(this.locale.value)
   }
 
   public t(key: UiKey): string {

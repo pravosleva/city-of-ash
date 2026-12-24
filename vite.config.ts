@@ -28,6 +28,12 @@ export default defineConfig(({ mode }) => {
     (process.env.GITHUB_ACTIONS ? '/reactive-3d-engine/' : '/')
   const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`
 
+  const gameTitle =
+    env.VITE_GAME_TITLE_EN?.trim() ||
+    env.VITE_GAME_TITLE_RU?.trim() ||
+    env.VITE_GAME_TITLE?.trim() ||
+    'TACTICAL 3D SHOOTER'
+
   return {
     base,
     plugins: [
@@ -36,7 +42,7 @@ export default defineConfig(({ mode }) => {
         registerType: 'prompt',
         includeAssets: ['rocket-thruster.svg', 'icons/*.png'],
         manifest: {
-          name: 'Reactive Engine 3D',
+          name: gameTitle,
           short_name: 'Reactive 3D',
           description: 'Интерактивная 3D-экшен витрина и конструктор сценариев на базе @pravosleva/reactive-engine',
           theme_color: '#080c14',
