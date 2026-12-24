@@ -191,60 +191,80 @@ export class CombatService extends BaseREServiceEnhanced {
                   ? candidateEnemyZones.find((z) => zonesOverlap(z, playerZone))
                   : undefined) ?? candidateEnemyZones[0]
 
-            if (enemyZone && playerZone && enemyZone.id !== playerZone.id) {
-              let bestPortalX = player.pos.x
-              let bestPortalZ = player.pos.z
-              let bestScore = Infinity
+                        if (enemyZone && playerZone && enemyZone.id !== playerZone.id) {
+              // Строим кратчайший маршрут по графу соприкасающихся walkableZones (BFS)
+              const queue: Array<(typeof zones)[number]> = [enemyZone]
+              const cameFrom = new Map<string, (typeof zones)[number]>()
+              const visited = new Set<string>([enemyZone.id])
+              let foundPath = false
 
-              for (const z of zones) {
-                if (z.id === enemyZone.id) continue
-                const minX = Math.max(enemyZone.x - enemyZone.width * 0.5, z.x - z.width * 0.5)
-                const maxX = Math.min(enemyZone.x + enemyZone.width * 0.5, z.x + z.width * 0.5)
-                const minZ = Math.max(enemyZone.z - enemyZone.depth * 0.5, z.z - z.depth * 0.5)
-                const maxZ = Math.min(enemyZone.z + enemyZone.depth * 0.5, z.z + z.depth * 0.5)
-
-                const overlapX = maxX - minX
-                const overlapZ = maxZ - minZ
-
-                if (overlapX >= -0.25 && overlapZ >= -0.25 && (overlapX > 0.5 || overlapZ > 0.5)) {
-                  const padX = Math.min(0.7, Math.max(0, overlapX * 0.35))
-                  const padZ = Math.min(0.7, Math.max(0, overlapZ * 0.35))
-
-                  let pX =
-                    overlapX > 0
-                      ? Math.max(minX + padX, Math.min(maxX - padX, player.pos.x))
-                      : (minX + maxX) * 0.5
-                  let pZ =
-                    overlapZ > 0
-                      ? Math.max(minZ + padZ, Math.min(maxZ - padZ, player.pos.z))
-                      : (minZ + maxZ) * 0.5
-
-                  if (overlapX >= overlapZ) {
-                    const dirZ = Math.sign(z.z - enemyZone.z) || 1
-                    pZ += dirZ * 1.2
-                  } else {
-                    const dirX = Math.sign(z.x - enemyZone.x) || 1
-                    pX += dirX * 1.2
-                  }
-
-                  const score =
-                    z.id === playerZone.id
-                      ? Math.hypot(player.pos.x - pX, player.pos.z - pZ) - 1000
-                      : Math.hypot(player.pos.x - pX, player.pos.z - pZ)
-
-                  if (bestScore > score) {
-                    bestScore = score
-                    bestPortalX = pX
-                    bestPortalZ = pZ
+              while (queue.length > 0) {
+                const curr = queue.shift()!
+                if (curr.id === playerZone.id) {
+                  foundPath = true
+                  break
+                }
+                for (const nextZ of zones) {
+                  if (visited.has(nextZ.id)) continue
+                  if (zonesOverlap(curr, nextZ)) {
+                    visited.add(nextZ.id)
+                    cameFrom.set(nextZ.id, curr)
+                    queue.push(nextZ)
                   }
                 }
               }
 
-              if (Infinity > bestScore) {
-                targetX = bestPortalX
-                targetZ = bestPortalZ
+              // Восстанавливаем первую соседнюю зону на пути к игроку
+              let nextStepZone = playerZone
+              if (foundPath) {
+                let trace: (typeof zones)[number] | undefined = playerZone
+                while (trace && cameFrom.get(trace.id)?.id !== enemyZone.id) {
+                  trace = cameFrom.get(trace.id)
+                }
+                if (trace) {
+                  nextStepZone = trace
+                }
+              }
+
+              const minX = Math.max(enemyZone.x - enemyZone.width * 0.5, nextStepZone.x - nextStepZone.width * 0.5)
+              const maxX = Math.min(enemyZone.x + enemyZone.width * 0.5, nextStepZone.x + nextStepZone.width * 0.5)
+              const minZ = Math.max(enemyZone.z - enemyZone.depth * 0.5, nextStepZone.z - nextStepZone.depth * 0.5)
+              const maxZ = Math.min(enemyZone.z + enemyZone.depth * 0.5, nextStepZone.z + nextStepZone.depth * 0.5)
+
+              const overlapX = maxX - minX
+              const overlapZ = maxZ - minZ
+
+              if (overlapX >= -0.25 && overlapZ >= -0.25) {
+                const padX = Math.min(0.8, Math.max(0, overlapX * 0.35))
+                const padZ = Math.min(0.8, Math.max(0, overlapZ * 0.35))
+
+                // Если следующий шаг — уже зона игрока, целиться можно ближе к игроку вдоль стыка;
+                // если промежуточная зона — ведём через центр проёма, чтобы не цепляться за косяки стен
+                const aimX = nextStepZone.id === playerZone.id ? player.pos.x : (minX + maxX) * 0.5
+                const aimZ = nextStepZone.id === playerZone.id ? player.pos.z : (minZ + maxZ) * 0.5
+
+                let pX =
+                  overlapX > 0
+                    ? Math.max(minX + padX, Math.min(maxX - padX, aimX))
+                    : (minX + maxX) * 0.5
+                let pZ =
+                  overlapZ > 0
+                    ? Math.max(minZ + padZ, Math.min(maxZ - padZ, aimZ))
+                    : (minZ + maxZ) * 0.5
+
+                if (overlapX >= overlapZ) {
+                  const dirZ = Math.sign(nextStepZone.z - enemyZone.z) || 1
+                  pZ += dirZ * 1.4
+                } else {
+                  const dirX = Math.sign(nextStepZone.x - enemyZone.x) || 1
+                  pX += dirX * 1.4
+                }
+
+                targetX = pX
+                targetZ = pZ
               }
             }
+
           }
 
           const dx = targetX - entity.pos.x
@@ -823,13 +843,24 @@ export class CombatService extends BaseREServiceEnhanced {
         if (target.meta.bulletPassable) continue
 
         const minHalf = target.kind === 'enemy' ? 0.65 : 0.25
+        
         const halfX = Math.max(minHalf, (target.size.x || 1) * 0.55)
         const halfZ = Math.max(minHalf, (target.size.z || 1) * 0.55)
 
         const offsetX = Math.abs(target.pos.x - p.x)
         const offsetZ = Math.abs(target.pos.z - p.z)
 
-        if (halfX >= offsetX && halfZ >= offsetZ) {
+        const isCircleHit =
+          target.collisionShape === 'circle' &&
+          Math.hypot(target.pos.x - p.x, target.pos.z - p.z) <=
+            Math.max(target.size.x || 1, target.size.z || 1) * 0.48
+
+        const isBoxHit =
+          target.collisionShape !== 'circle' &&
+          halfX >= offsetX &&
+          halfZ >= offsetZ
+
+        if (isCircleHit || isBoxHit) {
           // Вылезающий зомби при каждом попадании пули в плесень (с кулдауном от очереди пулемёта)
           if (target.meta.spawnZombieOnHit) {
             const now = performance.now()
@@ -1148,11 +1179,18 @@ export class CombatService extends BaseREServiceEnhanced {
       if (ent.kind === 'door' && ent.state.value === 'open') continue
       if (ent.kind === 'player' || ent.kind === 'enemy') continue
 
+      if (ent.collisionShape === 'circle') {
+        const obsRadius = Math.max(ent.size.x || 1, ent.size.z || 1) * 0.46
+        if (Math.hypot(x - ent.pos.x, z - ent.pos.z) <= obsRadius + radius) {
+          return true
+        }
+        continue
+      }
+
       const rawHalfX = (ent.size.x || 1) * 0.5
       const rawHalfZ = (ent.size.z || 1) * 0.5
       const rotY = Number(ent.meta.rotY ?? 0)
 
-      // Если объект повёрнут (например, машина поперёк улицы rotY = 1.57), вычисляем габариты AABB после поворота
       const cos = Math.abs(Math.cos(rotY))
       const sin = Math.abs(Math.sin(rotY))
       const halfX = rawHalfX * cos + rawHalfZ * sin + radius

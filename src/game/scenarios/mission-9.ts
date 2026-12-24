@@ -2,7 +2,7 @@ import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
 
 export const MISSION_9: ScenarioDefinition = {
   id: 'western-saloon',
-  previewBannerUrl: 'https://pravosleva.pro',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
   title: {
     ru: '[PRIMARY=Салун «Пыльный каньон»]',
     en: '[PRIMARY=Dusty Canyon Saloon]',
@@ -15,7 +15,7 @@ export const MISSION_9: ScenarioDefinition = {
     en: 'Enter the Dusty Canyon Saloon and talk to the bartender at the counter ([E])',
   },
   timeLimitSec: 240,
-  ambientMusicUrl: 'https://pravosleva.pro',
+  ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/vestern/audio/sound-5-epic-melody.mp3',
   ambientMusicVolume: 0.2,
   skyPreset: 'sunset',
 
@@ -32,9 +32,9 @@ export const MISSION_9: ScenarioDefinition = {
       ru: 'Далее',
       en: 'Next',
     },
-    victorySoundUrl: 'https://pravosleva.pro',
-    bannerUrl: 'https://habrastorage.org',
-    bannerLinkUrl: 'https://habr.com',
+    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
+    bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
+    bannerLinkUrl: 'https://habr.com/ru/articles/1114134/',
   },
   defeatScreen: {
     title: {
@@ -49,7 +49,7 @@ export const MISSION_9: ScenarioDefinition = {
       ru: '↻ Повторить миссию',
       en: '↻ Retry Mission',
     },
-    defeatSoundUrl: 'https://pravosleva.pro',
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
   },
   bounds: {
     width: 108,
@@ -103,6 +103,16 @@ export const MISSION_9: ScenarioDefinition = {
       position: { x: -2, y: 0, z: 20 },
       hp: 100,
       color: 0x38bdf8,
+    },
+
+    {
+      id: 'porch-ammo-backup',
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: -5.5, y: 0, z: 7.5 },
+      size: { x: 1, y: 1, z: 1 },
+      color: 0x38bdf8,
+      meta: { pickupType: 'ammo-blaster', ammoAmount: 42 },
     },
 
     // === УЛИЧНЫЕ ФОНАРИ И БАШНЯ С ЧАСАМИ НА ГЛАВНОЙ УЛИЦЕ ===
@@ -210,6 +220,24 @@ export const MISSION_9: ScenarioDefinition = {
       color: 0x38bdf8,
       meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
     },
+    {
+      id: 'saloon-ammo-north-w',
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: -8.5, y: 0, z: -4.5 },
+      size: { x: 1, y: 1, z: 1 },
+      color: 0x38bdf8,
+      meta: { pickupType: 'ammo-blaster', ammoAmount: 42 },
+    },
+    {
+      id: 'saloon-plasma-north-w',
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: -8.5, y: 0, z: 2.5 },
+      size: { x: 1, y: 1, z: 1 },
+      color: 0xa855f7,
+      meta: { pickupType: 'ammo-plasma', ammoAmount: 20 },
+    },
 
     // === ИНФРАСТРУКТУРА ВОСТОЧНОГО ПЕРЕУЛКА И КАРМАНА (КОНЮШНЯ, ВОДОНАПОРНАЯ БАШНЯ, СКАЛЫ) ===
     {
@@ -221,15 +249,53 @@ export const MISSION_9: ScenarioDefinition = {
       collisionMode: 'solid',
       meta: { noBulletDamage: true, propStyle: 'stable', rotY: 0 },
     },
+    // -
     {
       id: 'east-water-tower',
       kind: 'prop',
       prefab: 'farm-prop',
-      position: { x: 25.5, y: 0, z: -11.5 },
+      position: { x: 26.2, y: 0, z: -10.5 },
       size: { x: 3.4, y: 7.5, z: 3.4 },
-      collisionMode: 'solid',
+      collisionMode: 'passable',
       meta: { noBulletDamage: true, propStyle: 'water-tower', rotY: 0 },
     },
+    {
+      id: 'east-water-tower-leg-1',
+      kind: 'prop',
+      position: { x: 25.1, y: 0, z: -11.6 },
+      size: { x: 0.36, y: 4.2, z: 0.36 },
+      collisionMode: 'solid',
+      collisionShape: 'circle',
+      meta: { hidden: true, noBulletDamage: true },
+    },
+    {
+      id: 'east-water-tower-leg-2',
+      kind: 'prop',
+      position: { x: 27.3, y: 0, z: -11.6 },
+      size: { x: 0.36, y: 4.2, z: 0.36 },
+      collisionMode: 'solid',
+      collisionShape: 'circle',
+      meta: { hidden: true, noBulletDamage: true },
+    },
+    {
+      id: 'east-water-tower-leg-3',
+      kind: 'prop',
+      position: { x: 25.1, y: 0, z: -9.4 },
+      size: { x: 0.36, y: 4.2, z: 0.36 },
+      collisionMode: 'solid',
+      collisionShape: 'circle',
+      meta: { hidden: true, noBulletDamage: true },
+    },
+    {
+      id: 'east-water-tower-leg-4',
+      kind: 'prop',
+      position: { x: 27.3, y: 0, z: -9.4 },
+      size: { x: 0.36, y: 4.2, z: 0.36 },
+      collisionMode: 'solid',
+      collisionShape: 'circle',
+      meta: { hidden: true, noBulletDamage: true },
+    },
+    // -
     {
       id: 'east-alley-hay-cover',
       kind: 'prop',
@@ -241,6 +307,7 @@ export const MISSION_9: ScenarioDefinition = {
     },
     {
       id: 'east-canyon-mesa-1',
+      collisionShape: 'circle',
       kind: 'prop',
       prefab: 'farm-prop',
       position: { x: 33.5, y: 0, z: -1.5 },
@@ -277,17 +344,6 @@ export const MISSION_9: ScenarioDefinition = {
       kind: 'enemy',
       prefab: 'guard',
       position: { x: 31.0, y: 0, z: -10.0 },
-      hp: 90,
-      size: { x: 0.9, y: 1.7, z: 0.9 },
-      color: 0xb45309,
-      collisionMode: 'solid',
-      meta: { aggroRange: 14 },
-    },
-    {
-      id: 'alley-guard-3',
-      kind: 'enemy',
-      prefab: 'guard',
-      position: { x: 37.5, y: 0, z: -1.0 },
       hp: 90,
       size: { x: 0.9, y: 1.7, z: 0.9 },
       color: 0xb45309,
@@ -454,7 +510,7 @@ kind: 'prop',
 prefab: 'farm-prop',
 position: { x: -25.5, y: 0, z: 12.5 },
 size: { x: 3.4, y: 7.5, z: 3.4 },
-collisionMode: 'solid',
+collisionMode: 'passable',
 meta: { noBulletDamage: true, propStyle: 'water-tower', rotY: 0.4 },
 },
 {
@@ -468,6 +524,7 @@ meta: { noBulletDamage: true, propStyle: 'stable', rotY: Math.PI / 2 },
 },
 {
 id: 'canyon-mesa-1',
+collisionShape: 'circle',
 kind: 'prop',
 prefab: 'farm-prop',
 position: { x: -37.5, y: 0, z: 20 },
@@ -478,6 +535,7 @@ meta: { noBulletDamage: true, propStyle: 'mesa-rock', rotY: 0.3 },
 },
 {
 id: 'canyon-mesa-2',
+collisionShape: 'circle',
 kind: 'prop',
 prefab: 'farm-prop',
 position: { x: -27.5, y: 0, z: 2 },
@@ -488,6 +546,7 @@ meta: { noBulletDamage: true, propStyle: 'mesa-rock', rotY: -0.4 },
 },
 {
 id: 'canyon-mesa-3',
+collisionShape: 'circle',
 kind: 'prop',
 prefab: 'farm-prop',
 position: { x: -37, y: 0, z: -14 },
@@ -807,21 +866,23 @@ meta: { noBulletDamage: true, propStyle: 'western-building', signText: 'DUSTY HO
       ],
     },
 
-    // Шаг 3: Бармен пытается сдать героя Шерифу Блэквуду -> бой на заднем дворе
+    // Шаг 3: Бармен подставляет героя -> ворота открываются, Шериф с псом входят по центру, а бармен в белой рубашке атакует
     {
       id: 'bartender-unlocks-boss-gate',
-      name: 'Бармен подставляет героя под Шерифа Блэквуда',
+      name: 'Бармен подставляет героя и вступает в бой',
       once: true,
       logic: 'AND',
       conditions: [
         { id: 'c-q2', source: 'entity.state', targetId: 'bartender-quest-complete', operator: 'eq', value: 'hacked' },
       ],
       actions: [
+        { id: 'a-q2-despawn', type: 'despawnEntity', targetId: 'bartender-quest-complete' },
+        { id: 'a-bartender-hostile', type: 'setFlag', key: 'bartenderHostile', value: true },
         {
           id: 'a-boss-music',
           type: 'changeMusic',
-          musicUrl: 'https://pravosleva.ru',
-          volume: 0.38,
+          musicUrl: 'https://pravosleva.ru/docs/_exp/music/korn_got_the_life.mp3',
+          volume: 0.2,
         },
         {
           id: 'a-open-yard',
@@ -830,13 +891,33 @@ meta: { noBulletDamage: true, propStyle: 'western-building', signText: 'DUSTY HO
           state: 'open',
         },
         {
+          id: 'a-duel-cam',
+          type: 'focusCamera',
+          x: 2.2,
+          z: -5.2,
+          durationMs: 2400,
+          heightScale: 0.92,
+        },
+        {
+          id: 'a-duel-slowmo',
+          type: 'setTimeScale',
+          scale: 0.35,
+          durationMs: 2200,
+          fade: {
+            fadeInBefore: true,
+            fadeOutAfter: true,
+            opacity: 0.25,
+          },
+        },
+        // Пёс Шерифа прямо у створок ворот
+        {
           id: 'a-spawn-dog',
           type: 'spawnEntity',
           spec: {
             id: 'sheriff-guard-dog',
             kind: 'enemy',
             prefab: 'attack-dog',
-            position: { x: -1.6, y: 0, z: -12.5 },
+            position: { x: -0.7, y: 0, z: -8.3 },
             hp: 120,
             maxHp: 120,
             size: { x: 0.8, y: 0.9, z: 0.9 },
@@ -845,7 +926,7 @@ meta: { noBulletDamage: true, propStyle: 'western-building', signText: 'DUSTY HO
             meta: {
               noShoot: true,
               chaseSpeed: 6.8,
-              aggroRange: 30,
+              aggroRange: 34,
               auraRadius: 1.4,
               auraDamage: 16,
               auraInterval: 0.65,
@@ -855,18 +936,19 @@ meta: { noBulletDamage: true, propStyle: 'western-building', signText: 'DUSTY HO
             },
           },
         },
+        // Шериф Блэквуд прямо по центру ворот (x: -2.0, z: -8.8)
         {
           id: 'a-spawn-boss',
           type: 'spawnEntity',
           spec: {
             id: 'boss-sheriff',
             kind: 'enemy',
-            prefab: 'juggernaut',
-            position: { x: -2, y: 0, z: -16.5 },
+            prefab: 'sheriff-boss',
+            position: { x: -2.0, y: 0, z: -8.8 },
             hp: 480,
             maxHp: 480,
-            size: { x: 1.8, y: 2.3, z: 1.8 },
-            color: 0xb45309,
+            size: { x: 1.5, y: 2.3, z: 1.5 },
+            color: 0x451a03,
             collisionMode: 'solid',
             meta: {
               isBoss: true,
@@ -875,7 +957,7 @@ meta: { noBulletDamage: true, propStyle: 'western-building', signText: 'DUSTY HO
                 en: 'RENEGADE SHERIFF BLACKWOOD',
               },
               chaseSpeed: 3.4,
-              aggroRange: 32,
+              aggroRange: 34,
               shootInterval: 1.15,
               projectileDamage: 16,
               auraRadius: 3.0,
@@ -884,49 +966,191 @@ meta: { noBulletDamage: true, propStyle: 'western-building', signText: 'DUSTY HO
             },
           },
         },
+        // Лживый бармен Джо в белой рубашке, жилетке и с усами выбегает из-за правого края стойки (не толкает игрока)
+        {
+          id: 'a-spawn-bartender-enemy',
+          type: 'spawnEntity',
+          spec: {
+            id: 'bartender-joe-enemy',
+            kind: 'enemy',
+            prefab: 'bartender-enemy',
+            position: { x: 7.2, y: 0, z: -5.4 },
+            hp: 200,
+            maxHp: 200,
+            size: { x: 0.95, y: 1.8, z: 0.95 },
+            color: 0xf8fafc,
+            collisionMode: 'solid',
+            meta: {
+              scriptedWaypoints: [{ x: 7.2, z: -2.4 }],
+              scriptedSpeed: 3.8,
+              chaseSpeed: 3.1,
+              aggroRange: 34,
+              shootInterval: 1.05,
+              projectileDamage: 15,
+            },
+          },
+        },
         {
           id: 'a-yard-obj',
           type: 'setObjective',
           text: {
-            ru: 'Бармен сдал вас! Отбейтесь от Шерифа Блэквуда и его пса, рвущихся с заднего двора!',
-            en: 'The bartender sold you out! Fight off Sheriff Blackwood and his hound charging from the backyard!',
+            ru: 'Бармен сдал вас! Устраните лживого бармена Джо, Шерифа Блэквуда и его пса!',
+            en: 'The bartender sold you out! Eliminate lying Bartender Joe, Sheriff Blackwood, and his hound!',
           },
         },
         {
           id: 'a-yard-dlg',
           type: 'showDialog',
           speaker: {
-          ru: 'Бармен Джо',
-          en: 'Bartender Joe',
+            ru: 'Бармен Джо',
+            en: 'Bartender Joe',
           },
           text: {
-          ru: '«Бросай чемодан на стойку! Шериф, он здесь — это он пришил твоего курьера и обнёс контейнер! Взять его!»',
-          en: '«Drop the suitcase on the bar! Sheriff, he’s right here—he’s the one who iced your courier and cleaned out the container! Get him!»',
+            ru: '«Ничего личного, стрелок, но живым ты из салуна не выйдешь! Шериф, бери его — а я прикрою со стойки!»',
+            en: '«Nothing personal, gunslinger, but you’re not walking out of this saloon alive! Sheriff, take him—I’ll lay down fire from the bar!»',
           },
         },
         { id: 'a-yard-wait', type: 'wait', ms: 3000 },
         { id: 'a-yard-clear', type: 'clearDialog' },
+        // Помощник шерифа 1 — идёт следом за Шерифом через центр проёма
+        {
+          id: 'a-spawn-deputy-1',
+          type: 'spawnEntity',
+          spec: {
+            id: 'sheriff-deputy-1',
+            kind: 'enemy',
+            prefab: 'guard',
+            position: { x: -3.1, y: 0, z: -10.4 },
+            hp: 110,
+            maxHp: 110,
+            size: { x: 0.9, y: 1.8, z: 0.9 },
+            color: 0x1e3a8a,
+            collisionMode: 'solid',
+            meta: {
+              chaseSpeed: 3.3,
+              aggroRange: 40,
+              shootInterval: 1.25,
+              projectileDamage: 13,
+            },
+          },
+        },
+        // Помощник шерифа 2 — идёт следом за Шерифом через центр проёма
+        {
+          id: 'a-spawn-deputy-2',
+          type: 'spawnEntity',
+          spec: {
+            id: 'sheriff-deputy-2',
+            kind: 'enemy',
+            prefab: 'guard',
+            position: { x: -0.9, y: 0, z: -10.4 },
+            hp: 110,
+            maxHp: 110,
+            size: { x: 0.9, y: 1.8, z: 0.9 },
+            color: 0x1e3a8a,
+            collisionMode: 'solid',
+            meta: {
+              chaseSpeed: 3.3,
+              aggroRange: 40,
+              shootInterval: 1.25,
+              projectileDamage: 13,
+            },
+          },
+        },
+                // Помощник шерифа 3 (вторая линия по центру проёма)
+        {
+          id: 'a-spawn-deputy-3',
+          type: 'spawnEntity',
+          spec: {
+            id: 'sheriff-deputy-3',
+            kind: 'enemy',
+            prefab: 'guard',
+            position: { x: -2.0, y: 0, z: -12.0 },
+            hp: 110,
+            maxHp: 110,
+            size: { x: 0.9, y: 1.8, z: 0.9 },
+            color: 0x1e3a8a,
+            collisionMode: 'solid',
+            meta: {
+              chaseSpeed: 3.3,
+              aggroRange: 40,
+              shootInterval: 1.25,
+              projectileDamage: 13,
+            },
+          },
+        },
+        // Помощник шерифа 4
+        {
+          id: 'a-spawn-deputy-4',
+          type: 'spawnEntity',
+          spec: {
+            id: 'sheriff-deputy-4',
+            kind: 'enemy',
+            prefab: 'guard',
+            position: { x: -3.2, y: 0, z: -13.4 },
+            hp: 110,
+            maxHp: 110,
+            size: { x: 0.9, y: 1.8, z: 0.9 },
+            color: 0x1e3a8a,
+            collisionMode: 'solid',
+            meta: {
+              chaseSpeed: 3.3,
+              aggroRange: 40,
+              shootInterval: 1.25,
+              projectileDamage: 13,
+            },
+          },
+        },
+        // Помощник шерифа 5
+        {
+          id: 'a-spawn-deputy-5',
+          type: 'spawnEntity',
+          spec: {
+            id: 'sheriff-deputy-5',
+            kind: 'enemy',
+            prefab: 'guard',
+            position: { x: -0.8, y: 0, z: -13.4 },
+            hp: 110,
+            maxHp: 110,
+            size: { x: 0.9, y: 1.8, z: 0.9 },
+            color: 0x1e3a8a,
+            collisionMode: 'solid',
+            meta: {
+              chaseSpeed: 3.3,
+              aggroRange: 40,
+              shootInterval: 1.25,
+              projectileDamage: 13,
+            },
+          },
+        },
+
       ],
     },
 
-    // Шаг 4: Финал миссии
+    // Шаг 4: Финал миссии (победа над Шерифом, псом и лживым барменом)
     {
       id: 'saloon-duel-victory',
-      name: 'Победа над Шерифом и псом',
+      name: 'Победа над Шерифом, псом и барменом Джо',
       once: true,
       logic: 'AND',
       conditions: [
         { id: 'c-yard-opened', source: 'entity.state', targetId: 'backyard-saloon-door', operator: 'eq', value: 'open' },
         { id: 'c-sh-dead', source: 'entity.isAlive', targetId: 'boss-sheriff', operator: 'eq', value: false },
         { id: 'c-dog-dead', source: 'entity.isAlive', targetId: 'sheriff-guard-dog', operator: 'eq', value: false },
+        { id: 'c-joe-dead', source: 'entity.isAlive', targetId: 'bartender-joe-enemy', operator: 'eq', value: false },
+        { id: 'c-dep1-dead', source: 'entity.isAlive', targetId: 'sheriff-deputy-1', operator: 'eq', value: false },
+        { id: 'c-dep2-dead', source: 'entity.isAlive', targetId: 'sheriff-deputy-2', operator: 'eq', value: false },
+        { id: 'c-dep3-dead', source: 'entity.isAlive', targetId: 'sheriff-deputy-3', operator: 'eq', value: false },
+        { id: 'c-dep4-dead', source: 'entity.isAlive', targetId: 'sheriff-deputy-4', operator: 'eq', value: false },
+        { id: 'c-dep5-dead', source: 'entity.isAlive', targetId: 'sheriff-deputy-5', operator: 'eq', value: false },
+
       ],
       actions: [
         {
           id: 'a-saloon-win-1',
           type: 'setObjective',
           text: {
-            ru: 'Шериф Блэквуд и его пёс обезврежены!',
-            en: 'Sheriff Blackwood and his hound neutralized!',
+            ru: 'Шериф Блэквуд, его пёс и предатель Джо обезврежены!',
+            en: 'Sheriff Blackwood, his hound, and traitor Joe neutralized!',
           },
         },
         { id: 'a-saloon-win-2', type: 'completeMission' },
