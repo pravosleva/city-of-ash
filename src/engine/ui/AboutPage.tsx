@@ -1,7 +1,7 @@
 import { Show, inject, useEngine, domEffect } from '@pravosleva/reactive-engine/dom'
 import { Link } from '@pravosleva/reactive-engine/router'
 import { I18nService, renderRichText, type UiKey } from '../core/I18nService'
-import { APP_VERSION, IS_DEBUG_MODE, UiThemeId } from '../core/storageVersion'
+import { APP_VERSION, ENGINE_VERSION, IS_DEBUG_MODE, UiThemeId } from '../core/storageVersion'
 import { DebugLogService } from '../core/DebugLogService'
 import { PwaService } from '../core/PwaService'
 import { ThemeService } from '~/engine/core/ThemeService'
@@ -176,6 +176,18 @@ export const AboutPage = () => {
                   {() => i18n.t('about.system.version')}
                 </span>
                 <code style={{ fontFamily: "'Roboto Mono', monospace" }}>v{APP_VERSION}</code>
+
+                <span
+                  style={{
+                    color:
+                      'var(--md-on-surface-variant, var(--adw-fg-muted, var(--hig-label-secondary, rgba(255, 255, 255, 0.72))))',
+                  }}
+                >
+                  {() => i18n.t('about.system.engineVersion')}
+                </span>
+                <span style={{ fontFamily: "'Roboto Mono', monospace", fontWeight: 700 }}>
+                  v{ENGINE_VERSION}
+                </span>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

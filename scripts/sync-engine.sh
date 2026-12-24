@@ -54,3 +54,15 @@ else
   echo "затем выполните: git add . && git commit"
   exit 1
 fi
+
+UPSTREAM_VER="$(git show "upstream/$UPSTREAM_BRANCH:package.json" | node -e "console.log(JSON.parse(require('fs').readFileSync(0, 'utf8')).version)")"
+if [[ -n "$UPSTREAM_VER" && -f "src/engine/core/storageVersion.ts" ]]; then
+  node -e '
+    const fs = require("fs");
+    const p = "src/engine/core/storageVersion.ts";
+    const s = fs.readFileSync(p, "utf8").replace(/export const ENGINE_VERSION = .*/, `export const ENGINE_VERSION = '\''${process.argv[1]}'\''`);
+    fs.writeFileSync(p, s, "utf8");
+  ' "$UPSTREAM_VER"
+  git add src/engine/core/storageVersion.ts
+  echo "Версия ядра обновлена до v$UPSTREAM_VER"
+fi
