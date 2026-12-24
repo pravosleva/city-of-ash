@@ -82,7 +82,7 @@ describe('MISSION_9A: Экспресс «Аврора» (Детектив в в�
     expect(denouementPoint).toBeDefined()
     expect(scenarios.currentObjective.value).toContain('разоблачите убийцу')
 
-        // 4. Игрок оглашает выводы у барной стойки -> начинается кат-сцена выхода Вэнса!
+    // 4. Игрок оглашает выводы у барной стойки -> начинается кат-сцена выхода Вэнса!
     denouementPoint!.state.value = 'hacked'
 
     expect(world.getEntity('poirot-denouement-point')).toBeUndefined()
@@ -90,21 +90,19 @@ describe('MISSION_9A: Экспресс «Аврора» (Детектив в в�
     expect(world.getEntity('suspect-colonel-talk')).toBeUndefined()
     expect(world.getEntity('boss-colonel-vance')?.isAlive.value).toBe(true)
 
-    // Ждём окончания кат-сцены и реплики Вэнса (5100 мс) -> открывается багажный вагон, выбегают 6 зомби и появляется миниган у бармена
+    // Ждём окончания кат-сцены и реплики Вэнса (5100 мс) -> открывается багажный вагон, выбегают 3 зомби и появляется миниган у бармена
     await vi.advanceTimersByTimeAsync(5200)
     await Promise.resolve()
 
     expect(world.getEntity('baggage-door')?.state.value).toBe('open')
     expect(world.getEntity('bar-secret-minigun')).toBeDefined()
-    expect(world.getEntity('baggage-zombie-1')?.isAlive.value).toBe(true)
+    expect(world.getEntity('baggage-zombie-1')).toBeUndefined()
+    expect(world.getEntity('baggage-zombie-4')?.isAlive.value).toBe(true)
     expect(world.getEntity('baggage-zombie-6')?.isAlive.value).toBe(true)
     expect(scenarios.isMissionCompleted.value).toBe(false)
 
-    // 5. Побеждаем Полковника Вэнса (450 HP) и всех 6 бегущих зомби (135 HP) -> миссия завершается победой
+    // 5. Побеждаем Полковника Вэнса (450 HP) и всех 3 бегущих зомби (135 HP) -> миссия завершается победой
     world.damage('boss-colonel-vance', 500)
-    world.damage('baggage-zombie-1', 150)
-    world.damage('baggage-zombie-2', 150)
-    world.damage('baggage-zombie-3', 150)
     world.damage('baggage-zombie-4', 150)
     world.damage('baggage-zombie-5', 150)
     expect(scenarios.isMissionCompleted.value).toBe(false)
@@ -112,6 +110,5 @@ describe('MISSION_9A: Экспресс «Аврора» (Детектив в в�
     world.damage('baggage-zombie-6', 150)
     expect(scenarios.isMissionCompleted.value).toBe(true)
     expect(scenarios.nextMissionId.value).toBe('silent-ridge')
-
   })
 })
