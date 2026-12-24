@@ -57,8 +57,8 @@ export const MISSION_9B: ScenarioDefinition = {
       en: 'Search the backyards behind the hotel, clinic, and warehouse. When the siren sounds, use the Plasma Rifle ([2]) against the Nurses and keep your distance from the Executioner.',
     },
     retryLabel: {
-      ru: '↻ Вернуться в пепельный город',
-      en: '↻ Return to the Ashen Town',
+      ru: 'Вернуться',
+      en: 'Return',
     },
     defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/load/audio/load-20.mp3',
   },

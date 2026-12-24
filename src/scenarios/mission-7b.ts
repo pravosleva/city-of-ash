@@ -48,8 +48,8 @@ export const MISSION_7B: ScenarioDefinition = {
       en: 'Operative lost contact in the evening sector. Try again.',
     },
     retryLabel: {
-      ru: '↻ Повторить вылазку',
-      en: '↻ Retry Recon',
+      ru: 'Повторить вылазку',
+      en: 'Retry Recon',
     },
     defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
   },

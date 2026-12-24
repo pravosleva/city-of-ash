@@ -50,8 +50,8 @@ export const MISSION_8: ScenarioDefinition = {
       en: 'Do not stand still after the 16-second mark — use cars and barricades to kite the crowd and the Plasma Rifle ([2]) to clear groups.',
     },
     retryLabel: {
-      ru: '↻ Повторить зачистку квартала',
-      en: '↻ Retry District Defense',
+      ru: 'Повторить',
+      en: 'Retry',
     },
     defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/load/audio/load-20.mp3',
   },

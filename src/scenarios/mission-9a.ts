@@ -31,8 +31,8 @@ export const MISSION_9A: ScenarioDefinition = {
       en: 'Colonel Vance has been exposed and neutralized. The train made an emergency stop by the collapsed tunnel outside the ashen town of Silent Ridge!',
     },
     continueLabel: {
-      ru: 'Выйти к Сайлент-Ридж',
-      en: 'Step Out to Silent Ridge',
+      ru: 'Далее',
+      en: 'Next',
     },
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
@@ -48,8 +48,8 @@ export const MISSION_9A: ScenarioDefinition = {
       en: 'In the narrow carriage, use tables for cover and switch to the Plasma Rifle ([2]) against Colonel Vance.',
     },
     retryLabel: {
-      ru: '↻ Повторить расследование в поезде',
-      en: '↻ Retry Train Investigation',
+      ru: 'Повторить',
+      en: 'Retry',
     },
     // defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/fails/audio/fail-4.mp3',
     defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/load/audio/load-20.mp3',

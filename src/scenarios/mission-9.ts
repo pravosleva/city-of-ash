@@ -38,8 +38,8 @@ export const MISSION_9: ScenarioDefinition = {
       en: 'The Red Cap gang and Renegade Sheriff Blackwood are defeated. Peace returns to the tavern!',
     },
     continueLabel: {
-      ru: 'Сесть на экспресс «Аврора»',
-      en: 'Board the Aurora Express',
+      ru: 'Далее',
+      en: 'Next',
     },
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
     bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',

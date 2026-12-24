@@ -135,6 +135,19 @@ html[data-ui-theme='brutal'] body {
     box-shadow: var(--brt-shadow-ctrl);
   }
 
+  /* Одинаковая ширина всех секций внутри карточки */
+  .menu-primary-row {
+    padding-right: 0;
+    padding-bottom: 3px;
+  }
+
+  .pixel-segmented-row,
+  .pixel-tab-panel {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Валидный xmlns для SVG-стрелки select */
   select,
   .menu-select,
   .editor-select {
@@ -144,6 +157,9 @@ html[data-ui-theme='brutal'] body {
     color: var(--brt-ink);
     font-weight: 800;
     box-shadow: var(--brt-shadow-ctrl);
+    padding-right: 30px;
+    background-repeat: no-repeat;
+    background-position: right 10px center;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23000000' stroke-width='3.5' stroke-linecap='square'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   }
 

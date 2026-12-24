@@ -227,12 +227,12 @@ export const AboutPage = () => {
                 <div
                   style={{
                     gridColumn: '1 / -1',
-                    display: 'flex',
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
                     alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: '8px 12px',
-                    paddingTop: '4px',
+                    gap: '8px 16px',
+                    paddingTop: '6px',
+                    // borderTop: '1px solid rgba(128, 128, 128, 0.2)',
                   }}
                 >
                   <span
@@ -244,45 +244,53 @@ export const AboutPage = () => {
                     {() => i18n.t('about.system.theme')}
                   </span>
 
-                  <Show
-                    when={() => themeService.availableThemes.length === 2}
-                    fallback={
-                      <select
-                        class="menu-select"
-                        style={{ height: '34px', lineHeight: '32px', fontSize: '12.5px' }}
-                        value={() => themeService.theme.value}
-                        onChange={(e: Event) => {
-                          const val = (e.currentTarget as HTMLSelectElement).value as UiThemeId
-                          themeService.setTheme(val)
-                        }}
-                      >
+                  <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+                    <Show
+                      when={() => themeService.availableThemes.length === 2}
+                      fallback={
+                        <select
+                          class="menu-select"
+                          style={{
+                            height: '34px',
+                            lineHeight: '30px',
+                            fontSize: '12.5px',
+                            width: '100%',
+                            maxWidth: '240px',
+                          }}
+                          value={() => themeService.theme.value}
+                          onChange={(e: Event) => {
+                            const val = (e.currentTarget as HTMLSelectElement).value as UiThemeId
+                            themeService.setTheme(val)
+                          }}
+                        >
+                          {themeService.availableThemes.map((item) => (
+                            <option
+                              value={item.id}
+                              selected={() => themeService.theme.value === item.id}
+                            >
+                              {() => i18n.t(item.labelKey)}
+                            </option>
+                          ))}
+                        </select>
+                      }
+                    >
+                      <div class="pixel-segmented-row" role="radiogroup">
                         {themeService.availableThemes.map((item) => (
-                          <option
-                            value={item.id}
-                            selected={() => themeService.theme.value === item.id}
+                          <button
+                            type="button"
+                            role="radio"
+                            class={() =>
+                              `pixel-segment-btn${themeService.theme.value === item.id ? ' active' : ''}`
+                            }
+                            style={{ padding: '5px 11px', fontSize: '11.5px' }}
+                            onClick={() => themeService.setTheme(item.id)}
                           >
                             {() => i18n.t(item.labelKey)}
-                          </option>
+                          </button>
                         ))}
-                      </select>
-                    }
-                  >
-                    <div class="pixel-segmented-row" role="radiogroup">
-                      {themeService.availableThemes.map((item) => (
-                        <button
-                          type="button"
-                          role="radio"
-                          class={() =>
-                            `pixel-segment-btn${themeService.theme.value === item.id ? ' active' : ''}`
-                          }
-                          style={{ padding: '5px 11px', fontSize: '11.5px' }}
-                          onClick={() => themeService.setTheme(item.id)}
-                        >
-                          {() => i18n.t(item.labelKey)}
-                        </button>
-                      ))}
-                    </div>
-                  </Show>
+                      </div>
+                    </Show>
+                  </div>
                 </div>
               </Show>
 

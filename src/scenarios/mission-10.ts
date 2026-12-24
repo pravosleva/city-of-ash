@@ -46,8 +46,8 @@ export const MISSION_10: ScenarioDefinition = {
       en: 'Pick up the Rotary Minigun ([3]) before the final airlock, dodge Chimera’s flame ring, and clear out the lab-coat zombies.',
     },
     retryLabel: {
-      ru: '↻ Повторить финальный штурм',
-      en: '↻ Retry Final Assault',
+      ru: 'Повторить',
+      en: 'Retry',
     },
     defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/load/audio/load-20.mp3',
   },

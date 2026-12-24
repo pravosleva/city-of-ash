@@ -48,8 +48,8 @@ export const MISSION_8A: ScenarioDefinition = {
       en: 'Use gas pumps and hay bales as cover, and rely on the Plasma Rifle ([2]) against the hound and boss.',
     },
     retryLabel: {
-      ru: '↻ Повторить',
-      en: '↻ Retry',
+      ru: 'Повторить',
+      en: 'Retry',
     },
     defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/load/audio/load-20.mp3',
   },
