@@ -118,6 +118,7 @@ export interface ScenarioContext {
   focusCamera?: (x: number, z: number, durationMs: number, heightScale?: number) => void
   setTimeScale?: (scale: number, durationMs?: number, fade?: SlowMoFadeConfig) => void
   fadeScreen?: (opacity: number) => void
+  getDialogTextLength?: () => number
 }
 
 export interface ScenarioRule {
@@ -351,19 +352,23 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         ctx.world.damage(action.targetId, action.amount)
         lastActionWasDialog = false
         break
-      case 'wait': {
+            case 'wait': {
         const nextAction = actions[i + 1]
         const isDialogReadPause =
           lastActionWasDialog &&
           (nextAction?.type === 'clearDialog' || nextAction?.type === 'showDialog')
 
+        const dialogLen = isDialogReadPause ? (ctx.getDialogTextLength?.() ?? 0) : 0
+        const minReadByLengthMs = dialogLen > 0 ? dialogLen * 55 + 1200 : 0
+
         const effectiveMs = isDialogReadPause
-          ? Math.max(4200, Math.round(action.ms * 1.5))
+          ? Math.max(4200, Math.round(action.ms * 1.5), minReadByLengthMs)
           : action.ms
-await ctx.wait(effectiveMs)
-lastActionWasDialog = false
-break
-}
+        await ctx.wait(effectiveMs)
+        lastActionWasDialog = false
+        break
+      }
+
 case 'setEntityState': {
 const entity = ctx.world.getEntity(action.targetId)
 if (entity) {
@@ -681,6 +686,7 @@ fadeScreen: (opacity) => {
           ashEffect: cfg.ashEffect,
         }
       },
+      getDialogTextLength: () => this.dialog.value?.text.length ?? 0,
 wait: (ms) =>
 new Promise((resolve, reject) => {
 if (controller.signal.aborted) {
