@@ -1,10 +1,13 @@
 import { type UiThemeId } from '../engine/core/storageVersion'
 import type { LocalizedString } from '../engine/core/I18nService'
 
-const rawPrefix =
-  typeof import.meta.env.VITE_LS_PREFIX === 'string'
-    ? import.meta.env.VITE_LS_PREFIX.trim()
-    : ''
+const env: Record<string, unknown> =
+  (typeof import.meta !== 'undefined' && (import.meta as { env?: Record<string, unknown> }).env) ||
+  (typeof process !== 'undefined' ? (process.env as Record<string, unknown>) : {})
+
+const rawPrefix = typeof env.VITE_LS_PREFIX === 'string' ? env.VITE_LS_PREFIX.trim() : ''
+const rawDefaultTheme =
+  typeof env.VITE_DEFAULT_UI_THEME === 'string' ? env.VITE_DEFAULT_UI_THEME.trim() : ''
 
 export const STORAGE_PREFIX = rawPrefix || 'reactive-3d-engine'
 
@@ -18,9 +21,7 @@ export const GAME_CONFIG = {
   storageNamespace: STORAGE_PREFIX,
 
   /** Тема интерфейса по умолчанию при первом запуске */
-  defaultTheme:
-    ((import.meta.env.VITE_DEFAULT_UI_THEME as string | undefined)?.trim() as UiThemeId) ||
-    'pixel',
+  defaultTheme: rawDefaultTheme,
 
   /** Ссылка на баннер экрана победы (если пусто — баннер скрывается) */
   victoryBannerUrl: '',

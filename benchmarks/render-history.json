@@ -226,5 +226,17 @@
     "idleRendersPerSec": 14.4,
     "activePixelLoadMPixSec": 335.9,
     "idlePixelLoadMPixSec": 67.2
+  },
+  {
+    "version": "0.0.2-alpha.50",
+    "timestamp": "2026-12-24T10:57:35.757Z",
+    "dateFormatted": "24.12.2026, 13:57:35",
+    "nodeVersion": "v22.20.0",
+    "appliedDpr": 1.5,
+    "antialiasEnabled": false,
+    "activeRendersPerSec": 72,
+    "idleRendersPerSec": 14.4,
+    "activePixelLoadMPixSec": 335.9,
+    "idlePixelLoadMPixSec": 67.2
   }
 ]
