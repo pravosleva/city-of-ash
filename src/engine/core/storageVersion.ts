@@ -2,7 +2,7 @@ import pkg from '../../../package.json'
 import { GAME_CONFIG, STORAGE_PREFIX } from '../../game/game.config'
 
 export const APP_VERSION = pkg.version
-export const ENGINE_VERSION = '0.0.2-alpha.52'
+export const ENGINE_VERSION = '0.0.2-alpha.54'
 
 function readEnv(key: string): string | undefined {
   const metaEnv =
@@ -128,3 +128,6 @@ export const IS_THEME_SWITCHER_ENABLED = ENABLED_UI_THEMES.length > 1
 export const AUDIO_PREVIEW_AMBIENT_URL = (readEnv('VITE_AUDIO_PREVIEW_AMBIENT_URL') ?? '').trim()
 
 export const AUDIO_PREVIEW_SFX_URL = (readEnv('VITE_AUDIO_PREVIEW_SFX_URL') ?? '').trim()
+
+export const IS_LANDING_FEATURES_ENABLED =
+  (readEnv('VITE_LANDING_FEATURES_ENABLED') ?? '0').trim() === '1'

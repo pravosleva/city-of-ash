@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { PrefabBuilder } from './types'
+import type { PrefabBuilder } from '../../engine/render/prefabs/types'
 
 export const buildFerrisWheelPrefab: PrefabBuilder = (entity, engine) => {
   const root = new THREE.Group()

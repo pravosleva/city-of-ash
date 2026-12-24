@@ -1,6 +1,6 @@
 import * as THREE from 'three'
-import { WorldService } from '../../core/WorldService'
-import type { PrefabBuilder } from './types'
+import { WorldService } from '../../engine/core/WorldService'
+import type { PrefabBuilder } from '../../engine/render/prefabs/types'
 
 // Пул «жидких» капель в воздухе + пул растекающихся лужиц на полу
 interface SplashParticle {
