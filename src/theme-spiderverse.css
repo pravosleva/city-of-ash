@@ -103,7 +103,7 @@ html[data-ui-theme='spiderverse'] body {
      ======================================================================== */
 
   .menu-primary-row {
-    padding: 3px;
+    padding-bottom: 3px;
   }
 
   .menu-item-btn,
@@ -806,9 +806,11 @@ color: var(--spv-cyan);
 .hud-boss-bar,
 .hud-dialog,
 .hud-status-card {
+  padding: 8px;
 border-width: 2px !important;
 box-shadow: 3px 3px 0 #00f0ff, -3px -3px 0 #ff007f;
 }
+
 .hud-dialog::after,
 .hud-dialog::before {
 display: none;

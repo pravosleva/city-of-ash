@@ -601,7 +601,7 @@ to { opacity: 0; transform: translateY(-8px); }
   z-index: 30;
   width: min(560px, calc(100vw - 40px));
   pointer-events: none;
-  padding: 10px 16px;
+  padding: 16px 16px;
 }
 .hud-dialog.dialog-enter {
 animation: dialogSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -1103,10 +1103,10 @@ text-align: left;
     width: 100%;
     max-width: 720px;
     max-height: 100dvh;
-    padding: 4px 8px;
+    padding: 8px;
     background: transparent !important;
     border: none !important;
-    border-radius: 0 !important;
+    /* border-radius: 0 !important; */
     box-shadow: none !important;
     gap: 8px;
   }
@@ -1474,7 +1474,7 @@ user-select: none;
   .landing-card {
     width: min(720px, 96vw);
     max-height: calc(100dvh - 16px);
-    padding: 10px 16px;
+    padding: 16px 16px;
     gap: 7px;
   }
 
@@ -1520,7 +1520,7 @@ user-select: none;
 
   .landing-tab-body {
     height: 112px;
-    padding: 8px 10px;
+    padding: 16px 16px;
   }
 
   .landing-sectors-grid {
@@ -1583,7 +1583,7 @@ user-select: none;
   .about-card {
     width: min(720px, 96vw);
     max-height: calc(100dvh - 16px);
-    padding: 10px 16px;
+    padding: 16px 16px;
     gap: 8px;
     display: grid;
     grid-template-columns: 1fr;

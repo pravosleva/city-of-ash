@@ -103,7 +103,6 @@ html[data-ui-theme='noir'] body {
      ======================================================================== */
 
   .menu-primary-row {
-    padding-right: 3px;
     padding-bottom: 3px;
   }
 
@@ -770,6 +769,7 @@ color: var(--nr-crimson-bright);
 .hud-boss-bar,
 .hud-dialog,
 .hud-status-card {
+  padding: 8px;
 border-width: 2px !important;
 box-shadow: 3px 3px 0 var(--nr-crimson);
 }

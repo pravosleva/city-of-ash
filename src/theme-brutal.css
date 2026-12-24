@@ -88,7 +88,6 @@ html[data-ui-theme='brutal'] body {
      ======================================================================== */
 
   .menu-primary-row {
-    padding-right: 3px;
     padding-bottom: 3px;
   }
 
@@ -222,7 +221,7 @@ html[data-ui-theme='brutal'] body {
      ======================================================================== */
 
   .mission-slider {
-    padding-right: 3px;
+    /* padding-right: 3px; */
     padding-bottom: 3px;
   }
 
