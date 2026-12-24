@@ -36,11 +36,7 @@ fi
 CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 echo "Загружаю обновления ядра из upstream/$UPSTREAM_BRANCH в ветку '$CURRENT_BRANCH'..."
 
-<<<<<<< HEAD
-# Явный refspec гарантирует создание refs/remotes/upstream/$UPSTREAM_BRANCH даже после --single-branch
-=======
 # Явный refspec гарантирует создание refs/remotes/upstream/$UPSTREAM_BRANCH
->>>>>>> upstream/master
 git fetch upstream "+refs/heads/$UPSTREAM_BRANCH:refs/remotes/upstream/$UPSTREAM_BRANCH"
 
 # Проверяем, есть ли новые коммиты в upstream
