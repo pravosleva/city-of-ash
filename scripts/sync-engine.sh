@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Использование: ./scripts/sync-engine.sh [UPSTREAM_BRANCH]
-UPSTREAM_BRANCH="${1:-exp}"
+UPSTREAM_BRANCH="${1:-master}"
 
 # Проверка 1: git-репозиторий
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -27,7 +27,8 @@ fi
 CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 echo "Загружаю обновления ядра из upstream/$UPSTREAM_BRANCH в ветку '$CURRENT_BRANCH'..."
 
-git fetch upstream "$UPSTREAM_BRANCH"
+# Явный refspec гарантирует создание refs/remotes/upstream/$UPSTREAM_BRANCH даже после --single-branch
+git fetch upstream "+refs/heads/$UPSTREAM_BRANCH:refs/remotes/upstream/$UPSTREAM_BRANCH"
 
 # Проверяем, есть ли вообще новые коммиты в upstream
 NEW_COMMITS="$(git rev-list --count "HEAD..upstream/$UPSTREAM_BRANCH")"
