@@ -1,7 +1,22 @@
 import pkg from '../../../package.json'
+import { GAME_CONFIG, STORAGE_PREFIX } from '../../game/game.config'
 
 export const APP_VERSION = pkg.version
-import { GAME_CONFIG, STORAGE_PREFIX } from '../../game/game.config'
+export const ENGINE_VERSION = '0.0.2-alpha.52'
+
+function readEnv(key: string): string | undefined {
+  const metaEnv =
+    typeof import.meta !== 'undefined'
+      ? (import.meta as { env?: Record<string, string | boolean | undefined> }).env
+      : undefined
+  const procEnv =
+    typeof process !== 'undefined'
+      ? (process.env as Record<string, string | undefined>)
+      : undefined
+
+  const raw = metaEnv?.[key] ?? procEnv?.[key]
+  return raw !== undefined ? String(raw) : undefined
+}
 
 /** Формирует изолированный ключ localStorage с учётом VITE_LS_PREFIX */
 export function getStorageKey(key: string): string {
@@ -9,7 +24,9 @@ export function getStorageKey(key: string): string {
   return `${STORAGE_PREFIX}:${cleanKey}`
 }
 
-const STORAGE_APP_VERSION_KEY = `${STORAGE_PREFIX}:re_3d_app_version`
+export const makeStorageKey = getStorageKey
+
+const STORAGE_APP_VERSION_KEY = getStorageKey('re_3d_app_version')
 
 export function syncStorageWithAppVersion(): boolean {
   if (typeof localStorage === 'undefined') return false
@@ -18,8 +35,9 @@ export function syncStorageWithAppVersion(): boolean {
     const savedVersion = localStorage.getItem(STORAGE_APP_VERSION_KEY)
 
     if (savedVersion !== APP_VERSION) {
+      const prefixWithColon = `${STORAGE_PREFIX}:`
       for (const key of Object.keys(localStorage)) {
-        if (key.startsWith('re_3d_')) {
+        if (key.startsWith(prefixWithColon) && key !== STORAGE_APP_VERSION_KEY) {
           localStorage.removeItem(key)
         }
       }
@@ -33,17 +51,10 @@ export function syncStorageWithAppVersion(): boolean {
   return false
 }
 
-const metaEnv = (import.meta as { env?: Record<string, string | boolean | undefined> }).env
+export const IS_DEBUG_MODE = readEnv('VITE_DEBUG_MODE_ENABLED') === '1'
 
-export const IS_DEBUG_MODE =
-  (metaEnv?.VITE_DEBUG_MODE_ENABLED ?? process.env?.VITE_DEBUG_MODE_ENABLED) === '1'
-
-const rawMultilingualFlag =
-  (typeof import.meta !== 'undefined' ? import.meta.env?.VITE_MULTILINGUAL_SUPPORT_ENABLED : undefined) ??
-  (typeof process !== 'undefined' ? process.env?.VITE_MULTILINGUAL_SUPPORT_ENABLED : undefined) ??
-  '0'
-
-export const IS_MULTILINGUAL_ENABLED = String(rawMultilingualFlag).trim() === '1'
+const rawMultilingualFlag = readEnv('VITE_MULTILINGUAL_SUPPORT_ENABLED') ?? '0'
+export const IS_MULTILINGUAL_ENABLED = rawMultilingualFlag.trim() === '1'
 
 export type UiThemeId =
   | 'pixel'
@@ -100,9 +111,7 @@ const ALL_KNOWN_THEMES: readonly UiThemeId[] = [
   'gtavc',
 ]
 
-const rawThemesEnv = String(
-  (metaEnv?.VITE_UI_THEMES ?? process.env?.VITE_UI_THEMES ?? 'pixel')
-)
+const rawThemesEnv = readEnv('VITE_UI_THEMES') ?? 'pixel'
 
 export const ENABLED_UI_THEMES: readonly UiThemeId[] = (() => {
   const parsed = rawThemesEnv
@@ -116,14 +125,6 @@ export const IS_THEME_SWITCHER_ENABLED = ENABLED_UI_THEMES.length > 1
 
 // SOUND SETTINGS
 
-export const AUDIO_PREVIEW_AMBIENT_URL = String(
-  metaEnv?.VITE_AUDIO_PREVIEW_AMBIENT_URL ?? process.env?.VITE_AUDIO_PREVIEW_AMBIENT_URL ?? ''
-).trim()
+export const AUDIO_PREVIEW_AMBIENT_URL = (readEnv('VITE_AUDIO_PREVIEW_AMBIENT_URL') ?? '').trim()
 
-export const AUDIO_PREVIEW_SFX_URL = String(
-  metaEnv?.VITE_AUDIO_PREVIEW_SFX_URL ?? process.env?.VITE_AUDIO_PREVIEW_SFX_URL ?? ''
-).trim()
-
-export function makeStorageKey(suffix: string): string {
-  return `${GAME_CONFIG.storageNamespace}:${suffix}`
-}
+export const AUDIO_PREVIEW_SFX_URL = (readEnv('VITE_AUDIO_PREVIEW_SFX_URL') ?? '').trim()

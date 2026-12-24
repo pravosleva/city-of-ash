@@ -51,6 +51,7 @@ export const UI_DICT = {
     'about.system.pwaInstalled': 'Установлено как приложение',
     'about.system.pwaBrowser': 'Запущено в браузере',
     'about.system.openLogs': 'Открыть журнал событий',
+    'about.system.engineVersion': 'Версия движка',
 
     'about.system.theme': 'Тема интерфейса',
     'about.system.themePixel': 'Pixel (Material You)',
@@ -120,6 +121,7 @@ export const UI_DICT = {
     'about.system.pwaInstalled': 'Installed as app',
     'about.system.pwaBrowser': 'Running in browser',
     'about.system.openLogs': 'Open event log',
+    'about.system.engineVersion': 'Engine version',
 
     'about.system.theme': 'UI Theme',
     'about.system.themePixel': 'Pixel (Material You)',
