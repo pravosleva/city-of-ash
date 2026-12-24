@@ -176,7 +176,9 @@ export const AboutPage = () => {
                   {() => i18n.t('about.system.version')}
                 </span>
                 <code style={{ fontFamily: "'Roboto Mono', monospace" }}>v{APP_VERSION}</code>
+              </div>
 
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span
                   style={{
                     color:

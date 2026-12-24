@@ -5,10 +5,15 @@ import { SoundService } from '../core/SoundService'
 import { ThemeService } from '../core/ThemeService'
 import { ProgressService } from '../core/ProgressService'
 import { BUILT_IN_MISSIONS } from '../scenario/ScenarioEditorService'
-import { APP_VERSION, IS_DEBUG_MODE, type UiThemeId } from '../core/storageVersion'
 import { parseMissionTitle } from '~/engine/scenario/missionTitle'
 import { getGameTitle } from '~/engine/core/appConfig'
 import { GAME_CONFIG } from '~/game/game.config'
+import {
+  APP_VERSION,
+  IS_DEBUG_MODE,
+  IS_LANDING_FEATURES_ENABLED,
+  type UiThemeId,
+} from '../core/storageVersion'
 
 type LandingTab = 'hero' | 'features' | 'sectors'
 
@@ -83,10 +88,11 @@ export const LandingPage = () => {
         </div>
 
         {/* Сегментированный переключатель вкладок */}
-        <div class="pixel-segmented-row" role="tablist">
+        <div class="pixel-segmented-row" role="tablist" style={{ display: 'flex' }}>
           <button
             type="button"
             role="tab"
+            style={{ flex: '1 1 0' }}
             class={() => `pixel-segment-btn${activeTab.value === 'hero' ? ' active' : ''}`}
             onClick={() => {
               activeTab.value = 'hero'
@@ -95,20 +101,24 @@ export const LandingPage = () => {
             {() => (isEn() ? 'Overview' : 'Обзор')}
           </button>
 
-          <button
-            type="button"
-            role="tab"
-            class={() => `pixel-segment-btn${activeTab.value === 'features' ? ' active' : ''}`}
-            onClick={() => {
-              activeTab.value = 'features'
-            }}
-          >
-            {() => (isEn() ? 'Features' : 'Возможности')}
-          </button>
+          <Show when={() => IS_LANDING_FEATURES_ENABLED}>
+            <button
+              type="button"
+              role="tab"
+              style={{ flex: '1 1 0' }}
+              class={() => `pixel-segment-btn${activeTab.value === 'features' ? ' active' : ''}`}
+              onClick={() => {
+                activeTab.value = 'features'
+              }}
+            >
+              {() => (isEn() ? 'Features' : 'Возможности')}
+            </button>
+          </Show>
 
           <button
             type="button"
             role="tab"
+            style={{ flex: '1 1 0' }}
             class={() => `pixel-segment-btn${activeTab.value === 'sectors' ? ' active' : ''}`}
             onClick={() => {
               activeTab.value = 'sectors'
@@ -131,7 +141,7 @@ export const LandingPage = () => {
           </Show>
 
           {/* Таб 2: Сетка 2x2 ключевых возможностей из GAME_CONFIG.landing.features */}
-          <Show when={() => activeTab.value === 'features'}>
+          <Show when={() => IS_LANDING_FEATURES_ENABLED && activeTab.value === 'features'}>
             <div class="landing-features-grid">
               {GAME_CONFIG.landing.features.map((feat) => (
                 <div class="victory-stat-cell landing-feature-cell">

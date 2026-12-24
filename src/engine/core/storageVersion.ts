@@ -128,3 +128,6 @@ export const IS_THEME_SWITCHER_ENABLED = ENABLED_UI_THEMES.length > 1
 export const AUDIO_PREVIEW_AMBIENT_URL = (readEnv('VITE_AUDIO_PREVIEW_AMBIENT_URL') ?? '').trim()
 
 export const AUDIO_PREVIEW_SFX_URL = (readEnv('VITE_AUDIO_PREVIEW_SFX_URL') ?? '').trim()
+
+export const IS_LANDING_FEATURES_ENABLED =
+  (readEnv('VITE_LANDING_FEATURES_ENABLED') ?? '0').trim() === '1'
