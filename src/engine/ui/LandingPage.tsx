@@ -8,6 +8,7 @@ import { BUILT_IN_MISSIONS } from '../scenario/ScenarioEditorService'
 import { APP_VERSION, IS_DEBUG_MODE, type UiThemeId } from '../core/storageVersion'
 import { parseMissionTitle } from '~/engine/scenario/missionTitle'
 import { getGameTitle } from '~/engine/core/appConfig'
+import { GAME_CONFIG } from '~/game/game.config'
 
 type LandingTab = 'hero' | 'features' | 'sectors'
 
@@ -28,56 +29,7 @@ export const LandingPage = () => {
     return BUILT_IN_MISSIONS.filter((m) => completed.includes(m.id)).length
   }
 
-  const features = [
-    {
-      title: { ru: '⚡ Zero-VDOM Ядро', en: '⚡ Zero-VDOM Core' },
-      desc: {
-        ru: 'Точечные обновления DOM и 60 FPS WebGL-цикл на сигналах без лишних аллокаций.',
-        en: 'Surgical DOM updates and a 60 FPS WebGL loop powered by signals with zero allocations.',
-      },
-    },
-    {
-      title: { ru: '🎬 Декларативные сцены', en: '🎬 Declarative Scenes' },
-      desc: {
-        ru: 'Кат-сцены, управление камерой, слоумо, смена погоды, дня/ночи и музыки из JSON.',
-        en: 'Cutscenes, camera focus, slow-mo, weather, day/night cycles, and audio driven by JSON.',
-      },
-    },
-    {
-      title: { ru: '🎨 8 UI-скинов на лету', en: '🎨 8 Live UI Themes' },
-      desc: {
-        ru: 'Мгновенная смена стиля: от Pixel и GNOME до DOOM (1993), Quake III и GTA: SA.',
-        en: 'Instant theme switching: from Pixel and GNOME to DOOM (1993), Quake III, and GTA: SA.',
-      },
-    },
-    {
-      title: { ru: '🛠 Кампания и редактор', en: '🛠 Campaign & Editor' },
-      desc: {
-        ru: 'Сюжетные локации (мегаполис, ферма, салун, экспресс, орбита) + конструктор уровней.',
-        en: 'Story sectors (metropolis, farm, saloon, express, orbit) + visual level builder.',
-      },
-    },
-  ] as const
-
-  const sectors = [
-    {
-      badge: '01',
-      name: { ru: 'НИИ «Сектор-7» и Мегаполис', en: 'Sector-7 Lab & Metropolis' },
-      note: { ru: 'Ночные улицы, прорыв барьеров и титаны', en: 'Night avenues, barrier breaches & titans' },
-    },
-    {
-      badge: '02',
-      name: { ru: 'Заброшенная ферма и Салун', en: 'Abandoned Farm & Saloon' },
-      note: { ru: 'Кукурузные поля, перестрелки и засады', en: 'Cornfields, shootouts & ambushes' },
-    },
-    {
-      badge: '03',
-      name: { ru: 'Бронепоезд и Орбита «Зенит»', en: 'Armored Train & Zenith Orbit' },
-      note: { ru: 'Скоростной состав и финальный реактор', en: 'High-speed express & final reactor' },
-    },
-  ] as const
-
-    return (
+  return (
     <div class="main-menu-backdrop landing-backdrop">
       {/* Фоновое изображение на весь экран + тематическое затемнение */}
       <div
@@ -88,10 +40,10 @@ export const LandingPage = () => {
       <div class="landing-bg-vignette" aria-hidden="true" />
 
       <div class="victory-card landing-card">
-        {/* Верхняя панель: бейдж версии + быстрые настройки */}
+        {/* Верхняя панель: бейдж + версия + быстрые настройки */}
         <div class="landing-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span class="objective-card-badge">REACTIVE 3D ENGINE</span>
+            <span class="objective-card-badge">{GAME_CONFIG.landing.badge}</span>
             <span
               style={{
                 fontFamily: "'Roboto Mono', monospace",
@@ -129,8 +81,8 @@ export const LandingPage = () => {
             </button>
           </div>
         </div>
-        
-                {/* Сегментированный переключатель вкладок (адаптируется под все 8 тем) */}
+
+        {/* Сегментированный переключатель вкладок */}
         <div class="pixel-segmented-row" role="tablist">
           <button
             type="button"
@@ -168,27 +120,23 @@ export const LandingPage = () => {
 
         {/* Контент активного таба */}
         <div class="pixel-tab-panel landing-tab-body">
-          {/* Таб 1: Главный экран / описание */}
+          {/* Таб 1: Главный экран / описание из GAME_CONFIG.landing.description */}
           <Show when={() => activeTab.value === 'hero'}>
             <div style={{ display: 'grid', gap: '8px' }}>
               <h1>{() => getGameTitle(i18n.locale.value)}</h1>
               <p class="landing-desc">
-                {() =>
-                  isEn()
-                    ? 'First- and third-person WebGL shooter powered by @pravosleva/reactive-engine and Three.js. Play through the story campaign, switch retro & modern UI skins, or build your own levels.'
-                    : 'Шутер от 1-го и 3-го лица на базе @pravosleva/reactive-engine и Three.js. Пройдите сюжетную кампанию, переключайте ретро и современные UI-темы или создавайте свои уровни.'
-                }
+                {() => i18n.text(GAME_CONFIG.landing.description)}
               </p>
             </div>
           </Show>
 
-          {/* Таб 2: Сетка 2x2 ключевых возможностей */}
+          {/* Таб 2: Сетка 2x2 ключевых возможностей из GAME_CONFIG.landing.features */}
           <Show when={() => activeTab.value === 'features'}>
             <div class="landing-features-grid">
-              {features.map((feat) => (
+              {GAME_CONFIG.landing.features.map((feat) => (
                 <div class="victory-stat-cell landing-feature-cell">
-                  <strong>{() => (isEn() ? feat.title.en : feat.title.ru)}</strong>
-                  <span>{() => (isEn() ? feat.desc.en : feat.desc.ru)}</span>
+                  <strong>{() => i18n.text(feat.title)}</strong>
+                  <span>{() => i18n.text(feat.desc)}</span>
                 </div>
               ))}
             </div>
@@ -219,7 +167,6 @@ export const LandingPage = () => {
               })}
             </div>
           </Show>
-
         </div>
 
         {/* Быстрый выбор темы прямо с главной страницы (если включено в .env) */}
