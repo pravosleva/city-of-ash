@@ -1,6 +1,6 @@
 import * as THREE from 'three'
-import type { PrefabBuilder } from './types'
-import { WorldService } from '../../core/WorldService'
+import type { PrefabBuilder } from '~/engine/render/prefabs/types'
+import { WorldService } from '~/engine/core/WorldService'
 
 export const buildLabPropPrefab: PrefabBuilder = (entity, engine) => {
   const root = new THREE.Group()
