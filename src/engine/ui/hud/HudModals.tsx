@@ -10,6 +10,7 @@ import { DebugLogService } from '~/engine/core/DebugLogService'
 import { I18nService } from '~/engine/core/I18nService'
 import { formatCleanMissionTitle } from '~/engine/scenario/missionTitle'
 import { SoundService } from '~/engine/core/SoundService'
+import { GAME_CONFIG } from '~/game/game.config'
 
 export const HudModals = (props: { isObjectiveModalOpen: { value: boolean } }) => {
   const engine = useEngine()
@@ -434,80 +435,37 @@ export const HudModals = (props: { isObjectiveModalOpen: { value: boolean } }) =
       <Show when={menu.isCampaignFinished}>
         <div class="pause-modal" style={{ background: 'rgba(6, 10, 18, 0.94)' }}>
           <div class="menu-badge" style={{ color: '#38bdf8' }}>
-            {() => (isEn() ? '★ CAMPAIGN COMPLETED ★' : '★ КАМПАНИЯ ЗАВЕРШЕНА ★')}
+            {() => i18n.text(GAME_CONFIG.credits.badge)}
           </div>
           <h2 style={{ color: '#f0f6fc', fontSize: '26px', marginBottom: '4px' }}>
-            {() =>
-              isEn()
-                ? 'REACTIVE 3D ENGINE: CHRONICLES OF ZENITH'
-                : 'REACTIVE 3D ENGINE: ХРОНИКИ «ЗЕНИТА»'
-            }
+            {() => i18n.text(GAME_CONFIG.credits.title)}
           </h2>
 
           <div class="credits-viewport">
             <div class="credits-roll">
-              <div>
-                <div class="credits-role">
-                  {() => (isEn() ? 'Concept, Architecture & Game Design' : 'Идея, архитектура и геймдизайн')}
+              {GAME_CONFIG.credits.entries.map((entry) => (
+                <div>
+                  <div class="credits-role">{() => i18n.text(entry.role)}</div>
+                  <div class="credits-name">
+                    {entry.lines.map((line, lineIdx) => (
+                      <>
+                        {lineIdx > 0 && <br />}
+                        <span>{() => i18n.text(line)}</span>
+                      </>
+                    ))}
+                  </div>
                 </div>
-                <div class="credits-name">Den (pravosleva)</div>
-              </div>
-              <div>
-                <div class="credits-role">
-                  {() => (isEn() ? 'Reactive Core & 3D Rendering' : 'Реактивное ядро и 3D-рендеринг')}
-                </div>
-                <div class="credits-name">@pravosleva/reactive-engine &amp; Three.js</div>
-              </div>
-              <div>
-                <div class="credits-role">
-                  {() => (isEn() ? 'Campaign Sectors Cleared' : 'Пройденные рубежи кампании')}
-                </div>
-                <div class="credits-name">
-                  {() =>
-                    isEn()
-                      ? 'Neon Metropolis • Haunted Farm • Dusty Canyon Saloon'
-                      : 'Неоновый мегаполис • Заброшенная ферма • Салун «Пыльный каньон»'
-                  }
-                  <br />
-                  {() =>
-                    isEn()
-                      ? 'Aurora Express • Ashen Silent Ridge • Station Zenith-9'
-                      : 'Экспресс «Аврора» • Пепельный Сайлент-Ридж • Станция «Зенит-9»'
-                  }
-                </div>
-              </div>
-              <div>
-                <div class="credits-role">
-                  {() => (isEn() ? 'Threats Neutralized' : 'Нейтрализованные угрозы')}
-                </div>
-                <div class="credits-name">
-                  {() =>
-                    isEn()
-                      ? 'Commander Kane • Colonel Vance • Pyramid Executioner'
-                      : 'Командор Кейн • Полковник Вэнс • Палач с Пирамидой'
-                  }
-                  <br />
-                  {() =>
-                    isEn()
-                      ? 'Hydra-Archon • Chimera Pyromancer (Zero Incubator)'
-                      : 'Гидра-Архонт • Химера-Пиромант (Нулевой Инкубатор)'
-                  }
-                </div>
-              </div>
-              <div>
-                <div class="credits-role">
-                  {() => (isEn() ? 'Special Thanks' : 'Особая благодарность')}
-                </div>
-                <div class="credits-name">
-                  {() =>
-                    isEn()
-                      ? 'To all playtesters and defenders of Earth orbit'
-                      : 'Всем испытателям и защитникам орбиты Земли'
-                  }
-                </div>
-              </div>
-              <div style={{ marginTop: '16px', color: '#34d399', fontWeight: '700', fontSize: '18px' }}>
-                {() => (isEn() ? 'THANK YOU FOR PLAYING!' : 'СПАСИБО ЗА ИГРУ!')}
+              ))}
+
+              <div
+                style={{
+                  marginTop: '16px',
+                  color: '#34d399',
+                  fontWeight: '700',
+                  fontSize: '18px',
+                }}
+              >
+                {() => i18n.text(GAME_CONFIG.credits.footer)}
               </div>
             </div>
           </div>

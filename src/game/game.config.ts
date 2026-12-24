@@ -13,7 +13,7 @@ export const STORAGE_PREFIX = rawPrefix || 'reactive-3d-engine'
 
 export interface CreditEntry {
   role: LocalizedString
-  name: string
+  lines: LocalizedString[]
 }
 
 export interface LandingFeatureEntry {
@@ -22,7 +22,90 @@ export interface LandingFeatureEntry {
 }
 
 export const GAME_CONFIG = {
-  // ... ваши существующие поля (storageNamespace, defaultTheme, victoryBannerUrl, credits)
+  /** Уникальный префикс для localStorage (чтобы сохранения разных игр не пересекались) */
+  storageNamespace: STORAGE_PREFIX,
+
+  /** Тема интерфейса по умолчанию при первом запуске */
+  defaultTheme: (rawDefaultTheme as UiThemeId) || 'pixel',
+
+  /** Ссылка на баннер экрана победы (если пусто — баннер скрывается) */
+  victoryBannerUrl: '',
+
+  /** Финальные титры кампании (HudModals.tsx) */
+  credits: {
+    badge: {
+      ru: '★ КАМПАНИЯ ЗАВЕРШЕНА ★',
+      en: '★ CAMPAIGN COMPLETED ★',
+    } satisfies LocalizedString,
+    title: {
+      ru: 'REACTIVE 3D ENGINE: ХРОНИКИ «ЗЕНИТА»',
+      en: 'REACTIVE 3D ENGINE: CHRONICLES OF ZENITH',
+    } satisfies LocalizedString,
+    entries: [
+      {
+        role: {
+          ru: 'Идея, архитектура и геймдизайн',
+          en: 'Concept, Architecture & Game Design',
+        },
+        lines: ['Den (pravosleva)'],
+      },
+      {
+        role: {
+          ru: 'Реактивное ядро и 3D-рендеринг',
+          en: 'Reactive Core & 3D Rendering',
+        },
+        lines: ['@pravosleva/reactive-engine & Three.js'],
+      },
+      {
+        role: {
+          ru: 'Пройденные рубежи кампании',
+          en: 'Campaign Sectors Cleared',
+        },
+        lines: [
+          {
+            ru: 'Неоновый мегаполис • Заброшенная ферма • Салун «Пыльный каньон»',
+            en: 'Neon Metropolis • Haunted Farm • Dusty Canyon Saloon',
+          },
+          {
+            ru: 'Экспресс «Аврора» • Пепельный Сайлент-Ридж • Станция «Зенит-9»',
+            en: 'Aurora Express • Ashen Silent Ridge • Station Zenith-9',
+          },
+        ],
+      },
+      {
+        role: {
+          ru: 'Нейтрализованные угрозы',
+          en: 'Threats Neutralized',
+        },
+        lines: [
+          {
+            ru: 'Командор Кейн • Полковник Вэнс • Палач с Пирамидой',
+            en: 'Commander Kane • Colonel Vance • Pyramid Executioner',
+          },
+          {
+            ru: 'Гидра-Архонт • Химера-Пиромант (Нулевой Инкубатор)',
+            en: 'Hydra-Archon • Chimera Pyromancer (Zero Incubator)',
+          },
+        ],
+      },
+      {
+        role: {
+          ru: 'Особая благодарность',
+          en: 'Special Thanks',
+        },
+        lines: [
+          {
+            ru: 'Всем испытателям и защитникам орбиты Земли',
+            en: 'To all playtesters and defenders of Earth orbit',
+          },
+        ],
+      },
+    ] satisfies CreditEntry[],
+    footer: {
+      ru: 'СПАСИБО ЗА ИГРУ!',
+      en: 'THANK YOU FOR PLAYING!',
+    } satisfies LocalizedString,
+  },
 
   landing: {
     badge: 'REACTIVE 3D ENGINE',
