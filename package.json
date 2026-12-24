@@ -12,7 +12,9 @@
     "gen:icons": "tsx scripts/generate-pwa-icons.ts",
     "deploy:dry": "bash ./deploy.sh --dry-run",
     "deploy": "bash ./deploy.sh",
-    "init:game": "node scripts/init-game.mjs"
+    "init:game": "node scripts/init-game.mjs",
+    "repo:setup": "bash scripts/setup-repo.sh",
+    "engine:sync": "bash scripts/sync-engine.sh"
   },
   "dependencies": {
     "@pravosleva/reactive-engine": "3.1.2",
