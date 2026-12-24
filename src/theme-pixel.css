@@ -593,7 +593,7 @@ html[data-ui-theme='pixel'] body {
 
   /* Material You Segmented Button Row (с единым выравниванием) */
   .pixel-segmented-row {
-    width: 100%;
+    /* width: 100%; */
     box-sizing: border-box;
     border-radius: 9999px;
     background: var(--md-sys-color-surface-container-low);

@@ -142,7 +142,7 @@ html[data-ui-theme='brutal'] body {
 
   .pixel-segmented-row,
   .pixel-tab-panel {
-    width: 100%;
+    /* width: 100%; */
     box-sizing: border-box;
   }
 
