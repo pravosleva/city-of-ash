@@ -106,7 +106,7 @@ export interface ScenarioContext {
   playSound?: (url: string) => void
   changeMusic?: (url: string, volume?: number, loop?: boolean) => void
   explodeEntity?: (targetId: string, color?: number, soundUrl?: string) => void
-  wait: (ms: number) => Promise<void>
+  wait: (ms: number, canSkipOnDialog?: boolean) => Promise<void>
   completeMission: (nextMissionId?: string, victoryScreen?: MissionVictoryConfig) => void
   setAtmosphere?: (cfg: {
     fogColor?: number
@@ -352,7 +352,7 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         ctx.world.damage(action.targetId, action.amount)
         lastActionWasDialog = false
         break
-            case 'wait': {
+      case 'wait': {
         const nextAction = actions[i + 1]
         const isDialogReadPause =
           lastActionWasDialog &&
@@ -364,7 +364,7 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         const effectiveMs = isDialogReadPause
           ? Math.max(4200, Math.round(action.ms * 1.5), minReadByLengthMs)
           : action.ms
-        await ctx.wait(effectiveMs)
+        await ctx.wait(effectiveMs, isDialogReadPause)
         lastActionWasDialog = false
         break
       }
@@ -687,88 +687,95 @@ fadeScreen: (opacity) => {
         }
       },
       getDialogTextLength: () => this.dialog.value?.text.length ?? 0,
-wait: (ms) =>
-new Promise((resolve, reject) => {
-if (controller.signal.aborted) {
-reject(new DOMException('Scenario aborted', 'AbortError'))
-return
-}
-if (0 >= ms) {
-resolve()
-return
-}
-const targetSec = ms / 1000
-const startElapsed = this.missionElapsedSec.value
-let fallbackAccumulatedMs = 0
-let lastTickMs = Date.now()
-let settled = false
-const cleanup = () => {
-settled = true
-disposeElapsed()
-clearInterval(fallbackTimer)
-controller.signal.removeEventListener('abort', onAbort)
-}
-const onAbort = () => {
-if (settled) return
-cleanup()
-reject(new DOMException('Scenario aborted', 'AbortError'))
-}
-// 1. Основной режим (в реальной игре): считаем только активное игровое время миссии (пауза не учитывается)
-const disposeElapsed = this.engine.effect(() => {
-const currentElapsed = this.missionElapsedSec.value
-if (!settled && currentElapsed - startElapsed >= targetSec) {
-cleanup()
-resolve()
-}
-})
-// 2. Резервный режим (только для юнит-тестов без LoopService, когда missionElapsedSec === 0)
-const fallbackTimer = setInterval(() => {
-if (settled) return
-const now = Date.now()
-const dtMs = now - lastTickMs
-lastTickMs = now
-if (this.missionElapsedSec.value > 0) return
-fallbackAccumulatedMs += dtMs
-if (fallbackAccumulatedMs >= ms) {
-cleanup()
-resolve()
-}
-}, 50)
-controller.signal.addEventListener('abort', onAbort, { once: true })
-}),
-completeMission: (nextId?: string, overrideScreen?: MissionVictoryConfig) => {
-        if (controller.signal.aborted) return
-        this.screenFade.value = 0
-        this.isCutscene.value = false
-if (nextId) this.nextMissionId.value = nextId
-if (overrideScreen) {
-this.rawVictoryScreen = {
-...(this.rawVictoryScreen ?? {}),
-...overrideScreen,
-}
-this.activeVictoryScreen.value = this.resolveVictory(this.rawVictoryScreen)
-}
-this.isMissionCompleted.value = true
-},
-explodeEntity: (targetId: string, color = 0x38bdf8, soundUrl?: string) => {
-if (controller.signal.aborted) return
-const entity = this.world.getEntity(targetId)
-if (!entity) return
-const pos = { x: entity.pos.x, y: entity.pos.y, z: entity.pos.z }
-if (soundUrl) {
-this.sound.playAudioUrl(soundUrl)
-} else {
-this.sound.playExplosion()
-}
-this.lastExplosion.value = {
-id: `${targetId}-${Date.now()}`,
-x: pos.x,
-y: pos.y + 0.9,
-z: pos.z,
-color,
-}
-this.world.despawn(targetId)
-},
+            wait: (ms, canSkipOnDialog = false) =>
+        new Promise((resolve, reject) => {
+          if (controller.signal.aborted) {
+            reject(new DOMException('Scenario aborted', 'AbortError'))
+            return
+          }
+          if (0 >= ms) {
+            resolve()
+            return
+          }
+          const targetSec = ms / 1000
+          const startElapsed = this.missionElapsedSec.value
+          const startSkipTick = this.dialogSkipTick.value
+          let fallbackAccumulatedMs = 0
+          let lastTickMs = Date.now()
+          let settled = false
+          const cleanup = () => {
+            settled = true
+            disposeElapsed()
+            disposeSkip()
+            clearInterval(fallbackTimer)
+            controller.signal.removeEventListener('abort', onAbort)
+          }
+          const onAbort = () => {
+            if (settled) return
+            cleanup()
+            reject(new DOMException('Scenario aborted', 'AbortError'))
+          }
+          const disposeElapsed = this.engine.effect(() => {
+            const currentElapsed = this.missionElapsedSec.value
+            if (!settled && currentElapsed - startElapsed >= targetSec) {
+              cleanup()
+              resolve()
+            }
+          })
+          const disposeSkip = this.engine.effect(() => {
+            const currentSkip = this.dialogSkipTick.value
+            if (!settled && canSkipOnDialog && currentSkip !== startSkipTick) {
+              cleanup()
+              resolve()
+            }
+          })
+          const fallbackTimer = setInterval(() => {
+            if (settled) return
+            const now = Date.now()
+            const dtMs = now - lastTickMs
+            lastTickMs = now
+            if (this.missionElapsedSec.value > 0) return
+            fallbackAccumulatedMs += dtMs
+            if (fallbackAccumulatedMs >= ms) {
+              cleanup()
+              resolve()
+            }
+          }, 50)
+          controller.signal.addEventListener('abort', onAbort, { once: true })
+        }),
+        completeMission: (nextId?: string, overrideScreen?: MissionVictoryConfig) => {
+          if (controller.signal.aborted) return
+          this.screenFade.value = 0
+          this.isCutscene.value = false
+          if (nextId) this.nextMissionId.value = nextId
+          if (overrideScreen) {
+          this.rawVictoryScreen = {
+          ...(this.rawVictoryScreen ?? {}),
+          ...overrideScreen,
+          }
+          this.activeVictoryScreen.value = this.resolveVictory(this.rawVictoryScreen)
+          }
+          this.isMissionCompleted.value = true
+        },
+        explodeEntity: (targetId: string, color = 0x38bdf8, soundUrl?: string) => {
+          if (controller.signal.aborted) return
+          const entity = this.world.getEntity(targetId)
+          if (!entity) return
+          const pos = { x: entity.pos.x, y: entity.pos.y, z: entity.pos.z }
+          if (soundUrl) {
+            this.sound.playAudioUrl(soundUrl)
+          } else {
+            this.sound.playExplosion()
+          }
+          this.lastExplosion.value = {
+            id: `${targetId}-${Date.now()}`,
+            x: pos.x,
+            y: pos.y + 0.9,
+            z: pos.z,
+            color,
+          }
+          this.world.despawn(targetId)
+        },
 focusCamera: (x, z, durationMs, heightScale = 0.85) => {
         if (controller.signal.aborted) return
         if (this.cameraFocusTimer) clearTimeout(this.cameraFocusTimer)
@@ -861,4 +868,15 @@ ambientLightIntensity?: number
 transitionSec: number
 ashEffect?: boolean
 } | null>(null)
+
+  public readonly dialogSkipTick = this.engine.signal<number>(0)
+
+  public skipActiveDialog(): void {
+    if (!this.dialog.value) return
+    this.dialogSkipTick.value += 1
+    // Если диалог был показан напрямую (например, отказ доступа у запертого шлюза без правила wait), закрываем его сразу
+    if (this.rawDialog === null) {
+      this.dialog.value = null
+    }
+  }
 }

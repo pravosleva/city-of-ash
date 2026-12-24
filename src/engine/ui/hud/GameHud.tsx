@@ -55,6 +55,24 @@ export const GameHud = () => {
     if (
       menu.screenMode.value !== 'playing' ||
       menu.isPlayerDead.value ||
+      menu.pendingNextMissionId.value
+    ) {
+      return
+    }
+    if ((e.code === 'Enter' || e.code === 'NumpadEnter') && scenarios.dialog.value) {
+      const tag = (e.target as HTMLElement | null)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+      e.preventDefault()
+      e.stopPropagation()
+      scenarios.skipActiveDialog()
+      return
+    }
+    if (scenarios.isCutscene.value) {
+      return
+    }
+    if (
+      menu.screenMode.value !== 'playing' ||
+      menu.isPlayerDead.value ||
       menu.pendingNextMissionId.value ||
       scenarios.isCutscene.value
     ) {
@@ -376,13 +394,26 @@ export const GameHud = () => {
           </div>
         </Show>
 
-        <Show when={() => !loop.isPaused.value && displayedDialog.value !== null}>
+         <Show when={() => !loop.isPaused.value && displayedDialog.value !== null}>
           <div
             class={() =>
               `hud-dialog ${isDialogClosing.value ? 'dialog-exit' : 'dialog-enter'}`
             }
+            onClick={() => scenarios.skipActiveDialog()}
           >
-            <div class="hud-dialog-speaker">{() => displayedDialog.value?.speaker ?? ''}</div>
+            <div class="hud-dialog-header">
+              <div class="hud-dialog-speaker">{() => displayedDialog.value?.speaker ?? ''}</div>
+              <button
+                type="button"
+                class="pixel-log-chip hud-dialog-next-btn"
+                onClick={(e: MouseEvent) => {
+                  e.stopPropagation()
+                  scenarios.skipActiveDialog()
+                }}
+              >
+                <span>{() => (isEn() ? 'Next [ Enter ]' : 'Далее [ Enter ]')}</span>
+              </button>
+            </div>
             <div class="hud-dialog-text">{() => displayedDialog.value?.text ?? ''}</div>
           </div>
         </Show>
