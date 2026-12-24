@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
 import { ReactiveEngine } from '@pravosleva/reactive-engine'
-import { WorldService } from '../../core/WorldService'
+import { WorldService } from '~/engine/core/WorldService'
 import { buildZombiePrefab } from './zombiePrefab'
 
 describe('buildZombiePrefab (Зомби)', () => {

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
-import type { PrefabBuilder } from './types'
-import { InputService } from '../../core/InputService'
+import type { PrefabBuilder } from '~/engine/render/prefabs/types'
+import { InputService } from '~/engine/core/InputService'
 
 export const buildSkyscraperPrefab: PrefabBuilder = (entity, engine) => {
   const input = engine.inject(InputService)

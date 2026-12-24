@@ -16,35 +16,29 @@ import { buildTerminalPrefab } from './prefabs/terminalPrefab'
 import { SoundService } from '~/engine/core/SoundService'
 import { createViewmodelWeapon, type ViewmodelWeaponHandle } from './prefabs/viewmodelWeapon'
 import { buildPickupPrefab } from './prefabs/pickupPrefab'
-import { buildJuggernautPrefab } from './prefabs/juggernautPrefab'
 import { createBossAvatarSprite } from './prefabs/createBossBadge'
-import { buildSkyscraperPrefab } from './prefabs/skyscraperPrefab'
-import { buildStreetlightPrefab } from './prefabs/streetlightPrefab'
-import { buildHovercarPrefab } from './prefabs/hovercarPrefab'
+import { buildStreetlightPrefab } from '../../game/prefabs/streetlightPrefab'
+import { buildHovercarPrefab } from '../../game/prefabs/hovercarPrefab'
 import { ScenarioService } from '../scenario/ScenarioService'
-import { buildSaloonBarPrefab } from './prefabs/saloonBarPrefab'
-import { buildAttackDogPrefab } from './prefabs/attackDogPrefab'
-import { buildRedCapPrefab } from './prefabs/redCapPrefab'
+import { buildSaloonBarPrefab } from '../../game/prefabs/saloonBarPrefab'
+import { buildAttackDogPrefab } from '../../game/prefabs/attackDogPrefab'
 import { buildBirdPrefab } from './prefabs/birdPrefab'
 import { buildTeleporterPrefab } from './prefabs/teleporterPrefab'
-import { buildHydraBossPrefab } from './prefabs/hydraBossPrefab'
-import { buildZombiePrefab } from './prefabs/zombiePrefab'
-import { buildCityPropPrefab } from './prefabs/cityPropPrefab'
-import { buildFireBossPrefab } from './prefabs/fireBossPrefab'
-import { buildFerrisWheelPrefab } from './prefabs/ferrisWheelPrefab'
-import { buildTowerCranePrefab } from './prefabs/towerCranePrefab'
-import { buildFarmPropPrefab } from './prefabs/farmPropPrefab'
+import { buildHydraBossPrefab } from '../../game/prefabs/hydraBossPrefab'
+import { buildZombiePrefab } from '../../game/prefabs/zombiePrefab'
+import { buildCityPropPrefab } from '../../game/prefabs/cityPropPrefab'
+import { buildFireBossPrefab } from '../../game/prefabs/fireBossPrefab'
+import { buildFerrisWheelPrefab } from '../../game/prefabs/ferrisWheelPrefab'
+import { buildTowerCranePrefab } from '../../game/prefabs/towerCranePrefab'
+import { buildFarmPropPrefab } from '../../game/prefabs/farmPropPrefab'
 import { MenuService } from '../core/MenuService'
-import { buildAshNursePrefab } from './prefabs/ashNursePrefab'
-import { buildPyramidWardenPrefab } from './prefabs/pyramidWardenPrefab'
-import { buildRailwayTrackPrefab } from './prefabs/railwayTrackPrefab'
-import { buildTrainPassengerPrefab } from './prefabs/trainPassengerPrefab'
-import { buildLabPropPrefab } from './prefabs/labPropPrefab'
-import { buildChimeraBossPrefab } from './prefabs/chimeraBossPrefab'
-import { buildXenAlienPrefab } from './prefabs/xenAlienPrefab'
-import { buildHalfLifePrefab } from './prefabs/halfLifePrefab'
-import { buildHalfLifeEnemyPrefab } from './prefabs/halfLifeEnemyPrefab'
+import { buildPyramidWardenPrefab } from '../../game/prefabs/pyramidWardenPrefab'
+import { buildRailwayTrackPrefab } from '../../game/prefabs/railwayTrackPrefab'
+import { buildTrainPassengerPrefab } from '../../game/prefabs/trainPassengerPrefab'
+import { buildXenAlienPrefab } from '../../game/prefabs/xenAlienPrefab'
+import { buildHalfLifeEnemyPrefab } from '../../game/prefabs/halfLifeEnemyPrefab'
 import { DebugLogService } from '~/engine/core/DebugLogService'
+import { GAME_PREFABS } from '~/game/prefabs'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -132,36 +126,19 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
   private hasLoggedRenderError = false
 
   public onInit(): void {
+    // 1. Базовые префабы ядра движка
     this.registerPrefab('turret', buildTurretPrefab)
     this.registerPrefab('guard', buildGuardPrefab)
     this.registerPrefab('hazard-bot', buildHazardBotPrefab)
     this.registerPrefab('terminal', buildTerminalPrefab)
     this.registerPrefab('pickup', buildPickupPrefab)
-    this.registerPrefab('juggernaut', buildJuggernautPrefab)
-    this.registerPrefab('skyscraper', buildSkyscraperPrefab)
-    this.registerPrefab('streetlight', buildStreetlightPrefab)
-    this.registerPrefab('hovercar', buildHovercarPrefab)
-    this.registerPrefab('saloon-bar', buildSaloonBarPrefab)
-    this.registerPrefab('attack-dog', buildAttackDogPrefab)
-    this.registerPrefab('red-cap', buildRedCapPrefab)
     this.registerPrefab('bird', buildBirdPrefab)
     this.registerPrefab('teleporter', buildTeleporterPrefab)
-    this.registerPrefab('hydra-boss', buildHydraBossPrefab)
-    this.registerPrefab('zombie', buildZombiePrefab)
-    this.registerPrefab('city-prop', buildCityPropPrefab)
-    this.registerPrefab('fire-boss', buildFireBossPrefab)
-    this.registerPrefab('ferris-wheel', buildFerrisWheelPrefab)
-    this.registerPrefab('tower-crane', buildTowerCranePrefab)
-    this.registerPrefab('farm-prop', buildFarmPropPrefab)
-    this.registerPrefab('ash-nurse', buildAshNursePrefab)
-    this.registerPrefab('pyramid-warden', buildPyramidWardenPrefab)
-    this.registerPrefab('railway-track', buildRailwayTrackPrefab)
-    this.registerPrefab('train-passenger', buildTrainPassengerPrefab)
-    this.registerPrefab('lab-prop', buildLabPropPrefab)
-    this.registerPrefab('chimera-boss', buildChimeraBossPrefab)
-    this.registerPrefab('xen-alien', buildXenAlienPrefab)
-    this.registerPrefab('half-life', buildHalfLifePrefab)
-    this.registerPrefab('hl-enemy', buildHalfLifeEnemyPrefab)    
+
+    // 2. Префабы конкретной игры (защищены от перезаписи при sync-engine.sh)
+    for (const [name, builder] of Object.entries(GAME_PREFABS)) {
+      this.registerPrefab(name, builder)
+    }
   }
 
   public registerPrefab(name: string, builder: PrefabBuilder): void {
