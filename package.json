@@ -1,6 +1,6 @@
 {
-  "name": "reactive-3d-engine",
-  "version": "0.0.2-alpha.50",
+  "name": "city-of-ash",
+  "version": "0.1.0",
   "packageManager": "yarn@4.9.2",
   "scripts": {
     "dev": "vite --host",

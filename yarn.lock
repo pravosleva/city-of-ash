@@ -2731,6 +2731,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"city-of-ash@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "city-of-ash@workspace:."
+  dependencies:
+    "@pravosleva/reactive-engine": "npm:3.1.2"
+    "@types/node": "npm:^26.6.12"
+    "@types/three": "npm:^0.185.1"
+    sharp: "npm:^0.35.6"
+    three: "npm:^0.185.1"
+    tsx: "npm:^4.23.16"
+    typescript: "npm:^5.8.3"
+    vite: "npm:^6.3.5"
+    vite-plugin-pwa: "npm:^2.0.0"
+    vitest: "npm:^3.2.4"
+  languageName: unknown
+  linkType: soft
+
 "commander@npm:^2.20.0":
   version: 2.20.3
   resolution: "commander@npm:2.20.3"
@@ -4188,23 +4205,6 @@ __metadata:
   checksum: 10c0/b89c2d862604f35fec795477b0c7e376feab3ba0d4f4d291c4e959567442697cf451ac557d0623c1cc38af45a78128b983410f397a10c5d3a67f76c33de4754b
   languageName: node
   linkType: hard
-
-"reactive-3d-engine@workspace:.":
-  version: 0.0.0-use.local
-  resolution: "reactive-3d-engine@workspace:."
-  dependencies:
-    "@pravosleva/reactive-engine": "npm:3.1.2"
-    "@types/node": "npm:^26.6.12"
-    "@types/three": "npm:^0.185.1"
-    sharp: "npm:^0.35.6"
-    three: "npm:^0.185.1"
-    tsx: "npm:^4.23.16"
-    typescript: "npm:^5.8.3"
-    vite: "npm:^6.3.5"
-    vite-plugin-pwa: "npm:^2.0.0"
-    vitest: "npm:^3.2.4"
-  languageName: unknown
-  linkType: soft
 
 "reflect.getprototypeof@npm:^1.0.10":
   version: 1.0.10

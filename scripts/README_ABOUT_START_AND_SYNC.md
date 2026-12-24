@@ -34,7 +34,7 @@ yarn repo:setup <URL_вашего_нового_репозитория> [имя_�
 
 **Пример:**
 ```bash
-yarn repo:setup git@github.com:pravosleva/sector-4-noir.git main
+yarn repo:setup git@github.com:pravosleva/city-of-ash.git main
 ```
 
 **Что сделает `scripts/setup-repo.sh`:**
