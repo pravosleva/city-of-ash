@@ -25,38 +25,38 @@ export const GAME_CONFIG = {
   // ... ваши существующие поля (storageNamespace, defaultTheme, victoryBannerUrl, credits)
 
   landing: {
-    badge: 'REACTIVE 3D ENGINE',
+    badge: 'CITY OF ASH // NOIR',
     description: {
-      ru: 'Шутер от 1-го и 3-го лица на базе @pravosleva/reactive-engine и Three.js. Пройдите сюжетную кампанию, переключайте ретро и современные UI-темы или создавайте свои уровни.',
-      en: 'First- and third-person WebGL shooter powered by @pravosleva/reactive-engine and Three.js. Play through the story campaign, switch retro & modern UI skins, or build your own levels.',
+      ru: 'Дождь здесь не смывает грязь — он только размазывает кровь по мокрому асфальту. Пройдите по следу убитого информатора через тёмные переулки промзоны, закрытые клубы синдиката и грозовые крыши Сектора-4, чтобы добраться до тех, кто дергает за ниточки в этом городе.',
+      en: 'The rain here never washes the filth away—it only smears the blood across wet asphalt. Follow the trail of a murdered informant through dark industrial alleys, underground syndicate clubs, and stormy rooftops of Sector-4 to reach those pulling the strings in this city.',
     } satisfies LocalizedString,
     features: [
       {
-        title: { ru: '⚡ Zero-VDOM Ядро', en: '⚡ Zero-VDOM Core' },
+        title: { ru: '🌧 Атмосфера Sin City', en: '🌧 Sin City Atmosphere' },
         desc: {
-          ru: 'Точечные обновления DOM и 60 FPS WebGL-цикл на сигналах без лишних аллокаций.',
-          en: 'Surgical DOM updates and a 60 FPS WebGL loop powered by signals with zero allocations.',
+          ru: 'Жёсткий монохромный контраст, ночной дождь, монологи и кроваво-красные акценты.',
+          en: 'Stark monochrome contrast, night rain, inner monologues, and blood-red highlights.',
         },
       },
       {
-        title: { ru: '🎬 Декларативные сцены', en: '🎬 Declarative Scenes' },
+        title: { ru: '🕵️ Детективный сюжет', en: '🕵️ Detective Storyline' },
         desc: {
-          ru: 'Кат-сцены, управление камерой, слоумо, смена погоды, дня/ночи и музыки из JSON.',
-          en: 'Cutscenes, camera focus, slow-mo, weather, day/night cycles, and audio driven by JSON.',
+          ru: 'Три взаимосвязанные главы расследования: от холодного следа в доках до дуэли на крыше.',
+          en: 'Three interconnected chapters: from a cold trail at the docks to a rooftop showdown.',
         },
       },
       {
-        title: { ru: '🎨 25 UI-скинов на лету', en: '🎨 25 Live UI Themes' },
+        title: { ru: '🔫 Тактические перестрелки', en: '🔫 Tactical Gunfights' },
         desc: {
-          ru: 'Мгновенная смена стиля: от Pixel и GNOME до DOOM (1993), Sin City и GTA: Vice City.',
-          en: 'Instant theme switching: from Pixel and GNOME to DOOM (1993), Sin City, and GTA: Vice City.',
+          ru: 'Переключение между видом от 1-го и 3-го лица, взлом терминалов и засады чистильщиков.',
+          en: 'Switch between 1st- and 3rd-person views, hack terminals, and survive cleaner ambushes.',
         },
       },
       {
-        title: { ru: '🛠 Кампания и редактор', en: '🛠 Campaign & Editor' },
+        title: { ru: '🎨 Стили комиксов', en: '🎨 Comic Book Skins' },
         desc: {
-          ru: 'Сюжетные локации (мегаполис, ферма, салун, экспресс, орбита) + конструктор уровней.',
-          en: 'Story sectors (metropolis, farm, saloon, express, orbit) + visual level builder.',
+          ru: 'Мгновенная смена визуального стиля: Нуар, Классический Pop-Art, Spider-Verse и тёмный брутализм.',
+          en: 'Instant visual skin switching: Dark Noir, Classic Pop-Art, Spider-Verse, and Dark Brutalism.',
         },
       },
     ] satisfies LandingFeatureEntry[],
