@@ -183,13 +183,13 @@ async function runRenderBenchmark() {
     { ThreeRenderService },
     { MISSION_8A },
   ] = await Promise.all([
-    import('../src/core/WorldService'),
-    import('../src/core/LoopService'),
-    import('../src/core/MenuService'),
-    import('../src/core/SoundService'),
-    import('../src/scenario/ScenarioService'),
-    import('../src/render/ThreeRenderService'),
-    import('../src/scenarios/mission-8a'),
+    import('../src/engine/core/WorldService'),
+    import('../src/engine/core/LoopService'),
+    import('../src/engine/core/MenuService'),
+    import('../src/engine/core/SoundService'),
+    import('../src/engine/scenario/ScenarioService'),
+    import('../src/engine/render/ThreeRenderService'),
+    import('../src/game/scenarios/mission-8a'),
   ])
   const now = new Date()
   const dateFormatted = now.toLocaleString('ru-RU', {

@@ -1,0 +1,166 @@
+import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
+
+export const MISSION_0G: ScenarioDefinition = {
+  id: 'demo-slowmo-pod-breach',
+  nextMissionId: 'demo-combat-showcase',
+  previewBannerUrl: 'https://pravosleva.pro',
+  isForDebugMode: true,
+  title: {
+    ru: '[PRIMARY=Демо 0G: Прорыв капсулы в слоумо][SECONDARY=Разлёт осколков и спавн монстра]',
+    en: '[PRIMARY=Demo 0G: Slow-Mo Cryo-Pod Breach][SECONDARY=Debris & Monster Spawn]',
+  },
+  unlockPlasma: true,
+  topDownCameraHeight: 16,
+  initialObjective: {
+    ru: 'Идея стенда: демонстрация замедления времени (slowMo 0.25x) с лёгким кино-затемнением в момент разгерметизации криокапсулы, разлёта осколков (explodeEntity) и появления мутанта крупным планом. Нажмите [E] у терминала для запуска.',
+    en: 'Demo concept: showcases slow-motion (0.25x) with subtle cinematic fade during cryo-pod depressurization, flying debris (explodeEntity), and close-up mutant emergence. Press [E] at the terminal to start.',
+  },
+  bounds: {
+    width: 24,
+    depth: 26,
+    showBorder: true,
+    borderColor: 0xa855f7,
+  },
+  entities: [
+    {
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 8 },
+      hp: 100,
+      color: 0x38bdf8,
+    },
+    {
+      id: 'breach-terminal',
+      kind: 'door',
+      prefab: 'terminal',
+      position: { x: -3.2, y: 0, z: 3 },
+      size: { x: 1.4, y: 1.6, z: 1.4 },
+      color: 0x06b6d4,
+      collisionMode: 'solid',
+      meta: {
+        interactable: true,
+        hackable: true,
+        actionLabel: {
+          ru: 'сброса давления в центральной капсуле',
+          en: 'release central pod pressure',
+        },
+      },
+    },
+    {
+      id: 'demo-cryo-core',
+      kind: 'prop',
+      prefab: 'lab-prop',
+      position: { x: 0, y: 0, z: -4 },
+      size: { x: 2.0, y: 3.1, z: 2.0 },
+      color: 0xa855f7,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'bio-tank' },
+    },
+  ],
+  rules: [
+    {
+      id: 'pod-slowmo-breach',
+      name: 'Взрыв капсулы в слоумо и выход монстра',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'c1', source: 'entity.state', targetId: 'breach-terminal', operator: 'eq', value: 'hacked' },
+      ],
+      actions: [
+        {
+          id: 'a-cam',
+          type: 'focusCamera',
+          x: 0,
+          z: -4,
+          durationMs: 2600,
+          heightScale: 0.72,
+        },
+        {
+          id: 'a-dlg',
+          type: 'showDialog',
+          speaker: { ru: 'Лаборатория', en: 'Laboratory' },
+          text: {
+            ru: '⚠️ Критическое давление! Замедление времени (0.25x) при взрыве капсулы!',
+            en: '⚠️ Critical pressure! Slow-motion (0.25x) on cryo-pod explosion!',
+          },
+        },
+        { id: 'a-pre', type: 'wait', ms: 350 },
+        {
+          id: 'a-boom',
+          type: 'explodeEntity',
+          targetId: 'demo-cryo-core',
+          color: 0xa855f7,
+          slowMo: {
+            scale: 0.25,
+            durationMs: 1800,
+            fade: {
+              fadeInBefore: true,
+              fadeOutAfter: true,
+              opacity: 0.42,
+            },
+          },
+        },
+        {
+          id: 'a-broken-pod',
+          type: 'spawnEntity',
+          spec: {
+            id: 'demo-cryo-core-broken',
+            kind: 'prop',
+            prefab: 'lab-prop',
+            position: { x: 0, y: 0, z: -4 },
+            size: { x: 2.0, y: 3.1, z: 2.0 },
+            color: 0xa855f7,
+            collisionMode: 'solid',
+            meta: { noBulletDamage: true, propStyle: 'bio-tank', broken: true },
+          },
+        },
+        {
+          id: 'a-spawn-monster',
+          type: 'spawnEntity',
+          spec: {
+            id: 'pod-escapee-hound',
+            kind: 'enemy',
+            prefab: 'hl-enemy',
+            position: { x: 0, y: 0, z: -1.8 },
+            hp: 110,
+            size: { x: 0.95, y: 1.15, z: 1.15 },
+            color: 0xeab308,
+            collisionMode: 'passable',
+            meta: {
+              enemyStyle: 'houndeye',
+              noShoot: true,
+              chaseSpeed: 5.8,
+              aggroRange: 30,
+              sonicAttack: true,
+              sonicTriggerDist: 3.1,
+              sonicRadius: 3.7,
+              sonicDamage: 20,
+              sonicChargeSec: 0.65,
+              sonicCooldownSec: 1.25,
+            },
+          },
+        },
+        {
+          id: 'a-obj',
+          type: 'setObjective',
+          text: {
+            ru: 'Уничтожьте вырвавшегося из капсулы Хаундая!',
+            en: 'Eliminate the escaped Houndeye!',
+          },
+        },
+        { id: 'a-wait-dlg', type: 'wait', ms: 1800 },
+        { id: 'a-clr', type: 'clearDialog' },
+      ],
+    },
+    {
+      id: 'demo-0g-win',
+      name: 'Завершение демо 0G',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'c-dead', source: 'entity.isAlive', targetId: 'pod-escapee-hound', operator: 'eq', value: false },
+      ],
+      actions: [{ id: 'a-win', type: 'completeMission' }],
+    },
+  ],
+}

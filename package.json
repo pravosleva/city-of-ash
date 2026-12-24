@@ -1,6 +1,6 @@
 {
   "name": "reactive-3d-engine",
-  "version": "0.0.2-alpha.39",
+  "version": "0.0.2-alpha.50",
   "packageManager": "yarn@4.9.2",
   "scripts": {
     "dev": "vite --host",
@@ -11,7 +11,8 @@
     "test": "vitest run",
     "gen:icons": "tsx scripts/generate-pwa-icons.ts",
     "deploy:dry": "bash ./deploy.sh --dry-run",
-    "deploy": "bash ./deploy.sh"
+    "deploy": "bash ./deploy.sh",
+    "init:game": "node scripts/init-game.mjs"
   },
   "dependencies": {
     "@pravosleva/reactive-engine": "3.1.2",
