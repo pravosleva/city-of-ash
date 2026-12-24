@@ -225,7 +225,7 @@ export const MISSION_8: ScenarioDefinition = {
       position: { x: -5.4, y: 0, z: 21 },
       color: 0x92400e,
       collisionMode: 'passable',
-      meta: { noBulletDamage: true, rotY: 0, flicker: true },
+      meta: { noBulletDamage: true, rotY: 0, flicker: false },
     },
     {
       id: 'lamp-south-e',
@@ -234,7 +234,7 @@ export const MISSION_8: ScenarioDefinition = {
       position: { x: 5.4, y: 0, z: 21 },
       color: 0x92400e,
       collisionMode: 'passable',
-      meta: { noBulletDamage: true, rotY: 0, flicker: true },
+      meta: { noBulletDamage: true, rotY: Math.PI, flicker: true },
     },
     {
       id: 'lamp-north-w',
@@ -243,7 +243,7 @@ export const MISSION_8: ScenarioDefinition = {
       position: { x: -5.4, y: 0, z: -14 },
       color: 0x92400e,
       collisionMode: 'passable',
-      meta: { noBulletDamage: true, rotY: 0, flicker: true },
+      meta: { noBulletDamage: true, rotY: 0, flicker: false },
     },
     {
       id: 'lamp-north-e',
@@ -252,7 +252,7 @@ export const MISSION_8: ScenarioDefinition = {
       position: { x: 5.4, y: 0, z: -14 },
       color: 0x64748b,
       collisionMode: 'passable',
-      meta: { noBulletDamage: true, rotY: 0, flicker: true },
+      meta: { noBulletDamage: true, rotY: Math.PI, flicker: false },
     },
     // === СТАЯ ГОРОДСКИХ ПТИЦ В ТУМАНЕ НАД ПРОСПЕКТОМ ===
     {

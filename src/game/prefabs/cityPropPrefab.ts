@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { PrefabBuilder } from '../../engine/render/prefabs/types'
+import type { PrefabBuilder } from '~/engine/render/prefabs/types'
 
 export const buildCityPropPrefab: PrefabBuilder = (entity, engine) => {
   const root = new THREE.Group()
@@ -459,7 +459,7 @@ export const buildCityPropPrefab: PrefabBuilder = (entity, engine) => {
         ctx.fillStyle = '#3b2d24'
         ctx.fillRect(0, 0, 768, 160)
 
-                // Два советских ордена слева от текста (красно-золотые медальоны)
+        // Два советских ордена слева от текста (красно-золотые медальоны)
         const medalXList = [58, 114]
         for (const ox of medalXList) {
           ctx.beginPath()
