@@ -7,63 +7,16 @@ import {
   type ScenarioDefinition,
   type ScenarioRule,
 } from './ScenarioService'
-import { MISSION_0 as DEMO_MISSION } from '../../game/scenarios/mission-0'
-// import { MISSION_0A } from '../scenarios/mission-0a'
-// import { MISSION_0B } from '../scenarios/mission-0b'
-// import { MISSION_0C } from '../scenarios/mission-0c'
-// import { MISSION_0D } from '~/scenarios/mission-0d'
-// import { MISSION_0E } from '~/scenarios/mission-0e'
-import { MISSION_7 } from '~/game/scenarios/mission-7'
-import { MISSION_8 } from '~/game/scenarios/mission-8'
-import { MISSION_9 } from '~/game/scenarios/mission-9'
-import { MISSION_10 } from '~/game/scenarios/mission-10'
-import { MISSION_7B } from '~/game/scenarios/mission-7b'
-import { MISSION_8A } from '~/game/scenarios/mission-8a'
-import { MISSION_9A } from '~/game/scenarios/mission-9a'
-import { MISSION_9B } from '~/game/scenarios/mission-9b'
-import { MISSION_9C } from '~/game/scenarios/mission-9c'
 import { getStorageKey, IS_DEBUG_MODE } from '~/engine/core/storageVersion'
-import { MISSION_0F } from '~/game/scenarios/mission-0f'
-import { MISSION_0G } from '~/game/scenarios/mission-0g'
-import { MISSION_0H } from '~/game/scenarios/mission-0h'
-import { MISSION_0I } from '~/game/scenarios/mission-0i'
-import { MISSION_0J } from '~/game/scenarios/mission-0j'
-import { MISSION_0SB_10_ZENITH } from '~/game/scenarios/mission-0sb-10-zenith'
-import { MISSION_0SB_8_INFERNO } from '~/game/scenarios/mission-0sb-8-inferno'
-import { MISSION_0SB_8A_INTRO } from '~/game/scenarios/mission-0sb-8a-intro'
-import { MISSION_0SB_8A_GATE } from '~/game/scenarios/mission-0sb-8a-gate'
-import { MISSION_0SB_9A_FINAL } from '~/game/scenarios/mission-0sb-9a-final'
+import { MISSION_01_COLD_TRAIL } from '~/game/scenarios/mission-01-cold-trail'
+
+const DEMO_MISSION = MISSION_01_COLD_TRAIL
 
 const STORAGE_SCENARIOS_KEY = getStorageKey('re_3d_custom_scenarios_v1')
 const STORAGE_ACTIVE_DRAFT_KEY = getStorageKey('re_3d_active_draft_v1')
 
 export const ALL_BUILT_IN_MISSIONS: ScenarioDefinition[] = [
-  // DEMO_MISSION,
-  // MISSION_0F,
-  // MISSION_0A,
-  // MISSION_0B,
-  // MISSION_0C,
-  // MISSION_0D,
-  // MISSION_0E,
-  MISSION_0F,
-  MISSION_0G,
-  MISSION_0H,
-  MISSION_0I,
-  MISSION_0J,
-  MISSION_0SB_8_INFERNO,
-  MISSION_0SB_8A_INTRO,
-  MISSION_0SB_8A_GATE,
-  MISSION_0SB_9A_FINAL,
-  MISSION_0SB_10_ZENITH,
-  MISSION_7,
-  MISSION_7B,
-  MISSION_8,
-  MISSION_8A,
-  MISSION_9,
-  MISSION_9A,
-  MISSION_9B,
-  MISSION_9C,
-  MISSION_10,
+  MISSION_01_COLD_TRAIL
 ]
 
 export const BUILT_IN_MISSIONS: ScenarioDefinition[] = ALL_BUILT_IN_MISSIONS.filter(

@@ -23,6 +23,7 @@ import { buildChimeraBossPrefab } from './chimeraBossPrefab'
 import { buildXenAlienPrefab } from './xenAlienPrefab'
 import { buildHalfLifePrefab } from './halfLifePrefab'
 import { buildHalfLifeEnemyPrefab } from './halfLifeEnemyPrefab'
+import { buildNoirPropPrefab } from './noirPropPrefab'
 
 export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   juggernaut: buildJuggernautPrefab,
@@ -48,4 +49,6 @@ export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   'xen-alien': buildXenAlienPrefab,
   'half-life': buildHalfLifePrefab,
   'hl-enemy': buildHalfLifeEnemyPrefab,
+  
+  'noir-prop': buildNoirPropPrefab,
 }
