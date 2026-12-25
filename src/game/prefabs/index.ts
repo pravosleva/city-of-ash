@@ -28,6 +28,7 @@ import { buildMoneyCasePrefab } from './moneyCasePrefab'
 import { buildNoirPropPrefab } from './noirPropPrefab'
 import { buildBartenderEnemyPrefab } from './bartenderEnemyPrefab'
 import { buildSheriffBossPrefab } from './sheriffBossPrefab'
+import { buildBloodSplatterPrefab } from './bloodSplatterPrefab'
 
 export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   juggernaut: buildJuggernautPrefab,
@@ -59,4 +60,5 @@ export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   'noir-prop': buildNoirPropPrefab,
   'bartender-enemy': buildBartenderEnemyPrefab,
   'sheriff-boss': buildSheriffBossPrefab,
+  'blood-splatter': buildBloodSplatterPrefab,
 }

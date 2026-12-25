@@ -64,14 +64,15 @@ describe('MISSION_9B: Пепельный городок Сайлент-Ридж 
     expect(scenarios.dialog.value?.text).toContain('3 предохранителя')
     expect(world.getEntity('ash-nurse-1')).toBeUndefined()
 
-    // Ждём завершения стартового диалога (~6.9 сек) -> диалог закрывается
-    await vi.advanceTimersByTimeAsync(7000)
+    // Ждём завершения стартового диалога с учётом длины текста (~8.3 сек) -> диалог закрывается
+    await vi.advanceTimersByTimeAsync(9500)
     expect(scenarios.dialog.value).toBeNull()
     expect(world.getEntity('ash-nurse-1')).toBeUndefined()
 
-    // Ждём 38 сек до сирены + 10 сек до полной темноты (48.1 сек) -> появляется тревога и 3 Безликие Медсестры
-    await vi.advanceTimersByTimeAsync(48100)
+    // Ждём 38 сек до сирены + 10 сек до полной темноты после закрытия стартового диалога (48500 мс)
+    await vi.advanceTimersByTimeAsync(48500)
     expect(scenarios.dialog.value?.speaker).toBe('ТРЕВОГА')
+
     expect(scenarios.dialog.value?.text).toContain('опустилась тьма')
     expect(world.getEntity('ash-nurse-1')?.isAlive.value).toBe(true)
     expect(world.getEntity('ash-nurse-2')?.isAlive.value).toBe(true)

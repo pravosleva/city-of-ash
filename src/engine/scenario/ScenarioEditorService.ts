@@ -33,6 +33,7 @@ import { MISSION_0SB_8_INFERNO } from '~/game/scenarios/mission-0sb-8-inferno'
 import { MISSION_0SB_8A_INTRO } from '~/game/scenarios/mission-0sb-8a-intro'
 import { MISSION_0SB_8A_GATE } from '~/game/scenarios/mission-0sb-8a-gate'
 import { MISSION_0SB_9A_FINAL } from '~/game/scenarios/mission-0sb-9a-final'
+import { MISSION_0SB_9_BLOOD_DEMO } from '~/game/scenarios/mission-0sb-9-blood-demo'
 
 const STORAGE_SCENARIOS_KEY = getStorageKey('re_3d_custom_scenarios_v1')
 const STORAGE_ACTIVE_DRAFT_KEY = getStorageKey('re_3d_active_draft_v1')
@@ -53,6 +54,7 @@ export const ALL_BUILT_IN_MISSIONS: ScenarioDefinition[] = [
   MISSION_0SB_8_INFERNO,
   MISSION_0SB_8A_INTRO,
   MISSION_0SB_8A_GATE,
+  MISSION_0SB_9_BLOOD_DEMO,
   MISSION_0SB_9A_FINAL,
   MISSION_0SB_10_ZENITH,
   MISSION_7,

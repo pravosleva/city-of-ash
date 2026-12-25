@@ -18,7 +18,8 @@ interface BloodParticle {
 export const buildRedCapHeadPrefab: PrefabBuilder = (entity, engine) => {
   const world = engine.inject(WorldService)
   const root = new THREE.Group()
-  const victim = world.getEntity('red-cap-bandit')
+  const victimId = typeof entity.meta.victimId === 'string' ? entity.meta.victimId : 'red-cap-bandit'
+  const victim = world.getEntity(victimId)
   if (victim) {
     entity.pos.x = victim.pos.x
     entity.pos.y = victim.pos.y

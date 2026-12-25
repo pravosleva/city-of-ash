@@ -337,8 +337,6 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     celestialGroup.add(discMesh, haloMesh)
     scene.add(celestialGroup)
 
-    this.celestialDisposables = [discGeo, discMat, haloGeo, haloMat]
-
     // 3. И только ПОСЛЕ этого запускаем эффект, который настраивает ambientLight и dirLight
     this.disposeAtmosphereEffect = this.engine.effect(() => {
       const def = this.scenarios.activeScenario.value
@@ -581,6 +579,16 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       scene.add(shellMesh, outerRing, innerFill)
       return { shellMesh, outerRing, innerFill }
     })
+
+    this.celestialDisposables.push(
+      mortarShellGeo,
+      mortarShellMat,
+      mortarZoneRingGeo,
+      mortarZoneMat,
+      mortarFillGeo,
+      mortarFillMat,
+      mortarArcDotGeo
+    )
 
     const dummyMatrix = new THREE.Matrix4()
     const tempColor = new THREE.Color()

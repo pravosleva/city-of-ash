@@ -41,8 +41,8 @@ describe('MISSION_9A: Экспресс «Аврора» (Детектив в в�
     expect(scenarios.dialog.value?.speaker).toBe('Графиня Морозова')
     expect(scenarios.dialog.value?.text).toContain('23:15')
 
-    // Ждём завершения минимальной паузы чтения диалога (Math.max(4200, 4000 * 1.5) = 6000 мс)
-    await vi.advanceTimersByTimeAsync(6050)
+    // Ждём завершения расчётной паузы чтения длинного диалога (dialogLen * 55 + 1200)
+    await vi.advanceTimersByTimeAsync(9500)
     await Promise.resolve()
 
     expect(scenarios.dialog.value).toBeNull()
@@ -90,11 +90,12 @@ describe('MISSION_9A: Экспресс «Аврора» (Детектив в в�
     expect(world.getEntity('suspect-colonel-talk')).toBeUndefined()
     expect(world.getEntity('boss-colonel-vance')?.isAlive.value).toBe(true)
 
-    // Ждём окончания кат-сцены и реплики Вэнса (5100 мс) -> открывается багажный вагон, выбегают 3 зомби и появляется миниган у бармена
-    await vi.advanceTimersByTimeAsync(5200)
+    // Ждём окончания кат-сцены и длинной реплики Вэнса -> открывается багажный вагон
+    await vi.advanceTimersByTimeAsync(12000)
     await Promise.resolve()
 
     expect(world.getEntity('baggage-door')?.state.value).toBe('open')
+
     expect(world.getEntity('bar-secret-minigun')).toBeDefined()
     expect(world.getEntity('baggage-zombie-1')).toBeUndefined()
     expect(world.getEntity('baggage-zombie-4')?.isAlive.value).toBe(true)

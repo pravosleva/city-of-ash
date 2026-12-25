@@ -1017,41 +1017,6 @@ meta: { noBulletDamage: true, propStyle: 'western-building', signText: 'DUSTY HO
             },
           },
         },
-        {
-          id: 'a-yard-obj',
-          type: 'setObjective',
-          text: {
-            ru: 'Бармен сдал вас! Не стойте на месте под огнём миномёта и устраните Блэквуда, его отряд и батарею за воротами!',
-            en: 'The bartender sold you out! Keep moving to dodge mortar fire and eliminate Blackwood, his posse, and the launcher behind the gate!',
-          },
-        },
-        {
-          id: 'a-yard-dlg',
-          type: 'showDialog',
-          speaker: {
-            ru: 'Бармен Джо',
-            en: 'Bartender Joe',
-          },
-          text: {
-            ru: '«Ничего личного, стрелок, но живым ты из салуна не выйдешь! Шериф, бери его — а я прикрою со стойки!»',
-            en: '«Nothing personal, gunslinger, but you’re not walking out of this saloon alive! Sheriff, take him—I’ll lay down fire from the bar!»',
-          },
-        },
-        { id: 'a-yard-wait', type: 'wait', ms: 2600 },
-        {
-          id: 'a-nav-mortar-warn',
-          type: 'showDialog',
-          speaker: {
-            ru: 'Навигатор',
-            en: 'Navigator',
-          },
-          text: {
-            ru: 'Внимание! За воротами на заднем дворе развёрнута миномётная установка! Постоянно двигайтесь, выходите из красных зон падения и прорвитесь к ней для уничтожения!',
-            en: 'Warning! A mortar launcher is deployed behind the backyard gate! Keep moving out of the red impact zones and push through to destroy it!',
-          },
-        },
-        { id: 'a-nav-mortar-wait', type: 'wait', ms: 3400 },
-        { id: 'a-yard-clear', type: 'clearDialog' },
         // Помощник шерифа 1 — идёт следом за Шерифом через центр проёма
         {
           id: 'a-spawn-deputy-1',
@@ -1096,7 +1061,7 @@ meta: { noBulletDamage: true, propStyle: 'western-building', signText: 'DUSTY HO
             },
           },
         },
-                // Помощник шерифа 3 (вторая линия по центру проёма)
+        // Помощник шерифа 3 (вторая линия по центру проёма)
         {
           id: 'a-spawn-deputy-3',
           type: 'spawnEntity',
@@ -1162,11 +1127,112 @@ meta: { noBulletDamage: true, propStyle: 'western-building', signText: 'DUSTY HO
             },
           },
         },
-
+        {
+          id: 'a-yard-obj',
+          type: 'setObjective',
+          text: {
+            ru: 'Бармен сдал вас! Не стойте на месте под огнём миномёта и устраните Блэквуда, его отряд и батарею за воротами!',
+            en: 'The bartender sold you out! Keep moving to dodge mortar fire and eliminate Blackwood, his posse, and the launcher behind the gate!',
+          },
+        },
+        {
+          id: 'a-yard-dlg',
+          type: 'showDialog',
+          speaker: {
+            ru: 'Бармен Джо',
+            en: 'Bartender Joe',
+          },
+          text: {
+            ru: '«Ничего личного, стрелок, но живым ты из салуна не выйдешь! Шериф, бери его — а я прикрою со стойки!»',
+            en: '«Nothing personal, gunslinger, but you’re not walking out of this saloon alive! Sheriff, take him—I’ll lay down fire from the bar!»',
+          },
+        },
+        { id: 'a-yard-wait', type: 'wait', ms: 2600 },
+        {
+          id: 'a-nav-mortar-warn',
+          type: 'showDialog',
+          speaker: {
+            ru: 'Навигатор',
+            en: 'Navigator',
+          },
+          text: {
+            ru: 'Внимание! За воротами на заднем дворе развёрнута миномётная установка! Постоянно двигайтесь, выходите из красных зон падения и прорвитесь к ней для уничтожения!',
+            en: 'Warning! A mortar launcher is deployed behind the backyard gate! Keep moving out of the red impact zones and push through to destroy it!',
+          },
+        },
+        { id: 'a-nav-mortar-wait', type: 'wait', ms: 3400 },
+        { id: 'a-yard-clear', type: 'clearDialog' },
       ],
     },
 
     // Шаг 4: Финал миссии (победа над Шерифом, псом и лживым барменом)
+        // Тарантиновские брызги крови при гибели лживого бармена Джо
+    {
+      id: 'bartender-joe-blood-splatter',
+      name: 'Брызги крови при гибели бармена Джо',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'c-joe-splat', source: 'entity.isAlive', targetId: 'bartender-joe-enemy', operator: 'eq', value: false },
+      ],
+      actions: [
+        {
+          id: 'a-spawn-joe-blood',
+          type: 'spawnEntity',
+          spec: {
+            id: 'bartender-joe-blood',
+            kind: 'prop',
+            prefab: 'blood-splatter',
+            position: { x: 7.2, y: 0, z: -2.4 },
+            color: 0xdc2626,
+            collisionMode: 'passable',
+            meta: {
+              noBulletDamage: true,
+              victimId: 'bartender-joe-enemy',
+              hitHeight: 1.15,
+              intensity: 1.15,
+            },
+          },
+        },
+      ],
+    },
+
+    // Тарантиновские брызги крови + короткое слоумо на последнем выстреле по Шерифу Блэквуду
+    {
+      id: 'sheriff-boss-blood-splatter',
+      name: 'Брызги крови при гибели Шерифа Блэквуда',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'c-boss-splat', source: 'entity.isAlive', targetId: 'boss-sheriff', operator: 'eq', value: false },
+      ],
+      actions: [
+        {
+          id: 'a-boss-kill-slowmo',
+          type: 'setTimeScale',
+          scale: 0.35,
+          durationMs: 1400,
+        },
+        {
+          id: 'a-spawn-boss-blood',
+          type: 'spawnEntity',
+          spec: {
+            id: 'sheriff-boss-blood',
+            kind: 'prop',
+            prefab: 'blood-splatter',
+            position: { x: -2.0, y: 0, z: -5.0 },
+            color: 0xdc2626,
+            collisionMode: 'passable',
+            meta: {
+              noBulletDamage: true,
+              victimId: 'boss-sheriff',
+              hitHeight: 1.45,
+              intensity: 1.45,
+            },
+          },
+        },
+      ],
+    },
     {
       id: 'saloon-duel-victory',
       name: 'Победа над Шерифом, псом и барменом Джо',
