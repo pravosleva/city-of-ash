@@ -1071,10 +1071,11 @@ rig.add(booth, counter, roof, spit, heater, signBoard)
     }
   } else if (style === 'parking-lot') {
     const w = entity.size.x || 14
-    const d = entity.size.z || 12
-    const asphaltMat = new THREE.MeshLambertMaterial({ color: 0x0f172a })
+    const d = entity.size.z || 22
+    const asphaltMat = new THREE.MeshLambertMaterial({ color: 0x161e2e })
     const lineMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 })
-    disposables.push(asphaltMat, lineMat)
+    const curbMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
+    disposables.push(asphaltMat, lineMat, curbMat)
 
     const padGeo = new THREE.BoxGeometry(w, 0.04, d)
     const pad = new THREE.Mesh(padGeo, asphaltMat)
@@ -1082,17 +1083,39 @@ rig.add(booth, counter, roof, spit, heater, signBoard)
     rig.add(pad)
     disposables.push(padGeo)
 
-    const slotStep = 3.2
-    const slots = Math.max(2, Math.floor((d - 1.2) / slotStep))
-    const lineGeo = new THREE.BoxGeometry(4.6, 0.045, 0.14)
-    disposables.push(lineGeo)
+    // Бордюр вдоль дальнего (правого) края парковки
+    const backCurbGeo = new THREE.BoxGeometry(0.28, 0.14, d)
+    const backCurb = new THREE.Mesh(backCurbGeo, curbMat)
+    backCurb.position.set(w * 0.5 - 0.14, 0.07, 0)
+    rig.add(backCurb)
+    disposables.push(backCurbGeo)
+
+    // Сплошная продольная разметка вдоль правого бордюра
+    const spineLineGeo = new THREE.BoxGeometry(0.14, 0.046, d - 1.6)
+    const spineLine = new THREE.Mesh(spineLineGeo, lineMat)
+    spineLine.position.set(w * 0.5 - 0.85, 0.024, 0)
+    rig.add(spineLine)
+    disposables.push(spineLineGeo)
+
+    // Разделительные линии мест с Т-образными перекладинами (как на фото)
+    const slotStep = 4.4
+    const slots = Math.max(3, Math.floor((d - 2.0) / slotStep))
+    const stallDepth = Math.min(5.2, w * 0.44)
+    const lineGeo = new THREE.BoxGeometry(stallDepth, 0.046, 0.14)
+    const tCapGeo = new THREE.BoxGeometry(0.14, 0.046, 0.72)
+    disposables.push(lineGeo, tCapGeo)
 
     const startZ = -((slots - 1) * slotStep) * 0.5
+    const stallCenterX = w * 0.5 - 0.85 - stallDepth * 0.5
+    const tCapX = w * 0.5 - 0.85 - stallDepth
+
     for (let i = 0; slots >= i; i++) {
       const zOff = startZ + i * slotStep
       const line = new THREE.Mesh(lineGeo, lineMat)
-      line.position.set(-w * 0.5 + 2.6, 0.024, zOff)
-      rig.add(line)
+      line.position.set(stallCenterX, 0.024, zOff)
+      const tCap = new THREE.Mesh(tCapGeo, lineMat)
+      tCap.position.set(tCapX, 0.024, zOff)
+      rig.add(line, tCap)
     }
   } else if (style === 'sidewalk') {
     const w = entity.size.x || 4
@@ -1116,6 +1139,53 @@ rig.add(booth, counter, roof, spit, heater, signBoard)
       rig.add(curb)
       disposables.push(curbGeo)
     }
+    } else if (style === 'park-bench') {
+    const woodMat = new THREE.MeshLambertMaterial({ color: 0x92400e })
+    const ironMat = new THREE.MeshLambertMaterial({ color: 0x1e293b })
+    const binMat = new THREE.MeshLambertMaterial({ color: 0x78350f })
+    disposables.push(woodMat, ironMat, binMat)
+
+    const seatGeo = new THREE.BoxGeometry(2.1, 0.09, 0.55)
+    const backGeo = new THREE.BoxGeometry(2.1, 0.48, 0.08)
+    const legGeo = new THREE.BoxGeometry(0.08, 0.44, 0.5)
+    const binGeo = new THREE.CylinderGeometry(0.22, 0.19, 0.62, 10)
+    disposables.push(seatGeo, backGeo, legGeo, binGeo)
+
+    const seat = new THREE.Mesh(seatGeo, woodMat)
+    seat.position.set(0, 0.44, 0)
+    const back = new THREE.Mesh(backGeo, woodMat)
+    back.position.set(0, 0.72, -0.24)
+    back.rotation.x = -0.16
+
+    for (const lx of [-0.85, 0.85]) {
+      const leg = new THREE.Mesh(legGeo, ironMat)
+      leg.position.set(lx, 0.22, 0)
+      rig.add(leg)
+    }
+
+    rig.add(seat, back)
+
+    if (entity.meta.withBin !== false) {
+      const bin = new THREE.Mesh(binGeo, binMat)
+      bin.position.set(1.42, 0.31, -0.05)
+      rig.add(bin)
+    }
+  } else if (style === 'hedge') {
+    const w = entity.size.x || 6.0
+    const h = entity.size.y || 0.78
+    const d = entity.size.z || 0.85
+    const hedgeMat = new THREE.MeshLambertMaterial({ color: entity.color || 0x166534 })
+    const trimMat = new THREE.MeshLambertMaterial({ color: 0x15803d })
+    disposables.push(hedgeMat, trimMat)
+
+    const baseGeo = new THREE.BoxGeometry(w, h, d)
+    const crownGeo = new THREE.BoxGeometry(w - 0.12, 0.16, d - 0.12)
+    const base = new THREE.Mesh(baseGeo, hedgeMat)
+    base.position.y = h * 0.5
+    const crown = new THREE.Mesh(crownGeo, trimMat)
+    crown.position.y = h + 0.06
+    rig.add(base, crown)
+    disposables.push(baseGeo, crownGeo)
 } else {
 const w = entity.size.x || 2.4
 const blockGeo = new THREE.BoxGeometry(w, 0.85, 0.65)
