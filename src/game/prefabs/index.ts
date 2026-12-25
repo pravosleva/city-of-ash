@@ -1,7 +1,6 @@
 // src/game/prefabs/index.ts
 import type { PrefabBuilder } from '../../engine/render/prefabs/types'
 import { buildJuggernautPrefab } from './juggernautPrefab'
-import { buildSkyscraperPrefab } from './skyscraperPrefab'
 import { buildStreetlightPrefab } from './streetlightPrefab'
 import { buildHovercarPrefab } from './hovercarPrefab'
 import { buildSaloonBarPrefab } from './saloonBarPrefab'
@@ -31,7 +30,6 @@ import { buildNightclubPrefab } from './nightclubPrefab'
 
 export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   juggernaut: buildJuggernautPrefab,
-  skyscraper: buildSkyscraperPrefab,
   streetlight: buildStreetlightPrefab,
   hovercar: buildHovercarPrefab,
   'saloon-bar': buildSaloonBarPrefab,
