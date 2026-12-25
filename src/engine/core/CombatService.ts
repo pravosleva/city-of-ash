@@ -750,7 +750,7 @@ export class CombatService extends BaseREServiceEnhanced {
       const dz = player.pos.z - entity.pos.z
       const dist = Math.hypot(dx, dz)
 
-            const isHydra = entity.prefab === 'hydra-boss'
+      const isHydra = entity.prefab === 'hydra-boss'
       const isFireBoss = entity.prefab === 'fire-boss'
       const isBoss = entity.prefab === 'juggernaut' || isHydra || isFireBoss
       const maxRange = isHydra ? 18 : isFireBoss ? 12.5 : isBoss ? 15 : 11
