@@ -95,6 +95,8 @@ export class CombatService extends BaseREServiceEnhanced {
   }
 
   public drawWeapon(manual = false): void {
+    const player = this.world.getEntity('player')
+    if (player?.meta.weaponsDisabled || this.world.flag('weaponsDisabled', false).value) return
     if (manual) this.manualHolsterOverride = true
     this.isWeaponDrawn.value = true
   }
@@ -633,6 +635,12 @@ export class CombatService extends BaseREServiceEnhanced {
   }
 
   private handlePlayerShooting(dt: number): void {
+    const player = this.world.getEntity('player')
+    if (!player || !player.isAlive.value) return
+    if (player?.meta.weaponsDisabled || this.world.flag('weaponsDisabled', false).value) {
+      if (this.isWeaponDrawn.value) this.isWeaponDrawn.value = false
+      return
+    }
     if (this.playerCooldown > 0) this.playerCooldown -= dt
     if (this.isReloading.value) return
 
@@ -648,9 +656,6 @@ export class CombatService extends BaseREServiceEnhanced {
       this.playerCooldown = 0.22
       return
     }
-
-    const player = this.world.getEntity('player')
-    if (!player || !player.isAlive.value) return
 
     const w = this.currentWeapon.value
     const spec = this.WEAPON_SPECS[w]

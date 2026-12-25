@@ -8,15 +8,15 @@ import {
   type ScenarioRule,
 } from './ScenarioService'
 import { getStorageKey, IS_DEBUG_MODE } from '~/engine/core/storageVersion'
-import { MISSION_01_COLD_TRAIL } from '~/game/scenarios/mission-01-cold-trail'
+import { MISSION_NOIR_1 } from '~/game/scenarios/mission-noir-1'
 
-const DEMO_MISSION = MISSION_01_COLD_TRAIL
+const DEMO_MISSION = MISSION_NOIR_1
 
 const STORAGE_SCENARIOS_KEY = getStorageKey('re_3d_custom_scenarios_v1')
 const STORAGE_ACTIVE_DRAFT_KEY = getStorageKey('re_3d_active_draft_v1')
 
 export const ALL_BUILT_IN_MISSIONS: ScenarioDefinition[] = [
-  MISSION_01_COLD_TRAIL
+  MISSION_NOIR_1
 ]
 
 export const BUILT_IN_MISSIONS: ScenarioDefinition[] = ALL_BUILT_IN_MISSIONS.filter(

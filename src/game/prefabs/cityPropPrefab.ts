@@ -626,6 +626,142 @@ export const buildCityPropPrefab: PrefabBuilder = (entity, engine) => {
     fountainJets.push(crownJet)
 
     root.rotation.y = Number(entity.meta.rotY ?? 0)
+    } else if (style === 'nightclub-facade') {
+    const bodyGeo = new THREE.BoxGeometry(6.4, 3.8, 3.8)
+    const doorRecessGeo = new THREE.BoxGeometry(2.2, 2.5, 0.2)
+    const awningGeo = new THREE.BoxGeometry(4.2, 0.2, 1.5)
+    const signBoardGeo = new THREE.BoxGeometry(4.6, 0.95, 0.22)
+    const postGeo = new THREE.CylinderGeometry(0.05, 0.06, 0.95, 10)
+    const ropeGeo = new THREE.BoxGeometry(1.5, 0.05, 0.05)
+    disposables.push(bodyGeo, doorRecessGeo, awningGeo, signBoardGeo, postGeo, ropeGeo)
+
+    const clubWallMat = new THREE.MeshLambertMaterial({ color: 0x090d16 })
+    const velvetMat = new THREE.MeshLambertMaterial({ color: 0x881337 })
+    const goldMat = new THREE.MeshLambertMaterial({ color: 0xfbbf24 })
+    disposables.push(clubWallMat, velvetMat, goldMat)
+
+    const clubBody = new THREE.Mesh(bodyGeo, clubWallMat)
+    clubBody.position.y = 1.9
+
+    const doorFrame = new THREE.Mesh(doorRecessGeo, darkMetalMat)
+    doorFrame.position.set(0, 1.25, 1.85)
+
+    const awning = new THREE.Mesh(awningGeo, velvetMat)
+    awning.position.set(0, 2.65, 2.55)
+    awning.rotation.x = 0.18
+
+    // Бархатные ограждения у входа в VIP-клуб
+    for (const side of [-1, 1]) {
+      const p1 = new THREE.Mesh(postGeo, goldMat)
+      p1.position.set(side * 1.45, 0.48, 2.2)
+      const p2 = new THREE.Mesh(postGeo, goldMat)
+      p2.position.set(side * 1.45, 0.48, 3.5)
+      const rope = new THREE.Mesh(ropeGeo, velvetMat)
+      rope.position.set(side * 1.45, 0.82, 2.85)
+      rope.rotation.y = Math.PI / 2
+      rig.add(p1, p2, rope)
+    }
+
+    // Неоновая вывеска «RED VELVET»
+    if (typeof document !== 'undefined') {
+      const signText = String(entity.meta.signText ?? 'RED VELVET')
+      const signCanvas = document.createElement('canvas')
+      signCanvas.width = 512
+      signCanvas.height = 128
+      const sCtx = signCanvas.getContext('2d')
+      if (sCtx) {
+        sCtx.fillStyle = '#05070c'
+        sCtx.fillRect(0, 0, 512, 128)
+        sCtx.strokeStyle = '#e11d48'
+        sCtx.lineWidth = 8
+        sCtx.strokeRect(8, 8, 496, 112)
+
+        sCtx.font = 'bold 52px sans-serif'
+        sCtx.textAlign = 'center'
+        sCtx.textBaseline = 'middle'
+        sCtx.shadowColor = '#f43f5e'
+        sCtx.shadowBlur = 16
+        sCtx.fillStyle = '#fb7185'
+        sCtx.fillText(signText, 256, 66)
+
+        neonSignTex = new THREE.CanvasTexture(signCanvas)
+        neonSignTex.colorSpace = THREE.SRGBColorSpace
+        neonSignMat = new THREE.MeshBasicMaterial({ map: neonSignTex })
+        disposables.push(neonSignTex, neonSignMat)
+
+        const signBoard = new THREE.Mesh(signBoardGeo, [
+          darkMetalMat,
+          darkMetalMat,
+          darkMetalMat,
+          darkMetalMat,
+          neonSignMat,
+          darkMetalMat,
+        ])
+        signBoard.position.set(0, 3.45, 2.02)
+        rig.add(signBoard)
+      }
+    }
+
+    rig.add(clubBody, doorFrame, awning)
+  } else if (style === 'crime-body') {
+    const coatMat = new THREE.MeshLambertMaterial({ color: 0x1e293b })
+    const skinMat = new THREE.MeshLambertMaterial({ color: 0xcbd5e1 })
+    const bloodPoolMat = new THREE.MeshBasicMaterial({
+      color: 0xb91c1c,
+      transparent: true,
+      opacity: 0.88,
+    })
+    const dictaphoneMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+    disposables.push(coatMat, skinMat, bloodPoolMat, dictaphoneMat)
+
+    // Кровавый акцент на мокром асфальте (стилистика Sin City)
+    const poolGeo = new THREE.CircleGeometry(0.95, 18)
+    poolGeo.rotateX(-Math.PI / 2)
+    const pool = new THREE.Mesh(poolGeo, bloodPoolMat)
+    pool.scale.set(1.3, 1, 0.85)
+    pool.position.set(0.1, 0.02, 0.08)
+
+    // Торс в тёмном плаще
+    const torsoGeo = new THREE.BoxGeometry(0.55, 0.24, 0.92)
+    const torso = new THREE.Mesh(torsoGeo, coatMat)
+    torso.position.set(0, 0.14, 0)
+    torso.rotation.y = 0.15
+
+    // Голова и волосы
+    const headGeo = new THREE.SphereGeometry(0.17, 12, 10)
+    const head = new THREE.Mesh(headGeo, skinMat)
+    head.position.set(-0.08, 0.16, -0.56)
+
+    // Руки и ноги
+    const legGeo = new THREE.BoxGeometry(0.18, 0.16, 0.78)
+    const legL = new THREE.Mesh(legGeo, darkMetalMat)
+    legL.position.set(-0.16, 0.1, 0.76)
+    legL.rotation.y = -0.18
+    const legR = new THREE.Mesh(legGeo, darkMetalMat)
+    legR.position.set(0.18, 0.1, 0.74)
+    legR.rotation.y = 0.25
+
+    const armGeo = new THREE.BoxGeometry(0.14, 0.14, 0.62)
+    const armL = new THREE.Mesh(armGeo, coatMat)
+    armL.position.set(-0.38, 0.11, -0.15)
+    armL.rotation.y = 0.55
+    const armR = new THREE.Mesh(armGeo, coatMat)
+    armR.position.set(0.42, 0.11, -0.12)
+    armR.rotation.y = -0.65
+
+    // Диктофон с маячком возле вытянутой правой руки
+    const deviceGeo = new THREE.BoxGeometry(0.14, 0.05, 0.22)
+    const device = new THREE.Mesh(deviceGeo, dictaphoneMat)
+    device.position.set(0.68, 0.04, -0.28)
+    device.rotation.y = 0.4
+
+    const ledGeo = new THREE.SphereGeometry(0.045, 8, 8)
+    beaconMesh = new THREE.Mesh(ledGeo, tailMat)
+    beaconMesh.position.set(0.68, 0.09, -0.28)
+
+    disposables.push(poolGeo, torsoGeo, headGeo, legGeo, armGeo, deviceGeo, ledGeo)
+    rig.add(pool, torso, head, legL, legR, armL, armR, device, beaconMesh)
+    
   } else if (style === 'park-stairs') {
     const stoneMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
     const parapetMat = new THREE.MeshLambertMaterial({ color: 0x64748b })
@@ -857,6 +993,129 @@ darkMetalMat,
 ])
 signBoard.position.set(0, 2.95, 1.15)
 rig.add(booth, counter, roof, spit, heater, signBoard)
+  } else if (style === 'road-sign') {
+    const signType = String(entity.meta.signType ?? 'crosswalk')
+    const poleGeo = new THREE.CylinderGeometry(0.04, 0.045, 2.6, 8)
+    const boardGeo = new THREE.BoxGeometry(0.68, 0.68, 0.05)
+    const poleMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
+    disposables.push(poleGeo, boardGeo, poleMat)
+
+    const pole = new THREE.Mesh(poleGeo, poleMat)
+    pole.position.y = 1.3
+    rig.add(pole)
+
+    if (typeof document !== 'undefined') {
+      const canvas = document.createElement('canvas')
+      canvas.width = 128
+      canvas.height = 128
+      const ctx = canvas.getContext('2d')
+      if (ctx) {
+        ctx.fillStyle = '#0284c7'
+        ctx.fillRect(0, 0, 128, 128)
+        ctx.strokeStyle = '#f8fafc'
+        ctx.lineWidth = 8
+        ctx.strokeRect(6, 6, 116, 116)
+
+        ctx.fillStyle = '#f8fafc'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+
+        if (signType === 'parking') {
+          ctx.font = 'bold 84px sans-serif'
+          ctx.fillText('P', 64, 68)
+        } else if (signType === 'dead-end') {
+          ctx.fillRect(56, 36, 16, 72)
+          ctx.fillStyle = '#ef4444'
+          ctx.fillRect(34, 24, 60, 18)
+        } else if (signType === 'bus-stop') {
+          ctx.fillStyle = '#f8fafc'
+          ctx.fillRect(28, 28, 72, 72)
+          ctx.fillStyle = '#0284c7'
+          ctx.font = 'bold 46px sans-serif'
+          ctx.fillText('BUS', 64, 66)
+        } else {
+          ctx.beginPath()
+          ctx.moveTo(64, 18)
+          ctx.lineTo(108, 104)
+          ctx.lineTo(20, 104)
+          ctx.closePath()
+          ctx.fill()
+
+          ctx.fillStyle = '#0f172a'
+          const stripeOffsets = [34, 48, 62, 76, 90]
+          for (const sx of stripeOffsets) {
+            ctx.fillRect(sx, 86, 6, 14)
+          }
+          ctx.beginPath()
+          ctx.arc(64, 48, 6, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.fillRect(60, 56, 8, 22)
+        }
+
+        const tex = new THREE.CanvasTexture(canvas)
+        tex.colorSpace = THREE.SRGBColorSpace
+        const frontMat = new THREE.MeshBasicMaterial({ map: tex })
+        disposables.push(tex, frontMat)
+
+        const signMesh = new THREE.Mesh(boardGeo, [
+          poleMat,
+          poleMat,
+          poleMat,
+          poleMat,
+          frontMat,
+          poleMat,
+        ])
+        signMesh.position.set(0, 2.35, 0.03)
+        rig.add(signMesh)
+      }
+    }
+  } else if (style === 'parking-lot') {
+    const w = entity.size.x || 14
+    const d = entity.size.z || 12
+    const asphaltMat = new THREE.MeshLambertMaterial({ color: 0x0f172a })
+    const lineMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 })
+    disposables.push(asphaltMat, lineMat)
+
+    const padGeo = new THREE.BoxGeometry(w, 0.04, d)
+    const pad = new THREE.Mesh(padGeo, asphaltMat)
+    pad.position.y = 0.02
+    rig.add(pad)
+    disposables.push(padGeo)
+
+    const slotStep = 3.2
+    const slots = Math.max(2, Math.floor((d - 1.2) / slotStep))
+    const lineGeo = new THREE.BoxGeometry(4.6, 0.045, 0.14)
+    disposables.push(lineGeo)
+
+    const startZ = -((slots - 1) * slotStep) * 0.5
+    for (let i = 0; slots >= i; i++) {
+      const zOff = startZ + i * slotStep
+      const line = new THREE.Mesh(lineGeo, lineMat)
+      line.position.set(-w * 0.5 + 2.6, 0.024, zOff)
+      rig.add(line)
+    }
+  } else if (style === 'sidewalk') {
+    const w = entity.size.x || 4
+    const d = entity.size.z || 24
+    const withCurb = Boolean(entity.meta.withCurb)
+    const curbSide = Number(entity.meta.curbSide ?? 1)
+    const tileMat = new THREE.MeshLambertMaterial({ color: 0x334155 })
+    const curbMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
+    disposables.push(tileMat, curbMat)
+
+    const walkGeo = new THREE.BoxGeometry(w, 0.07, d)
+    const walk = new THREE.Mesh(walkGeo, tileMat)
+    walk.position.y = 0.035
+    rig.add(walk)
+    disposables.push(walkGeo)
+
+    if (withCurb) {
+      const curbGeo = new THREE.BoxGeometry(0.24, 0.12, d)
+      const curb = new THREE.Mesh(curbGeo, curbMat)
+      curb.position.set(curbSide * (w * 0.5 - 0.12), 0.06, 0)
+      rig.add(curb)
+      disposables.push(curbGeo)
+    }
 } else {
 const w = entity.size.x || 2.4
 const blockGeo = new THREE.BoxGeometry(w, 0.85, 0.65)
