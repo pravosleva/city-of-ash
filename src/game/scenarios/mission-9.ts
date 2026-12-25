@@ -139,7 +139,7 @@ export const MISSION_9: ScenarioDefinition = {
       kind: 'prop',
       prefab: 'streetlight',
       position: { x: 22.5, y: 0, z: 4 },
-      color: 0xef4444,
+      color: 0xf59e0b,
       collisionMode: 'passable',
       meta: { noBulletDamage: true, rotY: Math.PI },
     },
@@ -148,7 +148,7 @@ export const MISSION_9: ScenarioDefinition = {
       kind: 'prop',
       prefab: 'streetlight',
       position: { x: 42.5, y: 0, z: -6 },
-      color: 0xef4444,
+      color: 0xf59e0b,
       collisionMode: 'passable',
       meta: { noBulletDamage: true, rotY: Math.PI },
     },
@@ -990,12 +990,39 @@ meta: { noBulletDamage: true, propStyle: 'western-building', signText: 'DUSTY HO
             },
           },
         },
+        // Стационарный миномёт за воротами на заднем дворе — ведёт навесной огонь по позиции игрока
+        {
+          id: 'a-spawn-backyard-mortar',
+          type: 'spawnEntity',
+          spec: {
+            id: 'saloon-backyard-mortar',
+            kind: 'enemy',
+            prefab: 'mortar',
+            position: { x: 3.5, y: 0, z: -18.5 },
+            hp: 150,
+            maxHp: 150,
+            size: { x: 1.4, y: 1.5, z: 1.4 },
+            color: 0xf97316,
+            collisionMode: 'solid',
+            meta: {
+              chaseSpeed: 0,
+              aggroRange: 36,
+              minRange: 3.0,
+              shootInterval: 2.9,
+              flightSec: 1.65,
+              peakHeight: 9.5,
+              blastRadius: 2.6,
+              projectileDamage: 32,
+              leadFactor: 1.5,
+            },
+          },
+        },
         {
           id: 'a-yard-obj',
           type: 'setObjective',
           text: {
-            ru: 'Бармен сдал вас! Устраните лживого бармена Джо, Шерифа Блэквуда и его пса!',
-            en: 'The bartender sold you out! Eliminate lying Bartender Joe, Sheriff Blackwood, and his hound!',
+            ru: 'Бармен сдал вас! Не стойте на месте под огнём миномёта и устраните Блэквуда, его отряд и батарею за воротами!',
+            en: 'The bartender sold you out! Keep moving to dodge mortar fire and eliminate Blackwood, his posse, and the launcher behind the gate!',
           },
         },
         {
@@ -1010,7 +1037,20 @@ meta: { noBulletDamage: true, propStyle: 'western-building', signText: 'DUSTY HO
             en: '«Nothing personal, gunslinger, but you’re not walking out of this saloon alive! Sheriff, take him—I’ll lay down fire from the bar!»',
           },
         },
-        { id: 'a-yard-wait', type: 'wait', ms: 3000 },
+        { id: 'a-yard-wait', type: 'wait', ms: 2600 },
+        {
+          id: 'a-nav-mortar-warn',
+          type: 'showDialog',
+          speaker: {
+            ru: 'Навигатор',
+            en: 'Navigator',
+          },
+          text: {
+            ru: 'Внимание! За воротами на заднем дворе развёрнута миномётная установка! Постоянно двигайтесь, выходите из красных зон падения и прорвитесь к ней для уничтожения!',
+            en: 'Warning! A mortar launcher is deployed behind the backyard gate! Keep moving out of the red impact zones and push through to destroy it!',
+          },
+        },
+        { id: 'a-nav-mortar-wait', type: 'wait', ms: 3400 },
         { id: 'a-yard-clear', type: 'clearDialog' },
         // Помощник шерифа 1 — идёт следом за Шерифом через центр проёма
         {
@@ -1142,7 +1182,13 @@ meta: { noBulletDamage: true, propStyle: 'western-building', signText: 'DUSTY HO
         { id: 'c-dep3-dead', source: 'entity.isAlive', targetId: 'sheriff-deputy-3', operator: 'eq', value: false },
         { id: 'c-dep4-dead', source: 'entity.isAlive', targetId: 'sheriff-deputy-4', operator: 'eq', value: false },
         { id: 'c-dep5-dead', source: 'entity.isAlive', targetId: 'sheriff-deputy-5', operator: 'eq', value: false },
-
+        {
+          id: 'c-mortar-dead',
+          source: 'entity.isAlive',
+          targetId: 'saloon-backyard-mortar',
+          operator: 'eq',
+          value: false,
+        },
       ],
       actions: [
         {

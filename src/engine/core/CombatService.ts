@@ -22,6 +22,24 @@ export interface Projectile {
   splashRadius?: number
 }
 
+export interface MortarShell {
+  id: string
+  ownerId: string
+  startX: number
+  startZ: number
+  targetX: number
+  targetZ: number
+  x: number
+  y: number
+  z: number
+  elapsed: number
+  duration: number
+  peakHeight: number
+  blastRadius: number
+  damage: number
+  color: number
+}
+
 export class CombatService extends BaseREServiceEnhanced {
   // Сигналы арсенала, обойм и перезарядки
   public readonly currentWeapon = this.engine.signal<WeaponType>('blaster')
@@ -68,6 +86,13 @@ export class CombatService extends BaseREServiceEnhanced {
   public readonly hasMinigunWeapon = this.engine.signal<boolean>(false)
   public readonly minigunClip = this.engine.signal<number>(60)
   public readonly minigunReserve = this.engine.signal<number>(120)
+
+  private readonly mortarShells: MortarShell[] = []
+  private mortarSeq = 0
+
+  public getMortarShells(): readonly MortarShell[] {
+    return this.mortarShells
+  }
 
   public drawWeapon(manual = false): void {
     if (manual) this.manualHolsterOverride = true
@@ -493,6 +518,7 @@ export class CombatService extends BaseREServiceEnhanced {
     // 2. Очистка оружия, баффов и активных снарядов при полной очистке мира
     this.engine.effect(() => {
       if (this.world.entityIds.value.length === 0) {
+        this.mortarShells.length = 0
         this.hasPlasmaWeapon.value = Boolean(this.scenarios.activeScenario.value?.unlockPlasma)
         this.overdriveRemainingSec.value = 0
         this.currentWeapon.value = 'blaster'
@@ -517,6 +543,7 @@ export class CombatService extends BaseREServiceEnhanced {
         this.updateProjectiles(dt)
         return
       }
+      this.updateMortarShells(dt)
       this.updateReload(dt)
       this.updatePickups(dt)
       this.updateAim()
@@ -526,6 +553,47 @@ export class CombatService extends BaseREServiceEnhanced {
       this.updateKnockback(dt)
       this.updateProjectiles(dt)
     })
+  }
+
+  private updateMortarShells(dt: number): void {
+    const player = this.world.getEntity('player')
+
+    for (let i = this.mortarShells.length - 1; i >= 0; i--) {
+      const s = this.mortarShells[i]
+      s.elapsed += dt
+      const t = Math.min(1, s.elapsed / Math.max(0.1, s.duration))
+
+      s.x = s.startX + (s.targetX - s.startX) * t
+      s.z = s.startZ + (s.targetZ - s.startZ) * t
+      s.y = 1.4 * (1 - t) + 4 * s.peakHeight * t * (1 - t)
+
+      if (t >= 1) {
+        this.sound.playExplosion()
+        this.scenarios.lastExplosion.value = {
+          id: `${s.id}-${Date.now()}`,
+          x: s.targetX,
+          y: 0.25,
+          z: s.targetZ,
+          color: s.color,
+        }
+
+        if (player && player.isAlive.value && !this.scenarios.isCutscene.value) {
+          const dist = Math.hypot(player.pos.x - s.targetX, player.pos.z - s.targetZ)
+          if (s.blastRadius >= dist) {
+            // Урон убывает от центра воронки к краю (от 100% до 45%)
+            const falloff = 1 - (dist / s.blastRadius) * 0.55
+            const dmg = Math.max(1, Math.round(s.damage * falloff))
+            this.world.damage('player', dmg, {
+              x: player.pos.x - s.targetX,
+              z: player.pos.z - s.targetZ,
+            })
+            this.sound.playHit(true)
+          }
+        }
+
+        this.mortarShells.splice(i, 1)
+      }
+    }
   }
 
   private updateScriptedMovement(dt: number): void {
@@ -681,6 +749,50 @@ export class CombatService extends BaseREServiceEnhanced {
       const isFireBoss = entity.prefab === 'fire-boss'
       const isBoss = entity.prefab === 'juggernaut' || isHydra || isFireBoss
       const maxRange = isHydra ? 18 : isFireBoss ? 12.5 : isBoss ? 15 : 11
+
+      const isMortar = entity.prefab === 'mortar'
+      if (isMortar) {
+        const minRange = Number(entity.meta.minRange ?? 3.5)
+        const maxMortarRange = Number(entity.meta.aggroRange ?? 24)
+        if (dist >= minRange && maxMortarRange >= dist) {
+          const cd = (this.enemyCooldowns.get(entity.id) ?? 1.6) - dt
+          if (0 >= cd) {
+            const interval = Number(entity.meta.shootInterval ?? 2.8)
+            this.enemyCooldowns.set(entity.id, interval)
+            entity.meta.lastShotAt = performance.now()
+            entity.meta.lastTargetX = player.pos.x
+            entity.meta.lastTargetZ = player.pos.z
+
+            // Лёгкое упреждение по скорости игрока, чтобы заставить его менять направление
+            const moveAxis = this.input.getMoveAxis()
+            const lead = Number(entity.meta.leadFactor ?? 1.6)
+            const targetX = player.pos.x + moveAxis.x * lead
+            const targetZ = player.pos.z + moveAxis.z * lead
+
+            this.sound.playPlasmaShoot()
+            this.mortarShells.push({
+              id: `mortar-${++this.mortarSeq}`,
+              ownerId: entity.id,
+              startX: entity.pos.x,
+              startZ: entity.pos.z,
+              targetX,
+              targetZ,
+              x: entity.pos.x,
+              y: 1.4,
+              z: entity.pos.z,
+              elapsed: 0,
+              duration: Number(entity.meta.flightSec ?? 1.55),
+              peakHeight: Number(entity.meta.peakHeight ?? 9.5),
+              blastRadius: Number(entity.meta.blastRadius ?? 2.6),
+              damage: Number(entity.meta.projectileDamage ?? 34),
+              color: entity.color || 0xf97316,
+            })
+          } else {
+            this.enemyCooldowns.set(entity.id, cd)
+          }
+        }
+        continue
+      }
 
       if (dist <= maxRange && dist > 0.1) {
         if (entity.meta.noShoot) continue
