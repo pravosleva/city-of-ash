@@ -131,6 +131,26 @@ export class LoopService extends BaseREServiceEnhanced {
           if (other.collisionMode.value !== 'solid') continue
           if (other.kind === 'door' && other.state.value === 'open') continue
 
+          const dx = player.pos.x - other.pos.x
+          const dz = player.pos.z - other.pos.z
+
+          if (other.collisionShape === 'circle') {
+            const obsRadius = Math.max(other.size.x || 1, other.size.z || 1) * 0.46
+            const minDist = obsRadius + playerRadius
+            const dist = Math.hypot(dx, dz)
+
+            if (minDist > dist) {
+              const push = minDist - dist
+              if (dist > 0.0001) {
+                player.pos.x += (dx / dist) * push
+                player.pos.z += (dz / dist) * push
+              } else {
+                player.pos.z += push
+              }
+            }
+            continue
+          }
+
           const rawHalfX = (other.size.x || 1) * 0.5
           const rawHalfZ = (other.size.z || 1) * 0.5
           const rotY = Number(other.meta.rotY ?? 0)
@@ -139,8 +159,6 @@ export class LoopService extends BaseREServiceEnhanced {
 
           const halfX = rawHalfX * cos + rawHalfZ * sin + playerRadius
           const halfZ = rawHalfX * sin + rawHalfZ * cos + playerRadius
-          const dx = player.pos.x - other.pos.x
-          const dz = player.pos.z - other.pos.z
 
           const overlapX = halfX - Math.abs(dx)
           const overlapZ = halfZ - Math.abs(dz)

@@ -7,6 +7,7 @@ export interface Vec3 {
 }
 
 export type CollisionMode = 'solid' | 'slow' | 'passable'
+export type CollisionShape = 'box' | 'circle'
 
 export interface EntitySpec {
   id: string
@@ -24,6 +25,7 @@ export interface EntitySpec {
   /** Устаревший флаг для обратной совместимости JSON */
   solid?: boolean
   meta?: Record<string, unknown>
+  collisionShape?: CollisionShape
 }
 
 export interface ReactiveEntity {
@@ -45,6 +47,7 @@ export interface ReactiveEntity {
   lastHitDir: { x: number; z: number }
   /** Текущий вектор физического импульса отдачи от попаданий */
   knockback: { x: number; z: number }
+  readonly collisionShape: CollisionShape
 }
 
 export interface WalkableZone {
@@ -140,7 +143,8 @@ export class WorldService extends BaseREServiceEnhanced {
       state: stateSignal,
       meta: { ...(spec.meta ?? {}) },
       lastHitDir: { x: 0, z: -1 },
-      knockback: { x: 0, z: 0 }
+      knockback: { x: 0, z: 0 },
+      collisionShape: spec.collisionShape ?? 'box',
     }
 
     this.entitiesMap.set(spec.id, entity)

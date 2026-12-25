@@ -351,6 +351,10 @@ export const buildSaloonBarPrefab: PrefabBuilder = (entity, engine) => {
     engine.effect(() => {
       root.visible = entity.isAlive.value && entity.isActive.value
     }),
+    engine.effect(() => {
+      const isHostile = Boolean(world.flag('bartenderHostile', false).value)
+      bartenderGroup.visible = !isRobotBartender && !isHostile
+    }),
     () => {
       for (const item of disposables) {
         item.dispose()

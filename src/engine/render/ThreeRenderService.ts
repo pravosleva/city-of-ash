@@ -17,28 +17,13 @@ import { SoundService } from '~/engine/core/SoundService'
 import { createViewmodelWeapon, type ViewmodelWeaponHandle } from './prefabs/viewmodelWeapon'
 import { buildPickupPrefab } from './prefabs/pickupPrefab'
 import { createBossAvatarSprite } from './prefabs/createBossBadge'
-import { buildStreetlightPrefab } from '../../game/prefabs/streetlightPrefab'
-import { buildHovercarPrefab } from '../../game/prefabs/hovercarPrefab'
 import { ScenarioService } from '../scenario/ScenarioService'
-import { buildSaloonBarPrefab } from '../../game/prefabs/saloonBarPrefab'
-import { buildAttackDogPrefab } from '../../game/prefabs/attackDogPrefab'
 import { buildBirdPrefab } from './prefabs/birdPrefab'
 import { buildTeleporterPrefab } from './prefabs/teleporterPrefab'
-import { buildHydraBossPrefab } from '../../game/prefabs/hydraBossPrefab'
-import { buildZombiePrefab } from '../../game/prefabs/zombiePrefab'
-import { buildCityPropPrefab } from '../../game/prefabs/cityPropPrefab'
-import { buildFireBossPrefab } from '../../game/prefabs/fireBossPrefab'
-import { buildFerrisWheelPrefab } from '../../game/prefabs/ferrisWheelPrefab'
-import { buildTowerCranePrefab } from '../../game/prefabs/towerCranePrefab'
-import { buildFarmPropPrefab } from '../../game/prefabs/farmPropPrefab'
 import { MenuService } from '../core/MenuService'
-import { buildPyramidWardenPrefab } from '../../game/prefabs/pyramidWardenPrefab'
-import { buildRailwayTrackPrefab } from '../../game/prefabs/railwayTrackPrefab'
-import { buildTrainPassengerPrefab } from '../../game/prefabs/trainPassengerPrefab'
-import { buildXenAlienPrefab } from '../../game/prefabs/xenAlienPrefab'
-import { buildHalfLifeEnemyPrefab } from '../../game/prefabs/halfLifeEnemyPrefab'
 import { DebugLogService } from '~/engine/core/DebugLogService'
 import { GAME_PREFABS } from '~/game/prefabs'
+import { buildMortarPrefab } from './prefabs/mortarPrefab'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -134,6 +119,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.registerPrefab('pickup', buildPickupPrefab)
     this.registerPrefab('bird', buildBirdPrefab)
     this.registerPrefab('teleporter', buildTeleporterPrefab)
+    this.registerPrefab('mortar', buildMortarPrefab)
 
     // 2. Префабы конкретной игры (защищены от перезаписи при sync-engine.sh)
     for (const [name, builder] of Object.entries(GAME_PREFABS)) {
@@ -351,8 +337,6 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     celestialGroup.add(discMesh, haloMesh)
     scene.add(celestialGroup)
 
-    this.celestialDisposables = [discGeo, discMat, haloGeo, haloMat]
-
     // 3. И только ПОСЛЕ этого запускаем эффект, который настраивает ambientLight и dirLight
     this.disposeAtmosphereEffect = this.engine.effect(() => {
       const def = this.scenarios.activeScenario.value
@@ -553,6 +537,59 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     bulletInstanced.frustumCulled = false
     scene.add(bulletInstanced)
 
+    const MAX_MORTARS = 16
+    const mortarShellGeo = new THREE.ConeGeometry(0.16, 0.52, 8)
+    const mortarShellMat = new THREE.MeshBasicMaterial({ color: 0xf97316 })
+    const mortarZoneRingGeo = new THREE.RingGeometry(0.88, 1.0, 32)
+    mortarZoneRingGeo.rotateX(-Math.PI / 2)
+    const mortarZoneMat = new THREE.MeshBasicMaterial({
+      color: 0xef4444,
+      transparent: true,
+      opacity: 0.72,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
+    const mortarFillGeo = new THREE.CircleGeometry(1.0, 32)
+    mortarFillGeo.rotateX(-Math.PI / 2)
+    const mortarFillMat = new THREE.MeshBasicMaterial({
+      color: 0xdc2626,
+      transparent: true,
+      opacity: 0.22,
+      depthWrite: false,
+    })
+
+    const mortarArcDotGeo = new THREE.SphereGeometry(0.065, 6, 6)
+    const mortarArcDotsPerShell = 12
+    const mortarArcInstanced = new THREE.InstancedMesh(
+      mortarArcDotGeo,
+      mortarShellMat,
+      MAX_MORTARS * mortarArcDotsPerShell
+    )
+    mortarArcInstanced.frustumCulled = false
+    mortarArcInstanced.count = 0
+    scene.add(mortarArcInstanced)
+
+    const mortarVisualPool = Array.from({ length: MAX_MORTARS }, () => {
+      const shellMesh = new THREE.Mesh(mortarShellGeo, mortarShellMat)
+      const outerRing = new THREE.Mesh(mortarZoneRingGeo, mortarZoneMat)
+      const innerFill = new THREE.Mesh(mortarFillGeo, mortarFillMat)
+      shellMesh.visible = false
+      outerRing.visible = false
+      innerFill.visible = false
+      scene.add(shellMesh, outerRing, innerFill)
+      return { shellMesh, outerRing, innerFill }
+    })
+
+    this.celestialDisposables.push(
+      mortarShellGeo,
+      mortarShellMat,
+      mortarZoneRingGeo,
+      mortarZoneMat,
+      mortarFillGeo,
+      mortarFillMat,
+      mortarArcDotGeo
+    )
+
     const dummyMatrix = new THREE.Matrix4()
     const tempColor = new THREE.Color()
 
@@ -733,6 +770,57 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       if (bulletInstanced.instanceColor) {
         bulletInstanced.instanceColor.needsUpdate = true
       }
+
+      // - Mortars
+      const activeMortars = this.combat.getMortarShells()
+      const mortarCount = Math.min(activeMortars.length, MAX_MORTARS)
+      let arcDotCursor = 0
+
+      for (let i = 0; MAX_MORTARS > i; i++) {
+        const vis = mortarVisualPool[i]
+        if (i >= mortarCount) {
+          vis.shellMesh.visible = false
+          vis.outerRing.visible = false
+          vis.innerFill.visible = false
+          continue
+        }
+
+        const m = activeMortars[i]
+        const progress = Math.min(1, m.elapsed / Math.max(0.1, m.duration))
+
+        // 1. Позиция и наклон ракеты по касательной к параболе
+        vis.shellMesh.visible = true
+        vis.shellMesh.position.set(m.x, m.y, m.z)
+        const nextT = Math.min(1, progress + 0.04)
+        const nx = m.startX + (m.targetX - m.startX) * nextT
+        const nz = m.startZ + (m.targetZ - m.startZ) * nextT
+        const ny = 1.4 * (1 - nextT) + 4 * m.peakHeight * nextT * (1 - nextT)
+        vis.shellMesh.lookAt(nx, ny, nz)
+        vis.shellMesh.rotateX(Math.PI / 2)
+
+        // 2. Красный контур радиуса поражения и расширяющийся внутренний круг-таймер
+        vis.outerRing.visible = true
+        vis.outerRing.position.set(m.targetX, 0.03, m.targetZ)
+        vis.outerRing.scale.set(m.blastRadius, 1, m.blastRadius)
+
+        vis.innerFill.visible = true
+        vis.innerFill.position.set(m.targetX, 0.025, m.targetZ)
+        const fillRadius = Math.max(0.15, m.blastRadius * progress)
+        vis.innerFill.scale.set(fillRadius, 1, fillRadius)
+
+        // 3. Точки дуги траектории от текущей позиции мины до цели
+        for (let step = 1; mortarArcDotsPerShell >= step; step++) {
+          const st = progress + ((1 - progress) * step) / mortarArcDotsPerShell
+          const ax = m.startX + (m.targetX - m.startX) * st
+          const az = m.startZ + (m.targetZ - m.startZ) * st
+          const ay = 1.4 * (1 - st) + 4 * m.peakHeight * st * (1 - st)
+          dummyMatrix.makeTranslation(ax, ay, az)
+          mortarArcInstanced.setMatrixAt(arcDotCursor++, dummyMatrix)
+        }
+      }
+      mortarArcInstanced.count = arcDotCursor
+      mortarArcInstanced.instanceMatrix.needsUpdate = true
+      // -
 
       const player = this.world.getEntity('player')
       const playerVisual = this.visuals.get('player')

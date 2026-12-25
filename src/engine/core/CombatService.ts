@@ -22,6 +22,24 @@ export interface Projectile {
   splashRadius?: number
 }
 
+export interface MortarShell {
+  id: string
+  ownerId: string
+  startX: number
+  startZ: number
+  targetX: number
+  targetZ: number
+  x: number
+  y: number
+  z: number
+  elapsed: number
+  duration: number
+  peakHeight: number
+  blastRadius: number
+  damage: number
+  color: number
+}
+
 export class CombatService extends BaseREServiceEnhanced {
   // Сигналы арсенала, обойм и перезарядки
   public readonly currentWeapon = this.engine.signal<WeaponType>('blaster')
@@ -68,6 +86,13 @@ export class CombatService extends BaseREServiceEnhanced {
   public readonly hasMinigunWeapon = this.engine.signal<boolean>(false)
   public readonly minigunClip = this.engine.signal<number>(60)
   public readonly minigunReserve = this.engine.signal<number>(120)
+
+  private readonly mortarShells: MortarShell[] = []
+  private mortarSeq = 0
+
+  public getMortarShells(): readonly MortarShell[] {
+    return this.mortarShells
+  }
 
   public drawWeapon(manual = false): void {
     if (manual) this.manualHolsterOverride = true
@@ -191,60 +216,80 @@ export class CombatService extends BaseREServiceEnhanced {
                   ? candidateEnemyZones.find((z) => zonesOverlap(z, playerZone))
                   : undefined) ?? candidateEnemyZones[0]
 
-            if (enemyZone && playerZone && enemyZone.id !== playerZone.id) {
-              let bestPortalX = player.pos.x
-              let bestPortalZ = player.pos.z
-              let bestScore = Infinity
+                        if (enemyZone && playerZone && enemyZone.id !== playerZone.id) {
+              // Строим кратчайший маршрут по графу соприкасающихся walkableZones (BFS)
+              const queue: Array<(typeof zones)[number]> = [enemyZone]
+              const cameFrom = new Map<string, (typeof zones)[number]>()
+              const visited = new Set<string>([enemyZone.id])
+              let foundPath = false
 
-              for (const z of zones) {
-                if (z.id === enemyZone.id) continue
-                const minX = Math.max(enemyZone.x - enemyZone.width * 0.5, z.x - z.width * 0.5)
-                const maxX = Math.min(enemyZone.x + enemyZone.width * 0.5, z.x + z.width * 0.5)
-                const minZ = Math.max(enemyZone.z - enemyZone.depth * 0.5, z.z - z.depth * 0.5)
-                const maxZ = Math.min(enemyZone.z + enemyZone.depth * 0.5, z.z + z.depth * 0.5)
-
-                const overlapX = maxX - minX
-                const overlapZ = maxZ - minZ
-
-                if (overlapX >= -0.25 && overlapZ >= -0.25 && (overlapX > 0.5 || overlapZ > 0.5)) {
-                  const padX = Math.min(0.7, Math.max(0, overlapX * 0.35))
-                  const padZ = Math.min(0.7, Math.max(0, overlapZ * 0.35))
-
-                  let pX =
-                    overlapX > 0
-                      ? Math.max(minX + padX, Math.min(maxX - padX, player.pos.x))
-                      : (minX + maxX) * 0.5
-                  let pZ =
-                    overlapZ > 0
-                      ? Math.max(minZ + padZ, Math.min(maxZ - padZ, player.pos.z))
-                      : (minZ + maxZ) * 0.5
-
-                  if (overlapX >= overlapZ) {
-                    const dirZ = Math.sign(z.z - enemyZone.z) || 1
-                    pZ += dirZ * 1.2
-                  } else {
-                    const dirX = Math.sign(z.x - enemyZone.x) || 1
-                    pX += dirX * 1.2
-                  }
-
-                  const score =
-                    z.id === playerZone.id
-                      ? Math.hypot(player.pos.x - pX, player.pos.z - pZ) - 1000
-                      : Math.hypot(player.pos.x - pX, player.pos.z - pZ)
-
-                  if (bestScore > score) {
-                    bestScore = score
-                    bestPortalX = pX
-                    bestPortalZ = pZ
+              while (queue.length > 0) {
+                const curr = queue.shift()!
+                if (curr.id === playerZone.id) {
+                  foundPath = true
+                  break
+                }
+                for (const nextZ of zones) {
+                  if (visited.has(nextZ.id)) continue
+                  if (zonesOverlap(curr, nextZ)) {
+                    visited.add(nextZ.id)
+                    cameFrom.set(nextZ.id, curr)
+                    queue.push(nextZ)
                   }
                 }
               }
 
-              if (Infinity > bestScore) {
-                targetX = bestPortalX
-                targetZ = bestPortalZ
+              // Восстанавливаем первую соседнюю зону на пути к игроку
+              let nextStepZone = playerZone
+              if (foundPath) {
+                let trace: (typeof zones)[number] | undefined = playerZone
+                while (trace && cameFrom.get(trace.id)?.id !== enemyZone.id) {
+                  trace = cameFrom.get(trace.id)
+                }
+                if (trace) {
+                  nextStepZone = trace
+                }
+              }
+
+              const minX = Math.max(enemyZone.x - enemyZone.width * 0.5, nextStepZone.x - nextStepZone.width * 0.5)
+              const maxX = Math.min(enemyZone.x + enemyZone.width * 0.5, nextStepZone.x + nextStepZone.width * 0.5)
+              const minZ = Math.max(enemyZone.z - enemyZone.depth * 0.5, nextStepZone.z - nextStepZone.depth * 0.5)
+              const maxZ = Math.min(enemyZone.z + enemyZone.depth * 0.5, nextStepZone.z + nextStepZone.depth * 0.5)
+
+              const overlapX = maxX - minX
+              const overlapZ = maxZ - minZ
+
+              if (overlapX >= -0.25 && overlapZ >= -0.25) {
+                const padX = Math.min(0.8, Math.max(0, overlapX * 0.35))
+                const padZ = Math.min(0.8, Math.max(0, overlapZ * 0.35))
+
+                // Если следующий шаг — уже зона игрока, целиться можно ближе к игроку вдоль стыка;
+                // если промежуточная зона — ведём через центр проёма, чтобы не цепляться за косяки стен
+                const aimX = nextStepZone.id === playerZone.id ? player.pos.x : (minX + maxX) * 0.5
+                const aimZ = nextStepZone.id === playerZone.id ? player.pos.z : (minZ + maxZ) * 0.5
+
+                let pX =
+                  overlapX > 0
+                    ? Math.max(minX + padX, Math.min(maxX - padX, aimX))
+                    : (minX + maxX) * 0.5
+                let pZ =
+                  overlapZ > 0
+                    ? Math.max(minZ + padZ, Math.min(maxZ - padZ, aimZ))
+                    : (minZ + maxZ) * 0.5
+
+                if (overlapX >= overlapZ) {
+                  const dirZ = Math.sign(nextStepZone.z - enemyZone.z) || 1
+                  pZ += dirZ * 1.4
+                } else {
+                  const dirX = Math.sign(nextStepZone.x - enemyZone.x) || 1
+                  pX += dirX * 1.4
+                }
+
+                targetX = pX
+                targetZ = pZ
               }
             }
+
           }
 
           const dx = targetX - entity.pos.x
@@ -473,6 +518,7 @@ export class CombatService extends BaseREServiceEnhanced {
     // 2. Очистка оружия, баффов и активных снарядов при полной очистке мира
     this.engine.effect(() => {
       if (this.world.entityIds.value.length === 0) {
+        this.mortarShells.length = 0
         this.hasPlasmaWeapon.value = Boolean(this.scenarios.activeScenario.value?.unlockPlasma)
         this.overdriveRemainingSec.value = 0
         this.currentWeapon.value = 'blaster'
@@ -497,6 +543,7 @@ export class CombatService extends BaseREServiceEnhanced {
         this.updateProjectiles(dt)
         return
       }
+      this.updateMortarShells(dt)
       this.updateReload(dt)
       this.updatePickups(dt)
       this.updateAim()
@@ -506,6 +553,47 @@ export class CombatService extends BaseREServiceEnhanced {
       this.updateKnockback(dt)
       this.updateProjectiles(dt)
     })
+  }
+
+  private updateMortarShells(dt: number): void {
+    const player = this.world.getEntity('player')
+
+    for (let i = this.mortarShells.length - 1; i >= 0; i--) {
+      const s = this.mortarShells[i]
+      s.elapsed += dt
+      const t = Math.min(1, s.elapsed / Math.max(0.1, s.duration))
+
+      s.x = s.startX + (s.targetX - s.startX) * t
+      s.z = s.startZ + (s.targetZ - s.startZ) * t
+      s.y = 1.4 * (1 - t) + 4 * s.peakHeight * t * (1 - t)
+
+      if (t >= 1) {
+        this.sound.playExplosion()
+        this.scenarios.lastExplosion.value = {
+          id: `${s.id}-${Date.now()}`,
+          x: s.targetX,
+          y: 0.25,
+          z: s.targetZ,
+          color: s.color,
+        }
+
+        if (player && player.isAlive.value && !this.scenarios.isCutscene.value) {
+          const dist = Math.hypot(player.pos.x - s.targetX, player.pos.z - s.targetZ)
+          if (s.blastRadius >= dist) {
+            // Урон убывает от центра воронки к краю (от 100% до 45%)
+            const falloff = 1 - (dist / s.blastRadius) * 0.55
+            const dmg = Math.max(1, Math.round(s.damage * falloff))
+            this.world.damage('player', dmg, {
+              x: player.pos.x - s.targetX,
+              z: player.pos.z - s.targetZ,
+            })
+            this.sound.playHit(true)
+          }
+        }
+
+        this.mortarShells.splice(i, 1)
+      }
+    }
   }
 
   private updateScriptedMovement(dt: number): void {
@@ -661,6 +749,50 @@ export class CombatService extends BaseREServiceEnhanced {
       const isFireBoss = entity.prefab === 'fire-boss'
       const isBoss = entity.prefab === 'juggernaut' || isHydra || isFireBoss
       const maxRange = isHydra ? 18 : isFireBoss ? 12.5 : isBoss ? 15 : 11
+
+      const isMortar = entity.prefab === 'mortar'
+      if (isMortar) {
+        const minRange = Number(entity.meta.minRange ?? 3.5)
+        const maxMortarRange = Number(entity.meta.aggroRange ?? 24)
+        if (dist >= minRange && maxMortarRange >= dist) {
+          const cd = (this.enemyCooldowns.get(entity.id) ?? 1.6) - dt
+          if (0 >= cd) {
+            const interval = Number(entity.meta.shootInterval ?? 2.8)
+            this.enemyCooldowns.set(entity.id, interval)
+            entity.meta.lastShotAt = performance.now()
+            entity.meta.lastTargetX = player.pos.x
+            entity.meta.lastTargetZ = player.pos.z
+
+            // Лёгкое упреждение по скорости игрока, чтобы заставить его менять направление
+            const moveAxis = this.input.getMoveAxis()
+            const lead = Number(entity.meta.leadFactor ?? 1.6)
+            const targetX = player.pos.x + moveAxis.x * lead
+            const targetZ = player.pos.z + moveAxis.z * lead
+
+            this.sound.playPlasmaShoot()
+            this.mortarShells.push({
+              id: `mortar-${++this.mortarSeq}`,
+              ownerId: entity.id,
+              startX: entity.pos.x,
+              startZ: entity.pos.z,
+              targetX,
+              targetZ,
+              x: entity.pos.x,
+              y: 1.4,
+              z: entity.pos.z,
+              elapsed: 0,
+              duration: Number(entity.meta.flightSec ?? 1.55),
+              peakHeight: Number(entity.meta.peakHeight ?? 9.5),
+              blastRadius: Number(entity.meta.blastRadius ?? 2.6),
+              damage: Number(entity.meta.projectileDamage ?? 34),
+              color: entity.color || 0xf97316,
+            })
+          } else {
+            this.enemyCooldowns.set(entity.id, cd)
+          }
+        }
+        continue
+      }
 
       if (dist <= maxRange && dist > 0.1) {
         if (entity.meta.noShoot) continue
@@ -823,13 +955,24 @@ export class CombatService extends BaseREServiceEnhanced {
         if (target.meta.bulletPassable) continue
 
         const minHalf = target.kind === 'enemy' ? 0.65 : 0.25
+        
         const halfX = Math.max(minHalf, (target.size.x || 1) * 0.55)
         const halfZ = Math.max(minHalf, (target.size.z || 1) * 0.55)
 
         const offsetX = Math.abs(target.pos.x - p.x)
         const offsetZ = Math.abs(target.pos.z - p.z)
 
-        if (halfX >= offsetX && halfZ >= offsetZ) {
+        const isCircleHit =
+          target.collisionShape === 'circle' &&
+          Math.hypot(target.pos.x - p.x, target.pos.z - p.z) <=
+            Math.max(target.size.x || 1, target.size.z || 1) * 0.48
+
+        const isBoxHit =
+          target.collisionShape !== 'circle' &&
+          halfX >= offsetX &&
+          halfZ >= offsetZ
+
+        if (isCircleHit || isBoxHit) {
           // Вылезающий зомби при каждом попадании пули в плесень (с кулдауном от очереди пулемёта)
           if (target.meta.spawnZombieOnHit) {
             const now = performance.now()
@@ -1148,11 +1291,18 @@ export class CombatService extends BaseREServiceEnhanced {
       if (ent.kind === 'door' && ent.state.value === 'open') continue
       if (ent.kind === 'player' || ent.kind === 'enemy') continue
 
+      if (ent.collisionShape === 'circle') {
+        const obsRadius = Math.max(ent.size.x || 1, ent.size.z || 1) * 0.46
+        if (Math.hypot(x - ent.pos.x, z - ent.pos.z) <= obsRadius + radius) {
+          return true
+        }
+        continue
+      }
+
       const rawHalfX = (ent.size.x || 1) * 0.5
       const rawHalfZ = (ent.size.z || 1) * 0.5
       const rotY = Number(ent.meta.rotY ?? 0)
 
-      // Если объект повёрнут (например, машина поперёк улицы rotY = 1.57), вычисляем габариты AABB после поворота
       const cos = Math.abs(Math.cos(rotY))
       const sin = Math.abs(Math.sin(rotY))
       const halfX = rawHalfX * cos + rawHalfZ * sin + radius

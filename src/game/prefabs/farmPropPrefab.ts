@@ -318,7 +318,92 @@ const pillar = new THREE.Mesh(pillarGeo, roofMat)
 pillar.position.set(px, 1.9, pz)
 rig.add(pillar)
 }
-} else {
+  } else if (style === 'water-tower') {
+    const woodMat = new THREE.MeshLambertMaterial({ color: 0x5c2d16 })
+    const tankMat = new THREE.MeshLambertMaterial({ color: 0x78350f })
+    const towerRoofMat = new THREE.MeshLambertMaterial({ color: 0x292524 })
+    const bandMat = new THREE.MeshLambertMaterial({ color: 0x1c1917 })
+
+    const legGeo = new THREE.BoxGeometry(0.24, 4.2, 0.24)
+    for (const [lx, lz] of [
+      [-1.1, -1.1],
+      [1.1, -1.1],
+      [-1.1, 1.1],
+      [1.1, 1.1],
+    ]) {
+      const leg = new THREE.Mesh(legGeo, woodMat)
+      leg.position.set(lx, 2.1, lz)
+      rig.add(leg)
+    }
+
+    const tankGeo = new THREE.CylinderGeometry(1.55, 1.55, 2.4, 14)
+    const tank = new THREE.Mesh(tankGeo, tankMat)
+    tank.position.y = 5.3
+
+    const bandGeo = new THREE.CylinderGeometry(1.6, 1.6, 0.14, 14)
+    const band1 = new THREE.Mesh(bandGeo, bandMat)
+    band1.position.y = 4.6
+    const band2 = new THREE.Mesh(bandGeo, bandMat)
+    band2.position.y = 6.0
+
+    const towerRoofGeo = new THREE.ConeGeometry(1.85, 1.2, 14)
+    const towerRoof = new THREE.Mesh(towerRoofGeo, towerRoofMat)
+    towerRoof.position.y = 7.1
+
+    rig.add(tank, band1, band2, towerRoof)
+    disposables.push(woodMat, tankMat, towerRoofMat, bandMat, legGeo, tankGeo, bandGeo, towerRoofGeo)
+  } else if (style === 'stable') {
+    const stableW = w || 7.2
+    const stableH = h || 3.8
+    const stableD = d || 4.8
+
+    const wallMat = new THREE.MeshLambertMaterial({ color: 0x7c2d12 })
+    const stableRoofMat = new THREE.MeshLambertMaterial({ color: 0x292524 })
+
+    const bodyGeo = new THREE.BoxGeometry(stableW, stableH, stableD)
+    const body = new THREE.Mesh(bodyGeo, wallMat)
+    body.position.y = stableH / 2
+
+    const stableRoofGeo = new THREE.BoxGeometry(stableW + 0.5, 0.45, stableD + 0.6)
+    const stableRoof = new THREE.Mesh(stableRoofGeo, stableRoofMat)
+    stableRoof.position.y = stableH + 0.15
+
+    const gateGeo = new THREE.BoxGeometry(2.4, stableH * 0.72, 0.2)
+    const gate = new THREE.Mesh(gateGeo, darkWoodMat)
+    gate.position.set(0, (stableH * 0.72) / 2, stableD / 2 + 0.05)
+
+    rig.add(body, stableRoof, gate)
+    disposables.push(wallMat, stableRoofMat, bodyGeo, stableRoofGeo, gateGeo)
+  } else if (style === 'clock-tower') {
+    const baseMat = new THREE.MeshLambertMaterial({ color: 0x78350f })
+    const dialMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7 })
+    const handMat = new THREE.MeshBasicMaterial({ color: 0x0f172a })
+
+    const towerGeo = new THREE.BoxGeometry(3.4, 8.2, 3.4)
+    const tower = new THREE.Mesh(towerGeo, baseMat)
+    tower.position.y = 4.1
+
+    const towerRoofGeo = new THREE.ConeGeometry(2.7, 2.2, 4)
+    towerRoofGeo.rotateY(Math.PI / 4)
+    const towerRoof = new THREE.Mesh(towerRoofGeo, darkWoodMat)
+    towerRoof.position.y = 9.3
+
+    const dialGeo = new THREE.CircleGeometry(0.95, 18)
+    const dialFront = new THREE.Mesh(dialGeo, dialMat)
+    dialFront.position.set(0, 6.7, 1.73)
+
+    const dialBack = new THREE.Mesh(dialGeo, dialMat)
+    dialBack.rotation.y = Math.PI
+    dialBack.position.set(0, 6.7, -1.73)
+
+    const handGeo = new THREE.BoxGeometry(0.1, 0.7, 0.08)
+    const handFront = new THREE.Mesh(handGeo, handMat)
+    handFront.position.set(0, 6.9, 1.76)
+    handFront.rotation.z = -0.45
+
+    rig.add(tower, towerRoof, dialFront, dialBack, handFront)
+    disposables.push(baseMat, dialMat, handMat, towerGeo, towerRoofGeo, dialGeo, handGeo)
+  } else {
 const baleGeo = new THREE.CylinderGeometry(0.68, 0.68, 1.35, 14)
 baleGeo.rotateZ(Math.PI / 2)
 disposables.push(baleGeo)
