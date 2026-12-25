@@ -3,11 +3,13 @@ set -euo pipefail
 
 # Настройка частей URL (можно передать ветку первым аргументом: ./generate-mission-prompt.sh master)
 PROTO="https://"
-HOST="githubusercontent.com"
+HOST="raw.githubusercontent.com"
 OWNER="pravosleva"
 REPO="reactive-3d-engine"
 REF_PREFIX="refs/heads"
 BRANCH="${1:-exp}"
+
+# EXAMPLE: https://raw.githubusercontent.com/pravosleva/reactive-3d-engine/refs/heads/master/docs/ENEMIES_SPEC.md
 
 BASE_URL="${PROTO}${HOST}/${OWNER}/${REPO}/${REF_PREFIX}/${BRANCH}"
 
