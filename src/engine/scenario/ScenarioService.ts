@@ -82,6 +82,7 @@ export type ScenarioAction =
       ambientLightIntensity?: number
       transitionSec?: number
       ashEffect?: boolean
+      rainEffect?: boolean
     }
   | {
     id: string
@@ -120,6 +121,7 @@ export interface ScenarioContext {
     ambientLightIntensity?: number
     transitionSec?: number
     ashEffect?: boolean
+    rainEffect?: boolean
   }) => void
   focusCamera?: (x: number, z: number, durationMs: number, heightScale?: number) => void
   setTimeScale?: (scale: number, durationMs?: number, fade?: SlowMoFadeConfig) => void
@@ -237,6 +239,7 @@ export interface ScenarioDefinition {
   /** Плавная смена освещения из дневного/пасмурного в ночное по ходу миссии */
   dayNightTransition?: DayNightTransitionConfig
   unlockMinigun?: boolean
+  rainEffect?: boolean
 }
 
 function compareValues(
@@ -428,6 +431,7 @@ case 'setAtmosphere': {
           ambientLightIntensity: action.ambientLightIntensity,
           transitionSec: action.transitionSec,
           ashEffect: action.ashEffect,
+          rainEffect: action.rainEffect,
         })
         lastActionWasDialog = false
         break
@@ -693,6 +697,7 @@ fadeScreen: (opacity) => {
           ambientLightIntensity: cfg.ambientLightIntensity,
           transitionSec: Math.max(0.05, Number(cfg.transitionSec ?? 1.8)),
           ashEffect: cfg.ashEffect,
+          rainEffect: cfg.rainEffect,
         }
       },
       getDialogTextLength: () => this.dialog.value?.text.length ?? 0,
@@ -872,12 +877,13 @@ public destroy(): void {
 this.stopScenario()
 }
 public readonly atmosphereOverride = this.engine.signal<{
-fogColor?: number
-fogDensity?: number
-ambientLightIntensity?: number
-transitionSec: number
-ashEffect?: boolean
-} | null>(null)
+    fogColor?: number
+    fogDensity?: number
+    ambientLightIntensity?: number
+    transitionSec: number
+    ashEffect?: boolean
+    rainEffect?: boolean
+  } | null>(null)
 
   public readonly dialogSkipTick = this.engine.signal<number>(0)
 

@@ -64,6 +64,10 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly daySunPos = new THREE.Vector3()
   private readonly nightMoonPos = new THREE.Vector3(-48, 42, -88)
 
+  private rainSystem: THREE.LineSegments | null = null
+  private rainPositions: Float32Array | null = null
+  private rainSeeds: Float32Array | null = null
+
   // Поля для целевой атмосферы
   private readonly targetFogColor = new THREE.Color(0x0b0f17)
   private targetFogDensity = 0
@@ -359,6 +363,9 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       if (this.ashSystem) {
         this.ashSystem.visible = Boolean(ov?.ashEffect ?? def?.ashEffect)
       }
+      if (this.rainSystem) {
+        this.rainSystem.visible = Boolean(ov?.rainEffect ?? def?.rainEffect)
+      }
 
       let presetBg = def?.fogColor ?? 0x0b0f17
       let presetFogDensity = def?.fogDensity ?? 0
@@ -458,6 +465,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       if (this.ashSystem) {
         this.ashSystem.visible = Boolean(def?.ashEffect)
       }
+      if (this.rainSystem) { this.rainSystem.visible = Boolean(def?.rainEffect) }
     })
 
     try {
@@ -538,6 +546,48 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     const grid = new THREE.GridHelper(60, 30, 0x1e293b, 0x111827)
     grid.position.y = -0.09
     scene.add(grid)
+
+    // 4Б. Система ночного дождя (320 полупрозрачных струй вокруг камеры, 1 draw call)
+    const RAIN_COUNT = 320
+    const rainPositions = new Float32Array(RAIN_COUNT * 6) // 2 вершины на каждую струю
+    const rainSeeds = new Float32Array(RAIN_COUNT * 2) // [скорость, длина струи]
+    for (let i = 0; RAIN_COUNT > i; i++) {
+      const rx = (Math.random() - 0.5) * 46
+      const ry = Math.random() * 16
+      const rz = (Math.random() - 0.5) * 46
+      const speedMult = 0.85 + Math.random() * 0.45
+      const streakLen = 0.72 + Math.random() * 0.45
+
+      rainSeeds[i * 2] = speedMult
+      rainSeeds[i * 2 + 1] = streakLen
+
+      const vIdx = i * 6
+      rainPositions[vIdx] = rx
+      rainPositions[vIdx + 1] = ry
+      rainPositions[vIdx + 2] = rz
+      rainPositions[vIdx + 3] = rx - 0.14
+      rainPositions[vIdx + 4] = ry + streakLen
+      rainPositions[vIdx + 5] = rz - 0.08
+    }
+
+    const rainGeo = new THREE.BufferGeometry()
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3))
+    const rainMat = new THREE.LineBasicMaterial({
+      color: 0x93c5fd,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+    })
+
+    const rainLines = new THREE.LineSegments(rainGeo, rainMat)
+    rainLines.visible = false
+    rainLines.frustumCulled = false
+    scene.add(rainLines)
+
+    this.rainSystem = rainLines
+    this.rainPositions = rainPositions
+    this.rainSeeds = rainSeeds
+    this.celestialDisposables.push(rainGeo, rainMat)
 
     // 0. Высокопроизводительный рендер всех снарядов за 1 draw call (InstancedMesh)
     const MAX_BULLETS = 256
@@ -860,7 +910,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
           }
         }
 
-                // 1. Вычисляем целевую позицию и поворот для вида сверху (Top-Down)
+        // 1. Вычисляем целевую позицию и поворот для вида сверху (Top-Down)
         const focus = this.scenarios.cameraFocus.value
         const rawCamHeight = this.scenarios.activeScenario.value?.topDownCameraHeight ?? 14
         const baseCamHeight = Math.max(8, Math.min(24, rawCamHeight))
@@ -948,6 +998,49 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
               if (Math.abs(dx) > 23) this.ashPositions[idx] = centerX - Math.sign(dx) * 22
               if (Math.abs(dz) > 23) this.ashPositions[idx + 2] = centerZ - Math.sign(dz) * 22
             }
+          }
+          posAttr.needsUpdate = true
+        }
+
+        // 4Б. Анимация падающих струй дождя вокруг игрока
+        if (this.rainSystem?.visible && this.rainPositions && this.rainSeeds) {
+          const centerX = player ? player.pos.x : camera.position.x
+          const centerZ = player ? player.pos.z : camera.position.z
+          const posAttr = this.rainSystem.geometry.getAttribute('position') as THREE.BufferAttribute
+          const count = this.rainSeeds.length / 2
+          const baseFallSpeed = 23.5
+          const windX = -3.2
+          const windZ = -1.8
+
+          for (let i = 0; count > i; i++) {
+            const vIdx = i * 6
+            const speedMult = this.rainSeeds[i * 2]
+            const streakLen = this.rainSeeds[i * 2 + 1]
+            const fallStep = baseFallSpeed * speedMult * dt
+            const driftX = windX * speedMult * dt
+            const driftZ = windZ * speedMult * dt
+
+            let x = this.rainPositions[vIdx] + driftX
+            let y = this.rainPositions[vIdx + 1] - fallStep
+            let z = this.rainPositions[vIdx + 2] + driftZ
+
+            if (0.05 > y) {
+              y = 14.5 + Math.random() * 2.5
+              x = centerX + (Math.random() - 0.5) * 46
+              z = centerZ + (Math.random() - 0.5) * 46
+            } else {
+              const dx = x - centerX
+              const dz = z - centerZ
+              if (Math.abs(dx) > 24) x = centerX - Math.sign(dx) * 23
+              if (Math.abs(dz) > 24) z = centerZ - Math.sign(dz) * 23
+            }
+
+            this.rainPositions[vIdx] = x
+            this.rainPositions[vIdx + 1] = y
+            this.rainPositions[vIdx + 2] = z
+            this.rainPositions[vIdx + 3] = x - 0.14 * streakLen
+            this.rainPositions[vIdx + 4] = y + streakLen
+            this.rainPositions[vIdx + 5] = z - 0.08 * streakLen
           }
           posAttr.needsUpdate = true
         }
@@ -1118,6 +1211,10 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.ashSystem = null
     this.ashPositions = null
     this.ashSeeds = null
+
+    this.rainSystem = null
+    this.rainPositions = null
+    this.rainSeeds = null
   }
 
   public getPerfStats(): {
