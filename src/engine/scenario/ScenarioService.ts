@@ -462,6 +462,14 @@ public readonly missionElapsedSec = this.engine.signal(0)
 /** Увеличивается на 1 при каждом запуске/перезапуске сценария (для чистого сброса статистики) */
 public readonly scenarioRunId = this.engine.signal(0)
 private dialogToken = 0
+private transientDialogTimer: ReturnType<typeof setTimeout> | null = null
+
+private clearTransientDialogTimer(): void {
+  if (this.transientDialogTimer) {
+    clearTimeout(this.transientDialogTimer)
+    this.transientDialogTimer = null
+  }
+}
 // Сырые локализуемые значения для мгновенного переключения языка на лету
 private rawScenarioTitle: LocalizedString = ''
 private rawObjective: LocalizedString = ''
@@ -608,6 +616,7 @@ this.currentObjective.value = this.i18n.text(text)
 showDialog: (speaker, text) => {
 if (!controller.signal.aborted) {
 this.dialogToken += 1
+this.clearTransientDialogTimer()
 this.rawDialog = { speaker, text }
 this.dialog.value = {
 speaker: this.i18n.text(speaker),
@@ -844,6 +853,7 @@ public stopScenario(): void {
   this.screenFade.value = 0
   if (this.timeScaleTimer) {
   clearTimeout(this.timeScaleTimer)
+  this.clearTransientDialogTimer()
   this.timeScaleTimer = null
 }
 this.timeScaleOverride.value = 1
@@ -876,7 +886,27 @@ ashEffect?: boolean
     this.dialogSkipTick.value += 1
     // Если диалог был показан напрямую (например, отказ доступа у запертого шлюза без правила wait), закрываем его сразу
     if (this.rawDialog === null) {
+      this.clearTransientDialogTimer()
       this.dialog.value = null
     }
   }
+
+  /** Показать временное системное уведомление (например, отказ доступа у шлюза) с автоскрытием */
+  public showTransientDialog(speaker: string, text: string, durationMs = 2600): void {
+    this.clearTransientDialogTimer()
+    this.dialogToken += 1
+    const token = this.dialogToken
+    this.rawDialog = null
+    this.dialog.value = { speaker, text }
+
+    if (durationMs > 0) {
+      this.transientDialogTimer = setTimeout(() => {
+        if (this.dialogToken === token && this.rawDialog === null) {
+          this.dialog.value = null
+        }
+        this.transientDialogTimer = null
+      }, durationMs)
+    }
+  }
+
 }
