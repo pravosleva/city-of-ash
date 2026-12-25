@@ -211,8 +211,7 @@ engine.effect(() => {
           ? i18n.text(target.meta.deniedMessage as LocalizedString)
           : isEn
             ? 'Access denied! The gate is locked by the security system.'
-            : 'Доступ запрещён! Шлюз заблокирован системой защиты.',
-        2600
+            : 'Доступ запрещён! Шлюз заблокирован системой защиты.'
       )
       return
     }
