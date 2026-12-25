@@ -3,7 +3,7 @@ import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
 /**
  * «Город пепла» — Часть 1, Миссия 1: «Холодный след»
  * Стилистика Sin City: ночной лунный свет, туман, проспекты с дорожными знаками,
- * расширенный парк с парковкой, интерьер клуба «Red Velvet» и выход к подземному бункеру.
+ * парк с парковкой, ночной клуб «Red Velvet», восточная стройплощадка с краном и вход в бункер.
  */
 export const MISSION_NOIR_1: ScenarioDefinition = {
   id: 'mission-noir-1',
@@ -34,8 +34,8 @@ export const MISSION_NOIR_1: ScenarioDefinition = {
       en: 'BUNKER ENTRANCE REACHED',
     },
     message: {
-      ru: 'Сделка сорвана, чистильщики нейтрализованы, а гермолюк подземного бункера Сектора-4 разблокирован. Путь наверх и вглубь заговора открыт.',
-      en: 'The deal is blown, the cleaners are neutralized, and the Sector-4 underground bunker hatch is unlocked. The path deeper into the conspiracy lies ahead.',
+      ru: 'Сделка на стройплощадке сорвана, чистильщики нейтрализованы, а гермолюк подземного бункера Сектора-4 разблокирован. Путь вглубь заговора открыт.',
+      en: 'The construction site deal is blown, the cleaners are neutralized, and the Sector-4 underground bunker hatch is unlocked. The path deeper into the conspiracy lies ahead.',
     },
     continueLabel: {
       ru: 'Завершить главу →',
@@ -49,8 +49,8 @@ export const MISSION_NOIR_1: ScenarioDefinition = {
       en: '⚠️ ASH AND RAIN',
     },
     message: {
-      ru: 'В Секторе-4 мертвецы не задают вопросов. Используйте укрытия грузового двора и припасы во время перестрелки.',
-      en: 'In Sector-4, dead men ask no questions. Use the cargo yard cover and supplies during the shootout.',
+      ru: 'В Секторе-4 мертвецы не задают вопросов. Используйте контейнеры и бетонные блоки стройплощадки как укрытия в перестрелке.',
+      en: 'In Sector-4, dead men ask no questions. Use the containers and concrete barriers at the construction site as cover during the shootout.',
     },
     retryLabel: {
       ru: 'Повторить',
@@ -58,35 +58,26 @@ export const MISSION_NOIR_1: ScenarioDefinition = {
     },
   },
 
-  // Единая бесшовная геометрия: добавлены расширенный парк с парковкой и сектор входа в бункер за шлюзом
   bounds: {
-    width: 156,
+    width: 162,
     depth: 136,
     showBorder: true,
     borderColor: 0xdc2626,
     walkableZones: [
-      // 1. Юго-западный переулок доков (место убийства «Стекло»)
       { id: 'dock-alley', x: -34, z: 34, width: 26, depth: 22, color: 0x111827 },
-      // 2. Портовый проезд к Центральному проспекту
       { id: 'dock-connector-road', x: -12, z: 34, width: 18, depth: 12, color: 0x0f172a },
-      // 3. Южный отрезок Центрального проспекта (Z: 10..46)
       { id: 'central-avenue-south', x: 0, z: 28, width: 22, depth: 36, color: 0x131c2e },
-      // 4. Главный городской перекрёсток (Z: -6..10, X: -26..24)
       { id: 'central-crossroad', x: -1, z: 2, width: 50, depth: 16, color: 0x0f172a },
-      // 5. Западная парковка в торце проезжей части и тротуар (X: -36..-25, Z: -8..12)
       { id: 'west-parking-zone', x: -30.5, z: 2, width: 11, depth: 20, color: 0x111827 },
-      // 6. Расширенный западный парковый сквер (X: -62..-36, Z: -14..18)
       { id: 'west-park-square', x: -49, z: 2, width: 26, depth: 32, color: 0x0f2922 },
-      // 7. Северный бульвар перед ночным клубом «RED VELVET» (Z: -26..-6)
       { id: 'club-boulevard', x: 0, z: -16, width: 26, depth: 20, color: 0x162033 },
-      // 8. Интерьер ночного клуба «RED VELVET» (Z: -42..-26, X: -8..8)
       { id: 'red-velvet-interior', x: 0, z: -34, width: 16, depth: 16, color: 0x18181b },
-      // 9. Восточная промышленная улица от перекрёстка (X: 24..46, Z: -6..10)
+      // Восточная подъездная дорога к стройплощадке
       { id: 'east-industrial-street', x: 35, z: 2, width: 22, depth: 14, color: 0x111827 },
-      // 10. Восточный грузовой двор сделки (X: 36..56, Z: -30..-5)
-      { id: 'cargo-deal-yard', x: 46, z: -17.5, width: 20, depth: 25, color: 0x0f172a },
-      // 11. Продлённый сектор за служебным шлюзом: вход в подземный бункер (X: 39..52, Z: -44..-30)
-      { id: 'bunker-exit-sector', x: 45.5, z: -37, width: 13, depth: 14, color: 0x1e293b },
+      // Расширенная восточная стройплощадка с подъёмным краном (X: 36..62, Z: -30..-5)
+      { id: 'east-construction-yard', x: 49, z: -17.5, width: 26, depth: 25, color: 0x1c1917 },
+      // Продлённый сектор за служебным шлюзом: вход в подземный бункер (X: 43..56, Z: -44..-30)
+      { id: 'bunker-exit-sector', x: 49.5, z: -37, width: 13, depth: 14, color: 0x1e293b },
     ],
   },
 
@@ -101,10 +92,6 @@ export const MISSION_NOIR_1: ScenarioDefinition = {
       size: { x: 0.9, y: 1.8, z: 0.9 },
       color: 0xe2e8f0,
       collisionMode: 'solid',
-      meta: {
-        weaponsDisabled: true,
-        peacefulMode: true,
-      },
     },
 
     // === 12 ЗДАНИЙ ГОРОДСКОГО ЛАНДШАФТА СЕКТОРА-4 ===
@@ -195,36 +182,36 @@ export const MISSION_NOIR_1: ScenarioDefinition = {
       collisionMode: 'solid',
       meta: { noBulletDamage: true, rotY: 0 },
     },
+    // 3 недостроенных/промышленных корпуса по периметру восточной стройплощадки
     {
-      id: 'bldg-yard-north',
+      id: 'bldg-site-office',
       kind: 'prop',
-      position: { x: 31, y: 0, z: -16 },
-      size: { x: 8, y: 9, z: 14 },
+      position: { x: 31.5, y: 0, z: -16 },
+      size: { x: 7, y: 7.5, z: 14 },
       color: 0x1e293b,
       collisionMode: 'solid',
       meta: { noBulletDamage: true },
     },
     {
-      id: 'bldg-yard-east-1',
+      id: 'bldg-site-unfinished-east',
       kind: 'prop',
-      position: { x: 52.5, y: 0, z: -9 },
-      size: { x: 6, y: 10, z: 10 },
+      position: { x: 64.5, y: 0, z: -11 },
+      size: { x: 5, y: 12, z: 11 },
       color: 0x0f172a,
       collisionMode: 'solid',
       meta: { noBulletDamage: true },
     },
     {
-      id: 'bldg-yard-east-2',
+      id: 'bldg-site-warehouse-north',
       kind: 'prop',
-      position: { x: 52.5, y: 0, z: -24 },
-      size: { x: 6, y: 11, z: 11 },
+      position: { x: 64.5, y: 0, z: -24 },
+      size: { x: 5, y: 10, z: 10 },
       color: 0x1f2937,
       collisionMode: 'solid',
       meta: { noBulletDamage: true },
     },
 
-    // === ДОРОЖНАЯ СЕТЬ, ПАРКОВКА В ТОРЦЕ ДОРОГИ, ТРОТУАР С БОРДЮРОМ И ЗНАКИ ===
-    // Проезжая часть Центрального проспекта (север-юг)
+    // === ДОРОЖНАЯ СЕТЬ, ПАРКОВКА, ТРОТУАР С БОРДЮРОМ И ДОРОЖНЫЕ ЗНАКИ ===
     {
       id: 'road-central-avenue',
       kind: 'prop',
@@ -232,14 +219,8 @@ export const MISSION_NOIR_1: ScenarioDefinition = {
       position: { x: 0, y: 0, z: 17 },
       size: { x: 8.4, y: 0.06, z: 54 },
       collisionMode: 'passable',
-      meta: {
-        noBulletDamage: true,
-        propStyle: 'road-segment',
-        rotY: 0,
-        crosswalkZ: -4.0, // Пешеходный переход на Z = 13
-      },
+      meta: { noBulletDamage: true, propStyle: 'road-segment', rotY: 0, crosswalkZ: -4.0 },
     },
-    // Поперечная магистраль (восток-запад): заканчивается парковкой на x = -25
     {
       id: 'road-crossroad-ew',
       kind: 'prop',
@@ -247,14 +228,8 @@ export const MISSION_NOIR_1: ScenarioDefinition = {
       position: { x: 9.5, y: 0, z: 2 },
       size: { x: 8.4, y: 0.05, z: 69 },
       collisionMode: 'passable',
-      meta: {
-        noBulletDamage: true,
-        propStyle: 'road-segment',
-        rotY: Math.PI / 2,
-        crosswalkZ: 14.5, // Переход на восточном выезде с перекрёстка (X = 24)
-      },
+      meta: { noBulletDamage: true, propStyle: 'road-segment', rotY: Math.PI / 2, crosswalkZ: 14.5 },
     },
-    // Парковка в торце западной проезжей части (X: -35..-25, Z: -6..10)
     {
       id: 'west-park-parking',
       kind: 'prop',
@@ -264,7 +239,6 @@ export const MISSION_NOIR_1: ScenarioDefinition = {
       collisionMode: 'passable',
       meta: { noBulletDamage: true, propStyle: 'parking-lot', rotY: 0 },
     },
-    // Припаркованные автомобили на парковке у парка
     {
       id: 'parking-car-1',
       kind: 'prop',
@@ -285,7 +259,6 @@ export const MISSION_NOIR_1: ScenarioDefinition = {
       collisionMode: 'solid',
       meta: { noBulletDamage: true, propStyle: 'wrecked-car', rotY: Math.PI / 2 },
     },
-    // Тротуар вдоль парка: отделён бордюром от проезжей части, но без бордюра со стороны парковки
     {
       id: 'park-sidewalk-north-road',
       kind: 'prop',
@@ -294,41 +267,39 @@ export const MISSION_NOIR_1: ScenarioDefinition = {
       size: { x: 10.0, y: 0.08, z: 3.0 },
       collisionMode: 'passable',
       meta: { noBulletDamage: true, propStyle: 'sidewalk', withCurb: true, curbSide: 1, rotY: Math.PI / 2 },
-},
-{
-id: 'park-sidewalk-main',
-kind: 'prop',
-prefab: 'city-prop',
-position: { x: -36.5, y: 0, z: 2.0 },
-size: { x: 3.0, y: 0.08, z: 24.0 },
-collisionMode: 'passable',
-meta: { noBulletDamage: true, propStyle: 'sidewalk', withCurb: false },
-},
-// Тротуар с бордюром вдоль Центрального проспекта
-{
-id: 'avenue-sidewalk-west',
-kind: 'prop',
-prefab: 'city-prop',
-position: { x: -5.8, y: 0, z: 24.0 },
-size: { x: 3.2, y: 0.08, z: 34.0 },
-collisionMode: 'passable',
-meta: { noBulletDamage: true, propStyle: 'sidewalk', withCurb: true, curbSide: 1 },
-},
-// === ДОРОЖНЫЕ ЗНАКИ ===
-{
-id: 'sign-crosswalk-avenue',
-kind: 'prop',
-prefab: 'city-prop',
-position: { x: -4.8, y: 0, z: 14.8 },
-collisionMode: 'solid',
-collisionShape: 'circle',
-size: { x: 0.5, y: 2.6, z: 0.5 },
-meta: { noBulletDamage: true, propStyle: 'road-sign', signType: 'crosswalk', rotY: 0 },
-},
-{
-id: 'sign-crosswalk-east',
-kind: 'prop',
-prefab: 'city-prop',
+    },
+    {
+      id: 'park-sidewalk-main',
+      kind: 'prop',
+      prefab: 'city-prop',
+      position: { x: -36.5, y: 0, z: 2.0 },
+      size: { x: 3.0, y: 0.08, z: 24.0 },
+      collisionMode: 'passable',
+      meta: { noBulletDamage: true, propStyle: 'sidewalk', withCurb: false },
+    },
+    {
+      id: 'avenue-sidewalk-west',
+      kind: 'prop',
+      prefab: 'city-prop',
+      position: { x: -5.8, y: 0, z: 24.0 },
+      size: { x: 3.2, y: 0.08, z: 34.0 },
+      collisionMode: 'passable',
+      meta: { noBulletDamage: true, propStyle: 'sidewalk', withCurb: true, curbSide: 1 },
+    },
+    {
+      id: 'sign-crosswalk-avenue',
+      kind: 'prop',
+      prefab: 'city-prop',
+      position: { x: -4.8, y: 0, z: 14.8 },
+      collisionMode: 'solid',
+      collisionShape: 'circle',
+      size: { x: 0.5, y: 2.6, z: 0.5 },
+      meta: { noBulletDamage: true, propStyle: 'road-sign', signType: 'crosswalk', rotY: 0 },
+    },
+    {
+      id: 'sign-crosswalk-east',
+      kind: 'prop',
+      prefab: 'city-prop',
 position: { x: 22.5, y: 0, z: 6.8 },
 collisionMode: 'solid',
 collisionShape: 'circle',
@@ -375,66 +346,94 @@ color: 0xdc2626,
 collisionMode: 'solid',
 meta: { noBulletDamage: true, propStyle: 'bus-stop', rotY: Math.PI / 2 },
 },
-    // === НОЧНОЙ КЛУБ «RED VELVET» (СОЛИДНЫЙ 2-ЭТАЖНЫЙ ФАСАД + ПРОХОДНОЙ ИНТЕРЬЕР) ===
-    {
-      id: 'red-velvet-club-building',
-      kind: 'prop',
-      prefab: 'nightclub',
-      position: { x: 0, y: 0, z: -34 },
-      size: { x: 16, y: 7.6, z: 16 },
-      color: 0xe11d48,
-      collisionMode: 'passable',
-      meta: { noBulletDamage: true, signText: 'RED VELVET', rotY: 0 },
-    },
-    // Коллайдеры барной стойки и подиума со стриптизом внутри клуба
-    {
-      id: 'club-bar-collider',
-      kind: 'prop',
-      position: { x: -4.6, y: 0, z: -35.2 },
-      size: { x: 1.65, y: 1.3, z: 6.4 },
-      collisionMode: 'solid',
-      meta: { hidden: true, noBulletDamage: true },
-    },
-    {
-      id: 'club-stage-collider',
-      kind: 'prop',
-      position: { x: 2.4, y: 0, z: -38.0 },
-      size: { x: 5.6, y: 2.0, z: 5.6 },
-      collisionMode: 'solid',
-      collisionShape: 'circle',
-      meta: { hidden: true, noBulletDamage: true },
-    },
-    // Маркус за барной стойкой внутри клуба и зона диалога
-    {
-      id: 'club-contact-npc',
-      kind: 'prop',
-      prefab: 'half-life', // или 'lab-prop' с characterStyle / propStyle: 'scientist' (или твой префаб NPC)
-      position: { x: -6.1, y: 0, z: -35.2 },
-      hp: 9999,
-      size: { x: 0.9, y: 1.8, z: 0.9 },
-      color: 0xdc2626,
-      collisionMode: 'solid',
-      meta: { noBulletDamage: true, characterStyle: 'scientist', rotY: Math.PI / 2 },
-    },
-    {
-      id: 'club-contact-talk',
-      kind: 'door',
-      prefab: 'terminal',
-      position: { x: -3.0, y: 0, z: -35.2 },
-      size: { x: 2.2, y: 1.6, z: 3.2 },
-      collisionMode: 'passable',
-      meta: {
-        hidden: true,
-        interactable: true,
-        hackable: true,
-        interactRadius: 2.3,
-        actionLabel: {
-          ru: 'разговора с Маркусом у барной стойки клуба «Red Velvet»',
-          en: 'talk to Marcus at the bar inside "Red Velvet" club',
-        },
-      },
-    },
-
+// === НОЧНОЙ КЛУБ «RED VELVET» ===
+{
+id: 'red-velvet-club-building',
+kind: 'prop',
+prefab: 'nightclub',
+position: { x: 0, y: 0, z: -34 },
+size: { x: 16, y: 7.6, z: 16 },
+color: 0xe11d48,
+collisionMode: 'passable',
+meta: { noBulletDamage: true, signText: 'RED VELVET', rotY: 0 },
+},
+{
+id: 'club-entrance-gate-initial',
+kind: 'door',
+position: { x: 0, y: 0, z: -26.2 },
+size: { x: 4.6, y: 3.1, z: 0.5 },
+hp: 99999,
+color: 0x881337,
+collisionMode: 'solid',
+meta: {
+unbreakable: true,
+deniedMessage: {
+ru: 'Закрытое заведение.',
+en: 'Private establishment.',
+},
+},
+},
+{
+id: 'club-front-wall-left',
+kind: 'prop',
+position: { x: -5.1, y: 0, z: -26.2 },
+size: { x: 5.8, y: 4.5, z: 0.6 },
+collisionMode: 'solid',
+meta: { hidden: true, noBulletDamage: true },
+},
+{
+id: 'club-front-wall-right',
+kind: 'prop',
+position: { x: 5.1, y: 0, z: -26.2 },
+size: { x: 5.8, y: 4.5, z: 0.6 },
+collisionMode: 'solid',
+meta: { hidden: true, noBulletDamage: true },
+},
+{
+id: 'club-bar-collider',
+kind: 'prop',
+position: { x: -4.6, y: 0, z: -35.2 },
+size: { x: 1.65, y: 1.3, z: 6.4 },
+collisionMode: 'solid',
+meta: { hidden: true, noBulletDamage: true },
+},
+{
+id: 'club-stage-collider',
+kind: 'prop',
+position: { x: 2.4, y: 0, z: -38.0 },
+size: { x: 5.6, y: 2.0, z: 5.6 },
+collisionMode: 'solid',
+collisionShape: 'circle',
+meta: { hidden: true, noBulletDamage: true },
+},
+{
+id: 'club-contact-npc',
+kind: 'prop',
+prefab: 'half-life',
+position: { x: -6.1, y: 0, z: -35.2 },
+size: { x: 0.9, y: 1.75, z: 0.9 },
+color: 0xe11d48,
+collisionMode: 'solid',
+meta: { noBulletDamage: true, characterStyle: 'scientist', rotY: Math.PI / 2 },
+},
+{
+id: 'club-contact-talk',
+kind: 'door',
+prefab: 'terminal',
+position: { x: -3.0, y: 0, z: -35.2 },
+size: { x: 2.2, y: 1.6, z: 3.2 },
+collisionMode: 'passable',
+meta: {
+hidden: true,
+interactable: true,
+hackable: true,
+interactRadius: 2.3,
+actionLabel: {
+ru: 'разговора с Маркусом у барной стойки клуба «Red Velvet»',
+en: 'talk to Marcus at the bar inside "Red Velvet" club',
+},
+},
+},
     // === СЦЕНА 1: ТЕЛО СВЯЗНОЙ «СТЕКЛО» В ПЕРЕУЛКЕ ДОКОВ ===
     {
       id: 'glass-corpse-visual',
@@ -487,12 +486,12 @@ meta: { noBulletDamage: true, propStyle: 'bus-stop', rotY: Math.PI / 2 },
       },
     },
 
-    // === СЦЕНА 4: ВОСТОЧНЫЙ ГРУЗОВОЙ ДВОР СДЕЛКИ И ВЗРЫВАЕМАЯ БОЧКА ===
+    // === СЦЕНА 4: ВОСТОЧНАЯ СТРОЙПЛОЩАДКА С ПОДЪЁМНЫМ КРАНОМ И ВЗРЫВАЕМОЙ БОЧКОЙ ===
     {
       id: 'zone-deal-ambush',
       kind: 'trigger',
-      position: { x: 45.0, y: 0, z: -13.5 },
-      size: { x: 10, y: 1, z: 9 },
+      position: { x: 48.0, y: 0, z: -13.5 },
+      size: { x: 12, y: 1, z: 9 },
       collisionMode: 'passable',
       meta: { hidden: true, zoneName: 'deal-ambush-zone' },
     },
@@ -500,48 +499,115 @@ meta: { noBulletDamage: true, propStyle: 'bus-stop', rotY: Math.PI / 2 },
       id: 'deal-explosive-barrel',
       kind: 'prop',
       prefab: 'city-prop',
-      position: { x: 43.5, y: 0, z: -17.5 },
+      position: { x: 47.0, y: 0, z: -17.5 },
       size: { x: 1.1, y: 1.2, z: 1.1 },
       color: 0xdc2626,
       collisionMode: 'solid',
       collisionShape: 'circle',
       meta: { noBulletDamage: true, propStyle: 'barricade' },
     },
+    // Башенный подъёмный кран на стройплощадке
+    {
+      id: 'east-site-tower-crane',
+      kind: 'prop',
+      prefab: 'tower-crane',
+      position: { x: 58.5, y: 0, z: -15.5 },
+      size: { x: 3.4, y: 24, z: 3.4 },
+      color: 0xf59e0b,
+      collisionMode: 'solid',
+      meta: {
+        noBulletDamage: true,
+        mastHeight: 22,
+        jibLength: 14,
+        rotY: -0.95,
+      },
+    },
+    // Строящийся железобетонный каркас
+    {
+      id: 'east-site-frame',
+      kind: 'prop',
+      prefab: 'city-prop',
+      position: { x: 40.5, y: 0, z: -9.5 },
+      size: { x: 6.2, y: 4.2, z: 5.2 },
+      color: 0xf59e0b,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'construction-site', rotY: 0 },
+    },
+    // Строительные контейнеры (как в mission-9.ts)
+    {
+      id: 'east-site-container-1',
+      kind: 'prop',
+      prefab: 'noir-prop',
+      position: { x: 56.5, y: 0, z: -24.5 },
+      size: { x: 2.4, y: 2.5, z: 5.6 },
+      color: 0x1e293b,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'container', rotY: 0 },
+    },
+    {
+      id: 'east-site-container-2',
+      kind: 'prop',
+      prefab: 'noir-prop',
+      position: { x: 39.5, y: 0, z: -23.5 },
+      size: { x: 2.4, y: 2.5, z: 5.4 },
+      color: 0x7f1d1d,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'container', rotY: 0.15 },
+    },
+    // Бетонные блоки-укрытия на стройке
+    {
+      id: 'yard-cover-1',
+      kind: 'prop',
+      prefab: 'city-prop',
+      position: { x: 44.2, y: 0, z: -15.2 },
+      size: { x: 2.4, y: 0.9, z: 0.7 },
+      color: 0xdc2626,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'barricade', rotY: 0.25 },
+    },
+    {
+      id: 'yard-cover-2',
+      kind: 'prop',
+      prefab: 'city-prop',
+      position: { x: 51.0, y: 0, z: -21.5 },
+      size: { x: 2.4, y: 0.9, z: 0.7 },
+      color: 0xdc2626,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'barricade', rotY: -0.2 },
+    },
 
-    // === СЦЕНА 5: СЛУЖЕБНЫЙ ШЛЮЗ, ПРОДЛЁННЫЙ ДВОР, ВХОД В БУНКЕР И ЗЕЛЁНАЯ ЗОНА ===
+        // === СЦЕНА 5: СЛУЖЕБНЫЙ ШЛЮЗ («ОБЪЕКТ ЗАКРЫТ» ДО 2-ГО ЗВОНКА) И ВХОД В БУНКЕР ===
     {
       id: 'exit-gate',
       kind: 'door',
-      position: { x: 45.5, y: 0, z: -29.8 },
-      size: { x: 6.5, y: 3.4, z: 0.7 },
+      position: { x: 49.5, y: 0, z: -33.8 },
+      size: { x: 6.6, y: 3.6, z: 0.8 },
       hp: 99999,
       color: 0xdc2626,
       collisionMode: 'solid',
       meta: {
         unbreakable: true,
         deniedMessage: {
-          ru: 'Служебный шлюз заблокирован! Завершите расследование и получите код доступа.',
-          en: 'Service gate locked! Finish the investigation and get the access code.',
+          ru: 'Объект закрыт.',
+          en: 'Facility closed.',
         },
       },
     },
-    // Спуск / портал в подземный бункер за открывшимся шлюзом
     {
       id: 'bunker-entrance-portal',
       kind: 'prop',
       prefab: 'city-prop',
-      position: { x: 45.5, y: 0, z: -41.2 },
+      position: { x: 49.5, y: 0, z: -41.5 },
       size: { x: 3.2, y: 2.8, z: 3.6 },
       color: 0x10b981,
       collisionMode: 'passable',
       meta: { noBulletDamage: true, propStyle: 'subway-entrance', rotY: Math.PI },
     },
-    // Бетонные бастионы по бокам от входа в бункер
     {
       id: 'bunker-wall-left',
       kind: 'prop',
-      position: { x: 41.2, y: 0, z: -38.5 },
-      size: { x: 4.2, y: 4.5, z: 9.0 },
+      position: { x: 44.2, y: 0, z: -38.5 },
+      size: { x: 4.4, y: 4.5, z: 10.2 },
       color: 0x0f172a,
       collisionMode: 'solid',
       meta: { noBulletDamage: true },
@@ -549,24 +615,23 @@ meta: { noBulletDamage: true, propStyle: 'bus-stop', rotY: Math.PI / 2 },
     {
       id: 'bunker-wall-right',
       kind: 'prop',
-      position: { x: 49.8, y: 0, z: -38.5 },
-      size: { x: 4.2, y: 4.5, z: 9.0 },
+      position: { x: 54.8, y: 0, z: -38.5 },
+      size: { x: 4.4, y: 4.5, z: 10.2 },
       color: 0x0f172a,
       collisionMode: 'solid',
       meta: { noBulletDamage: true },
     },
-    // Видимая зелёная триггерная зона перед входом в бункер (переход к следующей миссии)
     {
       id: 'zone-mission-exit',
       kind: 'trigger',
-      position: { x: 45.5, y: 0, z: -39.5 },
-      size: { x: 4.6, y: 0.25, z: 4.2 },
+      position: { x: 49.5, y: 0, z: -39.5 },
+      size: { x: 5.4, y: 0.25, z: 4.2 },
       color: 0x10b981,
       collisionMode: 'passable',
       meta: { zoneName: 'mission-exit-zone' },
     },
 
-    // === РАСШИРЕННЫЙ ЗАПАДНЫЙ ПАРКОВЫЙ СКВЕР (ОТДЕЛЁН ТРОТУАРОМ ОТ ПАРКОВКИ И ДОРОГИ) ===
+    // === РАСШИРЕННЫЙ ЗАПАДНЫЙ ПАРКОВЫЙ СКВЕР ===
     {
       id: 'west-park-fountain',
       kind: 'prop',
@@ -623,7 +688,7 @@ meta: { noBulletDamage: true, propStyle: 'bus-stop', rotY: Math.PI / 2 },
       meta: { noBulletDamage: true, propStyle: 'tree' },
     },
 
-    // === ОСТАЛЬНАЯ УЛИЧНАЯ ИНФРАСТРУКТУРА И УКРЫТИЯ ДВОРА ===
+    // === ОСТАЛЬНАЯ УЛИЧНАЯ ИНФРАСТРУКТУРА ===
     {
       id: 'dock-smoking-wreck',
       kind: 'prop',
@@ -690,53 +755,25 @@ meta: { noBulletDamage: true, propStyle: 'bus-stop', rotY: Math.PI / 2 },
       collisionMode: 'passable',
       meta: { noBulletDamage: true, rotY: Math.PI },
     },
+  ],
+
+  rules: [
+    // === ШАГ 1: СТАРТ — БЛОКИРУЕМ ОРУЖИЕ И ТАКСОФОН ДО ОСМОТРА ТРУПА ===
     {
-      id: 'yard-construction-prop',
-      kind: 'prop',
-      prefab: 'city-prop',
-      position: { x: 38.2, y: 0, z: -8.5 },
-      size: { x: 4.2, y: 3.8, z: 4.2 },
-      color: 0xdc2626,
-      collisionMode: 'passable',
-      meta: { noBulletDamage: true, propStyle: 'construction-site', rotY: Math.PI / 2 },
-    },
-    {
-      id: 'yard-cover-1',
-      kind: 'prop',
-      prefab: 'city-prop',
-position: { x: 41.2, y: 0, z: -15.2 },
-size: { x: 2.4, y: 0.9, z: 0.7 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'barricade', rotY: 0.25 },
-},
-{
-id: 'yard-cover-2',
-kind: 'prop',
-prefab: 'city-prop',
-position: { x: 46.8, y: 0, z: -21.5 },
-size: { x: 2.4, y: 0.9, z: 0.7 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'barricade', rotY: -0.2 },
-},
-],
-rules: [
-// === ШАГ 1: ВСТУПИТЕЛЬНЫЙ НУАР-МОНОЛОГ В ДОКАХ ===
-{
-id: 'noir-intro-monologue',
-name: 'Вступительный монолог в переулке доков',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'c-intro-start', source: 'elapsedSec', operator: 'gte', value: 0.2 },
-],
-actions: [
-  { id: 'a-lock-wep-start', type: 'setFlag', key: 'weaponsDisabled', value: true },
-{
-id: 'a-intro-dlg-1',
-type: 'showDialog',
-speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
+      id: 'noir-intro-monologue',
+      name: 'Вступительный монолог и инициализация блокировок',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'c-intro-start', source: 'elapsedSec', operator: 'gte', value: 0.05 },
+      ],
+      actions: [
+        { id: 'a-init-lock-wep', type: 'setFlag', key: 'weaponsDisabled', value: true },
+        { id: 'a-init-lock-phone', type: 'setEntityState', targetId: 'payphone-main', state: 'hacked' },
+        {
+          id: 'a-intro-dlg-1',
+          type: 'showDialog',
+          speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
 text: {
 ru: 'В Секторе-4 дождь не смывает грязь — он просто делает её скользкой. Связная по кличке «Стекло» замолчала полчаса назад у старых причалов.',
 en: 'In Sector-4, the rain doesn’t wash away the filth—it just makes it slick. My contact "Glass" went silent half an hour ago by the old docks.',
@@ -756,57 +793,85 @@ en: 'Had to leave my piece in the locker—patrols are frisking everyone. Time t
 { id: 'a-intro-clear', type: 'clearDialog' },
 ],
 },
-// === ШАГ 2: ОСМОТР ТЕЛА СВЯЗНОЙ «СТЕКЛО» ([E]) -> НАВОДКА НА ТАКСОФОН ===
+// === ПРЕДОХРАНИТЕЛЬ: ШЛЮЗ «ОБЪЕКТ ЗАКРЫТ» НЕ ОТКРЫВАЕТСЯ ДО ВТОРОГО ЗВОНКА ПО ТАКСОФОНУ ===
 {
-id: 'noir-inspect-corpse',
-name: 'Осмотр тела связной «Стекло» и её диктофона',
-once: true,
+id: 'noir-guard-exit-gate',
+name: 'Блокировка преждевременного открытия финального шлюза',
+once: false,
 logic: 'AND',
 conditions: [
-{
-id: 'c-corpse-inspected',
-source: 'entity.state',
-targetId: 'glass-corpse-inspect',
-operator: 'eq',
-value: 'hacked',
-},
+{ id: 'c-not-called-2', source: 'flag', targetId: 'finalCallDone', operator: 'neq', value: true },
+{ id: 'c-gate-tampered', source: 'entity.state', targetId: 'exit-gate', operator: 'neq', value: 'idle' },
 ],
 actions: [
-{
-id: 'a-clue-cam',
-type: 'focusCamera',
-x: -33.5,
-z: 32.0,
-durationMs: 1800,
-heightScale: 0.72,
-},
-{ id: 'a-clue-despawn', type: 'despawnEntity', targetId: 'glass-corpse-inspect' },
-{ id: 'a-clue-flag', type: 'setFlag', key: 'corpseInspected', value: true },
-{
-id: 'a-clue-dlg',
-type: 'showDialog',
-speaker: { ru: 'Запись с диктофона «Стекло»', en: '"Glass" Dictaphone Recording' },
-text: {
-ru: '«Если меня уберут — выходи на Центральный проспект к перекрёстку и звони по таксофону, доб. 409. Дэн знает, кто заказал зачистку».',
-en: '«If they drop me, head to the Central Avenue crossroad and call from the payphone, ext. 409. Dan knows who ordered the sweep.»',
-},
-},
-{ id: 'a-clue-wait', type: 'wait', ms: 4500 },
-{ id: 'a-clue-clear', type: 'clearDialog' },
-{
-id: 'a-clue-obj',
-type: 'setObjective',
-text: {
-ru: 'Выйдите на Центральный проспект и позвоните бывшему коллеге по таксофону у перекрёстка ([E])',
-en: 'Head out to Central Avenue and call your former colleague from the crossroad payphone ([E])',
-},
-},
+{ id: 'a-keep-gate-closed', type: 'setEntityState', targetId: 'exit-gate', state: 'idle' },
 ],
 },
-// === ШАГ 3: ПЕРВЫЙ ЗВОНОК ПО ТАКСОФОНУ ===
+  // === ШАГ 2: ОСМОТР ТЕЛА «СТЕКЛО» ([E]) -> АКТИВАЦИЯ ТАКСОФОНА И СЮЖЕТНОЙ ТАБЛИЧКИ НА КЛУБЕ ===
+  {
+  id: 'noir-inspect-corpse',
+  name: 'Осмотр тела связной «Стекло» и разблокировка таксофона',
+  once: true,
+  logic: 'AND',
+  conditions: [
+  {
+  id: 'c-corpse-inspected',
+  source: 'entity.state',
+  targetId: 'glass-corpse-inspect',
+  operator: 'eq',
+  value: 'hacked',
+  },
+  ],
+  actions: [
+  { id: 'a-clue-despawn', type: 'despawnEntity', targetId: 'glass-corpse-inspect' },
+  { id: 'a-clue-flag', type: 'setFlag', key: 'corpseInspected', value: true },
+  { id: 'a-unlock-payphone-1', type: 'setEntityState', targetId: 'payphone-main', state: 'idle' },
+  { id: 'a-despawn-club-gate-init', type: 'despawnEntity', targetId: 'club-entrance-gate-initial' },
+  {
+  id: 'a-spawn-club-gate-clue',
+  type: 'spawnEntity',
+  spec: {
+  id: 'club-entrance-gate',
+  kind: 'door',
+  position: { x: 0, y: 0, z: -26.2 },
+  size: { x: 4.6, y: 3.1, z: 0.5 },
+  hp: 99999,
+  color: 0x881337,
+  collisionMode: 'solid',
+  meta: {
+  unbreakable: true,
+  deniedMessage: {
+  ru: '«Red Velvet» — закрытое заведение. Позвоните Дэну по таксофону у перекрёстка, чтобы он предупредил охрану.',
+  en: '"Red Velvet" is a private establishment. Call Dan from the crossroad payphone so he can clear you with the door.',
+  },
+  },
+  },
+  },
+  {
+  id: 'a-clue-dlg',
+  type: 'showDialog',
+  speaker: { ru: 'Запись с диктофона «Стекло»', en: '"Glass" Dictaphone Recording' },
+  text: {
+  ru: '«Если меня уберут — выходи на Центральный проспект к перекрёстку и звони по таксофону, доб. 409. Дэн откроет вход в клуб».',
+  en: '«If they drop me, head to the Central Avenue crossroad and call from the payphone, ext. 409. Dan will clear your entry to the club.»',
+  },
+  },
+  { id: 'a-clue-wait', type: 'wait', ms: 4400 },
+  { id: 'a-clue-clear', type: 'clearDialog' },
+  {
+  id: 'a-clue-obj',
+  type: 'setObjective',
+  text: {
+  ru: 'Выйдите на Центральный проспект и позвоните бывшему коллеге по таксофону у перекрёстка ([E])',
+  en: 'Head out to Central Avenue and call your former colleague from the crossroad payphone ([E])',
+  },
+  },
+  ],
+  },
+// === ШАГ 3: ПЕРВЫЙ ЗВОНОК ПО ТАКСОФОНУ -> ОТКРЫТИЕ ДВЕРЕЙ БАРА + СЛОУМО + КАМЕРА ===
 {
 id: 'noir-payphone-call-1',
-name: 'Звонок бывшему коллеге Дэну',
+name: 'Звонок Дэну и открытие дверей ночного клуба «Red Velvet»',
 once: true,
 logic: 'AND',
 conditions: [
@@ -825,37 +890,59 @@ id: 'a-phone1-dlg-1',
 type: 'showDialog',
 speaker: { ru: 'Дэн (в трубке таксофона)', en: 'Dan (Payphone Line)' },
 text: {
-ru: 'Кай?! Думал, тебя списали вместе с отделом. «Стекло» копала под куратора поставок — в городе уже работают чистильщики.',
-en: 'Kai?! Thought they buried you with the unit. "Glass" was digging into the supply handler—cleaners are already sweeping the district.',
+ru: 'Кай?! Думал, тебя списали вместе с отделом. «Стекло» копала под куратора поставок — я сейчас звякну вышибале в «Red Velvet», тебе откроют двери.',
+en: 'Kai?! Thought they buried you with the unit. "Glass" was digging into the supply handler—I’ll buzz the bouncer at "Red Velvet" right now to unlock the doors.',
 },
 },
-{ id: 'a-phone1-wait-1', type: 'wait', ms: 4400 },
+{ id: 'a-phone1-wait-1', type: 'wait', ms: 4200 },
+{
+id: 'a-club-door-slowmo',
+type: 'setTimeScale',
+scale: 0.4,
+durationMs: 1900,
+},
+{
+id: 'a-club-door-cam',
+type: 'focusCamera',
+x: 0,
+z: -27.5,
+durationMs: 2200,
+heightScale: 0.78,
+},
+{
+id: 'a-open-club-gate',
+type: 'setEntityState',
+targetId: 'club-entrance-gate',
+state: 'open',
+soundUrl: 'pravosleva.pro',
+},
+{ id: 'a-despawn-club-gate', type: 'despawnEntity', targetId: 'club-entrance-gate' },
 {
 id: 'a-phone1-dlg-2',
 type: 'showDialog',
 speaker: { ru: 'Дэн (в трубке таксофона)', en: 'Dan (Payphone Line)' },
 text: {
-ru: 'Иди на север в ночной клуб «Red Velvet», зайди внутрь и найди у барной стойки Маркуса. Оружие оставь в покое — внутри свои правила.',
-en: 'Head north to the "Red Velvet" nightclub, step inside, and find Marcus behind the bar. Keep your holster empty—house rules.',
+ru: 'Вход открыт! Зайди внутрь и поговори с барменом Маркусом — он снабдит тебя стволом и выведет на заказчика.',
+en: 'Doors are open! Step inside and speak with Marcus the bartender—he’ll hook you up with a piece and point you to the contractor.',
 },
 },
-{ id: 'a-phone1-wait-2', type: 'wait', ms: 4400 },
+{ id: 'a-phone1-wait-2', type: 'wait', ms: 4200 },
 { id: 'a-phone1-clear', type: 'clearDialog' },
 { id: 'a-phone1-flag', type: 'setFlag', key: 'calledPartner', value: true },
 {
 id: 'a-phone1-obj',
 type: 'setObjective',
 text: {
-ru: 'Зайдите внутрь ночного клуба «Red Velvet» на севере и поговорите с Маркусом у барной стойки ([E])',
-en: 'Enter the "Red Velvet" nightclub to the north and speak with Marcus at the bar ([E])',
+ru: 'Зайдите в открытый ночной клуб «Red Velvet» на севере и поговорите с Маркусом у стойки ([E])',
+en: 'Enter the unlocked "Red Velvet" nightclub to the north and speak with Marcus at the bar ([E])',
 },
 },
 ],
 },
-// === ШАГ 4: РАЗГОВОР С МАРКУСОМ ВНУТРИ КЛУБА -> ПОРУЧЕНИЕ НА СДЕЛКУ ===
+// === ШАГ 4: РАЗГОВОР С МАРКУСОМ В БАРЕ -> ВЫДАЧА ОРУЖИЯ И ЗАДАНИЕ НА «ТОВАР» ===
 {
 id: 'noir-club-meeting-1',
-name: 'Поручение Маркуса на сделку с поставщиками',
+name: 'Маркус выдаёт оружие и даёт задание забрать товар на стройке',
 once: true,
 logic: 'AND',
 conditions: [
@@ -869,13 +956,28 @@ value: 'hacked',
 },
 ],
 actions: [
+{ id: 'a-marcus-unlock-wep', type: 'setFlag', key: 'weaponsDisabled', value: false },
+{ id: 'a-marcus-flag-wep', type: 'setFlag', key: 'weaponsUnlocked', value: true },
+{
+id: 'a-marcus-give-ammo',
+type: 'spawnEntity',
+spec: {
+id: 'club-marcus-gun-ammo',
+kind: 'trigger',
+prefab: 'pickup',
+position: { x: -3.0, y: 0, z: -35.2 },
+size: { x: 1.2, y: 1.2, z: 1.2 },
+color: 0x38bdf8,
+meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
+},
+},
 {
 id: 'a-marcus1-dlg-1',
 type: 'showDialog',
 speaker: { ru: 'Маркус (бармен «Red Velvet»)', en: 'Marcus ("Red Velvet" Bartender)' },
 text: {
-ru: 'От Дэна? Тогда слушай: я дам тебе личный номер куратора, но сначала закрой мой долг. В восточном грузовом дворе за перекрёстком идёт сделка с поставщиками.',
-en: 'Sent by Dan? Listen up: I’ll give you the handler’s private number, but settle my tab first. A supplier deal is going down in the east cargo yard past the crossroad.',
+ru: 'Дэн предупредил. Вот твой карабин и обоймы — доставай по [Space], пригодится. Я дам тебе личный номер куратора, но сперва помоги закрыть сделку.',
+en: 'Dan gave me the heads-up. Here’s your carbine and clips—draw with [Space], you’ll need it. I’ll give you the handler’s direct line once you help me close a deal.',
 },
 },
 { id: 'a-marcus1-wait-1', type: 'wait', ms: 4600 },
@@ -884,11 +986,11 @@ id: 'a-marcus1-dlg-2',
 type: 'showDialog',
 speaker: { ru: 'Маркус (бармен «Red Velvet»)', en: 'Marcus ("Red Velvet" Bartender)' },
 text: {
-ru: 'Забери чёрный кейс с деньгами и принеси сюда. Мои люди оставили тебе ствол у входа во двор — чувствую, миром они не разойдутся.',
-en: 'Grab the black cash briefcase and bring it back here. My guys left a piece for you by the yard entrance—got a feeling this won’t end peacefully.',
+ru: 'На восточной стройплощадке под башенным краном поставщики привезли партию товара. Забери кейс с товаром и принеси сюда.',
+en: 'Suppliers brought a shipment of goods to the east construction site under the tower crane. Grab the briefcase with the goods and bring it back here.',
 },
 },
-{ id: 'a-marcus1-wait-2', type: 'wait', ms: 4600 },
+{ id: 'a-marcus1-wait-2', type: 'wait', ms: 4400 },
 { id: 'a-marcus1-clear', type: 'clearDialog' },
 { id: 'a-marcus1-flag', type: 'setFlag', key: 'dealMissionAccepted', value: true },
 { id: 'a-marcus1-reset', type: 'setEntityState', targetId: 'club-contact-talk', state: 'idle' },
@@ -896,16 +998,16 @@ en: 'Grab the black cash briefcase and bring it back here. My guys left a piece 
 id: 'a-marcus1-obj',
 type: 'setObjective',
 text: {
-ru: 'Отправляйтесь по восточной улице в грузовой двор на сделку с поставщиками',
-en: 'Head down the east street to the cargo yard for the deal with the suppliers',
+ru: 'Оружие получено! Отправляйтесь на восточную стройплощадку под башенный кран за товаром',
+en: 'Weapon equipped! Head to the east construction site under the tower crane for the goods',
 },
 },
 ],
 },
-// === ШАГ 5: СРЫВ СДЕЛКИ В ГРУЗОВОМ ДВОРЕ: СЛОУМО, АКТИВАЦИЯ ОРУЖИЯ И ЗАСАДА ===
+// === ШАГ 5: СРЫВ СДЕЛКИ НА СТРОЙПЛОЩАДКЕ И ЗАСАДА ===
 {
 id: 'noir-deal-ambush-start',
-name: 'Засада на сделке и активация оружия',
+name: 'Засада на стройплощадке',
 once: true,
 logic: 'AND',
 conditions: [
@@ -913,8 +1015,7 @@ conditions: [
 { id: 'c-yard-zone', source: 'playerZone', operator: 'eq', value: 'deal-ambush-zone' },
 ],
 actions: [
-{ id: 'a-unlock-wep-1', type: 'setFlag', key: 'weaponsDisabled', value: false },
-{ id: 'a-unlock-wep-2', type: 'setFlag', key: 'weaponsUnlocked', value: true },
+{ id: 'a-ensure-wep-active', type: 'setFlag', key: 'weaponsDisabled', value: false },
 {
 id: 'a-ambush-explode',
 type: 'explodeEntity',
@@ -922,7 +1023,7 @@ targetId: 'deal-explosive-barrel',
 color: 0xdc2626,
 slowMo: {
 scale: 0.35,
-durationMs: 1600,
+durationMs: 1500,
 },
 },
 {
@@ -931,9 +1032,9 @@ type: 'spawnEntity',
 spec: {
 id: 'ambush-supplier-lead',
 kind: 'enemy',
-prefab: 'bartender-enemy',
-position: { x: 45.5, y: 0, z: -23.5 },
-hp: 200,
+prefab: 'guard',
+position: { x: 48.5, y: 0, z: -23.5 },
+hp: 180,
 size: { x: 0.95, y: 1.85, z: 0.95 },
 color: 0xdc2626,
 collisionMode: 'solid',
@@ -947,7 +1048,7 @@ spec: {
 id: 'ambush-thug-1',
 kind: 'enemy',
 prefab: 'red-cap',
-position: { x: 41.5, y: 0, z: -20.5 },
+position: { x: 44.5, y: 0, z: -20.5 },
 hp: 140,
 size: { x: 0.9, y: 1.8, z: 0.9 },
 color: 0xdc2626,
@@ -962,7 +1063,7 @@ spec: {
 id: 'ambush-thug-2',
 kind: 'enemy',
 prefab: 'red-cap',
-position: { x: 48.2, y: 0, z: -18.5 },
+position: { x: 52.5, y: 0, z: -18.5 },
 hp: 140,
 size: { x: 0.9, y: 1.8, z: 0.9 },
 color: 0xdc2626,
@@ -977,7 +1078,7 @@ spec: {
 id: 'ambush-thug-3',
 kind: 'enemy',
 prefab: 'red-cap',
-position: { x: 45.0, y: 0, z: -26.5 },
+position: { x: 49.0, y: 0, z: -26.5 },
 hp: 140,
 size: { x: 0.9, y: 1.8, z: 0.9 },
 color: 0xdc2626,
@@ -992,7 +1093,7 @@ spec: {
 id: 'ambush-cleaner-1',
 kind: 'enemy',
 prefab: 'guard',
-position: { x: 42.5, y: 0, z: -11.5 },
+position: { x: 46.5, y: 0, z: -11.5 },
 hp: 110,
 size: { x: 0.9, y: 1.8, z: 0.9 },
 color: 0xf43f5e,
@@ -1007,7 +1108,7 @@ spec: {
 id: 'ambush-cleaner-2',
 kind: 'enemy',
 prefab: 'guard',
-position: { x: 47.5, y: 0, z: -11.5 },
+position: { x: 52.0, y: 0, z: -11.5 },
 hp: 110,
 size: { x: 0.9, y: 1.8, z: 0.9 },
 color: 0xf43f5e,
@@ -1022,10 +1123,10 @@ spec: {
 id: 'yard-ammo-1',
 kind: 'trigger',
 prefab: 'pickup',
-position: { x: 41.0, y: 0, z: -13.5 },
+position: { x: 45.0, y: 0, z: -13.5 },
 size: { x: 1, y: 1, z: 1 },
 color: 0x38bdf8,
-meta: { pickupType: 'ammo-blaster', ammoAmount: 24 },
+meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
 },
 },
 {
@@ -1035,10 +1136,10 @@ spec: {
 id: 'yard-ammo-2',
 kind: 'trigger',
 prefab: 'pickup',
-position: { x: 47.5, y: 0, z: -16.5 },
+position: { x: 51.5, y: 0, z: -16.5 },
 size: { x: 1, y: 1, z: 1 },
 color: 0x38bdf8,
-meta: { pickupType: 'ammo-blaster', ammoAmount: 24 },
+meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
 },
 },
 {
@@ -1048,23 +1149,10 @@ spec: {
 id: 'yard-ammo-3',
 kind: 'trigger',
 prefab: 'pickup',
-position: { x: 42.5, y: 0, z: -23.5 },
+position: { x: 46.5, y: 0, z: -23.5 },
 size: { x: 1, y: 1, z: 1 },
 color: 0x38bdf8,
-meta: { pickupType: 'ammo-blaster', ammoAmount: 24 },
-},
-},
-{
-id: 'a-spawn-ammo-4',
-type: 'spawnEntity',
-spec: {
-id: 'yard-ammo-4',
-kind: 'trigger',
-prefab: 'pickup',
-position: { x: 40.5, y: 0, z: -18.5 },
-size: { x: 1, y: 1, z: 1 },
-color: 0x38bdf8,
-meta: { pickupType: 'ammo-blaster', ammoAmount: 24 },
+meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
 },
 },
 {
@@ -1074,7 +1162,7 @@ spec: {
 id: 'yard-medkit-1',
 kind: 'trigger',
 prefab: 'pickup',
-position: { x: 40.8, y: 0, z: -16.5 },
+position: { x: 44.8, y: 0, z: -16.5 },
 size: { x: 1, y: 1, z: 1 },
 color: 0x10b981,
 meta: { pickupType: 'medkit', healAmount: 65 },
@@ -1087,7 +1175,7 @@ spec: {
 id: 'yard-medkit-2',
 kind: 'trigger',
 prefab: 'pickup',
-position: { x: 47.5, y: 0, z: -24.0 },
+position: { x: 51.5, y: 0, z: -24.0 },
 size: { x: 1, y: 1, z: 1 },
 color: 0x10b981,
 meta: { pickupType: 'medkit', healAmount: 65 },
@@ -1098,26 +1186,26 @@ id: 'a-ambush-dlg',
 type: 'showDialog',
 speaker: { ru: 'Старший поставщик', en: 'Lead Supplier' },
 text: {
-ru: 'Это не человек Маркуса! Валите его, забираем кейс и уходим!',
-en: 'That’s not Marcus’s guy! Waste him, grab the case, and move!',
+ru: 'Это не человек Маркуса! Валите его, забираем кейс с товаром и уходим!',
+en: 'That’s not Marcus’s guy! Waste him, grab the goods case, and move!',
 },
 },
 {
 id: 'a-ambush-obj',
 type: 'setObjective',
 text: {
-ru: 'Оружие активно! Ликвидируйте поставщиков и засаду чистильщиков',
-en: 'Weapons active! Eliminate the suppliers and the cleaner ambush',
+ru: 'Ликвидируйте поставщиков и засаду чистильщиков на стройплощадке',
+en: 'Eliminate the suppliers and the cleaner ambush at the construction site',
 },
 },
 { id: 'a-ambush-wait', type: 'wait', ms: 3400 },
 { id: 'a-ambush-clear', type: 'clearDialog' },
 ],
 },
-// === ШАГ 6: ПОБЕДА В ПЕРЕСТРЕЛКЕ -> СПАВН ЧЕМОДАНА С ДЕНЬГАМИ ===
+// === ШАГ 6: ПОБЕДА В ПЕРЕСТРЕЛКЕ -> СПАВН ЧЕМОДАНА С ТОВАРОМ (prefab: 'money-case') ===
 {
 id: 'noir-ambush-cleared-drop-case',
-name: 'Появление чемодана с деньгами после перестрелки',
+name: 'Появление чемодана с товаром после перестрелки',
 once: true,
 logic: 'AND',
 conditions: [
@@ -1131,14 +1219,14 @@ conditions: [
 ],
 actions: [
 {
-id: 'a-spawn-money-case',
+id: 'a-spawn-goods-case',
 type: 'spawnEntity',
 spec: {
-id: 'money-case-pickup',
+id: 'goods-case-pickup',
 kind: 'door',
-prefab: 'pickup',
-position: { x: 45.5, y: 0, z: -22.5 },
-size: { x: 1.3, y: 1.2, z: 1.3 },
+prefab: 'money-case',
+position: { x: 48.5, y: 0, z: -22.5 },
+size: { x: 1.2, y: 1.2, z: 1.2 },
 color: 0xfbbf24,
 collisionMode: 'passable',
 meta: {
@@ -1147,8 +1235,8 @@ interactable: true,
 hackable: true,
 interactRadius: 2.0,
 actionLabel: {
-ru: 'подбора чемодана с деньгами',
-en: 'pick up the cash briefcase',
+ru: 'подбора кейса с товаром',
+en: 'pick up the briefcase with the goods',
 },
 },
 },
@@ -1158,8 +1246,8 @@ id: 'a-case-dlg',
 type: 'showDialog',
 speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
 text: {
-ru: 'Тишина снова накрыла двор. Чемодан с деньгами уцелел — пора забрать его и вернуть Маркусу в «Red Velvet».',
-en: 'Silence settles back over the yard. The cash case survived—time to grab it and take it back to Marcus at "Red Velvet".',
+ru: 'Тишина снова накрыла стройплощадку. Кейс с товаром уцелел — пора забрать его и вернуть Маркусу в «Red Velvet».',
+en: 'Silence settles back over the construction site. The goods briefcase survived—time to grab it and take it back to Marcus at "Red Velvet".',
 },
 },
 { id: 'a-case-wait', type: 'wait', ms: 3400 },
@@ -1168,37 +1256,37 @@ en: 'Silence settles back over the yard. The cash case survived—time to grab i
 id: 'a-case-obj',
 type: 'setObjective',
 text: {
-ru: 'Подберите чемодан с деньгами ([E]) на месте перестрелки',
-en: 'Pick up the cash briefcase ([E]) at the shootout site',
+ru: 'Подберите кейс с товаром ([E]) на стройплощадке',
+en: 'Pick up the briefcase with the goods ([E]) at the construction site',
 },
 },
 ],
 },
-// === ШАГ 7: ПОДБОР ЧЕМОДАНА С ДЕНЬГАМИ -> ВОЗВРАТ В КЛУБ ===
+// === ШАГ 7: ПОДБОР КЕЙСА С ТОВАРОМ -> ВОЗВРАТ В КЛУБ ===
 {
-id: 'noir-pickup-money-case',
-name: 'Подбор чемодана с деньгами',
+id: 'noir-pickup-goods-case',
+name: 'Подбор кейса с товаром',
 once: true,
 logic: 'AND',
 conditions: [
 {
 id: 'c-case-picked',
 source: 'entity.state',
-targetId: 'money-case-pickup',
+targetId: 'goods-case-pickup',
 operator: 'eq',
 value: 'hacked',
 },
 ],
 actions: [
-{ id: 'a-case-despawn', type: 'despawnEntity', targetId: 'money-case-pickup' },
-{ id: 'a-case-flag', type: 'setFlag', key: 'hasMoneyCase', value: true },
+{ id: 'a-case-despawn', type: 'despawnEntity', targetId: 'goods-case-pickup' },
+{ id: 'a-case-flag', type: 'setFlag', key: 'hasGoodsCase', value: true },
 {
 id: 'a-got-case-dlg',
 type: 'showDialog',
 speaker: { ru: 'Кай', en: 'Kai' },
 text: {
-ru: 'Кейс у меня. Теперь назад в «Red Velvet» — Маркус должен сдержать слово.',
-en: 'Got the case. Now back to "Red Velvet"—Marcus better keep his word.',
+ru: 'Товар у меня. Теперь назад в «Red Velvet» — Маркус должен сдержать слово.',
+en: 'Got the goods. Now back to "Red Velvet"—Marcus better keep his word.',
 },
 },
 { id: 'a-got-case-wait', type: 'wait', ms: 3000 },
@@ -1207,52 +1295,54 @@ en: 'Got the case. Now back to "Red Velvet"—Marcus better keep his word.',
 id: 'a-got-case-obj',
 type: 'setObjective',
 text: {
-ru: 'Отнесите чемодан с деньгами Маркусу в ночной клуб «Red Velvet» ([E])',
-en: 'Bring the cash briefcase back to Marcus at the "Red Velvet" nightclub ([E])',
+ru: 'Отнесите кейс с товаром Маркусу в ночной клуб «Red Velvet» ([E])',
+en: 'Bring the goods briefcase back to Marcus at the "Red Velvet" nightclub ([E])',
 },
 },
 ],
 },
-// === ШАГ 8: ПЕРЕДАЧА КЕЙСА МАРКУСУ -> ПОЛУЧЕНИЕ НОМЕРА И РАЗБЛОКИРОВКА ТАКСОФОНА ===
-{
-id: 'noir-club-return-and-number',
-name: 'Передача кейса Маркусу и разблокировка повторного звонка по таксофону',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'c-has-case', source: 'flag', targetId: 'hasMoneyCase', operator: 'eq', value: true },
-{
-id: 'c-marcus-2',
-source: 'entity.state',
-targetId: 'club-contact-talk',
-operator: 'eq',
-value: 'hacked',
-},
-],
-actions: [
-{
-id: 'a-marcus2-dlg',
-type: 'showDialog',
-speaker: { ru: 'Маркус (бармен «Red Velvet»)', en: 'Marcus ("Red Velvet" Bartender)' },
-text: {
-ru: 'Чистая работа, Кай. Держи личный номер куратора: 555-0194. Набери его с таксофона у перекрёстка — он откроет тебе шлюз к подземному бункеру в грузовом дворе.',
-en: 'Clean work, Kai. Here’s the handler’s private number: 555-0194. Dial it from the crossroad payphone—he’ll pop the gate to the underground bunker in the cargo yard.',
-},
-},
-{ id: 'a-marcus2-wait', type: 'wait', ms: 4600 },
-{ id: 'a-marcus2-clear', type: 'clearDialog' },
-{ id: 'a-marcus2-flag', type: 'setFlag', key: 'hasHandlerNumber', value: true },
-{ id: 'a-unlock-payphone-2', type: 'setEntityState', targetId: 'payphone-main', state: 'idle' },
-{
-id: 'a-marcus2-obj',
-type: 'setObjective',
-text: {
-ru: 'Позвоните по номеру 555-0194 с уличного таксофона у перекрёстка ([E])',
-en: 'Call 555-0194 from the street payphone at the crossroad ([E])',
-},
-},
-],
-},
+      // === ШАГ 8: ПЕРЕДАЧА ТОВАРА МАРКУСУ -> МГНОВЕННАЯ РАЗБЛОКИРОВКА ТАКСОФОНА ===
+    {
+      id: 'noir-club-return-and-number',
+      name: 'Передача товара Маркусу и разблокировка повторного звонка по таксофону',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'c-has-case', source: 'flag', targetId: 'hasGoodsCase', operator: 'eq', value: true },
+        {
+          id: 'c-marcus-2',
+          source: 'entity.state',
+          targetId: 'club-contact-talk',
+          operator: 'eq',
+          value: 'hacked',
+        },
+      ],
+      actions: [
+        // Сразу активируем таксофон и флаг номера без ожидания конца диалога
+        { id: 'a-marcus2-flag', type: 'setFlag', key: 'hasHandlerNumber', value: true },
+        { id: 'a-unlock-payphone-2', type: 'setEntityState', targetId: 'payphone-main', state: 'idle' },
+        {
+          id: 'a-marcus2-obj',
+          type: 'setObjective',
+          text: {
+            ru: 'Позвоните по номеру 555-0194 с уличного таксофона у перекрёстка ([E])',
+            en: 'Call 555-0194 from the street payphone at the crossroad ([E])',
+          },
+        },
+        {
+          id: 'a-marcus2-dlg',
+          type: 'showDialog',
+          speaker: { ru: 'Маркус (бармен «Red Velvet»)', en: 'Marcus ("Red Velvet" Bartender)' },
+          text: {
+            ru: 'Товар в целости — чистая работа, Кай. Держи личный номер куратора: 555-0194. Набери его с таксофона у перекрёстка — он откроет тебе шлюз к подземному бункеру за стройплощадкой.',
+            en: 'The goods are intact—clean work, Kai. Here’s the handler’s private number: 555-0194. Dial it from the crossroad payphone—he’ll pop the gate to the underground bunker past the construction site.',
+          },
+        },
+        { id: 'a-marcus2-wait', type: 'wait', ms: 4600 },
+        { id: 'a-marcus2-clear', type: 'clearDialog' },
+      ],
+    },
+
 // === ШАГ 9: ФИНАЛЬНЫЙ ЗВОНОК ПО ТАКСОФОНУ -> ОТКРЫТИЕ ШЛЮЗА К БУНКЕРУ ===
 {
 id: 'noir-final-payphone-and-gate',
@@ -1270,24 +1360,26 @@ value: 'hacked',
 },
 ],
 actions: [
+{ id: 'a-set-final-call', type: 'setFlag', key: 'finalCallDone', value: true },
 {
 id: 'a-phone2-dlg',
 type: 'showDialog',
 speaker: { ru: 'Неизвестный куратор (в трубке)', en: 'Unknown Handler (On the Line)' },
 text: {
-ru: 'Значит, «Стекло» всё-таки передала контакт... Служебный шлюз в северной части грузового двора разблокирован. Спускайся в подземный бункер, если хватит духу.',
-en: 'So "Glass" passed the contact after all... The service gate at the north end of the cargo yard is unlocked. Head down into the underground bunker, if you’ve got the nerve.',
+ru: 'Значит, «Стекло» всё-таки передала контакт... Служебный шлюз в северной части стройплощадки разблокирован. Спускайся в подземный бункер, если хватит духу.',
+en: 'So "Glass" passed the contact after all... The service gate at the north end of the construction site is unlocked. Head down into the underground bunker, if you’ve got the nerve.',
 },
 },
 { id: 'a-phone2-wait', type: 'wait', ms: 4500 },
 { id: 'a-phone2-clear', type: 'clearDialog' },
 { id: 'a-open-exit-gate', type: 'setEntityState', targetId: 'exit-gate', state: 'open' },
+{ id: 'a-despawn-exit-gate', type: 'despawnEntity', targetId: 'exit-gate' },
 {
 id: 'a-exit-obj',
 type: 'setObjective',
 text: {
-ru: 'Шлюз открыт! Пройдите в северный дворик грузового двора к зелёной зоне входа в подземный бункер',
-en: 'Gate unlocked! Head through the north end of the cargo yard to the green underground bunker entrance zone',
+ru: 'Шлюз открыт! Пройдите в северный дворик стройплощадки к зелёной зоне входа в подземный бункер',
+en: 'Gate unlocked! Head through the north end of the construction site to the green underground bunker entrance zone',
 },
 },
 ],
@@ -1299,13 +1391,7 @@ name: 'Завершение миссии у входа в бункер',
 once: true,
 logic: 'AND',
 conditions: [
-{
-id: 'c-gate-opened',
-source: 'entity.state',
-targetId: 'exit-gate',
-operator: 'eq',
-value: 'open',
-},
+{ id: 'c-final-done', source: 'flag', targetId: 'finalCallDone', operator: 'eq', value: true },
 { id: 'c-exit-zone', source: 'playerZone', operator: 'eq', value: 'mission-exit-zone' },
 ],
 actions: [
