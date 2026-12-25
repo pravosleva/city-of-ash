@@ -56,7 +56,7 @@ if [ -z "$PROD_TARGET_PATH_BUILD_DIR" ]; then
     exit 1
 fi
 
-export VITE_BASE_PATH="${VITE_BASE_PATH_VALUE:-/reactive-3d-engine/}"
+export VITE_BASE_PATH="${VITE_BASE_PATH_VALUE:-/city-of-ash/}"
 
 # Прогон тестов перед сборкой
 echo '--> Running unit tests... 🧪'

@@ -22,7 +22,7 @@ describe('I18nService — локализация интерфейса, мисс�
 
     i18n.setLocale('en')
     expect(i18n.locale.value).toBe('en')
-    expect(store.get('reactive-3d-engine:locale')).toBe('en')
+    expect(store.get('city-of-ash:locale')).toBe('en')
     expect(i18n.t('menu.about')).toBe('About')
     expect(i18n.text({ ru: 'Миссия 1', en: 'Mission 1' })).toBe('Mission 1')
     expect(i18n.text('Обычная строка')).toBe('Обычная строка')

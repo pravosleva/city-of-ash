@@ -2,7 +2,7 @@ import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
 import { DebugLogService } from './DebugLogService'
 import { AUDIO_PREVIEW_AMBIENT_URL, AUDIO_PREVIEW_SFX_URL, getStorageKey } from './storageVersion'
 
-const STORAGE_AUDIO_KEY = getStorageKey('reactive-3d-engine:audio_v1')
+const STORAGE_AUDIO_KEY = getStorageKey('city-of-ash:audio_v1')
 
 interface AudioPrefs {
   musicVolume: number

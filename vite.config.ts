@@ -25,7 +25,7 @@ export default defineConfig(({ mode }) => {
   const rawBase =
     env.VITE_BASE_PATH ||
     process.env.VITE_BASE_PATH ||
-    (process.env.GITHUB_ACTIONS ? '/reactive-3d-engine/' : '/')
+    (process.env.GITHUB_ACTIONS ? '/city-of-ash/' : '/')
   const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`
 
   const gameTitle =
