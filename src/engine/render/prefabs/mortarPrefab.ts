@@ -6,9 +6,9 @@ export const buildMortarPrefab: PrefabBuilder = (entity, engine) => {
   const world = engine.inject(WorldService)
   const root = new THREE.Group()
 
-  const baseMat = new THREE.MeshLambertMaterial({ color: 0x1e293b })
+  const baseMat = new THREE.MeshLambertMaterial({ color: 0x334155 })
   const armorMat = new THREE.MeshLambertMaterial({ color: entity.color || 0xf97316 })
-  const barrelMat = new THREE.MeshLambertMaterial({ color: 0x0f172a })
+  const barrelMat = new THREE.MeshLambertMaterial({ color: 0x475569 })
   const glowMat = new THREE.MeshBasicMaterial({ color: 0xef4444 })
   const flashMat = new THREE.MeshBasicMaterial({
     color: 0xfef08a,
