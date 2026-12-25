@@ -14,7 +14,9 @@
     "deploy": "bash ./deploy.sh",
     "init:game": "node scripts/init-game.mjs",
     "repo:setup": "bash scripts/setup-repo.sh",
-    "engine:sync": "bash scripts/sync-engine.sh"
+    "engine:sync": "bash scripts/sync-engine.sh",
+    "_prompt_gen:example": "./generate-mission-prompt.sh master",
+    "_logs_analyse": "bash ./logs_analyzer.sh"
   },
   "dependencies": {
     "@pravosleva/reactive-engine": "3.1.2",

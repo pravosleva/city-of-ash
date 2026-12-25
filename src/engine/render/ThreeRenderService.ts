@@ -264,9 +264,17 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.debrisGeo = new THREE.BoxGeometry(0.24, 0.16, 0.24)
 
     this.disposeExplosionEffect = this.engine.effect(() => {
-      this.shakeIntensity = Math.max(this.shakeIntensity, 0.42)
       const evt = this.scenarios.lastExplosion.value
       if (!evt || !this.debrisGeo) return
+
+      const player = this.world.getEntity('player')
+      const dist = player ? Math.hypot(player.pos.x - evt.x, player.pos.z - evt.z) : 0
+      // Квадратичное затухание: в упор — мощный удар (0.58), на 12 м — лёгкая дрожь (0.17), дальше 26 м — 0
+      const falloff = Math.max(0, 1 - dist / 26)
+      const shakePower = falloff * falloff * 0.58
+      if (shakePower > 0.015) {
+        this.shakeIntensity = Math.max(this.shakeIntensity, shakePower)
+      }
 
       // Яркая вспышка света в точке взрыва (затухает за 350 мс)
       const flashLight = new THREE.PointLight(evt.color, 14, 18, 1.5)
