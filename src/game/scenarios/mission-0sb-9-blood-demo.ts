@@ -120,6 +120,42 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
         },
       },
     },
+
+    // Стационарный миномёт для теста параболической траектории, красной зоны падения и тряски камеры
+    {
+      id: 'demo-target-mortar',
+      kind: 'enemy',
+      prefab: 'mortar',
+      position: { x: 0, y: 0, z: -8.5 },
+      hp: 100,
+      maxHp: 100,
+      size: { x: 1.4, y: 1.5, z: 1.4 },
+      color: 0xf97316,
+      collisionMode: 'solid',
+      meta: {
+        chaseSpeed: 0,
+        aggroRange: 28,
+        minRange: 2.5,
+        shootInterval: 3.2,
+        flightSec: 1.65,
+        peakHeight: 9.0,
+        blastRadius: 2.5,
+        projectileDamage: 18,
+        leadFactor: 1.2,
+      },
+    },
+
+    // Аптечка у стартовой позиции для восполнения HP при проверке миномётного обстрела
+    {
+      id: 'demo-medkit',
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: 0, y: 0, z: 8.5 },
+      size: { x: 1, y: 1, z: 1 },
+      color: 0x10b981,
+      meta: { pickupType: 'medkit', healAmount: 80 },
+    },
+
   ],
 
   rules: [

@@ -18,7 +18,13 @@ export const MISSION_9: ScenarioDefinition = {
   ambientMusicUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/vestern/audio/sound-5-epic-melody.mp3',
   ambientMusicVolume: 0.2,
   skyPreset: 'sunset',
-
+  dayNightTransition: {
+    startSec: 25,
+    durationSec: 45,
+    nightFogColor: 0x0b0e17,
+    nightFogDensity: 0.017,
+    nightAmbientIntensity: 0.48,
+  },
   victoryScreen: {
     title: {
       ru: 'Сделка закрыта свинцом!',
@@ -891,6 +897,14 @@ meta: { noBulletDamage: true, propStyle: 'western-building', signText: 'DUSTY HO
           state: 'open',
         },
         {
+          id: 'a-ambush-fog',
+          type: 'setAtmosphere',
+          fogColor: 0x0d0912,
+          fogDensity: 0.023,
+          ambientLightIntensity: 0.42,
+          transitionSec: 2.2,
+        },
+        {
           id: 'a-duel-cam',
           type: 'focusCamera',
           x: 2.2,
@@ -1143,8 +1157,8 @@ meta: { noBulletDamage: true, propStyle: 'western-building', signText: 'DUSTY HO
             en: 'Bartender Joe',
           },
           text: {
-            ru: '«Ничего личного, стрелок, но живым ты из салуна не выйдешь! Шериф, бери его — а я прикрою со стойки!»',
-            en: '«Nothing personal, gunslinger, but you’re not walking out of this saloon alive! Sheriff, take him—I’ll lay down fire from the bar!»',
+            ru: '«Шериф, он здесь — это он пришил твоего курьера и обнёс контейнер! Ничего личного, стрелок, но живым ты из салуна не выйдешь!»',
+            en: '«Sheriff, he’s right here—he’s the one who iced your courier and cleaned out the container! Nothing personal, gunslinger, but you’re not walking out of this saloon alive!»',
           },
         },
         { id: 'a-yard-wait', type: 'wait', ms: 2600 },
