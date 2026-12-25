@@ -34,11 +34,11 @@
           0    0    0   1 0" result="redMask"/>
         <!-- Смешиваем ч/б основу с красным каналом -->
         <feBlend in="bw" in2="redMask" mode="screen" result="sinCity"/>
-        <!-- Подкручиваем контраст как в комиксе -->
+        <!-- Мягкий нуар-контраст без провала теней в чёрный и без слепящих бликов -->
         <feComponentTransfer in="sinCity">
-          <feFuncR type="linear" slope="1.28" intercept="-0.1"/>
-          <feFuncG type="linear" slope="1.28" intercept="-0.1"/>
-          <feFuncB type="linear" slope="1.28" intercept="-0.1"/>
+          <feFuncR type="linear" slope="1.08" intercept="0.035"/>
+          <feFuncG type="linear" slope="1.08" intercept="0.035"/>
+          <feFuncB type="linear" slope="1.08" intercept="0.035"/>
         </feComponentTransfer>
       </filter>
     </defs>

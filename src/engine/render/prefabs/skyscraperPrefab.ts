@@ -43,24 +43,23 @@ export const buildSkyscraperPrefab: PrefabBuilder = (entity, engine) => {
     const ctx = canvas.getContext('2d')!
 
     // Облицовка фасада (простенки и межэтажные пояса)
-    ctx.fillStyle = isGloomy ? '#18202c' : '#273449'
+    ctx.fillStyle = isGloomy ? '#3b4759' : '#273449'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-    // Горизонтальные межэтажные перекрытия (бетон / композитные панели)
+    // Горизонтальные межэтажные перекрытия
     const slabH = Math.round(cellPxH * 0.26)
-    ctx.fillStyle = isGloomy ? '#0f172a' : '#334155'
+    ctx.fillStyle = isGloomy ? '#263142' : '#334155'
     for (let r = 0; rowCount > r; r++) {
       const ySlab = r * cellPxH + (cellPxH - slabH)
       ctx.fillRect(0, ySlab, canvas.width, slabH)
-      // Тонкий архитектурный карниз под перекрытием
-      ctx.fillStyle = isGloomy ? '#334155' : '#475569'
+      ctx.fillStyle = isGloomy ? '#526075' : '#475569'
       ctx.fillRect(0, ySlab, canvas.width, 3)
-      ctx.fillStyle = isGloomy ? '#0f172a' : '#334155'
+      ctx.fillStyle = isGloomy ? '#263142' : '#334155'
     }
 
     // Вертикальные межоконные пилоны
     const pierW = Math.round(cellPxW * 0.28)
-    ctx.fillStyle = isGloomy ? '#1e293b' : '#3b4a63'
+    ctx.fillStyle = isGloomy ? '#475569' : '#3b4a63'
     for (let c = 0; cols >= c; c++) {
       const xPier = c * cellPxW - Math.round(pierW * 0.5)
       ctx.fillRect(xPier, 0, pierW, canvas.height)
@@ -72,7 +71,7 @@ export const buildSkyscraperPrefab: PrefabBuilder = (entity, engine) => {
     const winTop = 6
     const winH = cellPxH - slabH - winTop - 3
 
-    const litThreshold = isGloomy ? 0.84 : 0.52
+    const litThreshold = isGloomy ? 0.76 : 0.52
 
     for (let r = 0; rowCount > r; r++) {
       for (let c = 0; cols > c; c++) {
@@ -87,13 +86,13 @@ export const buildSkyscraperPrefab: PrefabBuilder = (entity, engine) => {
         // Стеклопакет
         if (rnd > litThreshold) {
           if (isGloomy) {
-            ctx.fillStyle = rnd > 0.94 ? '#cbd5e1' : '#64748b'
+            ctx.fillStyle = rnd > 0.92 ? '#e2e8f0' : '#94a3b8'
           } else {
+            // Неосвещённое окно с лёгким отражением неба
             ctx.fillStyle = rnd > 0.86 ? '#fef08a' : rnd > 0.7 ? '#fde68a' : '#bae6fd'
           }
         } else {
-          // Неосвещённое окно с лёгким отражением неба
-          ctx.fillStyle = isGloomy ? '#0f172a' : '#172554'
+          ctx.fillStyle = isGloomy ? '#182232' : '#172554'
         }
         ctx.fillRect(x, y, winW, winH)
 
@@ -120,8 +119,8 @@ export const buildSkyscraperPrefab: PrefabBuilder = (entity, engine) => {
   const sideFacadeMat =
     sideTex === frontTex ? frontFacadeMat : new THREE.MeshLambertMaterial({ map: sideTex })
 
-  const concreteMat = new THREE.MeshLambertMaterial({ color: isGloomy ? 0x263142 : 0x475569 })
-  const darkStoneMat = new THREE.MeshLambertMaterial({ color: isGloomy ? 0x131b29 : 0x1e293b })
+  const concreteMat = new THREE.MeshLambertMaterial({ color: isGloomy ? 0x475569 : 0x475569 })
+  const darkStoneMat = new THREE.MeshLambertMaterial({ color: isGloomy ? 0x283344 : 0x1e293b })
   const lobbyGlassMat = new THREE.MeshLambertMaterial({
     color: isGloomy ? 0x1e293b : 0x0ea5e9,
     emissive: isGloomy ? 0x0f172a : 0x0369a1,
