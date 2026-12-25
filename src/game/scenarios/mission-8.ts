@@ -85,7 +85,7 @@ export const MISSION_8: ScenarioDefinition = {
       color: 0x38bdf8,
     },
 
-    // === ВЫСОТНЫЕ НЕБОСКРЁБЫ ПО КВАРТАЛАМ (С ПОДЪЕЗДАМИ И ОТМОСТКОЙ) ===
+        // === ВЫСОТНЫЕ НЕБОСКРЁБЫ ПО КВАРТАЛАМ (3 ВАРИАЦИИ: WIDE-PLAZA, STEPPED И КЛАССИКА) ===
     {
       id: 'tower-block-sw1',
       kind: 'prop',
@@ -94,7 +94,7 @@ export const MISSION_8: ScenarioDefinition = {
       size: { x: 11, y: 19, z: 6.5 },
       color: 0x475569,
       collisionMode: 'solid',
-      meta: { noBulletDamage: true, rotY: Math.PI / 2, gloomy: true },
+      meta: { noBulletDamage: true, rotY: Math.PI / 2, gloomy: true, variant: 'wide-plaza' },
     },
     {
       id: 'tower-block-se1',
@@ -104,17 +104,17 @@ export const MISSION_8: ScenarioDefinition = {
       size: { x: 11, y: 21, z: 6.5 },
       color: 0x334155,
       collisionMode: 'solid',
-      meta: { noBulletDamage: true, rotY: Math.PI / 2, gloomy: true },
+      meta: { noBulletDamage: true, rotY: Math.PI / 2, gloomy: true, variant: 'wide-plaza' },
     },
     {
       id: 'tower-block-nw1',
       kind: 'prop',
       prefab: 'skyscraper',
       position: { x: -12.5, y: 0, z: -11.5 },
-      size: { x: 9, y: 22, z: 9 },
+      size: { x: 9.5, y: 24, z: 9.5 },
       color: 0x334155,
       collisionMode: 'solid',
-      meta: { noBulletDamage: true, rotY: Math.PI / 2, gloomy: true },
+      meta: { noBulletDamage: true, rotY: Math.PI / 2, gloomy: true, variant: 'stepped' },
     },
     {
       id: 'tower-block-nw2',
@@ -131,17 +131,17 @@ export const MISSION_8: ScenarioDefinition = {
       kind: 'prop',
       prefab: 'skyscraper',
       position: { x: 12.5, y: 0, z: -11.5 },
-      size: { x: 9, y: 19, z: 9 },
+      size: { x: 9.5, y: 23, z: 9.5 },
       color: 0x475569,
       collisionMode: 'solid',
-      meta: { noBulletDamage: true, rotY: Math.PI / 2, gloomy: true },
+      meta: { noBulletDamage: true, rotY: Math.PI / 2, gloomy: true, variant: 'stepped' },
     },
     {
       id: 'tower-block-ne2',
       kind: 'prop',
       prefab: 'skyscraper',
       position: { x: 23, y: 0, z: -11.5 },
-      size: { x: 9, y: 23, z: 9 },
+      size: { x: 9, y: 21, z: 9 },
       color: 0x475569,
       collisionMode: 'solid',
       meta: { noBulletDamage: true, rotY: Math.PI / 2, gloomy: true },
