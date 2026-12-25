@@ -24,6 +24,7 @@ import { MenuService } from '../core/MenuService'
 import { DebugLogService } from '~/engine/core/DebugLogService'
 import { GAME_PREFABS } from '~/game/prefabs'
 import { buildMortarPrefab } from './prefabs/mortarPrefab'
+import { buildPanelHousePrefab } from './prefabs/panelHousePrefab'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -120,6 +121,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.registerPrefab('bird', buildBirdPrefab)
     this.registerPrefab('teleporter', buildTeleporterPrefab)
     this.registerPrefab('mortar', buildMortarPrefab)
+    this.registerPrefab('panel-house', buildPanelHousePrefab)
 
     // 2. Префабы конкретной игры (защищены от перезаписи при sync-engine.sh)
     for (const [name, builder] of Object.entries(GAME_PREFABS)) {
