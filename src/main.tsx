@@ -205,14 +205,15 @@ engine.effect(() => {
     if (target.meta.unbreakable) {
       sound.playAccessDenied()
       const isEn = i18n.isEnabled && i18n.locale.value === 'en'
-      scenarios.dialog.value = {
-        speaker: isEn ? 'Security System' : 'Система безопасности',
-        text: target.meta.deniedMessage
+      scenarios.showTransientDialog(
+        isEn ? 'Security System' : 'Система безопасности',
+        target.meta.deniedMessage
           ? i18n.text(target.meta.deniedMessage as LocalizedString)
           : isEn
             ? 'Access denied! The gate is locked by the security system.'
             : 'Доступ запрещён! Шлюз заблокирован системой защиты.',
-      }
+        2600
+      )
       return
     }
 

@@ -837,4 +837,64 @@ vi.useRealTimers()
     }
   })
 
+  it('должен автоматически скрывать временное уведомление (showTransientDialog) по таймеру и не затирать сюжетный диалог', async () => {
+    vi.useFakeTimers()
+    try {
+      scenarios.loadScenario({
+        id: 'transient-dialog-test',
+        previewBannerUrl: '',
+        title: 'Тест автоскрытия уведомления',
+        initialObjective: 'Тест',
+        entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 } }],
+        rules: [
+          {
+            id: 'r-story-dlg',
+            once: true,
+            logic: 'AND',
+            conditions: [{ id: 'c-flag', source: 'flag', targetId: 'triggerStory', operator: 'eq', value: true }],
+            actions: [
+              { id: 'a-dlg', type: 'showDialog', speaker: 'Навигатор', text: 'Сюжетное сообщение' },
+              { id: 'a-wait', type: 'wait', ms: 4000 },
+              { id: 'a-clr', type: 'clearDialog' },
+            ],
+          },
+        ],
+      })
+
+      // 1. Показываем временное уведомление (например, deniedMessage у закрытого шлюза)
+      scenarios.showTransientDialog('Система безопасности', 'Объект закрыт.', 2500)
+      expect(scenarios.dialog.value).toEqual({
+        speaker: 'Система безопасности',
+        text: 'Объект закрыт.',
+      })
+
+      // 2. По истечении 2500 мс уведомление автоматически исчезает
+      await vi.advanceTimersByTimeAsync(2500)
+      expect(scenarios.dialog.value).toBeNull()
+
+      // 3. Повторно показываем уведомление и через 1000 мс запускаем сюжетный диалог
+      scenarios.showTransientDialog('Система безопасности', 'Объект закрыт.', 2500)
+      await vi.advanceTimersByTimeAsync(1000)
+      world.flag('triggerStory', false).value = true
+      expect(scenarios.dialog.value).toEqual({
+        speaker: 'Навигатор',
+        text: 'Сюжетное сообщение',
+      })
+
+      // 4. Через ещё 1600 мс (2600 мс с момента показа уведомления) старый таймер НЕ закрывает сюжетный диалог
+      await vi.advanceTimersByTimeAsync(1600)
+      expect(scenarios.dialog.value).toEqual({
+        speaker: 'Навигатор',
+        text: 'Сюжетное сообщение',
+      })
+
+      // 5. Проверка досрочного закрытия по Enter (skipActiveDialog)
+      scenarios.showTransientDialog('Система безопасности', 'Закрытое заведение.', 2500)
+      scenarios.skipActiveDialog()
+      expect(scenarios.dialog.value).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
 })
