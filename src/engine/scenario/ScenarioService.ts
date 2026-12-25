@@ -7,6 +7,12 @@ import { formatCleanMissionTitle } from './missionTitle'
 
 export type ConditionOperator = 'eq' | 'neq' | 'gt' | 'lt' | 'gte' | 'lte'
 
+/** Единый расчёт времени чтения сообщения на основе длины текста (минимум 2600 мс для коротких уведомлений) */
+function computeReadDurationMs(textLength: number, minMs = 4200, baseMs = 0): number {
+  const byLengthMs = textLength > 0 ? textLength * 55 + 1200 : 0
+  return Math.max(minMs, baseMs, byLengthMs)
+}
+
 export interface ScenarioCondition {
   id: string
   source:
@@ -359,10 +365,8 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
           (nextAction?.type === 'clearDialog' || nextAction?.type === 'showDialog')
 
         const dialogLen = isDialogReadPause ? (ctx.getDialogTextLength?.() ?? 0) : 0
-        const minReadByLengthMs = dialogLen > 0 ? dialogLen * 55 + 1200 : 0
-
         const effectiveMs = isDialogReadPause
-          ? Math.max(4200, Math.round(action.ms * 1.5), minReadByLengthMs)
+          ? computeReadDurationMs(dialogLen, 4200, Math.round(action.ms * 1.5))
           : action.ms
         await ctx.wait(effectiveMs, isDialogReadPause)
         lastActionWasDialog = false
@@ -462,14 +466,7 @@ public readonly missionElapsedSec = this.engine.signal(0)
 /** Увеличивается на 1 при каждом запуске/перезапуске сценария (для чистого сброса статистики) */
 public readonly scenarioRunId = this.engine.signal(0)
 private dialogToken = 0
-private transientDialogTimer: ReturnType<typeof setTimeout> | null = null
 
-private clearTransientDialogTimer(): void {
-  if (this.transientDialogTimer) {
-    clearTimeout(this.transientDialogTimer)
-    this.transientDialogTimer = null
-  }
-}
 // Сырые локализуемые значения для мгновенного переключения языка на лету
 private rawScenarioTitle: LocalizedString = ''
 private rawObjective: LocalizedString = ''
@@ -613,40 +610,43 @@ this.rawObjective = text
 this.currentObjective.value = this.i18n.text(text)
 }
 },
-showDialog: (speaker, text) => {
-if (!controller.signal.aborted) {
-this.dialogToken += 1
-this.clearTransientDialogTimer()
-this.rawDialog = { speaker, text }
-this.dialog.value = {
-speaker: this.i18n.text(speaker),
-text: this.i18n.text(text),
-}
-}
-},
+  showDialog: (speaker, text) => {
+          if (!controller.signal.aborted) {
+            this.clearTransientDialogTimer()
+            this.dialogToken += 1
+            this.rawDialog = { speaker, text }
+            this.dialog.value = {
+              speaker: this.i18n.text(speaker),
+              text: this.i18n.text(text),
+            }
+          }
+        },
 clearDialog: () => {
-if (!controller.signal.aborted) {
-this.dialogToken += 1
-this.rawDialog = null
-this.dialog.value = null
-}
-},
+          if (!controller.signal.aborted) {
+            this.clearTransientDialogTimer()
+            this.dialogToken += 1
+            this.rawDialog = null
+            this.dialog.value = null
+          }
+        },
 showScopedDialog: (speaker, text) => {
-if (controller.signal.aborted) return -1
-const token = ++this.dialogToken
-this.rawDialog = { speaker, text }
-this.dialog.value = {
-speaker: this.i18n.text(speaker),
-text: this.i18n.text(text),
-}
-return token
-},
+          if (controller.signal.aborted) return -1
+          this.clearTransientDialogTimer()
+          const token = ++this.dialogToken
+          this.rawDialog = { speaker, text }
+          this.dialog.value = {
+            speaker: this.i18n.text(speaker),
+            text: this.i18n.text(text),
+          }
+          return token
+        },
 clearScopedDialog: (token) => {
-if (!controller.signal.aborted && this.dialogToken === token) {
-this.rawDialog = null
-this.dialog.value = null
-}
-},
+          if (!controller.signal.aborted && this.dialogToken === token) {
+            this.clearTransientDialogTimer()
+            this.rawDialog = null
+            this.dialog.value = null
+          }
+        },
 playSound: (url) => {
 if (!controller.signal.aborted) this.sound.playAudioUrl(url)
 },
@@ -848,26 +848,26 @@ this.ruleDisposers.push(dispose)
 }
 public readonly isCutscene = this.engine.signal<boolean>(false)
 public stopScenario(): void {
-  this.abortController?.abort()
-  this.abortController = null
-  this.screenFade.value = 0
-  if (this.timeScaleTimer) {
-  clearTimeout(this.timeScaleTimer)
-  this.clearTransientDialogTimer()
-  this.timeScaleTimer = null
-}
-this.timeScaleOverride.value = 1
-  for (const dispose of this.ruleDisposers) {
-    dispose()
-  }
-  this.ruleDisposers = []
-  if (this.cameraFocusTimer) {
-    clearTimeout(this.cameraFocusTimer)
-    this.cameraFocusTimer = null
-  }
-  this.cameraFocus.value = null
+    this.abortController?.abort()
+    this.abortController = null
+    this.screenFade.value = 0
+    this.clearTransientDialogTimer()
+    if (this.timeScaleTimer) {
+      clearTimeout(this.timeScaleTimer)
+      this.timeScaleTimer = null
+    }
+    this.timeScaleOverride.value = 1
+    for (const dispose of this.ruleDisposers) {
+      dispose()
+    }
+    this.ruleDisposers = []
+    if (this.cameraFocusTimer) {
+      clearTimeout(this.cameraFocusTimer)
+      this.cameraFocusTimer = null
+    }
+    this.cameraFocus.value = null
     this.isCutscene.value = false
-}
+  }
 public destroy(): void {
 this.stopScenario()
 }
@@ -891,22 +891,29 @@ ashEffect?: boolean
     }
   }
 
-  /** Показать временное системное уведомление (например, отказ доступа у шлюза) с автоскрытием */
-  public showTransientDialog(speaker: string, text: string, durationMs = 2600): void {
+  private transientDialogTimer: ReturnType<typeof setTimeout> | null = null
+
+  private clearTransientDialogTimer(): void {
+    if (this.transientDialogTimer) {
+      clearTimeout(this.transientDialogTimer)
+      this.transientDialogTimer = null
+    }
+  }
+
+  /** Показать системное уведомление (например, отказ доступа у шлюза) с автоскрытием по длине текста */
+  public showTransientDialog(speaker: string, text: string, minDurationMs = 2600): void {
     this.clearTransientDialogTimer()
     this.dialogToken += 1
     const token = this.dialogToken
     this.rawDialog = null
     this.dialog.value = { speaker, text }
 
-    if (durationMs > 0) {
-      this.transientDialogTimer = setTimeout(() => {
-        if (this.dialogToken === token && this.rawDialog === null) {
-          this.dialog.value = null
-        }
-        this.transientDialogTimer = null
-      }, durationMs)
-    }
+    const durationMs = computeReadDurationMs(text.length, minDurationMs)
+    this.transientDialogTimer = setTimeout(() => {
+      if (this.dialogToken === token && this.rawDialog === null) {
+        this.dialog.value = null
+      }
+      this.transientDialogTimer = null
+    }, durationMs)
   }
-
 }

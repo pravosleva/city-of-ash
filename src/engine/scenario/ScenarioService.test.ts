@@ -897,4 +897,60 @@ vi.useRealTimers()
     }
   })
 
+  it('должен рассчитывать время автоскрытия showTransientDialog по длине текста и не затирать сюжетный диалог', async () => {
+    vi.useFakeTimers()
+    try {
+      scenarios.loadScenario({
+        id: 'transient-dialog-test',
+        previewBannerUrl: '',
+        title: 'Тест автоскрытия уведомления',
+        initialObjective: 'Тест',
+        entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 } }],
+        rules: [
+          {
+            id: 'r-story-dlg',
+            once: true,
+            logic: 'AND',
+            conditions: [{ id: 'c-flag', source: 'flag', targetId: 'triggerStory', operator: 'eq', value: true }],
+            actions: [
+              { id: 'a-dlg', type: 'showDialog', speaker: 'Навигатор', text: 'Сюжетное сообщение' },
+              { id: 'a-wait', type: 'wait', ms: 4000 },
+              { id: 'a-clr', type: 'clearDialog' },
+            ],
+          },
+        ],
+      })
+
+      // 1. Короткое сообщение («Объект закрыт.» — 15 символов -> срабатывает минимум 2600 мс)
+      scenarios.showTransientDialog('Система безопасности', 'Объект закрыт.')
+      expect(scenarios.dialog.value?.text).toBe('Объект закрыт.')
+
+      await vi.advanceTimersByTimeAsync(2600)
+      expect(scenarios.dialog.value).toBeNull()
+
+      // 2. Длинное сообщение (80 символов -> 80 * 55 + 1200 = 5600 мс)
+      const longMsg = 'Ворота загона заперты на амбарный замок! Найдите ключ на заправке к востоку.'
+      scenarios.showTransientDialog('Система безопасности', longMsg)
+
+      // Через 3000 мс длинное уведомление ещё на экране
+      await vi.advanceTimersByTimeAsync(3000)
+      expect(scenarios.dialog.value?.text).toBe(longMsg)
+
+      // По истечении полных 5600 мс — закрывается
+      await vi.advanceTimersByTimeAsync(2600)
+      expect(scenarios.dialog.value).toBeNull()
+
+      // 3. Сюжетный диалог не затирается таймером старого уведомления
+      scenarios.showTransientDialog('Система безопасности', 'Объект закрыт.')
+      await vi.advanceTimersByTimeAsync(1000)
+      world.flag('triggerStory', false).value = true
+      expect(scenarios.dialog.value?.text).toBe('Сюжетное сообщение')
+
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(scenarios.dialog.value?.text).toBe('Сюжетное сообщение')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
 })
