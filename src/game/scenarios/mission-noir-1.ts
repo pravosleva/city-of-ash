@@ -23,7 +23,7 @@ export const MISSION_NOIR_1: ScenarioDefinition = {
   fogColor: 0x111722,
   fogDensity: 0.018,
   ambientLightIntensity: 0.78,
-  ashEffect: true,
+  rainEffect: true,
   ambientMusicUrl: 'https://pravosleva.pro',
   ambientMusicVolume: 0.25,
   ambientMusicLoop: true,
