@@ -74,7 +74,7 @@ export const MISSION_NOIR_1: ScenarioDefinition = {
       { id: 'west-parking-zone', x: -30.5, z: 1, width: 17, depth: 34, color: 0x161e2e },
       { id: 'west-park-square', x: -57.5, z: 1, width: 37, depth: 38, color: 0x0f2922 },
       { id: 'club-boulevard', x: 0, z: -16, width: 26, depth: 20, color: 0x162033 },
-      { id: 'red-velvet-interior', x: 0, z: -34, width: 16, depth: 16, color: 0x18181b },
+      { id: 'red-velvet-interior', x: 0, z: -34, width: 16, depth: 16, color: 0x18181b, hasRoof: true },
       { id: 'east-industrial-street', x: 51, z: 2, width: 54, depth: 16, color: 0x111827 },
       { id: 'east-panel-district', x: 68, z: 19, width: 32, depth: 20, color: 0x131c2e },
       { id: 'east-construction-yard', x: 50, z: -17.5, width: 28, depth: 25, color: 0x1c1917 },

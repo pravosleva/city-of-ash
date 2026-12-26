@@ -62,6 +62,8 @@ export interface WalkableZone {
   depth: number
   /** Опциональный цвет пола для этой платформы */
   color?: number
+  /** Если true — зона находится под крышей, дождь и пепел внутрь не проникают */
+  hasRoof?: boolean
 }
 
 export interface ArenaBounds {

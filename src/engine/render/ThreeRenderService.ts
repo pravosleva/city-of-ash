@@ -988,7 +988,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
             this.ashPositions[idx] += Math.sin(elapsed * 1.4 + phase) * 0.65 * dt
             this.ashPositions[idx + 2] += Math.cos(elapsed * 1.1 + phase) * 0.65 * dt
 
-            if (0.05 > this.ashPositions[idx + 1]) {
+            if (0.05 > this.ashPositions[idx + 1] || this.isUnderRoof(this.ashPositions[idx], this.ashPositions[idx + 2])) {
               this.ashPositions[idx + 1] = 13 + Math.random() * 2
               this.ashPositions[idx] = centerX + (Math.random() - 0.5) * 44
               this.ashPositions[idx + 2] = centerZ + (Math.random() - 0.5) * 44
@@ -1024,7 +1024,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
             let y = this.rainPositions[vIdx + 1] - fallStep
             let z = this.rainPositions[vIdx + 2] + driftZ
 
-            if (0.05 > y) {
+            if (0.05 > y || this.isUnderRoof(x, z)) {
               y = 14.5 + Math.random() * 2.5
               x = centerX + (Math.random() - 0.5) * 46
               z = centerZ + (Math.random() - 0.5) * 46
@@ -1232,6 +1232,22 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       calls: this.renderer.info.render.calls,
       triangles: this.renderer.info.render.triangles,
     }
+  }
+
+  private isUnderRoof(x: number, z: number): boolean {
+    const zones = this.world.bounds.value.walkableZones
+    if (!zones || zones.length === 0) return false
+    for (let i = 0; zones.length > i; i++) {
+      const zone = zones[i]
+      if (!zone.hasRoof) continue
+      if (
+        zone.width * 0.5 >= Math.abs(x - zone.x) &&
+        zone.depth * 0.5 >= Math.abs(z - zone.z)
+      ) {
+        return true
+      }
+    }
+    return false
   }
 
 }

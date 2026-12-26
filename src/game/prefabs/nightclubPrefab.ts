@@ -1,7 +1,9 @@
 import * as THREE from 'three'
 import type { PrefabBuilder } from '~/engine/render/prefabs/types'
+import { InputService } from '~/engine/core/InputService'
 
 export const buildNightclubPrefab: PrefabBuilder = (entity, engine) => {
+  const input = engine.inject(InputService)
   const root = new THREE.Group()
   const rig = new THREE.Group()
   rig.rotation.y = Number(entity.meta.rotY ?? 0)
@@ -281,18 +283,72 @@ item.dispose()
 }
 },
 ]
+
+// 7. Крыша клуба (потолок зала, парапет по периметру, вентблоки и внутренний свет)
+  const roofGroup = new THREE.Group()
+  rig.add(roofGroup)
+
+  // Основное перекрытие крыши над залом (высота H = 4.6м)
+  const mainRoofGeo = new THREE.BoxGeometry(W + 0.4, 0.32, D + 0.4)
+  const mainRoof = new THREE.Mesh(mainRoofGeo, wallMat)
+  mainRoof.position.set(0, H + 0.16, 0)
+
+  // Тёмный акустический потолок внутри зала
+  const ceilingGeo = new THREE.PlaneGeometry(W - 0.5, D - 0.5)
+  ceilingGeo.rotateX(Math.PI / 2)
+  const ceiling = new THREE.Mesh(ceilingGeo, darkMetalMat)
+  ceiling.position.set(0, H - 0.02, 0)
+
+  // Вентиляционные блоки (HVAC) на задней части крыши
+  const hvacGeo = new THREE.BoxGeometry(2.4, 0.85, 1.8)
+  const hvac1 = new THREE.Mesh(hvacGeo, facadeStoneMat)
+  hvac1.position.set(-3.6, H + 0.72, -3.2)
+  const hvac2 = new THREE.Mesh(hvacGeo, facadeStoneMat)
+  hvac2.position.set(3.6, H + 0.72, -3.2)
+
+  roofGroup.add(mainRoof, ceiling, hvac1, hvac2)
+  disposables.push(mainRoofGeo, ceilingGeo, hvacGeo)
+
+  // Парапет с золотым карнизом по боковым и заднему краям крыши (виден всегда, задаёт контур здания)
+  const sideParapetGeo = new THREE.BoxGeometry(0.45, 0.65, D + 0.4)
+  const sideTrimGeo = new THREE.BoxGeometry(0.52, 0.14, D + 0.48)
+  const backParapetGeo = new THREE.BoxGeometry(W + 0.4, 0.65, 0.45)
+  const backTrimGeo = new THREE.BoxGeometry(W + 0.48, 0.14, 0.52)
+  disposables.push(sideParapetGeo, sideTrimGeo, backParapetGeo, backTrimGeo)
+
+  for (const sx of [-W * 0.5, W * 0.5]) {
+    const p = new THREE.Mesh(sideParapetGeo, facadeStoneMat)
+    p.position.set(sx, H + 0.45, 0)
+    const t = new THREE.Mesh(sideTrimGeo, goldMat)
+    t.position.set(sx, H + 0.82, 0)
+    rig.add(p, t)
+  }
+  const backParapet = new THREE.Mesh(backParapetGeo, facadeStoneMat)
+  backParapet.position.set(0, H + 0.45, -D * 0.5)
+  const backTrim = new THREE.Mesh(backTrimGeo, goldMat)
+  backTrim.position.set(0, H + 0.82, -D * 0.5)
+  rig.add(backParapet, backTrim)
+
+  // Атмосферная неоновая подсветка внутри зала (подсвечивает сцену, бар и Маркуса под крышей)
+  const clubPointLight = new THREE.PointLight(accentColor, 3.2, 16, 1.4)
+  clubPointLight.position.set(0, H - 0.6, -1.5)
+  rig.add(clubPointLight)
+  disposables.push(clubPointLight)
+
 return {
 root,
 disposeBindings,
 onFrame: (_dt, elapsed) => {
-dancersGroup.rotation.y = elapsed * 0.85
-stageRim.scale.setScalar(1 + Math.sin(elapsed * 4.0) * 0.015)
-if (neonSignMat) {
-const cycle = (elapsed + phaseOffset) % 3.8
-const isFlicker =
-(cycle > 3.1 && 3.18 > cycle) || (cycle > 3.26 && 3.34 > cycle)
-neonSignMat.color.setHex(isFlicker ? 0x334155 : 0xffffff)
-}
-},
+      roofGroup.visible = input.cameraMode.value === 'fps'
+      dancersGroup.rotation.y = elapsed * 0.85
+      stageRim.scale.setScalar(1 + Math.sin(elapsed * 4.0) * 0.015)
+
+      if (neonSignMat) {
+        const cycle = (elapsed + phaseOffset) % 3.8
+        const isFlicker =
+          (cycle > 3.1 && 3.18 > cycle) || (cycle > 3.26 && 3.34 > cycle)
+        neonSignMat.color.setHex(isFlicker ? 0x334155 : 0xffffff)
+      }
+    },
 }
 }
