@@ -931,17 +931,38 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         this.topDownQuat.setFromRotationMatrix(this.topDownLookMatrix)
 
         // 2. Вычисляем целевую позицию и поворот для вида от 1-го лица (FPS)
-        const fpsX = player.pos.x
+        let fpsX = player.pos.x
         const fpsY = player.pos.y + 1.45
-        const fpsZ = player.pos.z
+        let fpsZ = player.pos.z
         if (focus && isFps) {
           const dx = focus.x - fpsX
           const dz = focus.z - fpsZ
-          if (Math.hypot(dx, dz) > 0.25) {
-            const desiredYaw = Math.atan2(-dx, -dz)
+          const distToFocus = Math.hypot(dx, dz)
+          if (distToFocus > 0.25) {
+            const dirX = dx / distToFocus
+            const dirZ = dz / distToFocus
+            // Если на линии взгляда в упор (< 3.2 м) стоит центральная стойка — смещаем камеру чуть вбок для чистого обзора
+            for (const ent of this.world.getAllEntities()) {
+              if (ent.id === 'player' || ent.collisionMode.value !== 'solid' || !ent.isActive.value) continue
+              const toEntX = ent.pos.x - fpsX
+              const toEntZ = ent.pos.z - fpsZ
+              const along = toEntX * dirX + toEntZ * dirZ
+              if (along > 0.1 && 3.2 > along && distToFocus > along + 1.0) {
+                const perp = Math.abs(toEntX * -dirZ + toEntZ * dirX)
+                const minClear = Math.max(ent.size.x, ent.size.z) * 0.5 + 0.65
+                if (minClear > perp) {
+                  const sideSign = toEntX * -dirZ + toEntZ * dirX >= 0 ? -1 : 1
+                  fpsX += -dirZ * sideSign * (minClear - perp + 0.35)
+                  fpsZ += dirX * sideSign * (minClear - perp + 0.35)
+                  break
+                }
+              }
+            }
+
+            const desiredYaw = Math.atan2(-(focus.x - fpsX), -(focus.z - fpsZ))
             let diff = desiredYaw - this.input.yaw
             while (diff > Math.PI) diff -= Math.PI * 2
-            while (diff < -Math.PI) diff += Math.PI * 2
+            while (-Math.PI > diff) diff += Math.PI * 2
             this.input.yaw += diff * Math.min(1, dt * 8)
             this.input.pitch += (0 - this.input.pitch) * Math.min(1, dt * 8)
           }

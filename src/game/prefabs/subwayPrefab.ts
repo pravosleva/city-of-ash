@@ -537,32 +537,111 @@ tube.position.set(bx + 3.2, h - 0.04, lz)
 ceilingGroup.add(tube)
 }
 }
-} else if (style === 'sos-pillar') {
-const h = entity.size.y || 3.3
-const d = entity.size.z || 1.2
-const w = entity.size.x || 0.7
-const plinthGeo = new THREE.BoxGeometry(w + 0.14, 0.28, d + 0.14)
-const plinth = new THREE.Mesh(plinthGeo, darkMetalMat)
-plinth.position.y = 0.14
-const halfD = d * 0.5 - 0.02
-const colGeo = new THREE.BoxGeometry(w, h - 0.45, halfD)
-const redHalf = new THREE.Mesh(colGeo, accentNeonMat)
-redHalf.position.set(0, 0.28 + (h - 0.45) * 0.5, -halfD * 0.5)
-const blueHalf = new THREE.Mesh(colGeo, blueSignMat)
-blueHalf.position.set(0, 0.28 + (h - 0.45) * 0.5, halfD * 0.5)
-const capGeo = new THREE.BoxGeometry(w + 0.18, 0.22, d + 0.18)
-const cap = new THREE.Mesh(capGeo, darkMetalMat)
-cap.position.y = h - 0.08
-const panelGeo = new THREE.BoxGeometry(w + 0.06, 0.9, 0.42)
-const panel = new THREE.Mesh(panelGeo, steelMat)
-panel.position.set(0, 1.35, -halfD * 0.5)
-blinkLedMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
-const btnGeo = new THREE.CylinderGeometry(0.07, 0.07, 0.08, 10)
-btnGeo.rotateZ(Math.PI / 2)
-const sosBtn = new THREE.Mesh(btnGeo, blinkLedMat)
-sosBtn.position.set(-w * 0.5 - 0.03, 1.25, -halfD * 0.5)
-rig.add(plinth, redHalf, blueHalf, cap, panel, sosBtn)
-disposables.push(plinthGeo, colGeo, capGeo, panelGeo, btnGeo, blinkLedMat)
+  } else if (style === 'sos-pillar') {
+    const h = entity.size.y || 3.3
+
+    const chromeMat = new THREE.MeshLambertMaterial({ color: 0xcbd5e1 })
+    const bluePanelMat = new THREE.MeshLambertMaterial({ color: 0x1e3a8a })
+    const redPanelMat = new THREE.MeshLambertMaterial({ color: 0xdc2626 })
+    const screenFrameMat = new THREE.MeshLambertMaterial({ color: 0x09090b })
+    const screenGlowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    const whiteTextMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc })
+    const redBadgeMat = new THREE.MeshBasicMaterial({ color: 0xef4444 })
+
+    disposables.push(
+      chromeMat,
+      bluePanelMat,
+      redPanelMat,
+      screenFrameMat,
+      screenGlowMat,
+      whiteTextMat,
+      redBadgeMat
+    )
+
+    // 1. Хромированная трубчатая рама по бокам и перекладины снизу (как на фото метро)
+    const postGeo = new THREE.CylinderGeometry(0.032, 0.032, h, 10)
+    const crossBarGeo = new THREE.CylinderGeometry(0.024, 0.024, 1.06, 8)
+    crossBarGeo.rotateZ(Math.PI / 2)
+    disposables.push(postGeo, crossBarGeo)
+
+    for (const px of [-0.52, 0.52]) {
+      for (const pz of [-0.14, 0.14]) {
+        const post = new THREE.Mesh(postGeo, chromeMat)
+        post.position.set(px, h * 0.5, pz)
+        rig.add(post)
+      }
+    }
+    for (const by of [0.16, 0.34, 2.38]) {
+      const barF = new THREE.Mesh(crossBarGeo, chromeMat)
+      barF.position.set(0, by, 0.14)
+      const barB = new THREE.Mesh(crossBarGeo, chromeMat)
+      barB.position.set(0, by, -0.14)
+      rig.add(barF, barB)
+    }
+
+    // 2. Двухцветный вертикальный корпус: левая половина синяя (ИНФО), правая — красная (SOS)
+    const panelH = 2.15
+    const halfPanelGeo = new THREE.BoxGeometry(0.45, panelH, 0.22)
+    const blueHalf = new THREE.Mesh(halfPanelGeo, bluePanelMat)
+    blueHalf.position.set(-0.225, 0.22 + panelH * 0.5, 0)
+    const redHalf = new THREE.Mesh(halfPanelGeo, redPanelMat)
+    redHalf.position.set(0.225, 0.22 + panelH * 0.5, 0)
+    rig.add(blueHalf, redHalf)
+    disposables.push(halfPanelGeo)
+
+    // 3. Двусторонние кнопки i (ИНФО), колокольчик (SOS) и белый круг с красной буквой «М»
+    const iconCircleGeo = new THREE.CircleGeometry(0.075, 16)
+    const mBadgeGeo = new THREE.CircleGeometry(0.095, 18)
+    const btnGeo = new THREE.BoxGeometry(0.09, 0.09, 0.04)
+    disposables.push(iconCircleGeo, mBadgeGeo, btnGeo)
+
+    for (const faceSign of [-1, 1]) {
+      const fz = faceSign * 0.115
+      const rotY = faceSign === 1 ? 0 : Math.PI
+
+      // Значки i и SOS в верхней части панели
+      const infoIcon = new THREE.Mesh(iconCircleGeo, whiteTextMat)
+      infoIcon.position.set(-0.22, 2.16, fz)
+      infoIcon.rotation.y = rotY
+
+      const sosIcon = new THREE.Mesh(iconCircleGeo, whiteTextMat)
+      sosIcon.position.set(0.22, 2.16, fz)
+      sosIcon.rotation.y = rotY
+
+      // Белый логотип «М» по центру стыка синей и красной половин
+      const mCircle = new THREE.Mesh(mBadgeGeo, whiteTextMat)
+      mCircle.position.set(0, 1.86, fz + faceSign * 0.002)
+      mCircle.rotation.y = rotY
+
+      const mCore = new THREE.Mesh(iconCircleGeo, redBadgeMat)
+      mCore.scale.set(0.65, 0.65, 1)
+      mCore.position.set(0, 1.86, fz + faceSign * 0.004)
+      mCore.rotation.y = rotY
+
+      // Кнопки вызова
+      const btnInfo = new THREE.Mesh(btnGeo, whiteTextMat)
+      btnInfo.position.set(-0.22, 1.32, fz)
+      const btnSos = new THREE.Mesh(btnGeo, whiteTextMat)
+      btnSos.position.set(0.22, 1.32, fz)
+
+      rig.add(infoIcon, sosIcon, mCircle, mCore, btnInfo, btnSos)
+    }
+
+    // 4. Широкий верхний двусторонний медиаэкран (табло времени, маршрутов и трансляции)
+    const monitorFrameGeo = new THREE.BoxGeometry(1.36, 0.78, 0.28)
+    const monitorFrame = new THREE.Mesh(monitorFrameGeo, screenFrameMat)
+    monitorFrame.position.set(0, 2.86, 0)
+
+    const screenGeo = new THREE.PlaneGeometry(1.24, 0.66)
+    const screenF = new THREE.Mesh(screenGeo, screenGlowMat)
+    screenF.position.set(0, 2.86, 0.145)
+    const screenB = new THREE.Mesh(screenGeo, screenGlowMat)
+    screenB.position.set(0, 2.86, -0.145)
+    screenB.rotation.y = Math.PI
+
+    rig.add(monitorFrame, screenF, screenB)
+    disposables.push(monitorFrameGeo, screenGeo)
+
 } else if (style === 'turnstile-row') {
 const count = Math.max(3, Number(entity.meta.count ?? 5))
 const stepZ = 1.45

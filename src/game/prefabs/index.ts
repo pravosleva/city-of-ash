@@ -32,6 +32,7 @@ import { buildSubwayPrefab } from './subwayPrefab'
 import { buildStationAttendantPrefab } from './stationAttendantPrefab'
 import { buildSecurityTurretPrefab } from './securityTurretPrefab'
 import { buildEd209BossPrefab } from './ed209BossPrefab'
+import { buildSpiderDronePrefab } from './spiderDronePrefab'
 
 export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   juggernaut: buildJuggernautPrefab,
@@ -67,4 +68,5 @@ export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   'station-attendant': buildStationAttendantPrefab,
   'security-turret': buildSecurityTurretPrefab,
   'ed209-boss': buildEd209BossPrefab,
+  'spider-drone': buildSpiderDronePrefab,
 }

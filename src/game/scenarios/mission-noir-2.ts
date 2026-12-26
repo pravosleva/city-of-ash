@@ -4,6 +4,13 @@ import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
  * «Город пепла» — Часть 1, Миссия 2: «Мёртвая ветка»
  * Ориентация снизу вверх экрана (+Z -> -Z): при появлении Кай сразу смотрит вперёд
  * на турникеты и эскалатор как в Top-Down, так и в режиме от первого лица (FPS).
+ * Сюжет и геймплей:
+ * 1. Верхний вестибюль -> спуск на обесточенную станцию «Проспект-4».
+ * 2. Сбор боекомплекта в открытом вагоне -> запуск щитка резервного питания ([E]).
+ * 3. Подача тока пробуждает 2 охранных дронов-разведчиков (hazard-bot) и оживляет стойку «ИНФО / SOS».
+ * 4. Подъём в дата-центр «Узел-09» -> перехват записи директора Вэнса о «Чёрном реестре» и связной Мире.
+ * 5. Тяжёлый бой против дроида «ED-209», 4 скорострельных турелей и 2 миномётных установок периметра.
+ * 6. Спуск через технологическую сбойку с гермодверью на рельсы западного перегона.
  */
 export const MISSION_NOIR_2: ScenarioDefinition = {
   id: 'mission-noir-2',
@@ -14,15 +21,15 @@ export const MISSION_NOIR_2: ScenarioDefinition = {
     en: '[PRIMARY=City of Ash. Chapter II][SECONDARY=Dead Line]',
   },
   initialObjective: {
-    ru: 'Пройдите через турникеты верхнего вестибюля и спуститесь по эскалатору на перрон',
-    en: 'Pass through the upper concourse turnstiles and ride the escalator down to the platform',
+    ru: 'Пройдите через турникеты верхнего вестибюля и спуститесь на обесточенную станцию',
+    en: 'Pass through the upper concourse turnstiles and descend to the unpowered station',
   },
   showRadar: true,
   topDownCameraHeight: 18,
   skyPreset: 'night',
   fogColor: 0x0b101a,
   fogDensity: 0.021,
-  ambientLightIntensity: 0.78,
+  ambientLightIntensity: 0.72,
   ashEffect: true,
   ambientMusicUrl: 'https://pravosleva.pro',
   ambientMusicVolume: 0.25,
@@ -30,12 +37,12 @@ export const MISSION_NOIR_2: ScenarioDefinition = {
 
   victoryScreen: {
     title: {
-      ru: 'АРХИВ ПРОСЛУШКИ ПЕРЕХВАЧЕН',
-      en: 'WIRETAP ARCHIVE INTERCEPTED',
+      ru: '«ЧЁРНЫЙ РЕЕСТР» ВЭНСА ПЕРЕХВАЧЕН',
+      en: 'VANCE’S "BLACK LEDGER" INTERCEPTED',
     },
     message: {
-      ru: 'Записи «Стекло» скачаны, дроид «ED-209» и турели обороны подавлены, а Кай прошёл через технологическую сбойку и ушёл вглубь западного перегонного тоннеля.',
-      en: 'Glass’s recordings are downloaded, the "ED-209" droid and defense turrets are neutralized, and Kai passed through the service adit into the west main rail tunnel.',
+      ru: 'Доказательства по аварии в Секторе-4 скачаны, контур обороны «Цербер» вместе с дроидом «ED-209» уничтожен, а Кай ушёл по перегонному тоннелю на выручку Мире в нижнее депо.',
+      en: 'Evidence on the Sector-4 incident is downloaded, the "Cerberus" grid and "ED-209" droid are destroyed, and Kai entered the main rail tunnel to rescue Mira at the lower depot.',
     },
     continueLabel: {
       ru: 'Завершить главу →',
@@ -49,8 +56,8 @@ export const MISSION_NOIR_2: ScenarioDefinition = {
       en: '⚠️ SUBWAY DARKNESS',
     },
     message: {
-      ru: 'В узких тоннелях Сектора-4 не прощают ошибок. Не забудьте заглянуть в открытый вагон на восточном пути за боекомплектом перед штурмом офиса.',
-      en: 'The narrow tunnels of Sector-4 forgive no mistakes. Be sure to loot the open subway car on the east track for ammo before assaulting the upper office.',
+      ru: 'Оборона «Узла-09» работает на поражение. Используйте ряды серверных стоек как укрытие от перекрёстного огня турелей и тяжёлых залпов дроида «ED-209».',
+      en: 'Node-09 defenses shoot to kill. Use the server rack rows for cover against turret crossfire and heavy salvos from the "ED-209" droid.',
     },
     retryLabel: {
       ru: 'Повторить',
@@ -132,16 +139,16 @@ export const MISSION_NOIR_2: ScenarioDefinition = {
       { id: 'es-08', x: -15.2, z: -68.9, width: 3.4, depth: 1.0, elevation: 1.8, color: 0x475569, hasRoof: true },
       { id: 'es-09', x: -15.2, z: -69.8, width: 3.4, depth: 1.0, elevation: 1.4, color: 0x334155, hasRoof: true },
       { id: 'es-10', x: -15.2, z: -70.7, width: 3.4, depth: 1.0, elevation: 1.0, color: 0x475569, hasRoof: true },
-      { id: 'es-11', x: -15.2, z: -71.6, width: 3.4, depth: 1.0, elevation: 0.6, color: 0x334155, hasRoof: true },
-      { id: 'es-12', x: -15.2, z: -72.5, width: 3.4, depth: 1.0, elevation: 0.2, color: 0x475569, hasRoof: true },
-      { id: 'es-13', x: -15.2, z: -73.4, width: 3.4, depth: 1.0, elevation: -0.2, color: 0x334155, hasRoof: true },
-      { id: 'es-14', x: -15.2, z: -74.3, width: 3.4, depth: 1.0, elevation: -0.6, color: 0x475569, hasRoof: true },
-      { id: 'es-bottom-turn', x: -13.0, z: -76.2, width: 7.8, depth: 4.4, elevation: -0.8, color: 0x1e293b, hasRoof: true },
+{ id: 'es-11', x: -15.2, z: -71.6, width: 3.4, depth: 1.0, elevation: 0.6, color: 0x334155, hasRoof: true },
+{ id: 'es-12', x: -15.2, z: -72.5, width: 3.4, depth: 1.0, elevation: 0.2, color: 0x475569, hasRoof: true },
+{ id: 'es-13', x: -15.2, z: -73.4, width: 3.4, depth: 1.0, elevation: -0.2, color: 0x334155, hasRoof: true },
+{ id: 'es-14', x: -15.2, z: -74.3, width: 3.4, depth: 1.0, elevation: -0.6, color: 0x475569, hasRoof: true },
+{ id: 'es-bottom-turn', x: -13.0, z: -76.2, width: 7.8, depth: 4.4, elevation: -0.8, color: 0x1e293b, hasRoof: true },
 { id: 'evac-tunnel-corridor', x: -9.1, z: -95.2, width: 4.4, depth: 38.0, elevation: -0.8, color: 0x111827, hasRoof: true },
 ],
 },
 entities: [
-// === ГЛАВНЫЙ ГЕРОЙ — КАЙ (старт внизу экрана, смотрит прямо вверх -Z по направлению миссии!) ===
+// === ГЛАВНЫЙ ГЕРОЙ — КАЙ (старт внизу экрана, смотрит прямо вверх -Z по направлению миссии) ===
 {
 id: 'player',
 kind: 'player',
@@ -324,7 +331,7 @@ en: 'Pass through the upper turnstiles to unlock the escalator exit gate.',
 },
 },
 },
-// === СЦЕНА 2: СТАНЦИЯ «ПРОСПЕКТ-4» (ПЕРРОН НА y = 0, ДЕЖУРНЫЙ ПО СТАНЦИИ И ОТКРЫТЫЙ ВАГОН) ===
+// === СЦЕНА 2: ОБЕСТОЧЕННАЯ СТАНЦИЯ «ПРОСПЕКТ-4» (ЩИТОК РЕЗЕРВНОГО ПИТАНИЯ И ОТКРЫТЫЙ ВАГОН) ===
 {
 id: 'station-main-platform',
 kind: 'prop',
@@ -461,39 +468,47 @@ size: { x: 1.2, y: 1.2, z: 1.2 },
 color: 0x38bdf8,
 meta: { pickupType: 'ammo-blaster', ammoAmount: 72 },
 },
-// Дежурный по станции
+// Щиток резервного питания станции в северном торце платформы (запускает свет и дронов-разведчиков)
 {
-id: 'station-attendant-boss',
-kind: 'enemy',
-prefab: 'station-attendant',
-position: { x: -2.2, y: 0, z: 8.5 },
-hp: 140,
-size: { x: 0.9, y: 1.85, z: 0.9 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { chaseSpeed: 3.1, aggroRange: 26 },
-},
-// Стойка экстренной связи «ИНФО / SOS» в центре зала
-{
-id: 'sos-emergency-pillar',
+id: 'station-power-switch',
 kind: 'door',
-prefab: 'subway-prop',
-position: { x: 0, y: 0, z: 12.5 },
-size: { x: 1.2, y: 3.3, z: 0.7 },
-color: 0xdc2626,
+prefab: 'terminal',
+position: { x: 5.5, y: 0, z: -13.5 },
+size: { x: 1.3, y: 1.8, z: 1.3 },
+color: 0xf59e0b,
 collisionMode: 'solid',
 meta: {
-propStyle: 'sos-pillar',
-rotY: Math.PI / 2,
 interactable: true,
 hackable: true,
-interactRadius: 2.3,
+interactRadius: 2.4,
 actionLabel: {
-ru: 'активации стойки экстренной связи «ИНФО / SOS» и открытия лестницы в офис',
-en: 'activate the "INFO / SOS" emergency pillar to open the office stairwell',
+ru: 'запуска резервного генератора станции «Проспект-4»',
+en: 'start the "Prospekt-4" station backup power generator',
 },
 },
 },
+// Стойка экстренной связи «ИНФО / SOS» смещена левее центральной оси (x: -2.2), чтобы не перекрывать обзор на гермошлюз!
+        {
+      id: 'sos-emergency-pillar',
+      kind: 'door',
+      prefab: 'subway-prop',
+      position: { x: 0, y: 0, z: 12.5 },
+      size: { x: 1.4, y: 3.3, z: 0.5 },
+      color: 0xdc2626,
+      collisionMode: 'solid',
+      meta: {
+        propStyle: 'sos-pillar',
+        rotY: Math.PI / 2,
+        interactable: true,
+        hackable: true,
+        interactRadius: 2.3,
+        actionLabel: {
+          ru: 'активации стойки экстренной связи «ИНФО / SOS» и открытия лестницы в офис',
+          en: 'activate the "INFO / SOS" emergency pillar to open the office stairwell',
+        },
+      },
+    },
+
     // Мраморные колонны станции
     {
       id: 'pillar-n1',
@@ -672,8 +687,8 @@ en: 'activate the "INFO / SOS" emergency pillar to open the office stairwell',
       meta: {
         unbreakable: true,
         deniedMessage: {
-          ru: 'Дверь на лестницу в офис прослушки заблокирована! Уберите дежурного и активируйте стойку «ИНФО / SOS» в центре зала.',
-          en: 'Stairwell door to the wiretap office is locked! Take out the station attendant and activate the "INFO / SOS" pillar.',
+          ru: 'Гермошлюз на верхний ярус обесточен! Запустите резервный генератор у торца платформы и активируйте стойку «ИНФО / SOS».',
+          en: 'Upper-tier airlock is unpowered! Start the backup generator at the platform end and activate the "INFO / SOS" pillar.',
         },
       },
     },
@@ -869,7 +884,6 @@ color: 0x38bdf8,
 collisionMode: 'solid',
 meta: { noBulletDamage: true, propStyle: 'wiretap-server', rotY: -Math.PI / 2 },
 },
-// Стойки резервного питания (ИБП) в дальнем правом углу в единый ряд лицом в зал
 {
 id: 'wiretap-ups-bank',
 kind: 'prop',
@@ -922,8 +936,8 @@ meta: {
 interactable: true,
 hackable: true,
 actionLabel: {
-ru: 'скачивания секретного архива прослушки «Стекло»',
-en: 'download Glass’s secret wiretap archive',
+ru: 'дешифровки «Чёрного реестра» директора Вэнса',
+en: 'decrypt Director Vance’s "Black Ledger"',
 },
 },
 },
@@ -935,6 +949,15 @@ position: { x: 10.5, y: 5.0, z: -33.5 },
 size: { x: 1, y: 1, z: 1 },
 color: 0x10b981,
 meta: { pickupType: 'medkit', healAmount: 65 },
+},
+{
+id: 'hub-ammo-cache-1',
+kind: 'trigger',
+prefab: 'pickup',
+position: { x: 10.5, y: 5.0, z: -36.0 },
+size: { x: 1.1, y: 1.1, z: 1.1 },
+color: 0x38bdf8,
+meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
 },
 // === СЦЕНА 4: ДАЛЬНИЙ ШЛЮЗ ОФИСА (y = 5.0), ЗАКРЫТАЯ ШАХТА СПУСКА И ТЕХНОЛОГИЧЕСКАЯ СБОЙКА В ТОННЕЛЬ ===
 {
@@ -966,8 +989,8 @@ collisionMode: 'solid',
 meta: {
 unbreakable: true,
 deniedMessage: {
-ru: 'Шлюз на эвакуационную лестницу заблокирован! Скачайте архив и уничтожьте роботов системы обороны.',
-en: 'Evacuation stairwell airlock is sealed! Download the archive and destroy the defense units.',
+ru: 'Гермошлюз в перегон заблокирован! Завершите дешифровку и подавите весь контур обороны «Цербер».',
+en: 'Tunnel airlock is sealed! Finish decryption and destroy the entire "Cerberus" defense grid.',
 },
 },
 },
@@ -1046,10 +1069,10 @@ meta: { zoneName: 'mission-exit-zone' },
 },
 ],
 rules: [
-// === ШАГ 1: ВСТУПИТЕЛЬНЫЙ МОНОЛОГ В ЗАМКНУТОМ ВЕРХНЕМ ВЕСТИБЮЛЕ ===
+// === ШАГ 1: ВСТУПИТЕЛЬНЫЙ МОНОЛОГ КАЯ В ВЕРХНЕМ ВЕСТИБЮЛЕ ===
 {
 id: 'noir2-intro-monologue',
-name: 'Вступительный монолог на верхнем уровне станции метро',
+name: 'Вступительный монолог Кая о связной Мире и Чёрном реестре Вэнса',
 once: true,
 logic: 'AND',
 conditions: [
@@ -1063,11 +1086,11 @@ id: 'a2-intro-dlg-1',
 type: 'showDialog',
 speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
 text: {
-ru: 'Вспышка погасла. Верхний вестибюль законсервированной станции «Проспект-4». Пройду через турникеты и спущусь по эскалатору на перрон.',
-en: 'The flash fades. Upper concourse of mothballed "Prospekt-4" station. I’ll pass the turnstiles and take the escalator down to the platform.',
+ru: 'Связь с Мирой оборвалась на этом узле. Где-то под станцией «Проспект-4» спрятан «Чёрный реестр» — доказательства того, что аварию в Секторе-4 устроил директор Вэнс. Пройду через турникеты на перрон.',
+en: 'I lost contact with Mira at this node. Somewhere beneath "Prospekt-4" station lies the "Black Ledger"—proof that Director Vance staged the Sector-4 disaster. I’ll pass the turnstiles to the platform.',
 },
 },
-{ id: 'a2-intro-wait-1', type: 'wait', ms: 4200 },
+{ id: 'a2-intro-wait-1', type: 'wait', ms: 4600 },
 { id: 'a2-intro-clear', type: 'clearDialog' },
 ],
 },
@@ -1111,10 +1134,10 @@ actions: [
 { id: 'a2-e-keep', type: 'setEntityState', targetId: 'evac-tunnel-gate', state: 'idle' },
 ],
 },
-// === ШАГ 2: АВТОМАТИЧЕСКОЕ РАЗДВИЖЕНИЕ ВЕРХНИХ ТУРНИКЕТОВ И ОТКРЫТИЕ ВЫХОДА С ЭСКАЛАТОРА ===
+// === ШАГ 2: АВТОМАТИЧЕСКОЕ РАЗДВИЖЕНИЕ ТУРНИКЕТОВ И ВЫХОД НА ОБЕСТОЧЕННУЮ СТАНЦИЮ ===
 {
 id: 'noir2-auto-turnstiles-and-gate',
-name: 'Автоматическое открытие турникетов и выход с эскалатора на перрон',
+name: 'Автоматическое открытие турникетов и выход на обесточенную станцию',
 once: true,
 logic: 'AND',
 conditions: [
@@ -1142,32 +1165,112 @@ soundUrl: 'https://pravosleva.pro',
 id: 'a2-p-obj',
 type: 'setObjective',
 text: {
-ru: 'Спуститесь по эскалатору и уберите дежурного по станции, чтобы разблокировать стойку «ИНФО / SOS»',
-en: 'Ride the escalator down and eliminate the station attendant to unlock the "INFO / SOS" pillar',
+ru: 'Спуститесь на обесточенный перрон, заберите патроны в открытом вагоне и запустите резервный генератор у торца платформы ([E])',
+en: 'Descend to the unpowered platform, grab ammo inside the open subway car, and start the backup generator ([E])',
 },
 },
 {
 id: 'a2-p-dlg',
 type: 'showDialog',
-speaker: { ru: 'Кай', en: 'Kai' },
+speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
 text: {
-ru: 'Створки разошлись, шлюз внизу открыт. На перроне дежурит человек синдиката — сниму его и проверю открытый вагон на правом пути на предмет боеприпасов.',
-en: 'Turnstiles parted, lower gate open. A syndicate attendant is patrolling the platform—I’ll take him out and check the open subway car on the right track for ammo.',
+ru: 'Станция полностью обесточена — стойка связи мертва, а гермошлюз наверх заперт. Загляну в открытый вагон справа за боекомплектом и запущу резервный генератор у дальнего торца перрона.',
+en: 'The station is dead—the comms pillar is dark and the upper airlock is sealed. I’ll grab ammo from the open train car on the right and fire up the backup generator at the far end.',
 },
 },
-{ id: 'a2-p-wait', type: 'wait', ms: 4200 },
+{ id: 'a2-p-wait', type: 'wait', ms: 4600 },
 { id: 'a2-p-clear', type: 'clearDialog' },
 ],
 },
-// === ШАГ 3: ПОСЛЕ УБИЙСТВА ДЕЖУРНОГО ПО СТАНЦИИ -> РАЗБЛОКИРОВКА СТОЙКИ «ИНФО / SOS» ===
+// === ШАГ 3: ЗАПУСК РЕЗЕРВНОГО ГЕНЕРАТОРА ([E]) -> ПОДАЧА ТОКА И ЗАСАДА 2 ОХРАННЫХ ДРОНОВ ===
 {
-id: 'noir2-unlock-emergency-pillar',
-name: 'Разблокировка стойки экстренной связи после устранения дежурного по станции',
+id: 'noir2-power-on-station-drones',
+name: 'Подача резервного питания на станцию и атака 2 охранных дронов-разведчиков',
 once: true,
 logic: 'AND',
 conditions: [
 { id: 'c2-p-unlocked-check', source: 'flag', targetId: 'platformGateUnlocked', operator: 'eq', value: true },
-{ id: 'c2-dead-attendant', source: 'entity.isAlive', targetId: 'station-attendant-boss', operator: 'eq', value: false },
+{
+id: 'c2-power-switched',
+source: 'entity.state',
+targetId: 'station-power-switch',
+operator: 'eq',
+value: 'hacked',
+},
+],
+actions: [
+{ id: 'a2-flag-power', type: 'setFlag', key: 'stationPowered', value: true },
+{
+id: 'a2-power-atm',
+type: 'setAtmosphere',
+fogColor: 0x0d1524,
+fogDensity: 0.018,
+ambientLightIntensity: 0.96,
+transitionSec: 0.9,
+},
+{
+          id: 'a2-spawn-drone-w',
+          type: 'spawnEntity',
+          spec: {
+            id: 'station-scout-drone-1',
+            kind: 'enemy',
+            prefab: 'spider-drone',
+            position: { x: -1.8, y: 0, z: 34.0 },
+            hp: 95,
+            maxHp: 95,
+            size: { x: 1.0, y: 1.1, z: 1.0 },
+            color: 0xdc2626,
+            collisionMode: 'solid',
+            meta: { shieldTier: 1, chaseSpeed: 4.5, aggroRange: 38, fireRate: 1.25 },
+          },
+        },
+        {
+          id: 'a2-spawn-drone-e',
+          type: 'spawnEntity',
+          spec: {
+            id: 'station-scout-drone-2',
+            kind: 'enemy',
+            prefab: 'spider-drone',
+            position: { x: 2.0, y: 0, z: 26.0 },
+            hp: 95,
+            maxHp: 95,
+            size: { x: 1.0, y: 1.1, z: 1.0 },
+            color: 0xf43f5e,
+            collisionMode: 'solid',
+            meta: { shieldTier: 1, chaseSpeed: 4.7, aggroRange: 38, fireRate: 1.25 },
+          },
+        },
+{
+id: 'a2-power-dlg',
+type: 'showDialog',
+speaker: { ru: 'АВТОИНФОРМАТОР СТАНЦИИ', en: 'STATION PA SYSTEM' },
+text: {
+ru: '«РЕЗЕРВНОЕ ПИТАНИЕ ПОДАНО. ВНИМАНИЕ: ОБНАРУЖЕНО ПРОНИКНОВЕНИЕ НА ПЕРРОН — РАЗВЁРНУТЫ ПАТРУЛЬНЫЕ ДРОНЫ ПЕРИМЕТРА!»',
+en: '«BACKUP POWER ONLINE. WARNING: PLATFORM INTRUSION DETECTED — PERIMETER PATROL DRONES DEPLOYED!»',
+},
+},
+{
+id: 'a2-power-obj',
+type: 'setObjective',
+text: {
+ru: 'Уничтожьте патрульных дронов на перроне, чтобы разблокировать стойку связи «ИНФО / SOS»!',
+en: 'Destroy the patrol drones on the platform to unlock the "INFO / SOS" comms pillar!',
+},
+},
+{ id: 'a2-power-wait', type: 'wait', ms: 3800 },
+{ id: 'a2-power-clear', type: 'clearDialog' },
+],
+},
+// === ШАГ 3Б: ПОСЛЕ УНИЧТОЖЕНИЯ ДРОНОВ -> ОЖИВЛЕНИЕ СТОЙКИ «ИНФО / SOS» ===
+{
+id: 'noir2-unlock-emergency-pillar',
+name: 'Разблокировка стойки экстренной связи после уничтожения патрульных дронов',
+once: true,
+logic: 'AND',
+conditions: [
+{ id: 'c2-power-ok', source: 'flag', targetId: 'stationPowered', operator: 'eq', value: true },
+{ id: 'c2-dead-d1', source: 'entity.isAlive', targetId: 'station-scout-drone-1', operator: 'eq', value: false },
+{ id: 'c2-dead-d2', source: 'entity.isAlive', targetId: 'station-scout-drone-2', operator: 'eq', value: false },
 ],
 actions: [
 { id: 'a2-flag-station-clear', type: 'setFlag', key: 'stationCleared', value: true },
@@ -1176,8 +1279,8 @@ actions: [
 id: 'a2-pillar-obj',
 type: 'setObjective',
 text: {
-ru: 'Дежурный устранён! Активируйте стойку «ИНФО / SOS» в центре зала ([E]) и не забудьте забрать патроны в открытом вагоне',
-en: 'Attendant down! Activate the "INFO / SOS" pillar ([E]) and grab the ammo inside the open subway car',
+ru: 'Путь чист! Активируйте стойку «ИНФО / SOS» в центре зала ([E]), чтобы открыть лестницу в «Узел-09»',
+en: 'Platform clear! Activate the "INFO / SOS" pillar ([E]) to open the stairwell to "Node-09"',
 },
 },
 {
@@ -1185,290 +1288,332 @@ id: 'a2-pillar-dlg',
 type: 'showDialog',
 speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
 text: {
-ru: 'Дежурный больше не помешает. Стойка «ИНФО / SOS» в центре перрона разблокирована — можно открыть лестницу в верхний офис. Но сперва загляну в вагон за патронами.',
-en: 'The attendant won’t get in the way now. The "INFO / SOS" pillar is unlocked—I can open the upper office stairwell, though I should loot the subway car for ammo first.',
+ru: 'Дроны нейтрализованы, а питание на стойку «ИНФО / SOS» в центре зала подано. Пора открыть гермошлюз и подняться в серверную «Узла-09».',
+en: 'Drones neutralized, and power is restored to the "INFO / SOS" pillar. Time to open the airlock and head up to the "Node-09" server room.',
 },
 },
-{ id: 'a2-pillar-wait', type: 'wait', ms: 4200 },
+{ id: 'a2-pillar-wait', type: 'wait', ms: 4000 },
 { id: 'a2-pillar-clear', type: 'clearDialog' },
 ],
 },
-// === ШАГ 4: АКТИВАЦИЯ СТОЙКИ «ИНФО / SOS» ([E]) -> ОТКРЫТИЕ ЛЕСТНИЦЫ В ВЕРХНИЙ ОФИС ===
-{
-id: 'noir2-open-service-corridor',
-name: 'Открытие двери на лестницу в верхний офис через стойку ИНФО / SOS',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'c2-station-cleared', source: 'flag', targetId: 'stationCleared', operator: 'eq', value: true },
-{
-id: 'c2-pillar-used',
-source: 'entity.state',
-targetId: 'sos-emergency-pillar',
-operator: 'eq',
-value: 'hacked',
-},
-],
-actions: [
-{ id: 'a2-flag-c', type: 'setFlag', key: 'corridorGateUnlocked', value: true },
-{
-id: 'a2-open-c',
-type: 'setEntityState',
-targetId: 'wiretap-hub-gate',
-state: 'open',
-soundUrl: 'https://pravosleva.pro',
-},
-{ id: 'a2-despawn-c', type: 'despawnEntity', targetId: 'wiretap-hub-gate' },
-{
-id: 'a2-c-obj',
-type: 'setObjective',
-text: {
-ru: 'Поднимитесь по лестнице на верхний ярус в офис «Узла-09» и скачайте архив «Стекло» ([E])',
-en: 'Climb the stairwell to the upper-level "Node-09" office and download Glass’s archive ([E])',
-},
-},
-{
-id: 'a2-c-dlg',
-type: 'showDialog',
-speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
-text: {
-ru: 'Дверь на лестницу открыта. Аппаратная прослушки расположена на верхнем ярусе прямо над сводами тоннелей.',
-en: 'The stairwell door is open. The wiretap office sits on the upper tier right above the tunnel arches.',
-},
-},
-{ id: 'a2-c-wait', type: 'wait', ms: 3800 },
-{ id: 'a2-c-clear', type: 'clearDialog' },
-],
-},
-// === ШАГ 5: СКАЧИВАНИЕ АРХИВА «СТЕКЛО» -> КИНЕМАТОГРАФИЧНОЕ ПОЯВЛЕНИЕ «ED-209 / ЦЕРБЕР» В СЛОУМО ===
-{
-id: 'noir2-archive-hack-and-ambush',
-name: 'Перехват записи куратора и кинематографичный выход робота ED-209 в слоумо',
-once: true,
-logic: 'AND',
-conditions: [
-{
-id: 'c2-archive-hacked',
-source: 'entity.state',
-targetId: 'archive-main-terminal',
-operator: 'eq',
-value: 'hacked',
-},
-],
-actions: [
-{ id: 'a2-flag-archive', type: 'setFlag', key: 'archiveDownloaded', value: true },
-{
-id: 'a2-arch-dlg-1',
-type: 'showDialog',
-speaker: { ru: 'Перехваченная запись #409 (Архив «Стекло»)', en: 'Intercepted Tape #409 ("Glass" Archive)' },
-text: {
-ru: '«...Уберите девчонку у старых причалов и закройте Сектор-4. Если Кай сунется в город — заманите его в подземку и сотрите вместе с серверами. Подпись: Директор Вэнс».',
-en: '«...Eliminate the girl by the old docks and lock down Sector-4. If Kai shows up in the city, lure him into the subway and wipe him along with the servers. Signed: Director Vance.»',
-},
-},
-{ id: 'a2-arch-wait-1', type: 'wait', ms: 4600 },
-{
-id: 'a2-alarm-atm',
-type: 'setAtmosphere',
-fogColor: 0x1f070c,
-fogDensity: 0.026,
-ambientLightIntensity: 0.58,
-transitionSec: 0.8,
-},
-{
-id: 'a2-cam-focus-ed209',
-type: 'focusCamera',
-x: -5.8,
-z: -42.0,
-durationMs: 4400,
-heightScale: 0.56,
-},
-{
-id: 'a2-alarm-slowmo',
-type: 'setTimeScale',
-scale: 0.35,
-durationMs: 2800,
-fade: { fadeInBefore: true, fadeOutAfter: true, opacity: 0.36 },
-},
-{
-id: 'a2-spawn-boss',
-type: 'spawnEntity',
-spec: {
-id: 'hub-squad-commander',
-kind: 'enemy',
-prefab: 'ed209-boss',
-position: { x: -9.8, y: 5.0, z: -42.0 },
-hp: 320,
-maxHp: 320,
-size: { x: 1.8, y: 2.3, z: 1.8 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: {
-isBoss: true,
-bossTitle: {
-ru: 'БОЕВОЙ РОБОТ «ED-209 / ЦЕРБЕР» (СБОЙ ПРОТОКОЛА)',
-en: 'ENFORCEMENT DROID "ED-209 / CERBERUS" (MALFUNCTION)',
-},
-scriptedWaypoints: [{ x: -4.2, z: -42.0 }],
-scriptedSpeed: 3.2,
-chaseSpeed: 2.1,
-aggroRange: 30,
-fireRate: 1.35,
-},
-},
-},
-{
-id: 'a2-spawn-turret-n',
-type: 'spawnEntity',
-spec: {
-id: 'hub-turret-north',
-kind: 'enemy',
-prefab: 'security-turret',
-position: { x: -3.5, y: 5.0, z: -54.5 },
-hp: 130,
-size: { x: 1.1, y: 1.5, z: 1.1 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { turretMount: 'floor', stationary: true, aggroRange: 26, fireRate: 1.15 },
-},
-},
-{
-id: 'a2-spawn-turret-s',
-type: 'spawnEntity',
-spec: {
-id: 'hub-turret-south',
-kind: 'enemy',
-prefab: 'security-turret',
-position: { x: 8.5, y: 5.0, z: -54.5 },
-hp: 130,
-size: { x: 1.1, y: 1.5, z: 1.1 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { turretMount: 'floor', stationary: true, aggroRange: 26, fireRate: 1.15 },
-},
-},
-{
-id: 'a2-spawn-spec-1',
-type: 'spawnEntity',
-spec: {
-id: 'hub-spec-1',
-kind: 'enemy',
-prefab: 'security-turret',
-position: { x: -3.5, y: 5.0, z: -33.5 },
-hp: 120,
-size: { x: 1.1, y: 1.5, z: 1.1 },
-color: 0xf43f5e,
-collisionMode: 'solid',
-meta: { turretMount: 'floor', stationary: true, aggroRange: 26, fireRate: 1.1 },
-},
-},
-{
-id: 'a2-spawn-spec-2',
-type: 'spawnEntity',
-spec: {
-id: 'hub-spec-2',
-kind: 'enemy',
-prefab: 'security-turret',
-position: { x: 7.5, y: 5.0, z: -33.5 },
-hp: 120,
-size: { x: 1.1, y: 1.5, z: 1.1 },
-color: 0xf43f5e,
-collisionMode: 'solid',
-meta: { turretMount: 'floor', stationary: true, aggroRange: 26, fireRate: 1.1 },
-},
-},
-{
-id: 'a2-spawn-hub-ammo-2',
-type: 'spawnEntity',
-spec: {
-id: 'hub-emergency-ammo',
-kind: 'trigger',
-prefab: 'pickup',
-position: { x: 1.5, y: 5.0, z: -48.0 },
-size: { x: 1, y: 1, z: 1 },
-color: 0x38bdf8,
-meta: { pickupType: 'ammo-blaster', ammoAmount: 12 },
-},
-},
-{
-id: 'a2-spawn-hub-medkit-2',
-type: 'spawnEntity',
-spec: {
-id: 'hub-emergency-medkit',
-kind: 'trigger',
-prefab: 'pickup',
-position: { x: 6.5, y: 5.0, z: -48.0 },
-size: { x: 1, y: 1, z: 1 },
-color: 0x10b981,
-meta: { pickupType: 'medkit', healAmount: 75 },
-},
-},
-{
-id: 'a2-arch-dlg-2',
-type: 'showDialog',
-speaker: { ru: 'БОЕВОЙ ДРОИД «ED-209» (СИНТЕЗАТОР)', en: 'ENFORCEMENT DROID "ED-209" (VOICE)' },
-text: {
-ru: '«БРОСЬТЕ ОРУЖИЕ. У ВАС ДВАДЦАТЬ СЕКУНД, ЧТОБЫ ПОДЧИНИТЬСЯ. ВНИМАНИЕ: СБОЙ ПРОТОКОЛА — ОТКРЫВАЮ ОГОНЬ НА ПОРАЖЕНИЕ!»',
-en: '«DROP YOUR WEAPON. YOU HAVE TWENTY SECONDS TO COMPLY. WARNING: PROTOCOL MALFUNCTION — ENGAGING LETHAL FORCE!»',
-},
-},
-{
-id: 'a2-arch-obj',
-type: 'setObjective',
-text: {
-ru: 'Уничтожьте шагающего боевого робота «ED-209» и стационарные напольные турели в офисе «Узла-09»!',
-en: 'Destroy the "ED-209" walking battle droid and stationary floor turrets in the "Node-09" office!',
-},
-},
-{ id: 'a2-arch-wait-2', type: 'wait', ms: 4200 },
-{ id: 'a2-arch-clear', type: 'clearDialog' },
-],
-},
-// === ШАГ 6: ПОДАВЛЕНИЕ СИСТЕМЫ ОБОРОНЫ ОФИСА -> ОТКРЫТИЕ ДАЛЬНЕЙ ЭВАКУАЦИОННОЙ ЛЕСТНИЦЫ ===
-{
-id: 'noir2-clear-hub-open-evac',
-name: 'Открытие дальнего шлюза на эвакуационную лестницу после уничтожения ED-209 и турелей',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'c2-arch-done', source: 'flag', targetId: 'archiveDownloaded', operator: 'eq', value: true },
-{ id: 'c2-dead-boss', source: 'entity.isAlive', targetId: 'hub-squad-commander', operator: 'eq', value: false },
-{ id: 'c2-dead-t1', source: 'entity.isAlive', targetId: 'hub-turret-north', operator: 'eq', value: false },
-{ id: 'c2-dead-t2', source: 'entity.isAlive', targetId: 'hub-turret-south', operator: 'eq', value: false },
-{ id: 'c2-dead-s1', source: 'entity.isAlive', targetId: 'hub-spec-1', operator: 'eq', value: false },
-{ id: 'c2-dead-s2', source: 'entity.isAlive', targetId: 'hub-spec-2', operator: 'eq', value: false },
-],
-actions: [
-{ id: 'a2-flag-evac', type: 'setFlag', key: 'evacGateUnlocked', value: true },
-{
-id: 'a2-open-evac',
-type: 'setEntityState',
-targetId: 'evac-tunnel-gate',
-state: 'open',
-soundUrl: 'https://pravosleva.pro',
-},
-{ id: 'a2-despawn-evac', type: 'despawnEntity', targetId: 'evac-tunnel-gate' },
-{
-id: 'a2-evac-dlg',
-type: 'showDialog',
-speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
-text: {
-ru: 'Дроид и турели выведены из строя. Дальний шлюз открыт — спускаюсь по служебной лестнице в перегонный тоннель левого пути.',
-en: 'The droid and turrets are down. The far airlock is open—taking the service stairwell down into the left main rail tunnel.',
-},
-},
-{ id: 'a2-evac-wait', type: 'wait', ms: 3800 },
-{ id: 'a2-evac-clear', type: 'clearDialog' },
-{
-id: 'a2-evac-obj',
-type: 'setObjective',
-text: {
-ru: 'Дальний шлюз открыт! Спуститесь по лестнице вниз через технологическую сбойку на рельсы перегона',
-en: 'Far airlock open! Descend the stairwell through the service adit onto the main rail tracks',
-},
-},
-],
-},
+  // === ШАГ 4: АКТИВАЦИЯ СТОЙКИ «ИНФО / SOS» ([E]) -> ОТКРЫТИЕ ЛЕСТНИЦЫ В ВЕРХНИЙ ОФИС ===
+  {
+    id: 'noir2-open-service-corridor',
+    name: 'Открытие двери на лестницу в верхний офис через стойку ИНФО / SOS',
+    once: true,
+    logic: 'AND',
+    conditions: [
+    { id: 'c2-station-cleared', source: 'flag', targetId: 'stationCleared', operator: 'eq', value: true },
+    {
+    id: 'c2-pillar-used',
+    source: 'entity.state',
+    targetId: 'sos-emergency-pillar',
+    operator: 'eq',
+    value: 'hacked',
+    },
+    ],
+      actions: [
+        { id: 'a2-flag-c', type: 'setFlag', key: 'corridorGateUnlocked', value: true },
+        {
+          id: 'a2-cam-focus-hub-gate',
+          type: 'focusCamera',
+          x: 0,
+          z: -18.0,
+          durationMs: 3000,
+          heightScale: 0.65,
+        },
+        // Отводим Кая на 2 м левее стойки «ИНФО / SOS», чтобы корпус стойки не перекрывал обзор на гермошлюз
+        {
+          id: 'a2-step-aside-pillar',
+          type: 'spawnEntity',
+          spec: {
+            id: 'player',
+            kind: 'player',
+            position: { x: -2.2, y: 0, z: 11.2 },
+            hp: 100,
+            size: { x: 0.9, y: 1.8, z: 0.9 },
+            color: 0xe2e8f0,
+            collisionMode: 'solid',
+          },
+        },
+        { id: 'a2-wait-cam-c', type: 'wait', ms: 450 },
+        {
+          id: 'a2-open-c',
+          type: 'setEntityState',
+          targetId: 'wiretap-hub-gate',
+          state: 'open',
+          soundUrl: 'https://pravosleva.pro',
+        },
+        { id: 'a2-wait-open-c', type: 'wait', ms: 850 },
+        { id: 'a2-despawn-c', type: 'despawnEntity', targetId: 'wiretap-hub-gate' },
+        {
+          id: 'a2-c-obj',
+          type: 'setObjective',
+          text: {
+            ru: 'Поднимитесь по лестнице на верхний ярус в дата-центр «Узел-09» и расшифруйте «Чёрный реестр» ([E])',
+            en: 'Climb the stairwell to the upper-level "Node-09" data center and decrypt the "Black Ledger" ([E])',
+          },
+        },
+        {
+          id: 'a2-c-dlg',
+          type: 'showDialog',
+          speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
+          text: {
+            ru: 'Гермошлюз открыт. Поднимаюсь наверх в серверный бункер — дешифратор Миры уже должен был вскрыть архив Вэнса.',
+            en: 'Airlock open. Heading up to the server bunker—Mira’s decryptor should have cracked Vance’s archive by now.',
+          },
+        },
+        { id: 'a2-c-wait', type: 'wait', ms: 3800 },
+        { id: 'a2-c-clear', type: 'clearDialog' },
+      ],
+
+    },
+  // === ШАГ 5: ДЕШИФРОВКА «ЧЁРНОГО РЕЕСТРА» -> КИНЕМАТОГРАФИЧНЫЙ ВЫХОД «ED-209», 4 ТУРЕЛИ И 2 МИНОМЁТА ===
+  {
+  id: 'noir2-archive-hack-and-ambush',
+  name: 'Перехват приказа Вэнса и тяжёлый штурм обороны «Цербер» (ED-209 + турели + миномёты)',
+  once: true,
+  logic: 'AND',
+  conditions: [
+  {
+  id: 'c2-archive-hacked',
+  source: 'entity.state',
+  targetId: 'archive-main-terminal',
+  operator: 'eq',
+  value: 'hacked',
+  },
+  ],
+  actions: [
+  { id: 'a2-flag-archive', type: 'setFlag', key: 'archiveDownloaded', value: true },
+  {
+  id: 'a2-arch-dlg-1',
+  type: 'showDialog',
+  speaker: { ru: 'Перехваченный приказ Директора Вэнса («Чёрный реестр»)', en: 'Intercepted Order from Director Vance ("Black Ledger")' },
+  text: {
+  ru: '«Протокол „Пепел“ запущен. Инженеров Сектора-4 списать на утечку газа, а связную Миру заблокировать в нижнем депо. Если Кай доберётся до „Узла-09“ — включить боевой контур „Цербер“ и стереть его вместе с серверами!»',
+  en: '«Protocol "Ash" is live. Write off the Sector-4 engineers as a gas leak, and trap courier Mira in the lower depot. If Kai reaches "Node-09"—engage the "Cerberus" defense grid and wipe him along with the servers!»',
+  },
+  },
+  { id: 'a2-arch-wait-1', type: 'wait', ms: 5000 },
+  {
+  id: 'a2-alarm-atm',
+  type: 'setAtmosphere',
+  fogColor: 0x1f070c,
+  fogDensity: 0.026,
+  ambientLightIntensity: 0.58,
+  transitionSec: 0.8,
+  },
+  {
+  id: 'a2-cam-focus-ed209',
+  type: 'focusCamera',
+  x: -5.8,
+  z: -42.0,
+  durationMs: 4400,
+  heightScale: 0.56,
+  },
+  {
+  id: 'a2-alarm-slowmo',
+  type: 'setTimeScale',
+  scale: 0.35,
+  durationMs: 2800,
+  fade: { fadeInBefore: true, fadeOutAfter: true, opacity: 0.36 },
+  },
+  // 1. БОСС: Шагающий дроид «ED-209 / Цербер» (усиленный запас HP 850, высокий урон и темп огня)
+        {
+          id: 'a2-spawn-boss',
+          type: 'spawnEntity',
+          spec: {
+            id: 'hub-squad-commander',
+            kind: 'enemy',
+            prefab: 'ed209-boss',
+            position: { x: -9.8, y: 5.0, z: -42.0 },
+            hp: 850,
+            maxHp: 850,
+            size: { x: 1.8, y: 2.3, z: 1.8 },
+            color: 0xdc2626,
+            collisionMode: 'solid',
+            meta: {
+              isBoss: true,
+              bossTitle: {
+                ru: 'БОЕВОЙ РОБОТ «ED-209 / ЦЕРБЕР» (ПРОТОКОЛ УНИЧТОЖЕНИЯ)',
+                en: 'ENFORCEMENT DROID "ED-209 / CERBERUS" (TERMINATION PROTOCOL)',
+              },
+              scriptedWaypoints: [{ x: -4.2, z: -42.0 }],
+              scriptedSpeed: 3.2,
+              chaseSpeed: 2.6,
+              aggroRange: 34,
+              fireRate: 2.2,
+              damage: 28,
+              bulletDamage: 28,
+            },
+          },
+        },
+  // 2. 4 стационарные скорострельные напольные турели по периметру зала
+  {
+  id: 'a2-spawn-turret-n',
+  type: 'spawnEntity',
+  spec: {
+  id: 'hub-turret-north',
+  kind: 'enemy',
+  prefab: 'security-turret',
+  position: { x: -3.5, y: 5.0, z: -54.5 },
+  hp: 155,
+  size: { x: 1.1, y: 1.5, z: 1.1 },
+  color: 0xdc2626,
+  collisionMode: 'solid',
+  meta: { turretMount: 'floor', stationary: true, aggroRange: 28, fireRate: 1.35 },
+  },
+  },
+  {
+  id: 'a2-spawn-turret-s',
+  type: 'spawnEntity',
+  spec: {
+  id: 'hub-turret-south',
+  kind: 'enemy',
+  prefab: 'security-turret',
+  position: { x: 8.5, y: 5.0, z: -54.5 },
+  hp: 155,
+  size: { x: 1.1, y: 1.5, z: 1.1 },
+  color: 0xdc2626,
+  collisionMode: 'solid',
+  meta: { turretMount: 'floor', stationary: true, aggroRange: 28, fireRate: 1.35 },
+  },
+  },
+  {
+  id: 'a2-spawn-spec-1',
+  type: 'spawnEntity',
+  spec: {
+  id: 'hub-spec-1',
+  kind: 'enemy',
+  prefab: 'security-turret',
+  position: { x: -3.5, y: 5.0, z: -33.5 },
+  hp: 145,
+  size: { x: 1.1, y: 1.5, z: 1.1 },
+  color: 0xf43f5e,
+  collisionMode: 'solid',
+  meta: { turretMount: 'floor', stationary: true, aggroRange: 28, fireRate: 1.3 },
+  },
+  },
+  {
+  id: 'a2-spawn-spec-2',
+  type: 'spawnEntity',
+  spec: {
+  id: 'hub-spec-2',
+  kind: 'enemy',
+  prefab: 'security-turret',
+  position: { x: 7.5, y: 5.0, z: -33.5 },
+  hp: 145,
+  size: { x: 1.1, y: 1.5, z: 1.1 },
+  color: 0xf43f5e,
+  collisionMode: 'solid',
+  meta: { turretMount: 'floor', stationary: true, aggroRange: 28, fireRate: 1.3 },
+  },
+  },
+
+  // Боеприпасы и аптечка для затяжного боя
+  {
+  id: 'a2-spawn-hub-ammo-2',
+  type: 'spawnEntity',
+  spec: {
+  id: 'hub-emergency-ammo',
+  kind: 'trigger',
+  prefab: 'pickup',
+  position: { x: 1.5, y: 5.0, z: -48.0 },
+  size: { x: 1, y: 1, z: 1 },
+  color: 0x38bdf8,
+  meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
+  },
+  },
+  {
+  id: 'a2-spawn-hub-medkit-2',
+  type: 'spawnEntity',
+  spec: {
+  id: 'hub-emergency-medkit',
+  kind: 'trigger',
+  prefab: 'pickup',
+  position: { x: 6.5, y: 5.0, z: -48.0 },
+  size: { x: 1, y: 1, z: 1 },
+  color: 0x10b981,
+  meta: { pickupType: 'medkit', healAmount: 85 },
+  },
+  },
+        {
+          id: 'a2-arch-dlg-2',
+          type: 'showDialog',
+          speaker: { ru: 'БОЕВОЙ КОНТУР «ЦЕРБЕР»', en: 'DEFENSE GRID "CERBERUS"' },
+          text: {
+            ru: '«ВНИМАНИЕ: УТЕЧКА ДАННЫХ ВЫСШЕГО ПРИОРИТЕТА. АКТИВИРОВАНЫ ШТУРМОВОЙ ДРОИД „ED-209“ И СТАЦИОНАРНЫЕ ТУРЕЛИ ПЕРИМЕТРА!»',
+            en: '«WARNING: TOP-PRIORITY DATA BREACH. ASSAULT DROID "ED-209" AND PERIMETER TURRETS ENGAGED!»',
+          },
+        },
+        {
+          id: 'a2-arch-obj',
+          type: 'setObjective',
+          text: {
+            ru: 'Уничтожьте тяжелобронированного робота «ED-209» и 4 стационарные турели в дата-центре «Узел-09»!',
+            en: 'Destroy the heavily armored "ED-209" droid and 4 stationary turrets in the "Node-09" data center!',
+          },
+        },
+  { id: 'a2-arch-wait-2', type: 'wait', ms: 4200 },
+  { id: 'a2-arch-clear', type: 'clearDialog' },
+  ],
+  },
+  // === ШАГ 6: ПОДАВЛЕНИЕ ВСЕЙ ОБОРОНЫ ОФИСА -> ОТКРЫТИЕ ДАЛЬНЕЙ ЭВАКУАЦИОННОЙ ЛЕСТНИЦЫ ===
+  {
+  id: 'noir2-clear-hub-open-evac',
+  name: 'Открытие дальнего шлюза на эвакуационную лестницу после уничтожения всей обороны',
+  once: true,
+  logic: 'AND',
+  conditions: [
+        { id: 'c2-arch-done', source: 'flag', targetId: 'archiveDownloaded', operator: 'eq', value: true },
+        { id: 'c2-dead-boss', source: 'entity.isAlive', targetId: 'hub-squad-commander', operator: 'eq', value: false },
+        { id: 'c2-dead-t1', source: 'entity.isAlive', targetId: 'hub-turret-north', operator: 'eq', value: false },
+        { id: 'c2-dead-t2', source: 'entity.isAlive', targetId: 'hub-turret-south', operator: 'eq', value: false },
+        { id: 'c2-dead-s1', source: 'entity.isAlive', targetId: 'hub-spec-1', operator: 'eq', value: false },
+        { id: 'c2-dead-s2', source: 'entity.isAlive', targetId: 'hub-spec-2', operator: 'eq', value: false },
+      ],
+        actions: [
+        { id: 'a2-flag-evac', type: 'setFlag', key: 'evacGateUnlocked', value: true },
+        {
+          id: 'a2-cam-focus-evac-gate',
+          type: 'focusCamera',
+          x: -4.0,
+          z: -58.0,
+          durationMs: 2800,
+          heightScale: 0.65,
+        },
+        { id: 'a2-wait-cam-evac', type: 'wait', ms: 450 },
+        {
+          id: 'a2-open-evac',
+          type: 'setEntityState',
+          targetId: 'evac-tunnel-gate',
+          state: 'open',
+          soundUrl: 'https://pravosleva.pro',
+        },
+        { id: 'a2-wait-open-evac', type: 'wait', ms: 750 },
+        { id: 'a2-despawn-evac', type: 'despawnEntity', targetId: 'evac-tunnel-gate' },
+        {
+          id: 'a2-evac-dlg',
+          type: 'showDialog',
+          speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
+          text: {
+            ru: 'Контур обороны подавлен, а «Чёрный реестр» у меня. Мира заперта в нижнем депо у старых доков — спускаюсь по служебной лестнице в перегонный тоннель, пока люди Вэнса не добрались до неё первыми.',
+            en: 'Defense grid neutralized, and I have the "Black Ledger". Mira is trapped in the lower depot by the old docks—taking the service stairwell into the rail tunnel before Vance’s squad reaches her.',
+          },
+        },
+        { id: 'a2-evac-wait', type: 'wait', ms: 4400 },
+        { id: 'a2-evac-clear', type: 'clearDialog' },
+        {
+          id: 'a2-evac-obj',
+          type: 'setObjective',
+          text: {
+            ru: 'Дальний шлюз открыт! Спуститесь по лестнице через технологическую сбойку на рельсы перегона в сторону депо',
+            en: 'Far airlock open! Descend the stairwell through the service adit onto the rail tracks toward the depot',
+          },
+        },
+      ],
+
+  },
 // === ШАГ 7: ПРОГУЛКА ПО ПЕРЕГОННОМУ ТОННЕЛЮ -> ЗАВЕРШЕНИЕ ГЛАВЫ II ===
 {
 id: 'noir2-complete-mission',
