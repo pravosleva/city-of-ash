@@ -29,6 +29,9 @@ import { buildBloodSplatterPrefab } from './bloodSplatterPrefab'
 import { buildNightclubPrefab } from './nightclubPrefab'
 import { buildSupermarketPrefab } from './supermarketPrefab'
 import { buildSubwayPrefab } from './subwayPrefab'
+import { buildStationAttendantPrefab } from './stationAttendantPrefab'
+import { buildSecurityTurretPrefab } from './securityTurretPrefab'
+import { buildEd209BossPrefab } from './ed209BossPrefab'
 
 export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   juggernaut: buildJuggernautPrefab,
@@ -61,4 +64,7 @@ export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   nightclub: buildNightclubPrefab,
   supermarket: buildSupermarketPrefab,
   'subway-prop': buildSubwayPrefab,
+  'station-attendant': buildStationAttendantPrefab,
+  'security-turret': buildSecurityTurretPrefab,
+  'ed209-boss': buildEd209BossPrefab,
 }
