@@ -262,6 +262,14 @@ export class LoopService extends BaseREServiceEnhanced {
             this.world.interactTargetId.value = nearestInteractId
           })
         }
+
+        // 4. Плавная синхронизация высоты игрока (Y) с elevation текущей WalkableZone
+        const targetY = this.world.getElevationAt(player.pos.x, player.pos.z)
+        if (Math.abs(targetY - player.pos.y) > 0.002) {
+          player.pos.y += (targetY - player.pos.y) * Math.min(1, dt * 14)
+        } else {
+          player.pos.y = targetY
+        }
       }
 
       // 4. Вызов хуков рендера (Three.js)

@@ -60,6 +60,8 @@ export interface WalkableZone {
   width: number
   /** Длина по Z */
   depth: number
+  /** Высота пола зоны по Y (по умолчанию 0; отрицательная для утопленных путей/каналов, положительная для подиумов) */
+  elevation?: number
   /** Опциональный цвет пола для этой платформы */
   color?: number
   /** Если true — зона находится под крышей, дождь и пепел внутрь не проникают */
@@ -247,5 +249,28 @@ export class WorldService extends BaseREServiceEnhanced {
     entity.collisionMode.destroy()
     entity.slowFactor.destroy()
     entity.state.destroy()
+  }
+
+  /** Вычислить высоту пола (Y) в точке (x, z) на основе walkableZones */
+  public getElevationAt(x: number, z: number): number {
+    const zones = this.bounds.value.walkableZones
+    if (!zones || zones.length === 0) return 0
+
+    let found = false
+    let bestElevation = 0
+    for (let i = 0; zones.length > i; i++) {
+      const zone = zones[i]
+      if (
+        zone.width * 0.5 >= Math.abs(x - zone.x) &&
+        zone.depth * 0.5 >= Math.abs(z - zone.z)
+      ) {
+        const elev = zone.elevation ?? 0
+        if (!found || elev > bestElevation) {
+          bestElevation = elev
+          found = true
+        }
+      }
+    }
+    return bestElevation
   }
 }

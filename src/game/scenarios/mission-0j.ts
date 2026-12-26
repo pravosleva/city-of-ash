@@ -2,7 +2,7 @@ import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
 
 export const MISSION_0J: ScenarioDefinition = {
   id: 'demo-day-night-cycle',
-  nextMissionId: 'demo-zenith-finale-sandbox',
+  nextMissionId: 'elevation-demo',
   previewBannerUrl: 'https://pravosleva.pro',
   isForDebugMode: true,
   title: {

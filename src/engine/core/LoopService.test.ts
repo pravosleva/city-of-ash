@@ -156,4 +156,35 @@ describe('LoopService', () => {
     expect(-0.5 > player.pos.z).toBe(true)
   })
 
+  it('должен плавно синхронизировать player.pos.y при переходе игрока между зонами разной высоты', () => {
+    world.setBounds({
+      width: 40,
+      depth: 20,
+      walkableZones: [
+        { id: 'platform', x: 0, z: 0, width: 10, depth: 10, elevation: 0 },
+        { id: 'tracks', x: 10, z: 0, width: 10, depth: 10, elevation: -0.8 },
+      ],
+    })
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 0 },
+    })
+
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+    loop.start()
+
+    // Перемещаем игрока в утопленную зону путей
+    player.pos.x = 12
+    advanceFrame(1050)
+    expect(player.pos.y).toBeLessThan(0)
+    expect(player.pos.y).toBeGreaterThan(-0.8)
+
+    // После серии кадров по 50 мс высота стабилизируется на -0.8
+    for (let i = 1; 20 >= i; i++) {
+      advanceFrame(1050 + i * 50)
+    }
+    expect(player.pos.y).toBeCloseTo(-0.8, 2)
+  })
+
 })
