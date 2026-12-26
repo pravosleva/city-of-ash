@@ -80,4 +80,31 @@ describe('WorldService', () => {
     alarmA.value = true
     expect(alarmB.value).toBe(true)
   })
+
+  it('должен корректно вычислять высоту пола (elevation) для многоуровневых WalkableZone', () => {
+    world.setBounds({
+      width: 40,
+      depth: 40,
+      walkableZones: [
+        { id: 'upper-bridge', x: -10, z: 0, width: 10, depth: 10, elevation: 1.5 },
+        { id: 'main-ground', x: 0, z: 0, width: 12, depth: 10, elevation: 0 },
+        { id: 'sunken-tracks', x: 10, z: 0, width: 10, depth: 10, elevation: -0.8 },
+      ],
+    })
+
+    // Внутри каждой зоны возвращается её elevation
+    expect(world.getElevationAt(-12, 0)).toBe(1.5)
+    expect(world.getElevationAt(0, 0)).toBe(0)
+    expect(world.getElevationAt(12, 0)).toBe(-0.8)
+
+    // На стыке зон (X = -5, перекрытие upper-bridge 1.5 и main-ground 0) приоритет у более высокой
+    expect(world.getElevationAt(-5, 0)).toBe(1.5)
+
+    // На стыке main-ground (0) и sunken-tracks (-0.8) при X = 5 игрок ещё на краю платформы (0)
+    expect(world.getElevationAt(5, 0)).toBe(0)
+
+    // За пределами всех зон возвращается 0
+    expect(world.getElevationAt(30, 30)).toBe(0)
+  })
+
 })

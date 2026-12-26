@@ -695,10 +695,11 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       })
 
       for (const z of zones) {
+        const elev = z.elevation ?? 0
         const plateGeo = new THREE.BoxGeometry(z.width, 0.08, z.depth)
         const plateMat = new THREE.MeshLambertMaterial({ color: z.color ?? 0x131c2e })
         const plate = new THREE.Mesh(plateGeo, plateMat)
-        plate.position.set(z.x, -0.04, z.z)
+        plate.position.set(z.x, elev - 0.04, z.z)
         borderGroup.add(plate)
 
         if (!showBorder) continue
@@ -711,12 +712,12 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         for (let sx = minX + step * 0.5; maxX > sx; sx += step) {
           if (!pointInZones(sx, minZ - 0.15)) {
             const seg = new THREE.Mesh(new THREE.BoxGeometry(step, wallH, thickness), barMat)
-            seg.position.set(sx, wallH * 0.5, minZ)
+            seg.position.set(sx, elev + wallH * 0.5, minZ)
             borderGroup.add(seg)
           }
           if (!pointInZones(sx, maxZ + 0.15)) {
             const seg = new THREE.Mesh(new THREE.BoxGeometry(step, wallH, thickness), barMat)
-            seg.position.set(sx, wallH * 0.5, maxZ)
+            seg.position.set(sx, elev + wallH * 0.5, maxZ)
             borderGroup.add(seg)
           }
         }
@@ -724,12 +725,12 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         for (let sz = minZ + step * 0.5; maxZ > sz; sz += step) {
           if (!pointInZones(minX - 0.15, sz)) {
             const seg = new THREE.Mesh(new THREE.BoxGeometry(thickness, wallH, step), barMat)
-            seg.position.set(minX, wallH * 0.5, sz)
+            seg.position.set(minX, elev + wallH * 0.5, sz)
             borderGroup.add(seg)
           }
           if (!pointInZones(maxX + 0.15, sz)) {
             const seg = new THREE.Mesh(new THREE.BoxGeometry(thickness, wallH, step), barMat)
-            seg.position.set(maxX, wallH * 0.5, sz)
+            seg.position.set(maxX, elev + wallH * 0.5, sz)
             borderGroup.add(seg)
           }
         }
@@ -812,6 +813,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         const entity = this.world.getEntity(id)
         if (!entity) continue
         visual.root.position.x = entity.pos.x
+        visual.root.position.y = entity.pos.y
         visual.root.position.z = entity.pos.z
         visual.onFrame?.(dt, elapsed)
       }
@@ -820,9 +822,11 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       const visibleCount = Math.min(activeBullets.length, MAX_BULLETS)
       bulletInstanced.count = visibleCount
 
+      const player = this.world.getEntity('player')
+      const bulletBaseY = (player ? player.pos.y : 0) + 0.55
       for (let i = 0; visibleCount > i; i++) {
         const b = activeBullets[i]
-        dummyMatrix.makeTranslation(b.x, 0.55, b.z)
+        dummyMatrix.makeTranslation(b.x, bulletBaseY, b.z)
         bulletInstanced.setMatrixAt(i, dummyMatrix)
         tempColor.setHex(b.color)
         bulletInstanced.setColorAt(i, tempColor)
@@ -884,7 +888,6 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       mortarArcInstanced.instanceMatrix.needsUpdate = true
       // -
 
-      const player = this.world.getEntity('player')
       const playerVisual = this.visuals.get('player')
       const isFps = this.input.cameraMode.value === 'fps'
 
@@ -920,14 +923,15 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         const targetX = focus ? focus.x : player.pos.x
         const targetZ = focus ? focus.z : player.pos.z
 
-        this.topDownPos.set(targetX, camHeight, targetZ + camZOffset)
+        this.topDownPos.set(targetX, player.pos.y + camHeight, targetZ + camZOffset)
+        this.topDownTarget.set(targetX, player.pos.y + 0.5, targetZ)
         this.topDownTarget.set(targetX, 0.5, targetZ)
         this.topDownLookMatrix.lookAt(this.topDownPos, this.topDownTarget, this.cameraUp)
         this.topDownQuat.setFromRotationMatrix(this.topDownLookMatrix)
 
         // 2. Вычисляем целевую позицию и поворот для вида от 1-го лица (FPS)
         const fpsX = player.pos.x
-        const fpsY = 1.45
+        const fpsY = player.pos.y + 1.45
         const fpsZ = player.pos.z
         if (focus && isFps) {
           const dx = focus.x - fpsX
