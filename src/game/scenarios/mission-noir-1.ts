@@ -7,7 +7,7 @@ import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
  */
 export const MISSION_NOIR_1: ScenarioDefinition = {
   id: 'mission-noir-1',
-  nextMissionId: 'mission-noir-2s',
+  nextMissionId: 'mission-noir-2',
   previewBannerUrl: 'https://pravosleva.pro',
   title: {
     ru: '[PRIMARY=Город пепла. Глава I][SECONDARY=Холодный след]',
