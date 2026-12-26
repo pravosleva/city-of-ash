@@ -60,44 +60,109 @@ export const MISSION_NOIR_1: ScenarioDefinition = {
 
   bounds: {
     width: 216,
-    depth: 136,
+    depth: 152,
     showBorder: true,
     borderColor: 0xdc2626,
     walkableZones: [
+      // Новая стартовая площадь у магазина «Пятёрочка» на юго-западе (X: -62..-24, Z: 42..62)
+      { id: 'dock-plaza-south', x: -43, z: 52, width: 38, depth: 20, color: 0x131c2e },
+      // Переулок доков с телом связной «Стекло» (стыкуется с dock-plaza-south на Z = 42..45)
       { id: 'dock-alley', x: -34, z: 34, width: 26, depth: 22, color: 0x111827 },
       { id: 'dock-connector-road', x: -12, z: 34, width: 18, depth: 12, color: 0x0f172a },
       { id: 'central-avenue-south', x: 0, z: 28, width: 22, depth: 36, color: 0x131c2e },
-      // Главный перекрёсток (стыкуется с западным парковочно-парковым кварталом на X = -22)
       { id: 'central-crossroad', x: 1, z: 2, width: 46, depth: 16, color: 0x0f172a },
-      // Большой парковочный карман и проезд справа от тротуара (X: -39..-22, Z: -16..18)
       { id: 'west-parking-zone', x: -30.5, z: 1, width: 17, depth: 34, color: 0x161e2e },
-      // Широкий пешеходный бульвар и благоустроенный парк со сквером (X: -76..-39, Z: -18..20)
       { id: 'west-park-square', x: -57.5, z: 1, width: 37, depth: 38, color: 0x0f2922 },
       { id: 'club-boulevard', x: 0, z: -16, width: 26, depth: 20, color: 0x162033 },
       { id: 'red-velvet-interior', x: 0, z: -34, width: 16, depth: 16, color: 0x18181b },
-      // Продлённая восточная улица вдоль стройки и квартала панельных домов (X: 24..78, Z: -6..10)
       { id: 'east-industrial-street', x: 51, z: 2, width: 54, depth: 16, color: 0x111827 },
-      // Новый восточный жилой квартал с панельными домами (X: 52..84, Z: 9..29)
       { id: 'east-panel-district', x: 68, z: 19, width: 32, depth: 20, color: 0x131c2e },
-      // Расширенная восточная стройплощадка с подъёмным краном и строящимся домом (X: 36..64, Z: -30..-5)
       { id: 'east-construction-yard', x: 50, z: -17.5, width: 28, depth: 25, color: 0x1c1917 },
-      // Продлённый сектор за служебным шлюзом: вход в подземный бункер (X: 43..56, Z: -44..-30)
       { id: 'bunker-exit-sector', x: 49.5, z: -37, width: 13, depth: 14, color: 0x1e293b },
     ],
   },
 
   entities: [
-    // === ГЛАВНЫЙ ГЕРОЙ — КАЙ ===
+    // === ГЛАВНЫЙ ГЕРОЙ — КАЙ (старт на юго-западной площади у магазина «Пятёрочка») ===
     {
       id: 'player',
       kind: 'player',
-      position: { x: -41, y: 0, z: 40 },
+      position: { x: -56, y: 0, z: 56 },
       hp: 100,
       maxHp: 100,
       size: { x: 0.9, y: 1.8, z: 0.9 },
       color: 0xe2e8f0,
       collisionMode: 'solid',
     },
+
+        // === ГЛАВНЫЙ ГЕРОЙ — КАЙ (старт на юго-западной площади у магазина «Пятёрочка») ===
+    {
+      id: 'player',
+      kind: 'player',
+      position: { x: -56, y: 0, z: 56 },
+      hp: 100,
+      maxHp: 100,
+      size: { x: 0.9, y: 1.8, z: 0.9 },
+      color: 0xe2e8f0,
+      collisionMode: 'solid',
+    },
+
+    // === [SYNC:DOCK_STORE_BLOCK:START] ===
+    // Заменяемый блок магазина «Пятёрочка» на стартовой площади (для смены бренда/здания правятся только объекты внутри этого маркера)
+    {
+      id: 'dock-supermarket-main',
+      kind: 'prop',
+      prefab: 'supermarket',
+      position: { x: -51.5, y: 0, z: 46.5 },
+      size: { x: 15.5, y: 5.4, z: 8.5 },
+      color: 0x16a34a,
+      collisionMode: 'solid',
+      meta: {
+        noBulletDamage: true,
+        brandName: 'Пятёрочка',
+        brandNumber: '5',
+        rotY: 0,
+      },
+    },
+    {
+      id: 'dock-store-car-1',
+      kind: 'prop',
+      prefab: 'city-prop',
+      position: { x: -37.5, y: 0, z: 57.5 },
+      size: { x: 1.8, y: 1.3, z: 3.4 },
+      color: 0x94a3b8,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'wrecked-car', rotY: Math.PI / 2 },
+    },
+    {
+      id: 'dock-store-car-2',
+      kind: 'prop',
+      prefab: 'city-prop',
+      position: { x: -31.5, y: 0, z: 57.5 },
+      size: { x: 1.8, y: 1.3, z: 3.4 },
+      color: 0x1e293b,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'wrecked-car', rotY: Math.PI / 2 - 0.1 },
+    },
+    {
+      id: 'dock-store-lamp-1',
+      kind: 'prop',
+      prefab: 'streetlight',
+      position: { x: -41.5, y: 0, z: 45.5 },
+      color: 0x92400e,
+      collisionMode: 'passable',
+      meta: { noBulletDamage: true, rotY: 0 },
+    },
+    {
+      id: 'dock-store-lamp-2',
+      kind: 'prop',
+      prefab: 'streetlight',
+      position: { x: -27.5, y: 0, z: 45.5 },
+      color: 0x92400e,
+      collisionMode: 'passable',
+      meta: { noBulletDamage: true, rotY: Math.PI },
+    },
+    // === [SYNC:DOCK_STORE_BLOCK:END] ===
 
     // === ЗДАНИЯ ДОКОВ И ЦЕНТРАЛЬНОГО ПРОСПЕКТА ===
     {
@@ -1178,7 +1243,6 @@ en: 'Suppliers brought a shipment of goods to the east construction site under t
 { id: 'a-marcus1-wait-2', type: 'wait', ms: 4400 },
 { id: 'a-marcus1-clear', type: 'clearDialog' },
 { id: 'a-marcus1-flag', type: 'setFlag', key: 'dealMissionAccepted', value: true },
-{ id: 'a-marcus1-reset', type: 'setEntityState', targetId: 'club-contact-talk', state: 'idle' },
 {
 id: 'a-marcus1-obj',
 type: 'setObjective',
@@ -1189,204 +1253,210 @@ en: 'Weapon equipped! Head to the east construction site under the tower crane f
 },
 ],
 },
-// === ШАГ 5: СРЫВ СДЕЛКИ НА СТРОЙПЛОЩАДКЕ И ЗАСАДА ===
-{
-id: 'noir-deal-ambush-start',
-name: 'Засада на стройплощадке',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'c-deal-accepted', source: 'flag', targetId: 'dealMissionAccepted', operator: 'eq', value: true },
-{ id: 'c-yard-zone', source: 'playerZone', operator: 'eq', value: 'deal-ambush-zone' },
-],
-actions: [
-{ id: 'a-ensure-wep-active', type: 'setFlag', key: 'weaponsDisabled', value: false },
-{
-id: 'a-ambush-explode',
-type: 'explodeEntity',
-targetId: 'deal-explosive-barrel',
-color: 0xdc2626,
-slowMo: {
-scale: 0.35,
-durationMs: 1500,
-},
-},
-{
-id: 'a-spawn-lead',
-type: 'spawnEntity',
-spec: {
-id: 'ambush-supplier-lead',
-kind: 'enemy',
-prefab: 'guard',
-position: { x: 48.5, y: 0, z: -23.5 },
-hp: 180,
-size: { x: 0.95, y: 1.85, z: 0.95 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { chaseSpeed: 3.1, aggroRange: 28 },
-},
-},
-{
-id: 'a-spawn-thug-1',
-type: 'spawnEntity',
-spec: {
-id: 'ambush-thug-1',
-kind: 'enemy',
-prefab: 'red-cap',
-position: { x: 44.5, y: 0, z: -20.5 },
-hp: 140,
-size: { x: 0.9, y: 1.8, z: 0.9 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { chaseSpeed: 3.3, aggroRange: 28 },
-},
-},
-{
-id: 'a-spawn-thug-2',
-type: 'spawnEntity',
-spec: {
-id: 'ambush-thug-2',
-kind: 'enemy',
-prefab: 'red-cap',
-position: { x: 52.5, y: 0, z: -18.5 },
-hp: 140,
-size: { x: 0.9, y: 1.8, z: 0.9 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { chaseSpeed: 3.3, aggroRange: 28 },
-},
-},
-{
-id: 'a-spawn-thug-3',
-type: 'spawnEntity',
-spec: {
-id: 'ambush-thug-3',
-kind: 'enemy',
-prefab: 'red-cap',
-position: { x: 49.0, y: 0, z: -26.5 },
-hp: 140,
-size: { x: 0.9, y: 1.8, z: 0.9 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { chaseSpeed: 3.4, aggroRange: 28 },
-},
-},
-{
-id: 'a-spawn-cleaner-1',
-type: 'spawnEntity',
-spec: {
-id: 'ambush-cleaner-1',
-kind: 'enemy',
-prefab: 'guard',
-position: { x: 46.5, y: 0, z: -11.5 },
-hp: 110,
-size: { x: 0.9, y: 1.8, z: 0.9 },
-color: 0xf43f5e,
-collisionMode: 'solid',
-meta: { chaseSpeed: 3.2, aggroRange: 28 },
-},
-},
-{
-id: 'a-spawn-cleaner-2',
-type: 'spawnEntity',
-spec: {
-id: 'ambush-cleaner-2',
-kind: 'enemy',
-prefab: 'guard',
-position: { x: 52.0, y: 0, z: -11.5 },
-hp: 110,
-size: { x: 0.9, y: 1.8, z: 0.9 },
-color: 0xf43f5e,
-collisionMode: 'solid',
-meta: { chaseSpeed: 3.2, aggroRange: 28 },
-},
-},
-{
-id: 'a-spawn-ammo-1',
-type: 'spawnEntity',
-spec: {
-id: 'yard-ammo-1',
-kind: 'trigger',
-prefab: 'pickup',
-position: { x: 45.0, y: 0, z: -13.5 },
-size: { x: 1, y: 1, z: 1 },
-color: 0x38bdf8,
-meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
-},
-},
-{
-id: 'a-spawn-ammo-2',
-type: 'spawnEntity',
-spec: {
-id: 'yard-ammo-2',
-kind: 'trigger',
-prefab: 'pickup',
-position: { x: 51.5, y: 0, z: -16.5 },
-size: { x: 1, y: 1, z: 1 },
-color: 0x38bdf8,
-meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
-},
-},
-{
-id: 'a-spawn-ammo-3',
-type: 'spawnEntity',
-spec: {
-id: 'yard-ammo-3',
-kind: 'trigger',
-prefab: 'pickup',
-position: { x: 46.5, y: 0, z: -23.5 },
-size: { x: 1, y: 1, z: 1 },
-color: 0x38bdf8,
-meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
-},
-},
-{
-id: 'a-spawn-medkit-1',
-type: 'spawnEntity',
-spec: {
-id: 'yard-medkit-1',
-kind: 'trigger',
-prefab: 'pickup',
-position: { x: 44.8, y: 0, z: -16.5 },
-size: { x: 1, y: 1, z: 1 },
-color: 0x10b981,
-meta: { pickupType: 'medkit', healAmount: 65 },
-},
-},
-{
-id: 'a-spawn-medkit-2',
-type: 'spawnEntity',
-spec: {
-id: 'yard-medkit-2',
-kind: 'trigger',
-prefab: 'pickup',
-position: { x: 51.5, y: 0, z: -24.0 },
-size: { x: 1, y: 1, z: 1 },
-color: 0x10b981,
-meta: { pickupType: 'medkit', healAmount: 65 },
-},
-},
-{
-id: 'a-ambush-dlg',
-type: 'showDialog',
-speaker: { ru: 'Старший поставщик', en: 'Lead Supplier' },
-text: {
-ru: 'Это не человек Маркуса! Валите его, забираем кейс с товаром и уходим!',
-en: 'That’s not Marcus’s guy! Waste him, grab the goods case, and move!',
-},
-},
-{
-id: 'a-ambush-obj',
-type: 'setObjective',
-text: {
-ru: 'Ликвидируйте поставщиков и засаду чистильщиков на стройплощадке',
-en: 'Eliminate the suppliers and the cleaner ambush at the construction site',
-},
-},
-{ id: 'a-ambush-wait', type: 'wait', ms: 3400 },
-{ id: 'a-ambush-clear', type: 'clearDialog' },
-],
-},
+    // === ШАГ 5: СРЫВ СДЕЛКИ НА СТРОЙПЛОЩАДКЕ И ЗАСАДА ===
+    {
+    id: 'noir-deal-ambush-start',
+    name: 'Засада на стройплощадке',
+    once: true,
+    logic: 'AND',
+    conditions: [
+    { id: 'c-deal-accepted', source: 'flag', targetId: 'dealMissionAccepted', operator: 'eq', value: true },
+    { id: 'c-yard-zone', source: 'playerZone', operator: 'eq', value: 'deal-ambush-zone' },
+    ],
+    actions: [
+    { id: 'a-ensure-wep-active', type: 'setFlag', key: 'weaponsDisabled', value: false },
+    {
+    id: 'a-ambush-explode',
+    type: 'explodeEntity',
+    targetId: 'deal-explosive-barrel',
+    color: 0xdc2626,
+    slowMo: {
+    scale: 0.35,
+    durationMs: 1500,
+    },
+    },
+            // 1. Север (в глубине стройплощадки по центру)
+        {
+          id: 'a-spawn-lead',
+          type: 'spawnEntity',
+          spec: {
+            id: 'ambush-supplier-lead',
+            kind: 'enemy',
+            prefab: 'guard',
+            position: { x: 48.5, y: 0, z: -26.5 },
+            hp: 180,
+            size: { x: 0.95, y: 1.85, z: 0.95 },
+            color: 0xdc2626,
+            collisionMode: 'solid',
+            meta: { chaseSpeed: 3.0, aggroRange: 32 },
+          },
+        },
+        // 2. Северо-западный фланг (чистый проход правее красного контейнера)
+        {
+          id: 'a-spawn-thug-1',
+          type: 'spawnEntity',
+          spec: {
+            id: 'ambush-thug-1',
+            kind: 'enemy',
+            prefab: 'red-cap',
+            position: { x: 42.5, y: 0, z: -22.5 },
+            hp: 140,
+            size: { x: 0.9, y: 1.8, z: 0.9 },
+            color: 0xdc2626,
+            collisionMode: 'solid',
+            meta: { chaseSpeed: 3.3, aggroRange: 32 },
+          },
+        },
+        // 3. Восточный фланг (чистый проход перед башенным краном)
+        {
+          id: 'a-spawn-thug-2',
+          type: 'spawnEntity',
+          spec: {
+            id: 'ambush-thug-2',
+            kind: 'enemy',
+            prefab: 'red-cap',
+            position: { x: 54.5, y: 0, z: -18.5 },
+            hp: 140,
+            size: { x: 0.9, y: 1.8, z: 0.9 },
+            color: 0xdc2626,
+            collisionMode: 'solid',
+            meta: { chaseSpeed: 3.3, aggroRange: 32 },
+          },
+        },
+        // 4. Юго-западный фланг (открытый проезд южнее бетонного каркаса east-site-frame)
+        {
+          id: 'a-spawn-thug-3',
+          type: 'spawnEntity',
+          spec: {
+            id: 'ambush-thug-3',
+            kind: 'enemy',
+            prefab: 'red-cap',
+            position: { x: 41.5, y: 0, z: -5.8 },
+            hp: 140,
+            size: { x: 0.9, y: 1.8, z: 0.9 },
+            color: 0xdc2626,
+            collisionMode: 'solid',
+            meta: { chaseSpeed: 3.4, aggroRange: 32 },
+          },
+        },
+        // 5. Юго-восточный фланг (заходит с правого тыла)
+        {
+          id: 'a-spawn-cleaner-1',
+          type: 'spawnEntity',
+          spec: {
+            id: 'ambush-cleaner-1',
+            kind: 'enemy',
+            prefab: 'guard',
+            position: { x: 57.5, y: 0, z: -8.5 },
+            hp: 110,
+            size: { x: 0.9, y: 1.8, z: 0.9 },
+            color: 0xf43f5e,
+            collisionMode: 'solid',
+            meta: { chaseSpeed: 3.2, aggroRange: 32 },
+          },
+        },
+        // 6. Северо-восточный прострел (левее тёмного контейнера)
+        {
+          id: 'a-spawn-cleaner-2',
+          type: 'spawnEntity',
+          spec: {
+            id: 'ambush-cleaner-2',
+            kind: 'enemy',
+            prefab: 'guard',
+            position: { x: 53.0, y: 0, z: -25.0 },
+            hp: 110,
+            size: { x: 0.9, y: 1.8, z: 0.9 },
+            color: 0xf43f5e,
+            collisionMode: 'solid',
+            meta: { chaseSpeed: 3.2, aggroRange: 32 },
+          },
+        },
+    {
+    id: 'a-spawn-ammo-1',
+    type: 'spawnEntity',
+    spec: {
+    id: 'yard-ammo-1',
+    kind: 'trigger',
+    prefab: 'pickup',
+    position: { x: 45.0, y: 0, z: -13.5 },
+    size: { x: 1, y: 1, z: 1 },
+    color: 0x38bdf8,
+    meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
+    },
+    },
+    {
+    id: 'a-spawn-ammo-2',
+    type: 'spawnEntity',
+    spec: {
+    id: 'yard-ammo-2',
+    kind: 'trigger',
+    prefab: 'pickup',
+    position: { x: 51.5, y: 0, z: -16.5 },
+    size: { x: 1, y: 1, z: 1 },
+    color: 0x38bdf8,
+    meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
+    },
+    },
+    {
+    id: 'a-spawn-ammo-3',
+    type: 'spawnEntity',
+    spec: {
+    id: 'yard-ammo-3',
+    kind: 'trigger',
+    prefab: 'pickup',
+    position: { x: 46.5, y: 0, z: -23.5 },
+    size: { x: 1, y: 1, z: 1 },
+    color: 0x38bdf8,
+    meta: { pickupType: 'ammo-blaster', ammoAmount: 36 },
+    },
+    },
+    {
+    id: 'a-spawn-medkit-1',
+    type: 'spawnEntity',
+    spec: {
+    id: 'yard-medkit-1',
+    kind: 'trigger',
+    prefab: 'pickup',
+    position: { x: 44.8, y: 0, z: -16.5 },
+    size: { x: 1, y: 1, z: 1 },
+    color: 0x10b981,
+    meta: { pickupType: 'medkit', healAmount: 65 },
+    },
+    },
+    {
+    id: 'a-spawn-medkit-2',
+    type: 'spawnEntity',
+    spec: {
+    id: 'yard-medkit-2',
+    kind: 'trigger',
+    prefab: 'pickup',
+    position: { x: 51.5, y: 0, z: -24.0 },
+    size: { x: 1, y: 1, z: 1 },
+    color: 0x10b981,
+    meta: { pickupType: 'medkit', healAmount: 65 },
+    },
+    },
+    {
+    id: 'a-ambush-dlg',
+    type: 'showDialog',
+    speaker: { ru: 'Старший поставщик', en: 'Lead Supplier' },
+    text: {
+    ru: 'Это не человек Маркуса! Валите его, забираем кейс с товаром и уходим!',
+    en: 'That’s not Marcus’s guy! Waste him, grab the goods case, and move!',
+    },
+    },
+    {
+    id: 'a-ambush-obj',
+    type: 'setObjective',
+    text: {
+    ru: 'Ликвидируйте поставщиков и засаду чистильщиков на стройплощадке',
+    en: 'Eliminate the suppliers and the cleaner ambush at the construction site',
+    },
+    },
+    { id: 'a-ambush-wait', type: 'wait', ms: 3400 },
+    { id: 'a-ambush-clear', type: 'clearDialog' },
+    ],
+    },
 // === ШАГ 6: ПОБЕДА В ПЕРЕСТРЕЛКЕ -> СПАВН ЧЕМОДАНА С ТОВАРОМ (prefab: 'money-case') ===
 {
 id: 'noir-ambush-cleared-drop-case',
@@ -1447,45 +1517,48 @@ en: 'Pick up the briefcase with the goods ([E]) at the construction site',
 },
 ],
 },
-// === ШАГ 7: ПОДБОР КЕЙСА С ТОВАРОМ -> ВОЗВРАТ В КЛУБ ===
-{
-id: 'noir-pickup-goods-case',
-name: 'Подбор кейса с товаром',
-once: true,
-logic: 'AND',
-conditions: [
-{
-id: 'c-case-picked',
-source: 'entity.state',
-targetId: 'goods-case-pickup',
-operator: 'eq',
-value: 'hacked',
-},
-],
-actions: [
-{ id: 'a-case-despawn', type: 'despawnEntity', targetId: 'goods-case-pickup' },
-{ id: 'a-case-flag', type: 'setFlag', key: 'hasGoodsCase', value: true },
-{
-id: 'a-got-case-dlg',
-type: 'showDialog',
-speaker: { ru: 'Кай', en: 'Kai' },
-text: {
-ru: 'Товар у меня. Теперь назад в «Red Velvet» — Маркус должен сдержать слово.',
-en: 'Got the goods. Now back to "Red Velvet"—Marcus better keep his word.',
-},
-},
-{ id: 'a-got-case-wait', type: 'wait', ms: 3000 },
-{ id: 'a-got-case-clear', type: 'clearDialog' },
-{
-id: 'a-got-case-obj',
-type: 'setObjective',
-text: {
-ru: 'Отнесите кейс с товаром Маркусу в ночной клуб «Red Velvet» ([E])',
-en: 'Bring the goods briefcase back to Marcus at the "Red Velvet" nightclub ([E])',
-},
-},
-],
-},
+    // === ШАГ 7: ПОДБОР КЕЙСА С ТОВАРОМ -> ВОЗВРАТ В КЛУБ И РАЗБЛОКИРОВКА ДИАЛОГА С МАРКУСОМ ===
+    {
+      id: 'noir-pickup-goods-case',
+      name: 'Подбор кейса с товаром',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        {
+          id: 'c-case-picked',
+          source: 'entity.state',
+          targetId: 'goods-case-pickup',
+          operator: 'eq',
+          value: 'hacked',
+        },
+      ],
+      actions: [
+        { id: 'a-case-despawn', type: 'despawnEntity', targetId: 'goods-case-pickup' },
+        { id: 'a-case-flag', type: 'setFlag', key: 'hasGoodsCase', value: true },
+        // Только теперь снова разрешаем взаимодействие [E] с Маркусом в баре
+        { id: 'a-unlock-marcus-2', type: 'setEntityState', targetId: 'club-contact-talk', state: 'idle' },
+        {
+          id: 'a-got-case-dlg',
+          type: 'showDialog',
+          speaker: { ru: 'Кай', en: 'Kai' },
+          text: {
+            ru: 'Товар у меня. Теперь назад в «Red Velvet» — Маркус должен сдержать слово.',
+            en: 'Got the goods. Now back to "Red Velvet"—Marcus better keep his word.',
+          },
+        },
+        { id: 'a-got-case-wait', type: 'wait', ms: 3000 },
+        { id: 'a-got-case-clear', type: 'clearDialog' },
+        {
+          id: 'a-got-case-obj',
+          type: 'setObjective',
+          text: {
+            ru: 'Отнесите кейс с товаром Маркусу в ночной клуб «Red Velvet» ([E])',
+            en: 'Bring the goods briefcase back to Marcus at the "Red Velvet" nightclub ([E])',
+          },
+        },
+      ],
+    },
+
 // === ШАГ 8: ПЕРЕДАЧА ТОВАРА МАРКУСУ -> МГНОВЕННАЯ РАЗБЛОКИРОВКА ТАКСОФОНА ===
 {
 id: 'noir-club-return-and-number',
