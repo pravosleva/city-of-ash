@@ -8,6 +8,7 @@ export const buildSubwayPrefab: PrefabBuilder = (entity, engine) => {
   const rig = new THREE.Group()
   rig.rotation.y = Number(entity.meta.rotY ?? 0)
   root.add(rig)
+  rig.rotation.y = Number(entity.meta.rotY ?? 0)
 
   const style = String(entity.meta.propStyle ?? 'station-pillar')
   const accentColor = entity.color || 0xdc2626
