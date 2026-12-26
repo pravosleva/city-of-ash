@@ -2,8 +2,10 @@ import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
 
 /**
  * «Город пепла» — Часть 1, Миссия 2: «Мёртвая ветка»
- * Стилистика Sin City: законсервированная станция метро, автоматические стеклянные турникеты,
- * перестрелка на перроне с колонной экстренной связи «ИНФО / SOS», служебный коридор и офис-архив прослушки.
+ * Стилистика Sin City: законсервированная станция метро с утопленными путями,
+ * вагон на южном пути вровень с краем перрона (доступен для входа через зазор),
+ * перестрелка у стойки экстренной связи «ИНФО / SOS», офис-архив прослушки
+ * и выход по связывающему коридору на продолжение южного пути в тоннеле.
  */
 export const MISSION_NOIR_2: ScenarioDefinition = {
   id: 'mission-noir-2',
@@ -34,8 +36,8 @@ export const MISSION_NOIR_2: ScenarioDefinition = {
       en: 'WIRETAP ARCHIVE INTERCEPTED',
     },
     message: {
-      ru: 'Записи «Стекло» скачаны с терминалов офиса прослушки, отряд чистильщиков разгромлен, а путь по тоннелю к штабу директора Вэнса открыт.',
-      en: 'Glass’s recordings are downloaded from the wiretap office terminals, the cleaner squad is wiped out, and the tunnel route to Director Vance’s HQ is clear.',
+      ru: 'Записи «Стекло» скачаны, отряд чистильщиков разгромлен, а Кай вышел по связывающему коридору на южный перегонный путь, ведущий вглубь тоннелей Сектора-4.',
+      en: 'Glass’s recordings are downloaded, the cleaner squad is wiped out, and Kai stepped through the connecting passage onto the south main track leading deep into Sector-4’s tunnels.',
     },
     continueLabel: {
       ru: 'Завершить главу →',
@@ -49,8 +51,8 @@ export const MISSION_NOIR_2: ScenarioDefinition = {
       en: '⚠️ SUBWAY DARKNESS',
     },
     message: {
-      ru: 'В узких тоннелях Сектора-4 не прощают ошибок. Используйте мраморные колонны перрона, вагоны и офисные столы как укрытия.',
-      en: 'The narrow tunnels of Sector-4 forgive no mistakes. Use the marble platform pillars, subway cars, and office desks as cover.',
+      ru: 'В узких тоннелях Сектора-4 не прощают ошибок. Используйте мраморные колонны перрона, салон открытого вагона и офисные столы как укрытия.',
+      en: 'The narrow tunnels of Sector-4 forgive no mistakes. Use the marble platform pillars, the open subway car interior, and office desks as cover.',
     },
     retryLabel: {
       ru: 'Повторить',
@@ -59,21 +61,25 @@ export const MISSION_NOIR_2: ScenarioDefinition = {
   },
 
   bounds: {
-    width: 156,
+    width: 168,
     depth: 56,
     showBorder: true,
     borderColor: 0xdc2626,
     walkableZones: [
       // 1. Приёмный вестибюль «Портал-09» с автоматическими турникетами (X: -64..-44, Z: -7..7)
       { id: 'portal-entry-hall', x: -54, z: 0, width: 20, depth: 14, color: 0x111827, hasRoof: true },
-      // 2. Главный зал станции «Проспект-4» со сводчатым потолком и перроном (X: -44..18, Z: -18..18)
-      { id: 'station-main-hall', x: -13, z: 0, width: 62, depth: 36, color: 0x0f172a, hasRoof: true },
-      // 3. Неширокий служебный коридор перехода со станции в архив (X: 18..30, Z: -3.5..3.5)
+      // 2. Главный зал станции «Проспект-4»: островной перрон (Z: -7.5..7.5) + зона входа в южный вагон (Z: 7.5..10.4)
+      { id: 'station-main-hall', x: -13, z: 0, width: 62, depth: 15, color: 0x0f172a, hasRoof: true },
+      // Проходимая зона салона открытого вагона на южном пути (X: -20.5..-7.5, Z: 7.5..10.3 — стыкуется с перроном через зазор 0.25м)
+      { id: 'south-car-interior-zone', x: -14.0, z: 8.9, width: 13.0, depth: 2.8, color: 0x1e293b, hasRoof: true },
+      // 3. Неширокий служебный коридор перехода со станции в офис-архив (X: 18..30, Z: -3.5..3.5)
       { id: 'service-corridor-hall', x: 24, z: 0, width: 12, depth: 7, color: 0x1e293b, hasRoof: true },
-      // 4. Офис-аппаратная прослушки «Узел-09» (X: 30..58, Z: -14..14)
-      { id: 'wiretap-hub-room', x: 44, z: 0, width: 28, depth: 28, color: 0x131c2e, hasRoof: true },
-      // 5. Эвакуационный тоннель и рельсовый путь (X: 58..74, Z: -7..7)
-      { id: 'evac-tunnel-corridor', x: 66, z: 0, width: 16, depth: 14, color: 0x111827, hasRoof: true },
+      // 4. Офис-аппаратная прослушки «Узел-09» (X: 30..58, Z: -14..6.4)
+      { id: 'wiretap-hub-room', x: 44, z: -3.8, width: 28, depth: 20.4, color: 0x131c2e, hasRoof: true },
+      // 5. Связывающий технический коридор из офиса к южному пути (X: 49..56, Z: 6.4..11.5)
+      { id: 'evac-connecting-corridor', x: 52.5, z: 8.95, width: 7.0, depth: 5.1, color: 0x1e293b, hasRoof: true },
+      // 6. Продолжение Южного пути в чугунном тоннеле (X: 49..78, Z: 6.8..11.4 — прямое продолжение Z = 9.1!)
+      { id: 'evac-tunnel-corridor', x: 63.5, z: 9.1, width: 29, depth: 4.6, color: 0x111827, hasRoof: true },
     ],
   },
 
@@ -90,7 +96,7 @@ export const MISSION_NOIR_2: ScenarioDefinition = {
       collisionMode: 'solid',
     },
 
-    // === СЦЕНА 1: ПРИЁМНЫЙ ВЕСТИБЮЛЬ И АВТОМАТИЧЕСКИЕ ТУРНИКЕТЫ ===
+    // === СЦЕНА 1: ПРИЁМНЫЙ ВЕСТИБЮЛЬ И АВТОМАТИЧЕСКИЕ РАЗДВИЖНЫЕ ТУРНИКЕТЫ ===
     {
       id: 'entry-teleporter',
       kind: 'prop',
@@ -101,32 +107,29 @@ export const MISSION_NOIR_2: ScenarioDefinition = {
       collisionMode: 'passable',
       meta: { noBulletDamage: true },
     },
-    // Триггер-зона приближения к турникетам (автоматически открывает створки и первый гермошлюз)
     {
       id: 'zone-entry-turnstiles',
       kind: 'trigger',
-      position: { x: -55.2, y: 0, z: 0 },
-      size: { x: 3.4, y: 0.25, z: 8.5 },
+      position: { x: -55.0, y: 0, z: 0 },
+      size: { x: 4.2, y: 0.3, z: 12.0 },
       collisionMode: 'passable',
       meta: { hidden: true, zoneName: 'entry-turnstiles-zone' },
     },
-    // Линия стеклянных распашных турникетов (по фото 2)
     {
       id: 'entry-turnstiles-line',
       kind: 'prop',
       prefab: 'subway-prop',
       position: { x: -52.5, y: 0, z: 0 },
-      size: { x: 1.6, y: 1.1, z: 7.2 },
+      size: { x: 1.6, y: 1.1, z: 7.4 },
       color: 0xdc2626,
       collisionMode: 'passable',
       meta: { noBulletDamage: true, propStyle: 'turnstile-row', count: 5 },
     },
-    // Боковые стены вестибюля по краям турникетов
     {
       id: 'entry-turnstile-side-n',
       kind: 'prop',
-      position: { x: -52.5, y: 0, z: -5.3 },
-      size: { x: 1.6, y: 2.8, z: 3.4 },
+      position: { x: -52.5, y: 0, z: -5.4 },
+      size: { x: 1.6, y: 2.8, z: 3.2 },
       color: 0x334155,
       collisionMode: 'solid',
       meta: { noBulletDamage: true },
@@ -134,8 +137,8 @@ export const MISSION_NOIR_2: ScenarioDefinition = {
     {
       id: 'entry-turnstile-side-s',
       kind: 'prop',
-      position: { x: -52.5, y: 0, z: 5.3 },
-      size: { x: 1.6, y: 2.8, z: 3.4 },
+      position: { x: -52.5, y: 0, z: 5.4 },
+      size: { x: 1.6, y: 2.8, z: 3.2 },
       color: 0x334155,
       collisionMode: 'solid',
       meta: { noBulletDamage: true },
@@ -157,15 +160,6 @@ export const MISSION_NOIR_2: ScenarioDefinition = {
       size: { x: 1, y: 1, z: 1 },
       color: 0x10b981,
       meta: { pickupType: 'medkit', healAmount: 50 },
-    },
-    // Первый гермошлюз на перрон (открывается сам сразу после прохода турникетов)
-    {
-      id: 'zone-turnstile-approach',
-      kind: 'trigger',
-      position: { x: -53.8, y: 0, z: 0 },
-      size: { x: 4.5, y: 1.0, z: 12.0 },
-      collisionMode: 'passable',
-      meta: { hidden: true, zoneName: 'turnstile-approach-zone' },
     },
     {
       id: 'entry-wall-north',
@@ -202,17 +196,16 @@ export const MISSION_NOIR_2: ScenarioDefinition = {
       },
     },
 
-    // === СЦЕНА 2: ГЛАВНЫЙ ЗАЛ СТАНЦИИ «ПРОСПЕКТ-4» СО СВОДЧАТЫМ ПОТОЛКОМ И КОЛОННОЙ SOS ===
+    // === СЦЕНА 2: СТАНЦИЯ «ПРОСПЕКТ-4» (ПЕРРОН НА y = 0, УТОПЛЕННЫЕ ПУТИ НА y = -0.82 И ВХОД В ВАГОН) ===
     {
       id: 'station-main-platform',
       kind: 'prop',
       prefab: 'subway-prop',
       position: { x: -13.0, y: 0, z: 0 },
-      size: { x: 60.0, y: 0.22, z: 15.0 },
+      size: { x: 60.0, y: 0.84, z: 15.0 },
       collisionMode: 'passable',
       meta: { noBulletDamage: true, propStyle: 'subway-platform' },
     },
-    // Сводчатый потолок станции (по фото 1 — виден в режиме шутера)
     {
       id: 'station-vaulted-ceiling',
       kind: 'prop',
@@ -222,74 +215,135 @@ export const MISSION_NOIR_2: ScenarioDefinition = {
       collisionMode: 'passable',
       meta: { noBulletDamage: true, propStyle: 'station-ceiling' },
     },
+    // Северный путь (Z = -9.1, утоплен ниже платформы на -0.82м)
     {
       id: 'station-tracks-north',
       kind: 'prop',
       prefab: 'subway-prop',
-      position: { x: -13.0, y: 0, z: -11.5 },
-      size: { x: 60.0, y: 0.14, z: 4.8 },
+      position: { x: -13.0, y: 0, z: -9.1 },
+      size: { x: 84.0, y: 0.14, z: 4.8 },
       color: 0xdc2626,
       collisionMode: 'passable',
       meta: { noBulletDamage: true, propStyle: 'subway-tracks' },
     },
+    // Южный путь (Z = +9.1, утоплен на -0.82м; тянется от западного тоннеля через станцию прямо в финальный перегон до X = +80!)
     {
       id: 'station-tracks-south',
       kind: 'prop',
       prefab: 'subway-prop',
-      position: { x: -13.0, y: 0, z: 11.5 },
-      size: { x: 60.0, y: 0.14, z: 4.8 },
+      position: { x: 12.0, y: 0, z: 9.1 },
+      size: { x: 136.0, y: 0.14, z: 4.8 },
       color: 0xdc2626,
       collisionMode: 'passable',
       meta: { noBulletDamage: true, propStyle: 'subway-tracks' },
     },
+
+    // Чугунные тоннели на продолжении северного и южного путей
     {
-      id: 'subway-car-north-1',
+      id: 'tunnel-arch-north-west',
       kind: 'prop',
       prefab: 'subway-prop',
-      position: { x: -24.0, y: 0, z: -11.5 },
-      size: { x: 16.0, y: 3.3, z: 2.7 },
-      color: 0xdc2626,
+      position: { x: -49.0, y: 0, z: -9.1 },
+      size: { x: 14.0, y: 4.8, z: 5.4 },
       collisionMode: 'solid',
-      meta: { noBulletDamage: true, propStyle: 'subway-car', openDoors: false },
-    },
-    {
-      id: 'subway-car-north-2',
-      kind: 'prop',
-      prefab: 'subway-prop',
-      position: { x: -6.5, y: 0, z: -11.5 },
-      size: { x: 16.0, y: 3.3, z: 2.7 },
-      color: 0xdc2626,
-      collisionMode: 'solid',
-      meta: { noBulletDamage: true, propStyle: 'subway-car', openDoors: false },
-    },
-    {
-      id: 'subway-car-south-open',
-      kind: 'prop',
-      prefab: 'subway-prop',
-      position: { x: -14.0, y: 0, z: 11.5 },
-      size: { x: 16.0, y: 3.3, z: 2.7 },
-      color: 0xdc2626,
-      collisionMode: 'passable',
-      meta: { noBulletDamage: true, propStyle: 'subway-car', openDoors: true },
-    },
-    {
-      id: 'subway-car-south-nose-w',
-      kind: 'prop',
-      position: { x: -20.6, y: 0, z: 11.5 },
-size: { x: 2.8, y: 3.2, z: 2.6 },
+meta: { noBulletDamage: true, propStyle: 'tunnel-arch' },
+},
+{
+id: 'tunnel-arch-north-east',
+kind: 'prop',
+prefab: 'subway-prop',
+position: { x: 23.0, y: 0, z: -9.1 },
+size: { x: 14.0, y: 4.8, z: 5.4 },
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'tunnel-arch' },
+},
+{
+id: 'tunnel-arch-south-west',
+kind: 'prop',
+prefab: 'subway-prop',
+position: { x: -49.0, y: 0, z: 9.1 },
+size: { x: 14.0, y: 4.8, z: 5.4 },
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'tunnel-arch' },
+},
+// Промежуточный тоннель южного пути под офисом (X: 18..48, Z = 9.1)
+{
+id: 'tunnel-arch-south-mid',
+kind: 'prop',
+prefab: 'subway-prop',
+position: { x: 33.0, y: 0, z: 9.1 },
+size: { x: 30.0, y: 4.8, z: 5.4 },
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'tunnel-arch' },
+},
+// Состав на северном пути (Z = -9.1, пол вровень с платформой через зазор 0.25м)
+{
+id: 'subway-car-north-1',
+kind: 'prop',
+prefab: 'subway-prop',
+position: { x: -24.0, y: 0, z: -9.1 },
+size: { x: 16.0, y: 3.3, z: 2.7 },
+color: 0xdc2626,
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'subway-car', openDoors: false },
+},
+{
+id: 'subway-car-north-2',
+kind: 'prop',
+prefab: 'subway-prop',
+position: { x: -6.5, y: 0, z: -9.1 },
+size: { x: 16.0, y: 3.3, z: 2.7 },
+color: 0xdc2626,
+collisionMode: 'solid',
+meta: { noBulletDamage: true, propStyle: 'subway-car', openDoors: false },
+},
+// Вагон на южном пути (Z = +9.1) с открытыми дверями — пол вровень с перроном, можно войти внутрь через зазор 0.25м!
+{
+id: 'subway-car-south-open',
+kind: 'prop',
+prefab: 'subway-prop',
+position: { x: -14.0, y: 0, z: 9.1 },
+size: { x: 16.0, y: 3.3, z: 2.7 },
+color: 0xdc2626,
+collisionMode: 'passable',
+meta: { noBulletDamage: true, propStyle: 'subway-car', openDoors: true },
+},
+// Коллайдеры торцевых кабин и дальнего борта открытого вагона (чтобы игрок входил в салон с перрона, но не вываливался наружу на рельсы)
+{
+id: 'subway-car-south-nose-w',
+kind: 'prop',
+position: { x: -21.2, y: 0, z: 9.1 },
+size: { x: 1.6, y: 2.6, z: 2.6 },
 collisionMode: 'solid',
 meta: { hidden: true, noBulletDamage: true },
 },
 {
 id: 'subway-car-south-nose-e',
 kind: 'prop',
-position: { x: -7.4, y: 0, z: 11.5 },
-size: { x: 2.8, y: 3.2, z: 2.6 },
+position: { x: -6.8, y: 0, z: 9.1 },
+size: { x: 1.6, y: 2.6, z: 2.6 },
 collisionMode: 'solid',
 meta: { hidden: true, noBulletDamage: true },
 },
-// Красно-синяя стойка экстренной связи «ИНФО / SOS» в центре зала (по первому фото)
-// Активируется для открытия шлюза только после уничтожения всех 5 врагов на перроне!
+{
+id: 'subway-car-south-far-wall',
+kind: 'prop',
+position: { x: -14.0, y: 0, z: 10.45 },
+size: { x: 16.0, y: 2.6, z: 0.25 },
+collisionMode: 'solid',
+meta: { hidden: true, noBulletDamage: true },
+},
+// Боекомплект внутри салона открытого вагона (награда за вход в вагон!)
+{
+id: 'station-ammo-inside-car',
+kind: 'trigger',
+prefab: 'pickup',
+position: { x: -14.0, y: 0, z: 9.0 },
+size: { x: 1, y: 1, z: 1 },
+color: 0x38bdf8,
+meta: { pickupType: 'ammo-blaster', ammoAmount: 48 },
+},
+// Стойка экстренной связи «ИНФО / SOS» в центре зала
 {
 id: 'sos-emergency-pillar',
 kind: 'door',
@@ -409,15 +463,6 @@ collisionMode: 'solid',
 meta: { noBulletDamage: true, propStyle: 'park-bench', withBin: true, rotY: -Math.PI / 2 },
 },
 {
-id: 'station-ammo-mid',
-kind: 'trigger',
-prefab: 'pickup',
-position: { x: -14.0, y: 0, z: 11.5 },
-size: { x: 1, y: 1, z: 1 },
-color: 0x38bdf8,
-meta: { pickupType: 'ammo-blaster', ammoAmount: 48 },
-},
-{
 id: 'station-medkit-mid',
 kind: 'trigger',
 prefab: 'pickup',
@@ -426,7 +471,7 @@ size: { x: 1, y: 1, z: 1 },
 color: 0x10b981,
 meta: { pickupType: 'medkit', healAmount: 60 },
 },
-// 5 охранников станции на перроне и путях
+// 5 охранников станции (строго на открытом перроне Z: -6.2..+6.2)
 {
 id: 'station-guard-1',
 kind: 'enemy',
@@ -453,7 +498,7 @@ meta: { chaseSpeed: 3.3, aggroRange: 24 },
 id: 'station-guard-3',
 kind: 'enemy',
 prefab: 'guard',
-position: { x: -9.5, y: 0, z: 15.2 },
+position: { x: -8.5, y: 0, z: 6.2 },
 hp: 120,
 size: { x: 0.9, y: 1.8, z: 0.9 },
 color: 0xf43f5e,
@@ -464,7 +509,7 @@ meta: { chaseSpeed: 3.2, aggroRange: 26 },
 id: 'station-guard-4',
 kind: 'enemy',
 prefab: 'red-cap',
-position: { x: 4.5, y: 0, z: -8.5 },
+position: { x: 3.5, y: 0, z: -6.2 },
 hp: 140,
 size: { x: 0.9, y: 1.8, z: 0.9 },
 color: 0xdc2626,
@@ -482,256 +527,156 @@ color: 0xf43f5e,
 collisionMode: 'solid',
 meta: { chaseSpeed: 3.1, aggroRange: 26 },
 },
-// === ПЕРЕХОД СО СТАНЦИИ В НЕШИРОКИЙ СЛУЖЕБНЫЙ КОРИДОР (X = 18.0..30.0, Z = -3.5..3.5) ===
-{
-id: 'hub-wall-north',
-kind: 'prop',
-position: { x: 18.0, y: 0, z: -10.8 },
-size: { x: 1.2, y: 4.4, z: 14.6 },
-color: 0x1e293b,
-collisionMode: 'solid',
-meta: { noBulletDamage: true },
-},
-{
-id: 'hub-wall-south',
-kind: 'prop',
-position: { x: 18.0, y: 0, z: 10.8 },
-size: { x: 1.2, y: 4.4, z: 14.6 },
-color: 0x1e293b,
-collisionMode: 'solid',
-meta: { noBulletDamage: true },
-},
-// Шлюз-дверь в служебный коридор (открывается через стойку ИНФО/SOS после убийства 5 врагов)
-{
-id: 'wiretap-hub-gate',
-kind: 'door',
-position: { x: 18.0, y: 0, z: 0 },
-size: { x: 0.8, y: 3.4, z: 6.8 },
-hp: 99999,
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: {
-unbreakable: true,
-deniedMessage: {
-ru: 'Шлюз в служебный коридор заблокирован! Зачистите перрон и активируйте стойку «ИНФО / SOS» в центре зала.',
-en: 'Service corridor airlock is locked! Clear the platform and activate the "INFO / SOS" pillar in the center of the hall.',
-},
-},
-},
-// Стены и освещение служебного коридора (X: 18..30, ширина прохода 7 м)
-{
-id: 'corridor-wall-north',
-kind: 'prop',
-position: { x: 24.0, y: 0, z: -4.1 },
-size: { x: 12.0, y: 4.4, z: 1.2 },
-color: 0x334155,
-collisionMode: 'solid',
-meta: { noBulletDamage: true },
-},
-{
-id: 'corridor-wall-south',
-kind: 'prop',
-position: { x: 24.0, y: 0, z: 4.1 },
-size: { x: 12.0, y: 4.4, z: 1.2 },
-color: 0x334155,
-collisionMode: 'solid',
-meta: { noBulletDamage: true },
-},
-{
-id: 'corridor-exit-wall-n',
-kind: 'prop',
-position: { x: 30.0, y: 0, z: -8.8 },
-size: { x: 1.2, y: 4.4, z: 10.6 },
-color: 0x1e293b,
-collisionMode: 'solid',
-meta: { noBulletDamage: true },
-},
-{
-id: 'corridor-exit-wall-s',
-kind: 'prop',
-position: { x: 30.0, y: 0, z: 8.8 },
-size: { x: 1.2, y: 4.4, z: 10.6 },
-color: 0x1e293b,
-collisionMode: 'solid',
-meta: { noBulletDamage: true },
-},
-// === СЦЕНА 3: ОФИС-АРХИВ ПРОСЛУШКИ «УЗЕЛ-09» (СТОЛЫ, МОНИТОРЫ, КРЕСЛА И СЕРВЕРЫ) ===
-// Серверные стойки по периметру помещения
-{
-id: 'wiretap-rack-1',
-kind: 'prop',
-prefab: 'subway-prop',
-position: { x: 35.5, y: 0, z: -11.5 },
-size: { x: 1.4, y: 2.3, z: 1.0 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'wiretap-server', rotY: 0 },
-},
-{
-id: 'wiretap-rack-2',
-kind: 'prop',
-prefab: 'subway-prop',
-position: { x: 39.5, y: 0, z: -11.5 },
-size: { x: 1.4, y: 2.3, z: 1.0 },
-color: 0x38bdf8,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'wiretap-server', rotY: 0 },
-},
-{
-id: 'wiretap-rack-3',
-kind: 'prop',
-prefab: 'subway-prop',
-position: { x: 35.5, y: 0, z: 11.5 },
-size: { x: 1.4, y: 2.3, z: 1.0 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'wiretap-server', rotY: Math.PI },
-},
-{
-id: 'wiretap-rack-4',
-kind: 'prop',
-prefab: 'subway-prop',
-position: { x: 39.5, y: 0, z: 11.5 },
-size: { x: 1.4, y: 2.3, z: 1.0 },
-color: 0x38bdf8,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'wiretap-server', rotY: Math.PI },
-},
-// Офисные рабочие места операторов (столы с мониторами и офисными креслами)
-{
-id: 'office-workstation-1',
-kind: 'prop',
-prefab: 'subway-prop',
-position: { x: 38.0, y: 0, z: -5.5 },
-size: { x: 1.7, y: 1.3, z: 1.4 },
-color: 0x38bdf8,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'office-desk', rotY: 0 },
-},
-{
-id: 'office-workstation-2',
-kind: 'prop',
-prefab: 'subway-prop',
-position: { x: 44.5, y: 0, z: -5.5 },
-size: { x: 1.7, y: 1.3, z: 1.4 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'office-desk', rotY: 0 },
-},
-{
-id: 'office-workstation-3',
-kind: 'prop',
-prefab: 'subway-prop',
-position: { x: 38.0, y: 0, z: 5.5 },
-size: { x: 1.7, y: 1.3, z: 1.4 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'office-desk', rotY: Math.PI },
-},
-{
-id: 'office-workstation-4',
-kind: 'prop',
-prefab: 'subway-prop',
-position: { x: 44.5, y: 0, z: 5.5 },
-size: { x: 1.7, y: 1.3, z: 1.4 },
-color: 0x38bdf8,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'office-desk', rotY: Math.PI },
-},
-// Главный терминал-архив с записями «Стекло»
-{
-id: 'archive-main-terminal',
-kind: 'door',
-prefab: 'terminal',
-position: { x: 51.0, y: 0, z: 0 },
-size: { x: 1.5, y: 1.8, z: 1.5 },
-color: 0x38bdf8,
-collisionMode: 'solid',
-meta: {
-interactable: true,
-hackable: true,
-actionLabel: {
-ru: 'скачивания секретного архива прослушки «Стекло»',
-en: 'download Glass’s secret wiretap archive',
-},
-},
-},
-{
-id: 'hub-ammo-1',
-kind: 'trigger',
-prefab: 'pickup',
-position: { x: 46.5, y: 0, z: -10.5 },
-size: { x: 1, y: 1, z: 1 },
-color: 0x38bdf8,
-meta: { pickupType: 'ammo-blaster', ammoAmount: 48 },
-},
-{
-id: 'hub-medkit-1',
-kind: 'trigger',
-prefab: 'pickup',
-position: { x: 46.5, y: 0, z: 10.5 },
-size: { x: 1, y: 1, z: 1 },
-color: 0x10b981,
-meta: { pickupType: 'medkit', healAmount: 65 },
-},
+    // === ПЕРЕХОД СО СТАНЦИИ В СЛУЖЕБНЫЙ КОРИДОР (X = 18.0..30.0) ===
     {
-      id: 'hub-medkit-1',
-      kind: 'trigger',
-      prefab: 'pickup',
-      position: { x: 33.5, y: 0, z: 10.5 },
-      size: { x: 1, y: 1, z: 1 },
-      color: 0x10b981,
-      meta: { pickupType: 'medkit', healAmount: 65 },
+      id: 'hub-wall-north',
+      kind: 'prop',
+      position: { x: 18.0, y: 0, z: -10.8 },
+      size: { x: 1.2, y: 4.4, z: 14.6 },
+      color: 0x1e293b,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true },
+    },
+    {
+      id: 'hub-wall-south',
+      kind: 'prop',
+      position: { x: 18.0, y: 0, z: 10.8 },
+      size: { x: 1.2, y: 4.4, z: 14.6 },
+      color: 0x1e293b,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true },
+    },
+    {
+      id: 'wiretap-hub-gate',
+      kind: 'door',
+      position: { x: 18.0, y: 0, z: 0 },
+      size: { x: 0.8, y: 3.4, z: 6.8 },
+      hp: 99999,
+      color: 0xdc2626,
+      collisionMode: 'solid',
+      meta: {
+        unbreakable: true,
+        deniedMessage: {
+          ru: 'Шлюз в служебный коридор заблокирован! Зачистите перрон и активируйте стойку «ИНФО / SOS» в центре зала.',
+          en: 'Service corridor airlock is locked! Clear the platform and activate the "INFO / SOS" pillar in the center of the hall.',
+        },
+      },
+    },
+    {
+      id: 'corridor-wall-north',
+      kind: 'prop',
+      position: { x: 24.0, y: 0, z: -4.1 },
+      size: { x: 12.0, y: 4.4, z: 1.2 },
+      color: 0x334155,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true },
+    },
+    {
+      id: 'corridor-wall-south',
+      kind: 'prop',
+      position: { x: 24.0, y: 0, z: 4.1 },
+      size: { x: 12.0, y: 4.4, z: 1.2 },
+      color: 0x334155,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true },
+    },
+    {
+      id: 'corridor-exit-wall-n',
+      kind: 'prop',
+      position: { x: 30.0, y: 0, z: -9.0 },
+      size: { x: 1.2, y: 4.4, z: 11.0 },
+      color: 0x1e293b,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true },
+    },
+    {
+      id: 'corridor-exit-wall-s',
+      kind: 'prop',
+      position: { x: 30.0, y: 0, z: 5.2 },
+      size: { x: 1.2, y: 4.4, z: 3.4 },
+      color: 0x1e293b,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true },
     },
 
-    // Офисные рабочие места, столы, кресла и мониторы в «Узле-09»
+    // === СЦЕНА 3: ОФИС-АРХИВ ПРОСЛУШКИ «УЗЕЛ-09» (X: 30..58, Z: -14..6.4) ===
     {
-      id: 'wiretap-desk-1',
+      id: 'wiretap-rack-1',
       kind: 'prop',
       prefab: 'subway-prop',
-      position: { x: 31.5, y: 0, z: -5.5 },
-      size: { x: 2.2, y: 1.35, z: 1.1 },
+      position: { x: 36.0, y: 0, z: -12.0 },
+      size: { x: 1.4, y: 2.3, z: 1.0 },
+      color: 0xdc2626,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'wiretap-server', rotY: 0 },
+    },
+    {
+      id: 'wiretap-rack-2',
+      kind: 'prop',
+      prefab: 'subway-prop',
+      position: { x: 40.5, y: 0, z: -12.0 },
+      size: { x: 1.4, y: 2.3, z: 1.0 },
+      color: 0x38bdf8,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'wiretap-server', rotY: 0 },
+    },
+    {
+      id: 'wiretap-rack-3',
+      kind: 'prop',
+      prefab: 'subway-prop',
+      position: { x: 45.0, y: 0, z: -12.0 },
+      size: { x: 1.4, y: 2.3, z: 1.0 },
+      color: 0xdc2626,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'wiretap-server', rotY: 0 },
+    },
+    // Рабочие места операторов (столы, мониторы, кресла)
+    {
+      id: 'office-workstation-1',
+      kind: 'prop',
+      prefab: 'subway-prop',
+      position: { x: 37.5, y: 0, z: -6.5 },
+      size: { x: 1.7, y: 1.3, z: 1.4 },
       color: 0x38bdf8,
       collisionMode: 'solid',
       meta: { noBulletDamage: true, propStyle: 'office-desk', rotY: 0 },
     },
     {
-      id: 'wiretap-desk-2',
+      id: 'office-workstation-2',
       kind: 'prop',
       prefab: 'subway-prop',
-      position: { x: 35.5, y: 0, z: -5.5 },
-      size: { x: 2.2, y: 1.35, z: 1.1 },
-      color: 0x38bdf8,
+      position: { x: 44.0, y: 0, z: -6.5 },
+      size: { x: 1.7, y: 1.3, z: 1.4 },
+      color: 0xdc2626,
       collisionMode: 'solid',
       meta: { noBulletDamage: true, propStyle: 'office-desk', rotY: 0 },
     },
     {
-      id: 'wiretap-desk-3',
+      id: 'office-workstation-3',
       kind: 'prop',
       prefab: 'subway-prop',
-      position: { x: 31.5, y: 0, z: 5.5 },
-      size: { x: 2.2, y: 1.35, z: 1.1 },
-      color: 0x38bdf8,
+      position: { x: 37.5, y: 0, z: 1.5 },
+      size: { x: 1.7, y: 1.3, z: 1.4 },
+      color: 0xdc2626,
       collisionMode: 'solid',
       meta: { noBulletDamage: true, propStyle: 'office-desk', rotY: Math.PI },
     },
     {
-      id: 'wiretap-desk-4',
+      id: 'office-workstation-4',
       kind: 'prop',
       prefab: 'subway-prop',
-      position: { x: 35.5, y: 0, z: 5.5 },
-      size: { x: 2.2, y: 1.35, z: 1.1 },
+      position: { x: 44.0, y: 0, z: 1.5 },
+      size: { x: 1.7, y: 1.3, z: 1.4 },
       color: 0x38bdf8,
       collisionMode: 'solid',
       meta: { noBulletDamage: true, propStyle: 'office-desk', rotY: Math.PI },
     },
-
     // Главный терминал-архив с записями «Стекло»
     {
       id: 'archive-main-terminal',
       kind: 'door',
       prefab: 'terminal',
-      position: { x: 40.5, y: 0, z: 0 },
+      position: { x: 52.5, y: 0, z: -4.2 },
       size: { x: 1.5, y: 1.8, z: 1.5 },
       color: 0x38bdf8,
       collisionMode: 'solid',
@@ -744,64 +689,96 @@ meta: { pickupType: 'medkit', healAmount: 65 },
         },
       },
     },
+    {
+      id: 'hub-ammo-1',
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: 50.0, y: 0, z: -11.5 },
+      size: { x: 1, y: 1, z: 1 },
+      color: 0x38bdf8,
+      meta: { pickupType: 'ammo-blaster', ammoAmount: 48 },
+    },
+    {
+      id: 'hub-medkit-1',
+      kind: 'trigger',
+      prefab: 'pickup',
+      position: { x: 33.5, y: 0, z: -11.5 },
+      size: { x: 1, y: 1, z: 1 },
+      color: 0x10b981,
+      meta: { pickupType: 'medkit', healAmount: 65 },
+    },
 
-    // === СЦЕНА 4: ЭВАКУАЦИОННЫЙ ТОННЕЛЬ И МОТОДРЕЗИНА ===
+    // === СЦЕНА 4: СВЯЗЫВАЮЩИЙ КОРИДОР ИЗ ОФИСА НА ПРОДОЛЖЕНИЕ ЮЖНОГО ПУТИ (Z = 9.1) ===
+    // Южная стена офиса с проёмом под гермошлюз на X = 52.5, Z = 6.4
     {
-      id: 'evac-wall-north',
+      id: 'office-south-wall-w',
       kind: 'prop',
-      position: { x: 48.0, y: 0, z: -8.5 },
-      size: { x: 1.2, y: 4.4, z: 11.0 },
+      position: { x: 39.5, y: 0, z: 6.4 },
+      size: { x: 19.0, y: 4.4, z: 0.9 },
       color: 0x1e293b,
       collisionMode: 'solid',
       meta: { noBulletDamage: true },
     },
     {
-      id: 'evac-wall-south',
+      id: 'office-south-wall-e',
       kind: 'prop',
-      position: { x: 48.0, y: 0, z: 8.5 },
-      size: { x: 1.2, y: 4.4, z: 11.0 },
+      position: { x: 57.0, y: 0, z: 6.4 },
+      size: { x: 2.0, y: 4.4, z: 0.9 },
       color: 0x1e293b,
       collisionMode: 'solid',
       meta: { noBulletDamage: true },
     },
+    // Гермошлюз выхода на южный перегонный путь
     {
       id: 'evac-tunnel-gate',
       kind: 'door',
-      position: { x: 48.0, y: 0, z: 0 },
-      size: { x: 0.8, y: 3.4, z: 6.0 },
+      position: { x: 52.5, y: 0, z: 6.4 },
+      size: { x: 6.8, y: 3.4, z: 0.8 },
       hp: 99999,
       color: 0xdc2626,
       collisionMode: 'solid',
       meta: {
         unbreakable: true,
         deniedMessage: {
-          ru: 'Тоннель эвакуации заблокирован! Скачайте архив и зачистите узел связи.',
-          en: 'Evacuation tunnel sealed! Download the archive and clear the wiretap hub.',
+          ru: 'Выход на южный путь заблокирован! Скачайте архив и зачистите узел связи.',
+          en: 'Exit to the south track is sealed! Download the archive and clear the wiretap hub.',
         },
       },
     },
+    // Боковые стены связывающего коридора (X = 49.0 и X = 56.0, Z: 6.4..11.5)
     {
-      id: 'evac-tunnel-tracks',
+      id: 'evac-conn-wall-w',
+      kind: 'prop',
+      position: { x: 48.6, y: 0, z: 9.0 },
+      size: { x: 0.8, y: 4.4, z: 5.2 },
+      color: 0x334155,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true },
+    },
+    // Чугунный тюбинговый тоннель на продолжении Южного пути (Z = 9.1, X: 52..78)
+    {
+      id: 'evac-tunnel-arch',
       kind: 'prop',
       prefab: 'subway-prop',
-      position: { x: 57.0, y: 0, z: 0 },
-      size: { x: 16.0, y: 0.14, z: 4.8 },
-      color: 0x10b981,
+      position: { x: 65.0, y: 0, z: 9.1 },
+      size: { x: 26.0, y: 4.8, z: 5.4 },
       collisionMode: 'passable',
-      meta: { noBulletDamage: true, propStyle: 'subway-tracks' },
+      meta: { noBulletDamage: true, propStyle: 'tunnel-arch' },
     },
+    // Финальная зелёная зона на рельсах Южного пути (Z = 9.1) — точка старта Миссии 3 на путях!
     {
       id: 'zone-mission-exit',
       kind: 'trigger',
-      position: { x: 60.5, y: 0, z: 0 },
-      size: { x: 4.6, y: 0.25, z: 4.6 },
+      position: { x: 73.5, y: 0, z: 9.1 },
+      size: { x: 4.6, y: 0.25, z: 4.2 },
       color: 0x10b981,
       collisionMode: 'passable',
       meta: { zoneName: 'mission-exit-zone' },
     },
   ],
-    rules: [
-    // === ШАГ 1: ВСТУПИТЕЛЬНЫЙ МОНОЛОГ И ИНИЦИАЛИЗАЦИЯ СТОЙКИ ЭКСТРЕННОЙ СВЯЗИ ===
+
+  rules: [
+    // === ШАГ 1: ВСТУПИТЕЛЬНЫЙ МОНОЛОГ И БЛОКИРОВКА СТОЙКИ «ИНФО / SOS» ===
     {
       id: 'noir2-intro-monologue',
       name: 'Вступительный монолог на заброшенной станции метро',
@@ -812,8 +789,7 @@ meta: { pickupType: 'medkit', healAmount: 65 },
       ],
       actions: [
         { id: 'a2-weapons-ready', type: 'setFlag', key: 'weaponsDisabled', value: false },
-        // Блокируем стойку экстренной связи в центре перрона до убийства всех врагов на станции
-        { id: 'a2-lock-pillar', type: 'setEntityState', targetId: 'emergency-call-pillar', state: 'hacked' },
+        { id: 'a2-lock-pillar', type: 'setEntityState', targetId: 'sos-emergency-pillar', state: 'hacked' },
         {
           id: 'a2-intro-dlg-1',
           type: 'showDialog',
@@ -838,7 +814,7 @@ meta: { pickupType: 'medkit', healAmount: 65 },
       ],
     },
 
-    // === ПРЕДОХРАНИТЕЛИ: ШЛЮЗЫ НЕ ОТКРЫВАЮТСЯ РАНЬШЕ СЮЖЕТНОГО ЭТАПА ===
+    // === ПРЕДОХРАНИТЕЛИ ШЛЮЗОВ ===
     {
       id: 'noir2-guard-platform-gate',
       name: 'Защита гермодвери на перрон до прохода турникетов',
@@ -854,178 +830,168 @@ meta: { pickupType: 'medkit', healAmount: 65 },
     },
     {
       id: 'noir2-guard-corridor-gate',
-      name: 'Защита шлюза в служебный коридор до активации стойки экстренной связи',
-      once: false,
-      logic: 'AND',
-      conditions: [
-        { id: 'c2-c-not-open', source: 'flag', targetId: 'corridorGateUnlocked', operator: 'neq', value: true },
-        { id: 'c2-c-tampered', source: 'entity.state', targetId: 'service-corridor-gate', operator: 'neq', value: 'idle' },
-      ],
-      actions: [
-        { id: 'a2-c-keep', type: 'setEntityState', targetId: 'service-corridor-gate', state: 'idle' },
-      ],
-    },
-    {
-      id: 'noir2-guard-evac-gate',
-      name: 'Защита эвакуационного шлюза до зачистки узла прослушки',
-      once: false,
-      logic: 'AND',
-      conditions: [
-        { id: 'c2-e-not-open', source: 'flag', targetId: 'evacGateUnlocked', operator: 'neq', value: true },
-        { id: 'c2-e-tampered', source: 'entity.state', targetId: 'evac-tunnel-gate', operator: 'neq', value: 'idle' },
-      ],
-      actions: [
-        { id: 'a2-e-keep', type: 'setEntityState', targetId: 'evac-tunnel-gate', state: 'idle' },
-      ],
-    },
-
-    // === ШАГ 2: АВТОМАТИЧЕСКОЕ ОТКРЫТИЕ ТУРНИКЕТОВ И ПЕРВОГО ШЛЮЗА ПРИ ПРИБЛИЖЕНИИ ===
-    {
-      id: 'noir2-auto-turnstiles-and-gate',
-      name: 'Автоматическое открытие турникетов и выход на главный перрон',
-      once: true,
-      logic: 'AND',
-      conditions: [
-  { id: 'c2-turnstile-zone', source: 'playerZone', operator: 'eq', value: 'turnstile-approach-zone' },
+      name: 'Защита шлюза в служебный коридор до активации стойки ИНФО / SOS',
+once: false,
+logic: 'AND',
+conditions: [
+{ id: 'c2-c-not-open', source: 'flag', targetId: 'corridorGateUnlocked', operator: 'neq', value: true },
+{ id: 'c2-c-tampered', source: 'entity.state', targetId: 'wiretap-hub-gate', operator: 'neq', value: 'idle' },
 ],
-      actions: [
-        { id: 'a2-flag-p', type: 'setFlag', key: 'platformGateUnlocked', value: true },
-        {
-          id: 'a2-open-ts-n',
-          type: 'setEntityState',
-          targetId: 'entry-turnstiles-north',
-          state: 'open',
-          soundUrl: 'https://pravosleva.pro',
-        },
-        {
-          id: 'a2-open-ts-s',
-          type: 'setEntityState',
-          targetId: 'entry-turnstiles-south',
-          state: 'open',
-        },
-        { id: 'a2-wait-ts', type: 'wait', ms: 450 },
-        {
-          id: 'a2-open-p',
-          type: 'setEntityState',
-          targetId: 'platform-entry-gate',
-          state: 'open',
-          soundUrl: 'https://pravosleva.pro',
-        },
-        { id: 'a2-despawn-p', type: 'despawnEntity', targetId: 'platform-entry-gate' },
-        {
-          id: 'a2-p-obj',
-          type: 'setObjective',
-          text: {
-            ru: 'Зачистите главный перрон «Проспект-4» от отряда охраны, чтобы разблокировать стойку экстренной связи',
-            en: 'Clear the "Prospekt-4" main platform of guards to unlock the emergency call pillar',
-          },
-        },
-        {
-          id: 'a2-p-dlg',
-          type: 'showDialog',
-          speaker: { ru: 'Кай', en: 'Kai' },
-          text: {
-            ru: 'Сработало. На перроне засада — сначала уберу всех стрелков, потом доберусь до стойки связи в центре зала.',
-            en: 'It worked. Ambush on the platform—I need to take out every shooter first before I can use the emergency pillar in the center of the hall.',
-          },
-        },
-        { id: 'a2-p-wait', type: 'wait', ms: 3800 },
-        { id: 'a2-p-clear', type: 'clearDialog' },
-      ],
-    },
-
-    // === ШАГ 3: ПОСЛЕ УБИЙСТВА ПОСЛЕДНЕГО ВРАГА НА ПЕРРОНЕ -> АКТИВАЦИЯ СТОЙКИ ЭКСТРЕННОЙ СВЯЗИ ===
-    {
-      id: 'noir2-unlock-emergency-pillar',
-      name: 'Разблокировка стойки экстренной связи после зачистки перрона',
-      once: true,
-      logic: 'AND',
-      conditions: [
-        { id: 'c2-p-unlocked-check', source: 'flag', targetId: 'platformGateUnlocked', operator: 'eq', value: true },
-        { id: 'c2-dead-sg1', source: 'entity.isAlive', targetId: 'station-guard-1', operator: 'eq', value: false },
-        { id: 'c2-dead-sg2', source: 'entity.isAlive', targetId: 'station-guard-2', operator: 'eq', value: false },
-        { id: 'c2-dead-sg3', source: 'entity.isAlive', targetId: 'station-guard-3', operator: 'eq', value: false },
-        { id: 'c2-dead-sg4', source: 'entity.isAlive', targetId: 'station-guard-4', operator: 'eq', value: false },
-        { id: 'c2-dead-sg5', source: 'entity.isAlive', targetId: 'station-guard-5', operator: 'eq', value: false },
-      ],
-      actions: [
-        { id: 'a2-flag-station-clear', type: 'setFlag', key: 'stationCleared', value: true },
-        { id: 'a2-unlock-pillar', type: 'setEntityState', targetId: 'emergency-call-pillar', state: 'idle' },
-        {
-          id: 'a2-pillar-obj',
-          type: 'setObjective',
-          text: {
-            ru: 'Перрон зачищен! Подойдите к стойке экстренной связи в центре зала и откройте шлюз служебного коридора ([E])',
-            en: 'Platform clear! Use the emergency call pillar in the center of the hall to open the service corridor gate ([E])',
-          },
-        },
-        {
-          id: 'a2-pillar-dlg',
-          type: 'showDialog',
-          speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
-          text: {
-            ru: 'Последний боец упал. На стойке экстренной связи в центре платформы загорелся зелёный индикатор — можно открыть шлюз в служебный коридор.',
-            en: 'Last guard down. The emergency call pillar in the center of the platform just lit up green—I can pop the gate to the service corridor now.',
-          },
-        },
-        { id: 'a2-pillar-wait', type: 'wait', ms: 4000 },
-        { id: 'a2-pillar-clear', type: 'clearDialog' },
-      ],
-    },
-
-    // === ШАГ 4: АКТИВАЦИЯ СТОЙКИ ЭКСТРЕННОЙ СВЯЗИ ([E]) -> ОТКРЫТИЕ ШЛЮЗА В СЛУЖЕБНЫЙ КОРИДОР ===
-    {
-      id: 'noir2-open-service-corridor',
-      name: 'Открытие гермошлюза в служебный коридор через стойку экстренной связи',
-      once: true,
-      logic: 'AND',
-      conditions: [
-        { id: 'c2-station-cleared', source: 'flag', targetId: 'stationCleared', operator: 'eq', value: true },
-        {
-          id: 'c2-pillar-used',
-          source: 'entity.state',
-          targetId: 'emergency-call-pillar',
-          operator: 'eq',
-          value: 'hacked',
-        },
-      ],
-      actions: [
-        { id: 'a2-flag-c', type: 'setFlag', key: 'corridorGateUnlocked', value: true },
-        {
-          id: 'a2-open-c',
-          type: 'setEntityState',
-          targetId: 'service-corridor-gate',
-          state: 'open',
-          soundUrl: 'https://pravosleva.pro',
-        },
-        { id: 'a2-despawn-c', type: 'despawnEntity', targetId: 'service-corridor-gate' },
-        {
-          id: 'a2-c-obj',
-          type: 'setObjective',
-          text: {
-            ru: 'Пройдите по служебному коридору в офис «Узла-09» и скачайте архив прослушки «Стекло» ([E])',
-            en: 'Head through the service corridor into the "Node-09" office and download Glass’s archive ([E])',
-          },
-        },
-        {
-          id: 'a2-c-dlg',
-          type: 'showDialog',
-          speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
-          text: {
-            ru: 'Гермошлюз в восточном торце поднят. Узкий служебный коридор выведет прямо в аппаратный офис прослушки.',
-            en: 'The blast gate at the east end is raised. The narrow service corridor leads straight into the wiretap office.',
-          },
-        },
-        { id: 'a2-c-wait', type: 'wait', ms: 3800 },
-        { id: 'a2-c-clear', type: 'clearDialog' },
-      ],
-    },
-
-    // === ШАГ 5: СКАЧИВАНИЕ АРХИВА «СТЕКЛО» В ОФИСЕ «УЗЛА-09» -> ПЕРЕХВАТ ЗАПИСИ И ТРЕВОГА ===
-    {
-      id: 'noir2-archive-hack-and-ambush',
-      name: 'Перехват записи куратора и штурм элитного отряда зачистки',
-      once: true,
+actions: [
+{ id: 'a2-c-keep', type: 'setEntityState', targetId: 'wiretap-hub-gate', state: 'idle' },
+],
+},
+{
+id: 'noir2-guard-evac-gate',
+name: 'Защита эвакуационного шлюза до зачистки узла прослушки',
+once: false,
+logic: 'AND',
+conditions: [
+{ id: 'c2-e-not-open', source: 'flag', targetId: 'evacGateUnlocked', operator: 'neq', value: true },
+{ id: 'c2-e-tampered', source: 'entity.state', targetId: 'evac-tunnel-gate', operator: 'neq', value: 'idle' },
+],
+actions: [
+{ id: 'a2-e-keep', type: 'setEntityState', targetId: 'evac-tunnel-gate', state: 'idle' },
+],
+},
+// === ШАГ 2: АВТОМАТИЧЕСКОЕ РАЗДВИЖЕНИЕ ТУРНИКЕТОВ И ОТКРЫТИЕ ПЕРРОНА ===
+{
+id: 'noir2-auto-turnstiles-and-gate',
+name: 'Автоматическое открытие турникетов и выход на главный перрон',
+once: true,
+logic: 'AND',
+conditions: [
+{ id: 'c2-turnstile-zone', source: 'playerZone', operator: 'eq', value: 'entry-turnstiles-zone' },
+],
+actions: [
+{ id: 'a2-flag-p', type: 'setFlag', key: 'platformGateUnlocked', value: true },
+{
+id: 'a2-open-turnstiles',
+type: 'setEntityState',
+targetId: 'entry-turnstiles-line',
+state: 'open',
+soundUrl: 'https://pravosleva.pro',
+},
+{ id: 'a2-wait-ts', type: 'wait', ms: 400 },
+{
+id: 'a2-open-p',
+type: 'setEntityState',
+targetId: 'platform-entry-gate',
+state: 'open',
+soundUrl: 'https://pravosleva.pro',
+},
+{ id: 'a2-despawn-p', type: 'despawnEntity', targetId: 'platform-entry-gate' },
+{
+id: 'a2-p-obj',
+type: 'setObjective',
+text: {
+ru: 'Зачистите главный перрон «Проспект-4» от отряда охраны, чтобы разблокировать стойку «ИНФО / SOS»',
+en: 'Clear the "Prospekt-4" main platform of guards to unlock the "INFO / SOS" pillar',
+},
+},
+{
+id: 'a2-p-dlg',
+type: 'showDialog',
+speaker: { ru: 'Кай', en: 'Kai' },
+text: {
+ru: 'Створки разошлись, гермошлюз открыт. На перроне засада — уберу всех стрелков; можно даже укрыться в открытом вагоне у южного края платформы.',
+en: 'Turnstiles parted, blast gate open. Ambush on the platform—I’ll take out the shooters; I can even use the open subway car on the south track for cover.',
+},
+},
+{ id: 'a2-p-wait', type: 'wait', ms: 4000 },
+{ id: 'a2-p-clear', type: 'clearDialog' },
+],
+},
+// === ШАГ 3: РАЗБЛОКИРОВКА СТОЙКИ «ИНФО / SOS» ПОСЛЕ УБИЙСТВА 5 ВРАГОВ НА ПЕРРОНЕ ===
+{
+id: 'noir2-unlock-emergency-pillar',
+name: 'Разблокировка стойки экстренной связи после зачистки перрона',
+once: true,
+logic: 'AND',
+conditions: [
+{ id: 'c2-p-unlocked-check', source: 'flag', targetId: 'platformGateUnlocked', operator: 'eq', value: true },
+{ id: 'c2-dead-sg1', source: 'entity.isAlive', targetId: 'station-guard-1', operator: 'eq', value: false },
+{ id: 'c2-dead-sg2', source: 'entity.isAlive', targetId: 'station-guard-2', operator: 'eq', value: false },
+{ id: 'c2-dead-sg3', source: 'entity.isAlive', targetId: 'station-guard-3', operator: 'eq', value: false },
+{ id: 'c2-dead-sg4', source: 'entity.isAlive', targetId: 'station-guard-4', operator: 'eq', value: false },
+{ id: 'c2-dead-sg5', source: 'entity.isAlive', targetId: 'station-guard-5', operator: 'eq', value: false },
+],
+actions: [
+{ id: 'a2-flag-station-clear', type: 'setFlag', key: 'stationCleared', value: true },
+{ id: 'a2-unlock-pillar', type: 'setEntityState', targetId: 'sos-emergency-pillar', state: 'idle' },
+{
+id: 'a2-pillar-obj',
+type: 'setObjective',
+text: {
+ru: 'Перрон зачищен! Подойдите к стойке «ИНФО / SOS» в центре зала и откройте шлюз служебного коридора ([E])',
+en: 'Platform clear! Use the "INFO / SOS" pillar in the center of the hall to open the service corridor gate ([E])',
+},
+},
+{
+id: 'a2-pillar-dlg',
+type: 'showDialog',
+speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
+text: {
+ru: 'Последний боец упал. На стойке «ИНФО / SOS» в центре платформы загорелся сигнал — можно открыть шлюз в служебный коридор.',
+en: 'Last guard down. The "INFO / SOS" pillar in the center of the platform just lit up—I can pop the gate to the service corridor now.',
+},
+},
+{ id: 'a2-pillar-wait', type: 'wait', ms: 4000 },
+{ id: 'a2-pillar-clear', type: 'clearDialog' },
+],
+},
+// === ШАГ 4: АКТИВАЦИЯ СТОЙКИ «ИНФО / SOS» ([E]) -> ОТКРЫТИЕ ШЛЮЗА В СЛУЖЕБНЫЙ КОРИДОР ===
+{
+id: 'noir2-open-service-corridor',
+name: 'Открытие гермошлюза в служебный коридор через стойку ИНФО / SOS',
+once: true,
+logic: 'AND',
+conditions: [
+{ id: 'c2-station-cleared', source: 'flag', targetId: 'stationCleared', operator: 'eq', value: true },
+{
+id: 'c2-pillar-used',
+source: 'entity.state',
+targetId: 'sos-emergency-pillar',
+operator: 'eq',
+value: 'hacked',
+},
+],
+actions: [
+{ id: 'a2-flag-c', type: 'setFlag', key: 'corridorGateUnlocked', value: true },
+{
+id: 'a2-open-c',
+type: 'setEntityState',
+targetId: 'wiretap-hub-gate',
+state: 'open',
+soundUrl: 'https://pravosleva.pro',
+},
+{ id: 'a2-despawn-c', type: 'despawnEntity', targetId: 'wiretap-hub-gate' },
+{
+id: 'a2-c-obj',
+type: 'setObjective',
+text: {
+ru: 'Пройдите по служебному коридору в офис «Узла-09» и скачайте архив прослушки «Стекло» ([E])',
+en: 'Head through the service corridor into the "Node-09" office and download Glass’s archive ([E])',
+},
+},
+{
+id: 'a2-c-dlg',
+type: 'showDialog',
+speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
+text: {
+ru: 'Гермошлюз в восточном торце поднят. Служебный коридор выведет прямо в аппаратный офис прослушки.',
+en: 'The blast gate at the east end is raised. The service corridor leads straight into the wiretap office.',
+},
+},
+{ id: 'a2-c-wait', type: 'wait', ms: 3800 },
+{ id: 'a2-c-clear', type: 'clearDialog' },
+],
+},
+// === ШАГ 5: СКАЧИВАНИЕ АРХИВА «СТЕКЛО» В ОФИСЕ «УЗЛА-09» -> ПЕРЕХВАТ ЗАПИСИ И ТРЕВОГА ===
+{
+id: 'noir2-archive-hack-and-ambush',
+name: 'Перехват записи куратора и штурм элитного отряда зачистки',
+once: true,
 logic: 'AND',
 conditions: [
 {
@@ -1069,7 +1035,7 @@ spec: {
 id: 'hub-turret-north',
 kind: 'enemy',
 prefab: 'turret',
-position: { x: 44.5, y: 0, z: -10.5 },
+position: { x: 55.0, y: 0, z: -11.5 },
 hp: 130,
 size: { x: 1.1, y: 1.4, z: 1.1 },
 color: 0xdc2626,
@@ -1084,7 +1050,7 @@ spec: {
 id: 'hub-turret-south',
 kind: 'enemy',
 prefab: 'turret',
-position: { x: 44.5, y: 0, z: 10.5 },
+position: { x: 55.0, y: 0, z: 3.5 },
 hp: 130,
 size: { x: 1.1, y: 1.4, z: 1.1 },
 color: 0xdc2626,
@@ -1099,7 +1065,7 @@ spec: {
 id: 'hub-squad-commander',
 kind: 'enemy',
 prefab: 'juggernaut',
-position: { x: 24.5, y: 0, z: 0 },
+position: { x: 33.5, y: 0, z: -3.5 },
 hp: 340,
 maxHp: 340,
 size: { x: 1.5, y: 2.2, z: 1.5 },
@@ -1123,7 +1089,7 @@ spec: {
 id: 'hub-spec-1',
 kind: 'enemy',
 prefab: 'guard',
-position: { x: 23.0, y: 0, z: -6.5 },
+position: { x: 32.5, y: 0, z: -9.5 },
 hp: 130,
 size: { x: 0.9, y: 1.8, z: 0.9 },
 color: 0xdc2626,
@@ -1138,7 +1104,7 @@ spec: {
 id: 'hub-spec-2',
 kind: 'enemy',
 prefab: 'guard',
-position: { x: 23.0, y: 0, z: 6.5 },
+position: { x: 32.5, y: 0, z: 3.2 },
 hp: 130,
 size: { x: 0.9, y: 1.8, z: 0.9 },
 color: 0xdc2626,
@@ -1153,7 +1119,7 @@ spec: {
 id: 'hub-emergency-ammo',
 kind: 'trigger',
 prefab: 'pickup',
-position: { x: 37.5, y: 0, z: -3.2 },
+position: { x: 48.0, y: 0, z: -6.5 },
 size: { x: 1, y: 1, z: 1 },
 color: 0x38bdf8,
 meta: { pickupType: 'ammo-blaster', ammoAmount: 60 },
@@ -1166,7 +1132,7 @@ spec: {
 id: 'hub-emergency-medkit',
 kind: 'trigger',
 prefab: 'pickup',
-position: { x: 37.5, y: 0, z: 3.2 },
+position: { x: 48.0, y: 0, z: -1.8 },
 size: { x: 1, y: 1, z: 1 },
 color: 0x10b981,
 meta: { pickupType: 'medkit', healAmount: 75 },
@@ -1193,10 +1159,10 @@ en: 'Destroy Sweep Commander "Cerberus", troopers, and security turrets in the "
 { id: 'a2-arch-clear', type: 'clearDialog' },
 ],
 },
-// === ШАГ 6: ЗАЧИСТКА УЗЛА ПРОСЛУШКИ -> ОТКРЫТИЕ ЭВАКУАЦИОННОГО ТОННЕЛЯ ===
+// === ШАГ 6: ЗАЧИСТКА УЗЛА ПРОСЛУШКИ -> ОТКРЫТИЕ ВЫХОДА НА ПРОДОЛЖЕНИЕ ЮЖНОГО ПУТИ ===
 {
 id: 'noir2-clear-hub-open-evac',
-name: 'Открытие эвакуационного тоннеля после победы над группой зачистки',
+name: 'Открытие гермошлюза на продолжение южного пути после зачистки офиса',
 once: true,
 logic: 'AND',
 conditions: [
@@ -1222,8 +1188,8 @@ id: 'a2-evac-dlg',
 type: 'showDialog',
 speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
 text: {
-ru: 'С этим отрядом покончено. Запись с именем директора Вэнса у меня — пора уходить по восточному рельсовому тоннелю.',
-en: 'That squad is finished. I’ve got the tape naming Director Vance—time to pull out through the east rail tunnel.',
+ru: 'С этим отрядом покончено. Южный гермошлюз открыт — выхожу по связывающему коридору прямо на рельсы южного тоннеля.',
+en: 'That squad is finished. The south blast gate is open—I’m taking the connecting passage straight onto the south tunnel tracks.',
 },
 },
 { id: 'a2-evac-wait', type: 'wait', ms: 3800 },
@@ -1232,16 +1198,16 @@ en: 'That squad is finished. I’ve got the tape naming Director Vance—time to
 id: 'a2-evac-obj',
 type: 'setObjective',
 text: {
-ru: 'Гермошлюз открыт! Пройдите в восточный эвакуационный тоннель к зелёной зоне выхода',
-en: 'Blast gate open! Head into the east evacuation tunnel to the green extraction zone',
+ru: 'Южный шлюз открыт! Пройдите по связывающему коридору на продолжение южного пути в тоннеле',
+en: 'South gate open! Head through the connecting passage onto the south main track in the tunnel',
 },
 },
 ],
 },
-// === ШАГ 7: ВХОД В ЗЕЛЁНУЮ ЗОНУ ТОННЕЛЯ -> ЗАВЕРШЕНИЕ ГЛАВЫ II ===
+// === ШАГ 7: ВЫХОД НА РЕЛЬСЫ ЮЖНОГО ПУТИ -> ЗАВЕРШЕНИЕ ГЛАВЫ II ===
 {
 id: 'noir2-complete-mission',
-name: 'Завершение второй главы в эвакуационном тоннеле',
+name: 'Завершение второй главы на продолжении южного пути',
 once: true,
 logic: 'AND',
 conditions: [

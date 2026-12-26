@@ -12,92 +12,100 @@ export const buildSubwayPrefab: PrefabBuilder = (entity, engine) => {
   const style = String(entity.meta.propStyle ?? 'station-pillar')
   const accentColor = entity.color || 0xdc2626
 
-  const steelMat = new THREE.MeshLambertMaterial({ color: 0x64748b })
-  const chromeMat = new THREE.MeshLambertMaterial({ color: 0xcbd5e1 })
+  const steelMat = new THREE.MeshLambertMaterial({ color: 0x334155 })
   const darkMetalMat = new THREE.MeshLambertMaterial({ color: 0x0f172a })
-  const lightTrimMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 })
-  const marbleMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
-  const ceilingMat = new THREE.MeshLambertMaterial({ color: 0xdbeafe, side: THREE.DoubleSide })
+  const lightTrimMat = new THREE.MeshLambertMaterial({ color: 0xcbd5e1 })
+  const marbleMat = new THREE.MeshLambertMaterial({ color: 0x475569 })
   const woodMat = new THREE.MeshLambertMaterial({ color: 0x78350f })
-  const officeDeskMat = new THREE.MeshLambertMaterial({ color: 0x475569 })
+  const rustIronMat = new THREE.MeshLambertMaterial({ color: 0x292524 })
+  const seatLeatherMat = new THREE.MeshLambertMaterial({ color: 0x7f1d1d })
   const glassMat = new THREE.MeshLambertMaterial({
     color: 0x0f172a,
     emissive: 0x1e293b,
     emissiveIntensity: 0.45,
   })
   const accentNeonMat = new THREE.MeshBasicMaterial({ color: accentColor })
+  const blueSignMat = new THREE.MeshBasicMaterial({ color: 0x0284c7 })
+  const screenGlowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
   const headlightMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 })
   const warningLineMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
 
   const disposables: Array<{ dispose: () => void }> = [
     steelMat,
-    chromeMat,
     darkMetalMat,
     lightTrimMat,
     marbleMat,
-    ceilingMat,
     woodMat,
-    officeDeskMat,
+    rustIronMat,
+    seatLeatherMat,
     glassMat,
     accentNeonMat,
+    blueSignMat,
+    screenGlowMat,
     headlightMat,
     warningLineMat,
   ]
 
   let blinkLedMat: THREE.MeshBasicMaterial | null = null
-  let customOnFrame: ((dt: number, elapsed: number) => void) | undefined
+  let ceilingGroup: THREE.Group | null = null
+  let turnstileFlaps: Array<{ mesh: THREE.Mesh; closedZ: number; dir: number }> | null = null
 
   if (style === 'subway-car') {
+    // Пол салона вагона находится строго на y = 0.02 (вровень с перроном),
+    // а рама и колёсные тележки опущены вниз на рельсы (y = -0.68..0.0)
     const len = entity.size.x || 16.0
-    const h = entity.size.y || 3.3
+    const bodyH = 2.55
     const w = entity.size.z || 2.7
     const openDoors = Boolean(entity.meta.openDoors)
 
-    const chassisGeo = new THREE.BoxGeometry(len - 0.3, 0.45, w - 0.15)
+    // 1. Подвагонная рама и колёсные пары на утопленных путях
+    const chassisGeo = new THREE.BoxGeometry(len - 0.3, 0.44, w - 0.2)
     const chassis = new THREE.Mesh(chassisGeo, darkMetalMat)
-    chassis.position.y = 0.52
+    chassis.position.y = -0.22
     rig.add(chassis)
     disposables.push(chassisGeo)
 
-    const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, w + 0.08, 12)
+    const wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, w + 0.06, 12)
     wheelGeo.rotateX(Math.PI / 2)
     disposables.push(wheelGeo)
 
     for (const bogieX of [-len * 0.32, len * 0.32]) {
       for (const axleOff of [-0.95, 0.95]) {
         const wheelPair = new THREE.Mesh(wheelGeo, darkMetalMat)
-        wheelPair.position.set(bogieX + axleOff, 0.36, 0)
+        wheelPair.position.set(bogieX + axleOff, -0.36, 0)
         rig.add(wheelPair)
       }
     }
 
-    const floorGeo = new THREE.BoxGeometry(len, 0.12, w)
+    // 2. Пол салона (вровень с платформой y = 0.02), торцевые стенки и крыша
+    const floorGeo = new THREE.BoxGeometry(len, 0.08, w)
     const floor = new THREE.Mesh(floorGeo, darkMetalMat)
-    floor.position.y = 0.78
+    floor.position.y = 0.01
 
-    const roofGeo = new THREE.BoxGeometry(len + 0.1, 0.28, w + 0.08)
+    const roofGeo = new THREE.BoxGeometry(len + 0.1, 0.26, w + 0.08)
     const roof = new THREE.Mesh(roofGeo, steelMat)
-    roof.position.y = h - 0.14
+    roof.position.y = bodyH - 0.13
 
-    const endWallGeo = new THREE.BoxGeometry(0.24, h - 0.85, w)
+    const endWallGeo = new THREE.BoxGeometry(0.24, bodyH - 0.1, w)
     const frontWall = new THREE.Mesh(endWallGeo, steelMat)
-    frontWall.position.set(len * 0.5 - 0.12, 0.8 + (h - 0.85) * 0.5, 0)
+    frontWall.position.set(len * 0.5 - 0.12, bodyH * 0.5, 0)
     const backWall = new THREE.Mesh(endWallGeo, steelMat)
-    backWall.position.set(-len * 0.5 + 0.12, 0.8 + (h - 0.85) * 0.5, 0)
+    backWall.position.set(-len * 0.5 + 0.12, bodyH * 0.5, 0)
 
     rig.add(floor, roof, frontWall, backWall)
     disposables.push(floorGeo, roofGeo, endWallGeo)
 
-    const ventGeo = new THREE.BoxGeometry(0.75, 0.18, 0.55)
+    const ventGeo = new THREE.BoxGeometry(0.75, 0.16, 0.55)
     disposables.push(ventGeo)
     for (let vx = -len * 0.38; len * 0.38 >= vx; vx += 2.4) {
       const vent = new THREE.Mesh(ventGeo, darkMetalMat)
-      vent.position.set(vx, h + 0.06, 0)
+      vent.position.set(vx, bodyH + 0.06, 0)
       rig.add(vent)
     }
 
-    const wallH = h - 0.92
-    const wallY = 0.82 + wallH * 0.5
+    // 3. Борта вагона с окнами и 4 дверными проёмами
+    const wallH = bodyH - 0.24
+    const wallY = 0.04 + wallH * 0.5
     const sectionW = len / 5
     const pillarGeo = new THREE.BoxGeometry(sectionW * 0.58, wallH, 0.14)
     const stripeGeo = new THREE.BoxGeometry(sectionW * 0.6, 0.18, 0.17)
@@ -112,21 +120,52 @@ export const buildSubwayPrefab: PrefabBuilder = (entity, engine) => {
         pillar.position.set(sx, wallY, sideZ)
 
         const stripe = new THREE.Mesh(stripeGeo, lightTrimMat)
-        stripe.position.set(sx, 1.35, sideZ)
+        stripe.position.set(sx, 0.65, sideZ)
 
         const win = new THREE.Mesh(winGeo, glassMat)
-        win.position.set(sx, wallY + 0.25, sideZ)
+        win.position.set(sx, wallY + 0.22, sideZ)
         rig.add(pillar, stripe, win)
 
         if (4 > s && !openDoors) {
           const doorX = sx + sectionW * 0.5
           const door = new THREE.Mesh(doorGeo, accentNeonMat)
-          door.position.set(doorX, 0.82 + wallH * 0.44, sideZ)
+          door.position.set(doorX, 0.04 + wallH * 0.44, sideZ)
           rig.add(door)
         }
       }
     }
 
+    // Интерьер открытого вагона: диваны в простенках и верхние поручни
+    if (openDoors) {
+      const seatGeo = new THREE.BoxGeometry(sectionW * 0.52, 0.42, 0.48)
+      const backGeo = new THREE.BoxGeometry(sectionW * 0.52, 0.48, 0.1)
+      const railGeo = new THREE.CylinderGeometry(0.025, 0.025, len - 1.2, 8)
+      railGeo.rotateZ(Math.PI / 2)
+      disposables.push(seatGeo, backGeo, railGeo)
+
+      for (const sideSign of [-1, 1]) {
+        const seatZ = sideSign * (w * 0.5 - 0.38)
+        const backZ = sideSign * (w * 0.5 - 0.18)
+        for (let s = 0; 5 > s; s++) {
+          const sx = -len * 0.5 + sectionW * (s + 0.5)
+          const seat = new THREE.Mesh(seatGeo, seatLeatherMat)
+          seat.position.set(sx, 0.25, seatZ)
+          const back = new THREE.Mesh(backGeo, seatLeatherMat)
+          back.position.set(sx, 0.62, backZ)
+          rig.add(seat, back)
+        }
+        const handrail = new THREE.Mesh(railGeo, lightTrimMat)
+        handrail.position.set(0, bodyH - 0.48, sideSign * (w * 0.26))
+        rig.add(handrail)
+      }
+
+      const interiorLight = new THREE.PointLight(0xfef08a, 1.8, 9, 1.5)
+      interiorLight.position.set(0, bodyH - 0.42, 0)
+      rig.add(interiorLight)
+      disposables.push(interiorLight)
+    }
+
+    // 4. Лобовая маска кабины, фары и маршрутное табло
     const cabWinGeo = new THREE.BoxGeometry(0.16, 0.85, w * 0.34)
     const headGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.14, 10)
     headGeo.rotateZ(Math.PI / 2)
@@ -135,308 +174,240 @@ export const buildSubwayPrefab: PrefabBuilder = (entity, engine) => {
 
     for (const wz of [-w * 0.24, w * 0.24]) {
       const cw = new THREE.Mesh(cabWinGeo, glassMat)
-      cw.position.set(len * 0.5 + 0.01, h - 0.95, wz)
+      cw.position.set(len * 0.5 + 0.01, bodyH - 0.85, wz)
       const hl = new THREE.Mesh(headGeo, headlightMat)
-      hl.position.set(len * 0.5 + 0.03, 1.15, wz * 1.15)
+      hl.position.set(len * 0.5 + 0.03, 0.48, wz * 1.15)
       rig.add(cw, hl)
     }
 
     const routeSign = new THREE.Mesh(routeSignGeo, accentNeonMat)
-    routeSign.position.set(len * 0.5 + 0.02, h - 0.38, 0)
+    routeSign.position.set(len * 0.5 + 0.02, bodyH - 0.34, 0)
     rig.add(routeSign)
+  } else if (style === 'tunnel-arch') {
+    const len = entity.size.x || 16.0
+    const h = entity.size.y || 4.8
+    const w = entity.size.z || 5.4
+    const radius = w * 0.5
 
-    if (openDoors) {
-      const interiorLight = new THREE.PointLight(0xfef08a, 1.8, 9, 1.5)
-      interiorLight.position.set(0, h - 0.45, 0)
-      rig.add(interiorLight)
-      disposables.push(interiorLight)
+    const shellGeo = new THREE.CylinderGeometry(radius, radius, len, 18, 1, true, 0, Math.PI)
+    shellGeo.rotateZ(Math.PI / 2)
+    shellGeo.rotateX(Math.PI / 2)
+    const shellMat = new THREE.MeshLambertMaterial({ color: 0x1c1917, side: THREE.BackSide })
+    const shell = new THREE.Mesh(shellGeo, shellMat)
+    shell.position.y = h - radius
+    rig.add(shell)
+    disposables.push(shellGeo, shellMat)
+
+    const sideWallH = Math.max(0.8, h - radius)
+    const sideWallGeo = new THREE.BoxGeometry(len, sideWallH + 0.8, 0.22)
+    const wallN = new THREE.Mesh(sideWallGeo, rustIronMat)
+    wallN.position.set(0, sideWallH * 0.5 - 0.4, -radius)
+    const wallS = new THREE.Mesh(sideWallGeo, rustIronMat)
+    wallS.position.set(0, sideWallH * 0.5 - 0.4, radius)
+    rig.add(wallN, wallS)
+    disposables.push(sideWallGeo)
+
+    const ribGeo = new THREE.TorusGeometry(radius - 0.06, 0.08, 6, 18, Math.PI)
+    ribGeo.rotateY(Math.PI / 2)
+    disposables.push(ribGeo)
+
+    const ribStep = 1.6
+    const ribCount = Math.floor(len / ribStep)
+    const startX = -((ribCount - 1) * ribStep) * 0.5
+    for (let i = 0; ribCount > i; i++) {
+      const rib = new THREE.Mesh(ribGeo, steelMat)
+      rib.position.set(startX + i * ribStep, sideWallH, 0)
+      rig.add(rib)
     }
-  } else if (style === 'subway-tracks') {
-    const len = entity.size.x || 56
-    const trackW = entity.size.z || 4.8
 
-    const bedGeo = new THREE.BoxGeometry(len, 0.08, trackW)
-    const bed = new THREE.Mesh(bedGeo, darkMetalMat)
-    bed.position.y = 0.04
-    rig.add(bed)
-    disposables.push(bedGeo)
+    const pipeGeo = new THREE.CylinderGeometry(0.11, 0.11, len, 8)
+    pipeGeo.rotateZ(Math.PI / 2)
+    const cableGeo = new THREE.BoxGeometry(len, 0.16, 0.12)
+    const blastDoorLeafGeo = new THREE.BoxGeometry(1.6, h * 0.78, 0.28)
+    const lampGeo = new THREE.SphereGeometry(0.16, 8, 8)
+    disposables.push(pipeGeo, cableGeo, blastDoorLeafGeo, lampGeo)
 
-    const tieGeo = new THREE.BoxGeometry(0.28, 0.12, 2.35)
-    const railGeo = new THREE.BoxGeometry(len, 0.14, 0.09)
-    const thirdRailGeo = new THREE.BoxGeometry(len, 0.24, 0.18)
-    disposables.push(tieGeo, railGeo, thirdRailGeo)
+    const pipeS = new THREE.Mesh(pipeGeo, woodMat)
+    pipeS.position.set(0, 0.55, radius - 0.18)
+    const cableN = new THREE.Mesh(cableGeo, darkMetalMat)
+    cableN.position.set(0, 1.65, -radius + 0.14)
+    const cableS = new THREE.Mesh(cableGeo, darkMetalMat)
+    cableS.position.set(0, 1.85, radius - 0.14)
+    rig.add(pipeS, cableN, cableS)
 
-    const tieStep = 0.85
-    const tieCount = Math.floor(len / tieStep)
-    const startX = -((tieCount - 1) * tieStep) * 0.5
-    for (let i = 0; tieCount > i; i++) {
-      const tie = new THREE.Mesh(tieGeo, woodMat)
-      tie.position.set(startX + i * tieStep, 0.1, 0)
-      rig.add(tie)
-    }
+    const blastDoorOpen = new THREE.Mesh(blastDoorLeafGeo, steelMat)
+    blastDoorOpen.position.set(-len * 0.5 + 0.9, (h * 0.78) * 0.5 - 0.2, -radius + 0.35)
+    rig.add(blastDoorOpen)
 
-    for (const rz of [-0.76, 0.76]) {
-      const rail = new THREE.Mesh(railGeo, lightTrimMat)
-      rail.position.set(0, 0.21, rz)
-      rig.add(rail)
-    }
-
-    const thirdRail = new THREE.Mesh(thirdRailGeo, accentNeonMat)
-    thirdRail.position.set(0, 0.28, -1.45)
-    rig.add(thirdRail)
-  } else if (style === 'subway-platform') {
-    const len = entity.size.x || 56
-    const w = entity.size.z || 14
-
-    const deckGeo = new THREE.BoxGeometry(len, 0.22, w)
-    const deck = new THREE.Mesh(deckGeo, marbleMat)
-    deck.position.y = 0.11
-
-    const edgeStripGeo = new THREE.BoxGeometry(len, 0.23, 0.24)
-    const stripNorth = new THREE.Mesh(edgeStripGeo, warningLineMat)
-    stripNorth.position.set(0, 0.115, -w * 0.5 + 0.35)
-    const stripSouth = new THREE.Mesh(edgeStripGeo, warningLineMat)
-    stripSouth.position.set(0, 0.115, w * 0.5 - 0.35)
-
-    rig.add(deck, stripNorth, stripSouth)
-    disposables.push(deckGeo, edgeStripGeo)
-  } else if (style === 'station-ceiling') {
-    // Сводчатый потолок станции (по фото 1: светлый цилиндрический свод со световыми карнизами; виден в FPS)
-    const len = entity.size.x || 60
-    const w = entity.size.z || 28
-    const baseH = entity.size.y || 4.4
-
-    const ceilingGroup = new THREE.Group()
-    rig.add(ceilingGroup)
-
-    // Центральный свод над перроном
-    const archRadius = w * 0.24
-    const archGeo = new THREE.CylinderGeometry(
-      archRadius,
-      archRadius,
-      len,
-      20,
-      1,
-      true,
-      0,
-      Math.PI
-    )
-    archGeo.rotateZ(Math.PI / 2)
-    archGeo.rotateY(Math.PI / 2)
-    archGeo.scale(1, 0.42, 1)
-    const arch = new THREE.Mesh(archGeo, ceilingMat)
-    arch.position.set(0, baseH, 0)
-
-    // Боковые перекрытия над путями
-    const wingW = w * 0.3
-    const wingGeo = new THREE.BoxGeometry(len, 0.24, wingW)
-    const wingN = new THREE.Mesh(wingGeo, marbleMat)
-    wingN.position.set(0, baseH + 0.12, -w * 0.35)
-    const wingS = new THREE.Mesh(wingGeo, marbleMat)
-    wingS.position.set(0, baseH + 0.12, w * 0.35)
-
-    // Световые карнизы вдоль линий колонн (как на первом фото)
-    const lightStripGeo = new THREE.BoxGeometry(len - 1, 0.12, 0.35)
-    const stripN = new THREE.Mesh(lightStripGeo, headlightMat)
-    stripN.position.set(0, baseH - 0.04, -4.6)
-    const stripS = new THREE.Mesh(lightStripGeo, headlightMat)
-    stripS.position.set(0, baseH - 0.04, 4.6)
-
-    ceilingGroup.add(arch, wingN, wingS, stripN, stripS)
-    disposables.push(archGeo, wingGeo, lightStripGeo)
-
-    customOnFrame = () => {
-      ceilingGroup.visible = input.cameraMode.value === 'fps'
-    }
-  } else if (style === 'turnstile-row') {
-    // Современные стеклянные распашные турникеты с логотипом метро (по фото 2)
-    const passages = Math.max(2, Number(entity.meta.count ?? 4))
-    const laneW = 1.15
-    const postGeo = new THREE.BoxGeometry(1.55, 1.02, 0.26)
-    const capGeo = new THREE.BoxGeometry(1.58, 0.06, 0.28)
-    const validatorGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.03, 14)
-    const ledBandMat = new THREE.MeshBasicMaterial({ color: 0xef4444 })
-    const ledBandGeo = new THREE.BoxGeometry(1.58, 0.05, 0.29)
-    const glassFlapMat = new THREE.MeshLambertMaterial({
-      color: 0xe0f2fe,
-      transparent: true,
-      opacity: 0.42,
-    })
-    const redStripeMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 })
-    const flapGeo = new THREE.BoxGeometry(0.04, 0.78, laneW * 0.46)
-const stripeGeo = new THREE.BoxGeometry(0.05, 0.28, laneW * 0.44)
-disposables.push(
-postGeo,
-capGeo,
-validatorGeo,
-ledBandMat,
-ledBandGeo,
-glassFlapMat,
-redStripeMat,
-flapGeo,
-stripeGeo
-)
-const flaps: Array<{ pivot: THREE.Group; dir: number }> = []
-const totalPosts = passages + 1
-const startZ = -((totalPosts - 1) * laneW) * 0.5
-for (let i = 0; totalPosts > i; i++) {
-const pz = startZ + i * laneW
-const post = new THREE.Mesh(postGeo, chromeMat)
-post.position.set(0, 0.51, pz)
-const cap = new THREE.Mesh(capGeo, steelMat)
-cap.position.set(0, 1.04, pz)
-const ledBand = new THREE.Mesh(ledBandGeo, ledBandMat)
-ledBand.position.set(0, 0.88, pz)
-const valFront = new THREE.Mesh(validatorGeo, warningLineMat)
-valFront.position.set(-0.55, 1.08, pz)
-rig.add(post, cap, ledBand, valFront)
-// Стеклянные створки в каждом проходе (по 2 встречных створки на проход)
-if (passages > i) {
-const leftPivot = new THREE.Group()
-leftPivot.position.set(0, 0.56, pz + 0.13)
-const leftFlap = new THREE.Mesh(flapGeo, glassFlapMat)
-leftFlap.position.set(0, 0, laneW * 0.23)
-const leftRed = new THREE.Mesh(stripeGeo, redStripeMat)
-leftRed.position.set(0, -0.1, laneW * 0.23)
-leftPivot.add(leftFlap, leftRed)
-rig.add(leftPivot)
-flaps.push({ pivot: leftPivot, dir: 1 })
-const rightPivot = new THREE.Group()
-rightPivot.position.set(0, 0.56, pz + laneW - 0.13)
-const rightFlap = new THREE.Mesh(flapGeo, glassFlapMat)
-rightFlap.position.set(0, 0, -laneW * 0.23)
-const rightRed = new THREE.Mesh(stripeGeo, redStripeMat)
-rightRed.position.set(0, -0.1, -laneW * 0.23)
-rightPivot.add(rightFlap, rightRed)
-rig.add(rightPivot)
-flaps.push({ pivot: rightPivot, dir: -1 })
+    for (let lx = -len * 0.38; len * 0.38 >= lx; lx += 3.8) {
+      const lamp = new THREE.Mesh(lampGeo, headlightMat)
+      lamp.position.set(lx, sideWallH + 0.45, radius - 0.24)
+      rig.add(lamp)
 }
+} else if (style === 'subway-tracks') {
+// Пути утоплены ниже уровня перрона (балласт на y = -0.82, головка рельса на y = -0.68)
+const len = entity.size.x || 56
+const trackW = entity.size.z || 4.8
+const bedGeo = new THREE.BoxGeometry(len, 0.08, trackW)
+const bed = new THREE.Mesh(bedGeo, darkMetalMat)
+bed.position.y = -0.82
+rig.add(bed)
+disposables.push(bedGeo)
+const tieGeo = new THREE.BoxGeometry(0.28, 0.12, 2.35)
+const railGeo = new THREE.BoxGeometry(len, 0.14, 0.09)
+const thirdRailGeo = new THREE.BoxGeometry(len, 0.24, 0.18)
+disposables.push(tieGeo, railGeo, thirdRailGeo)
+const tieStep = 0.85
+const tieCount = Math.floor(len / tieStep)
+const startX = -((tieCount - 1) * tieStep) * 0.5
+for (let i = 0; tieCount > i; i++) {
+const tie = new THREE.Mesh(tieGeo, woodMat)
+tie.position.set(startX + i * tieStep, -0.76, 0)
+rig.add(tie)
 }
-let openAngle = entity.state.value === 'open' ? Math.PI * 0.48 : 0
-customOnFrame = (dt) => {
-const isOpen = entity.state.value === 'open'
-ledBandMat.color.setHex(isOpen ? 0x10b981 : 0xef4444)
-const targetAngle = isOpen ? Math.PI * 0.48 : 0
-if (Math.abs(openAngle - targetAngle) > 0.005) {
-openAngle += Math.sign(targetAngle - openAngle) * Math.min(Math.abs(targetAngle - openAngle), dt * 3.8)
-for (const f of flaps) {
-f.pivot.rotation.y = openAngle * f.dir
+for (const rz of [-0.76, 0.76]) {
+const rail = new THREE.Mesh(railGeo, lightTrimMat)
+rail.position.set(0, -0.68, rz)
+rig.add(rail)
 }
+const thirdRail = new THREE.Mesh(thirdRailGeo, accentNeonMat)
+thirdRail.position.set(0, -0.58, -1.45)
+rig.add(thirdRail)
+} else if (style === 'subway-platform') {
+// Платформа с верхней поверхностью на y = 0.02 и вертикальным цоколем вниз до путевого ложа (y = -0.82)
+const len = entity.size.x || 56
+const w = entity.size.z || 15
+const deckGeo = new THREE.BoxGeometry(len, 0.84, w)
+const deck = new THREE.Mesh(deckGeo, marbleMat)
+deck.position.y = -0.4
+const edgeStripGeo = new THREE.BoxGeometry(len, 0.04, 0.24)
+const stripNorth = new THREE.Mesh(edgeStripGeo, warningLineMat)
+stripNorth.position.set(0, 0.025, -w * 0.5 + 0.35)
+const stripSouth = new THREE.Mesh(edgeStripGeo, warningLineMat)
+stripSouth.position.set(0, 0.025, w * 0.5 - 0.35)
+rig.add(deck, stripNorth, stripSouth)
+disposables.push(deckGeo, edgeStripGeo)
+} else if (style === 'station-ceiling') {
+const len = entity.size.x || 60
+const h = entity.size.y || 4.4
+const w = entity.size.z || 32
+ceilingGroup = new THREE.Group()
+rig.add(ceilingGroup)
+const roofSlabGeo = new THREE.BoxGeometry(len, 0.25, w)
+const roofSlab = new THREE.Mesh(roofSlabGeo, darkMetalMat)
+roofSlab.position.y = h + 0.12
+ceilingGroup.add(roofSlab)
+disposables.push(roofSlabGeo)
+const archBeamGeo = new THREE.BoxGeometry(0.45, 0.35, w - 0.4)
+const lightTubeGeo = new THREE.BoxGeometry(0.22, 0.08, 4.8)
+disposables.push(archBeamGeo, lightTubeGeo)
+for (let bx = -len * 0.45; len * 0.45 >= bx; bx += 6.5) {
+const beam = new THREE.Mesh(archBeamGeo, steelMat)
+beam.position.set(bx, h - 0.12, 0)
+ceilingGroup.add(beam)
+for (const lz of [-8.5, 0, 8.5]) {
+const tube = new THREE.Mesh(lightTubeGeo, headlightMat)
+tube.position.set(bx + 3.2, h - 0.04, lz)
+ceilingGroup.add(tube)
 }
 }
 } else if (style === 'sos-pillar') {
-// Красно-синяя колонна экстренной связи «ИНФО / SOS» с верхним монитором (по первому фото)
-const pipeGeo = new THREE.CylinderGeometry(0.035, 0.035, 3.3, 8)
-const bodyGeo = new THREE.BoxGeometry(0.32, 2.25, 0.88)
-const screenFrameGeo = new THREE.BoxGeometry(0.24, 0.68, 1.05)
-const screenFaceGeo = new THREE.PlaneGeometry(0.96, 0.6)
-disposables.push(pipeGeo, bodyGeo, screenFrameGeo, screenFaceGeo)
-// Хромированный трубчатый каркас
-for (const [px, pz] of [
-[-0.18, -0.46],
-[0.18, -0.46],
-[-0.18, 0.46],
-[0.18, 0.46],
-]) {
-const pipe = new THREE.Mesh(pipeGeo, chromeMat)
-pipe.position.set(px, 1.65, pz)
-rig.add(pipe)
+const h = entity.size.y || 3.3
+const d = entity.size.z || 1.2
+const w = entity.size.x || 0.7
+const plinthGeo = new THREE.BoxGeometry(w + 0.14, 0.28, d + 0.14)
+const plinth = new THREE.Mesh(plinthGeo, darkMetalMat)
+plinth.position.y = 0.14
+const halfD = d * 0.5 - 0.02
+const colGeo = new THREE.BoxGeometry(w, h - 0.45, halfD)
+const redHalf = new THREE.Mesh(colGeo, accentNeonMat)
+redHalf.position.set(0, 0.28 + (h - 0.45) * 0.5, -halfD * 0.5)
+const blueHalf = new THREE.Mesh(colGeo, blueSignMat)
+blueHalf.position.set(0, 0.28 + (h - 0.45) * 0.5, halfD * 0.5)
+const capGeo = new THREE.BoxGeometry(w + 0.18, 0.22, d + 0.18)
+const cap = new THREE.Mesh(capGeo, darkMetalMat)
+cap.position.y = h - 0.08
+const panelGeo = new THREE.BoxGeometry(w + 0.06, 0.9, 0.42)
+const panel = new THREE.Mesh(panelGeo, steelMat)
+panel.position.set(0, 1.35, -halfD * 0.5)
+blinkLedMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+const btnGeo = new THREE.CylinderGeometry(0.07, 0.07, 0.08, 10)
+btnGeo.rotateZ(Math.PI / 2)
+const sosBtn = new THREE.Mesh(btnGeo, blinkLedMat)
+sosBtn.position.set(-w * 0.5 - 0.03, 1.25, -halfD * 0.5)
+rig.add(plinth, redHalf, blueHalf, cap, panel, sosBtn)
+disposables.push(plinthGeo, colGeo, capGeo, panelGeo, btnGeo, blinkLedMat)
+} else if (style === 'turnstile-row') {
+const count = Math.max(3, Number(entity.meta.count ?? 5))
+const stepZ = 1.45
+const bodyGeo = new THREE.BoxGeometry(1.5, 1.05, 0.28)
+const topGeo = new THREE.BoxGeometry(1.56, 0.08, 0.32)
+const flapGeo = new THREE.BoxGeometry(0.06, 0.68, 0.52)
+disposables.push(bodyGeo, topGeo, flapGeo)
+turnstileFlaps = []
+const startZ = -((count - 1) * stepZ) * 0.5
+for (let i = 0; count >= i; i++) {
+const tz = startZ + i * stepZ
+const post = new THREE.Mesh(bodyGeo, steelMat)
+post.position.set(0, 0.525, tz)
+const cap = new THREE.Mesh(topGeo, accentNeonMat)
+cap.position.set(0, 1.08, tz)
+rig.add(post, cap)
+if (count > i) {
+const leftClosedZ = tz + 0.34
+const rightClosedZ = tz + stepZ - 0.34
+const flapLeft = new THREE.Mesh(flapGeo, accentNeonMat)
+flapLeft.position.set(0, 0.55, leftClosedZ)
+const flapRight = new THREE.Mesh(flapGeo, accentNeonMat)
+flapRight.position.set(0, 0.55, rightClosedZ)
+rig.add(flapLeft, flapRight)
+turnstileFlaps.push(
+{ mesh: flapLeft, closedZ: leftClosedZ, dir: -1 },
+{ mesh: flapRight, closedZ: rightClosedZ, dir: 1 }
+)
 }
-// Красно-синяя лицевая панель с надписями ИНФО / SOS и логотипом М
-let pillarMat: THREE.Material = accentNeonMat
-if (typeof document !== 'undefined') {
-const c = document.createElement('canvas')
-c.width = 256
-c.height = 512
-const ctx = c.getContext('2d')
-if (ctx) {
-ctx.fillStyle = '#1e3a8a'
-ctx.fillRect(0, 0, 128, 512)
-ctx.fillStyle = '#dc2626'
-ctx.fillRect(128, 0, 128, 512)
-ctx.fillStyle = '#ffffff'
-ctx.font = 'bold 28px sans-serif'
-ctx.textAlign = 'center'
-ctx.fillText('ИНФО', 64, 58)
-ctx.fillText('SOS', 192, 58)
-// Круглый белый знак «М»
-ctx.beginPath()
-ctx.arc(128, 115, 28, 0, Math.PI * 2)
-ctx.fill()
-ctx.fillStyle = '#dc2626'
-ctx.font = 'bold 34px sans-serif'
-ctx.fillText('М', 128, 127)
-const tex = new THREE.CanvasTexture(c)
-tex.colorSpace = THREE.SRGBColorSpace
-pillarMat = new THREE.MeshLambertMaterial({ map: tex })
-disposables.push(tex, pillarMat)
 }
-}
-const body = new THREE.Mesh(bodyGeo, [
-pillarMat,
-pillarMat,
-darkMetalMat,
-darkMetalMat,
-chromeMat,
-chromeMat,
-])
-body.position.y = 1.25
-rig.add(body)
-// Верхний информационный дисплей
-const screenFrame = new THREE.Mesh(screenFrameGeo, darkMetalMat)
-screenFrame.position.y = 2.85
-const screenMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-const screenFaceL = new THREE.Mesh(screenFaceGeo, screenMat)
-screenFaceL.position.set(-0.125, 2.85, 0)
-screenFaceL.rotation.y = -Math.PI / 2
-const screenFaceR = new THREE.Mesh(screenFaceGeo, screenMat)
-screenFaceR.position.set(0.125, 2.85, 0)
-screenFaceR.rotation.y = Math.PI / 2
-rig.add(screenFrame, screenFaceL, screenFaceR)
-disposables.push(screenMat)
 } else if (style === 'office-desk') {
-// Офисное рабочее место операторов прослушки: стол, монитор, клавиатура и кресло
-const topGeo = new THREE.BoxGeometry(1.7, 0.08, 0.85)
-const legGeo = new THREE.BoxGeometry(0.07, 0.74, 0.78)
-const monStandGeo = new THREE.BoxGeometry(0.14, 0.22, 0.12)
-const monFrameGeo = new THREE.BoxGeometry(0.76, 0.46, 0.06)
-const monScreenGeo = new THREE.PlaneGeometry(0.7, 0.4)
-const kbGeo = new THREE.BoxGeometry(0.46, 0.03, 0.16)
-const screenMat = new THREE.MeshBasicMaterial({ color: accentColor })
-disposables.push(topGeo, legGeo, monStandGeo, monFrameGeo, monScreenGeo, kbGeo, screenMat)
-const deskTop = new THREE.Mesh(topGeo, officeDeskMat)
-deskTop.position.y = 0.74
-rig.add(deskTop)
-for (const lx of [-0.76, 0.76]) {
-const leg = new THREE.Mesh(legGeo, darkMetalMat)
-leg.position.set(lx, 0.37, 0)
-rig.add(leg)
-}
-const stand = new THREE.Mesh(monStandGeo, darkMetalMat)
-stand.position.set(0, 0.88, -0.2)
-const monFrame = new THREE.Mesh(monFrameGeo, darkMetalMat)
-monFrame.position.set(0, 1.15, -0.2)
-const monScreen = new THREE.Mesh(monScreenGeo, screenMat)
-monScreen.position.set(0, 1.15, -0.168)
-const kb = new THREE.Mesh(kbGeo, chromeMat)
-kb.position.set(0, 0.79, 0.12)
-rig.add(stand, monFrame, monScreen, kb)
-// Офисное кресло на крестовине перед столом
+const deskGeo = new THREE.BoxGeometry(1.6, 0.08, 0.85)
+const legGeo = new THREE.BoxGeometry(0.08, 0.74, 0.78)
+const monStandGeo = new THREE.BoxGeometry(0.14, 0.22, 0.14)
+const monBodyGeo = new THREE.BoxGeometry(0.62, 0.38, 0.06)
+const monScreenGeo = new THREE.BoxGeometry(0.56, 0.32, 0.02)
 const chairSeatGeo = new THREE.BoxGeometry(0.5, 0.08, 0.48)
-const chairBackGeo = new THREE.BoxGeometry(0.48, 0.54, 0.07)
-const chairStemGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.44, 8)
-const chairBaseGeo = new THREE.BoxGeometry(0.56, 0.05, 0.56)
-disposables.push(chairSeatGeo, chairBackGeo, chairStemGeo, chairBaseGeo)
-const seat = new THREE.Mesh(chairSeatGeo, darkMetalMat)
-seat.position.set(0.08, 0.46, 0.62)
-const back = new THREE.Mesh(chairBackGeo, darkMetalMat)
-back.position.set(0.08, 0.76, 0.84)
-back.rotation.x = 0.12
-const stem = new THREE.Mesh(chairStemGeo, chromeMat)
-stem.position.set(0.08, 0.23, 0.62)
-const base = new THREE.Mesh(chairBaseGeo, chromeMat)
-base.position.set(0.08, 0.03, 0.62)
-rig.add(seat, back, stem, base)
+const chairBackGeo = new THREE.BoxGeometry(0.48, 0.52, 0.08)
+const chairLegGeo = new THREE.CylinderGeometry(0.05, 0.22, 0.44, 8)
+disposables.push(
+deskGeo,
+legGeo,
+monStandGeo,
+monBodyGeo,
+monScreenGeo,
+chairSeatGeo,
+chairBackGeo,
+chairLegGeo
+)
+const deskTop = new THREE.Mesh(deskGeo, woodMat)
+deskTop.position.set(0, 0.75, 0)
+const legL = new THREE.Mesh(legGeo, darkMetalMat)
+legL.position.set(-0.72, 0.37, 0)
+const legR = new THREE.Mesh(legGeo, darkMetalMat)
+legR.position.set(0.72, 0.37, 0)
+for (const mx of [-0.36, 0.36]) {
+const stand = new THREE.Mesh(monStandGeo, darkMetalMat)
+stand.position.set(mx, 0.88, -0.18)
+const frame = new THREE.Mesh(monBodyGeo, darkMetalMat)
+frame.position.set(mx, 1.12, -0.18)
+const screen = new THREE.Mesh(monScreenGeo, screenGlowMat)
+screen.position.set(mx, 1.12, -0.14)
+rig.add(stand, frame, screen)
+}
+const chairBase = new THREE.Mesh(chairLegGeo, darkMetalMat)
+chairBase.position.set(0, 0.22, 0.58)
+const chairSeat = new THREE.Mesh(chairSeatGeo, steelMat)
+chairSeat.position.set(0, 0.46, 0.58)
+const chairBack = new THREE.Mesh(chairBackGeo, steelMat)
+chairBack.position.set(0, 0.74, 0.8)
+rig.add(deskTop, legL, legR, chairBase, chairSeat, chairBack)
 } else if (style === 'wiretap-server') {
 const w = entity.size.x || 1.2
 const h = entity.size.y || 2.3
@@ -464,7 +435,6 @@ reel.position.set(rx, 1.56, d * 0.5 + 0.03)
 rig.add(reel)
 }
 } else {
-// Облицованная мрамором колонна станции метро (по фото 1)
 const w = entity.size.x || 1.2
 const h = entity.size.y || 4.4
 const d = entity.size.z || 1.2
@@ -484,6 +454,7 @@ rig.add(plinth, shaft, capital, neonBand)
 disposables.push(plinthGeo, shaftGeo, capitalGeo, neonBandGeo)
 }
 const phaseOffset = (entity.pos.x + entity.pos.z) * 0.35
+let flapOpenProgress = entity.state.value === 'open' ? 1 : 0
 const disposeBindings = [
 engine.effect(() => {
 root.visible = entity.isAlive.value && entity.isActive.value
@@ -497,12 +468,29 @@ item.dispose()
 return {
 root,
 disposeBindings,
-onFrame: (dt, elapsed) => {
-customOnFrame?.(dt, elapsed)
+onFrame:
+blinkLedMat || ceilingGroup || turnstileFlaps
+? (dt, elapsed) => {
+if (ceilingGroup) {
+ceilingGroup.visible = input.cameraMode.value === 'fps'
+}
 if (blinkLedMat) {
 const pulse = 0.55 + 0.45 * Math.sin(elapsed * 5.0 + phaseOffset)
 blinkLedMat.color.setHex(accentColor).multiplyScalar(pulse)
 }
-},
+if (turnstileFlaps) {
+const target = entity.state.value === 'open' ? 1 : 0
+if (Math.abs(flapOpenProgress - target) > 0.001) {
+flapOpenProgress +=
+Math.sign(target - flapOpenProgress) *
+Math.min(Math.abs(target - flapOpenProgress), dt * 3.2)
+for (const f of turnstileFlaps) {
+f.mesh.position.z = f.closedZ + f.dir * 0.32 * flapOpenProgress
+f.mesh.scale.z = Math.max(0.05, 1 - flapOpenProgress * 0.92)
+}
+}
+}
+}
+: undefined,
 }
 }
