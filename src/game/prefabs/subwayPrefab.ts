@@ -183,7 +183,7 @@ export const buildSubwayPrefab: PrefabBuilder = (entity, engine) => {
     const routeSign = new THREE.Mesh(routeSignGeo, accentNeonMat)
     routeSign.position.set(len * 0.5 + 0.02, bodyH - 0.34, 0)
     rig.add(routeSign)
-      } else if (style === 'tunnel-arch') {
+  } else if (style === 'tunnel-arch') {
     const len = entity.size.x || 24
     const h = entity.size.y || 4.8
     const w = entity.size.z || 5.4
@@ -191,187 +191,283 @@ export const buildSubwayPrefab: PrefabBuilder = (entity, engine) => {
     const wallBaseY = -0.85
     const springY = h - radius
 
-    // 1. Вертикальные путевые стены тоннеля от балласта (-0.85м) до пяты свода
+    // 1. Вертикальные нижние стенки путевого ложа от балласта (-0.85м) до пяты свода
     const sideWallH = Math.max(0.4, springY - wallBaseY)
-    const wallGeo = new THREE.BoxGeometry(len, sideWallH, 0.28)
+    const wallGeo = new THREE.BoxGeometry(len, sideWallH, 0.22)
     const wallN = new THREE.Mesh(wallGeo, darkMetalMat)
-    wallN.position.set(0, wallBaseY + sideWallH * 0.5, -radius + 0.14)
+    wallN.position.set(0, wallBaseY + sideWallH * 0.5, -radius + 0.11)
     const wallS = new THREE.Mesh(wallGeo, darkMetalMat)
-    wallS.position.set(0, wallBaseY + sideWallH * 0.5, radius - 0.14)
+    wallS.position.set(0, wallBaseY + sideWallH * 0.5, radius - 0.11)
     rig.add(wallN, wallS)
     disposables.push(wallGeo)
 
-    // 2. Полукруглый свод строго сверху (от стены -Z через верх +Y до стены +Z)
+    // 2. Чугунный полукруглый свод тоннеля (строго сверху: от стены -Z через верх +Y до стены +Z)
     const archGeo = new THREE.CylinderGeometry(
       radius,
       radius,
       len,
-      20,
+      24,
       1,
       true,
       0,
       Math.PI
     )
-    archGeo.rotateZ(-Math.PI / 2)
-    archGeo.rotateX(-Math.PI / 2)
+    archGeo.rotateZ(Math.PI / 2)
     const archMat = new THREE.MeshLambertMaterial({ color: 0x0b1120, side: THREE.DoubleSide })
     const arch = new THREE.Mesh(archGeo, archMat)
     arch.position.set(0, springY, 0)
     rig.add(arch)
     disposables.push(archGeo, archMat)
 
-    // 3. Верхние чугунные тюбинговые рёбра жёсткости
-    const ribGeo = new THREE.TorusGeometry(radius - 0.08, 0.1, 8, 20, Math.PI)
+    // 3. Поперечные чугунные рёбра тюбингов и продольные кессонные перемычки (как на фото метро)
+    const ribGeo = new THREE.TorusGeometry(radius - 0.08, 0.09, 8, 24, Math.PI)
     ribGeo.rotateY(Math.PI / 2)
-    disposables.push(ribGeo)
+    const stringerGeo = new THREE.BoxGeometry(len, 0.08, 0.08)
+    disposables.push(ribGeo, stringerGeo)
 
-    const ribStep = 2.6
+    const ribStep = 2.0
     const ribCount = Math.max(2, Math.floor(len / ribStep))
     const startX = -((ribCount - 1) * ribStep) * 0.5
     for (let i = 0; ribCount > i; i++) {
-      const rib = new THREE.Mesh(ribGeo, steelMat)
+      const rib = new THREE.Mesh(ribGeo, rustIronMat)
       rib.position.set(startX + i * ribStep, springY, 0)
       rig.add(rib)
     }
 
-        // 4. Облицовка портала тоннеля (пассажирская со станции или строгая техническая на перегоне)
-    const isServicePortal = Boolean(entity.meta.servicePortal)
-    const portalFrameMat = new THREE.MeshLambertMaterial({ color: 0x334155 })
-    const portalTrimMat = new THREE.MeshLambertMaterial({ color: 0x1e293b })
-    const clockBoxMat = new THREE.MeshLambertMaterial({ color: 0x09090b })
-    const deadLedMat = new THREE.MeshBasicMaterial({ color: 0x7f1d1d })
-    const mirrorGlassMat = new THREE.MeshLambertMaterial({ color: 0x64748b })
-    const signWhiteMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 })
-    const hazardYellowMat = new THREE.MeshBasicMaterial({ color: 0xeab308 })
-    const signalBlueMat = new THREE.MeshBasicMaterial({ color: 0x0284c7 })
+    // Продольные рёбра кессонов вдоль свода
+    for (const ang of [0.35, 0.85, 1.35, 1.79, 2.29, 2.79]) {
+      const sy = springY + Math.sin(ang) * (radius - 0.09)
+      const sz = Math.cos(ang) * (radius - 0.09)
+      const stringer = new THREE.Mesh(stringerGeo, rustIronMat)
+      stringer.position.set(0, sy, sz)
+      rig.add(stringer)
+    }
 
-    const headerGeo = new THREE.BoxGeometry(0.32, 1.15, w + 0.8)
-    const corniceGeo = new THREE.BoxGeometry(0.42, 0.14, w + 1.0)
-    const pilasterGeo = new THREE.BoxGeometry(0.36, 5.15, 0.48)
+    // 4. Силовые кабели на кронштейнах по стенам + магистральная труба у основания стены
+    const cableGeo = new THREE.CylinderGeometry(0.032, 0.032, len, 6)
+    cableGeo.rotateZ(Math.PI / 2)
+    const pipeGeo = new THREE.CylinderGeometry(0.11, 0.11, len, 10)
+    pipeGeo.rotateZ(Math.PI / 2)
+    const bracketGeo = new THREE.BoxGeometry(0.08, 0.42, 0.24)
+    disposables.push(cableGeo, pipeGeo, bracketGeo)
 
-    disposables.push(
-      portalFrameMat,
-      portalTrimMat,
-      clockBoxMat,
-      deadLedMat,
-      mirrorGlassMat,
-      signWhiteMat,
-      hazardYellowMat,
-      signalBlueMat,
-      headerGeo,
-      corniceGeo,
-      pilasterGeo
-    )
-
-    if (isServicePortal) {
-      // Технический перегонный портал: строгий бетонный оголовок без пассажирских часов и зеркала + маневровый светофор
-      const signalMastGeo = new THREE.CylinderGeometry(0.04, 0.05, 1.9, 8)
-      const signalHeadGeo = new THREE.BoxGeometry(0.18, 0.44, 0.18)
-      const signalLensGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.04, 10)
-      signalLensGeo.rotateZ(Math.PI / 2)
-      const hazardBarGeo = new THREE.BoxGeometry(0.06, 0.18, w + 0.4)
-      disposables.push(signalMastGeo, signalHeadGeo, signalLensGeo, hazardBarGeo)
-
-      for (const dir of [-1, 1] as const) {
-        const portalX = dir * (len * 0.5 - 0.16)
-        const outSign = dir
-
-        const header = new THREE.Mesh(headerGeo, portalTrimMat)
-        header.position.set(portalX, 3.72, 0)
-
-        const hazardBar = new THREE.Mesh(hazardBarGeo, hazardYellowMat)
-        hazardBar.position.set(portalX + outSign * 0.16, 3.22, 0)
-
-        const pilasterN = new THREE.Mesh(pilasterGeo, portalTrimMat)
-        pilasterN.position.set(portalX, 1.72, -radius - 0.12)
-        const pilasterS = new THREE.Mesh(pilasterGeo, portalTrimMat)
-        pilasterS.position.set(portalX, 1.72, radius + 0.12)
-
-        // Низкий карликовый/мачтовый маневровый светофор у края пути
-        const mast = new THREE.Mesh(signalMastGeo, portalTrimMat)
-        mast.position.set(portalX + outSign * 0.25, 0.1, -radius + 0.35)
-        const head = new THREE.Mesh(signalHeadGeo, clockBoxMat)
-        head.position.set(portalX + outSign * 0.25, 1.15, -radius + 0.35)
-        const lensTop = new THREE.Mesh(signalLensGeo, deadLedMat)
-        lensTop.position.set(portalX + outSign * 0.34, 1.24, -radius + 0.35)
-        const lensBot = new THREE.Mesh(signalLensGeo, signalBlueMat)
-        lensBot.position.set(portalX + outSign * 0.34, 1.06, -radius + 0.35)
-
-        rig.add(header, hazardBar, pilasterN, pilasterS, mast, head, lensTop, lensBot)
+    for (const sideSign of [-1, 1]) {
+      const wallInnerZ = sideSign * (radius - 0.26)
+      // Три яруса силовых кабелей
+      for (const cy of [0.35, 0.55, 0.75]) {
+        const cable = new THREE.Mesh(cableGeo, darkMetalMat)
+        cable.position.set(0, cy, wallInnerZ)
+        rig.add(cable)
       }
-    } else {
-      // Пассажирский портал станции: мраморный оголовок, погашенные часы + интервал, рейка остановки и зеркало
-      const clockCaseGeo = new THREE.BoxGeometry(0.18, 0.42, 1.38)
-      const intervalCaseGeo = new THREE.BoxGeometry(0.18, 0.42, 0.86)
-      const dashGeo = new THREE.BoxGeometry(0.03, 0.045, 0.13)
-      const stopPostGeo = new THREE.BoxGeometry(0.08, 1.1, 0.22)
-      const stripeGeo = new THREE.BoxGeometry(0.09, 0.16, 0.23)
-      const mirrorStandGeo = new THREE.CylinderGeometry(0.035, 0.035, 2.2, 8)
-      const mirrorFrameGeo = new THREE.BoxGeometry(0.1, 0.85, 0.68)
-      const mirrorFaceGeo = new THREE.BoxGeometry(0.11, 0.75, 0.58)
+      // Магистральная труба вдоль путевого ложа
+      const pipe = new THREE.Mesh(pipeGeo, steelMat)
+      pipe.position.set(0, -0.45, sideSign * (radius - 0.34))
+      rig.add(pipe)
 
-      disposables.push(
-        clockCaseGeo,
-        intervalCaseGeo,
-        dashGeo,
-        stopPostGeo,
-        stripeGeo,
-        mirrorStandGeo,
-        mirrorFrameGeo,
-        mirrorFaceGeo
-      )
-
-      const clockY = 3.55
-      for (const dir of [-1, 1] as const) {
-        const portalX = dir * (len * 0.5 - 0.16)
-        const outSign = dir
-
-        const header = new THREE.Mesh(headerGeo, portalFrameMat)
-        header.position.set(portalX, 3.72, 0)
-
-        const cornice = new THREE.Mesh(corniceGeo, portalTrimMat)
-        cornice.position.set(portalX, 4.28, 0)
-
-        const pilasterN = new THREE.Mesh(pilasterGeo, portalFrameMat)
-        pilasterN.position.set(portalX, 1.72, -radius - 0.12)
-        const pilasterS = new THREE.Mesh(pilasterGeo, portalFrameMat)
-        pilasterS.position.set(portalX, 1.72, radius + 0.12)
-
-        const clockCase = new THREE.Mesh(clockCaseGeo, clockBoxMat)
-        clockCase.position.set(portalX + outSign * 0.18, clockY, -0.58)
-
-        const intervalCase = new THREE.Mesh(intervalCaseGeo, clockBoxMat)
-        intervalCase.position.set(portalX + outSign * 0.18, clockY, 0.72)
-
-        for (const dz of [-0.98, -0.8, -0.58, -0.4, -0.18, 0.0, 0.54, 0.72, 0.92]) {
-          const dash = new THREE.Mesh(dashGeo, deadLedMat)
-          dash.position.set(portalX + outSign * 0.27, clockY, dz)
-          rig.add(dash)
-        }
-
-        const stopPost = new THREE.Mesh(stopPostGeo, signWhiteMat)
-        stopPost.position.set(portalX + outSign * 0.14, 1.35, radius + 0.12)
-
-        for (let s = 0; 3 > s; s++) {
-          const stripe = new THREE.Mesh(stripeGeo, clockBoxMat)
-          stripe.position.set(portalX + outSign * 0.14, 1.02 + s * 0.32, radius + 0.12)
-          rig.add(stripe)
-        }
-
-        const mirrorStand = new THREE.Mesh(mirrorStandGeo, portalTrimMat)
-        mirrorStand.position.set(portalX + outSign * 0.22, 1.1, -radius - 0.25)
-
-        const mirrorFrame = new THREE.Mesh(mirrorFrameGeo, signWhiteMat)
-        mirrorFrame.position.set(portalX + outSign * 0.22, 2.25, -radius - 0.25)
-        mirrorFrame.rotation.y = outSign * -0.25
-
-        const mirrorFace = new THREE.Mesh(mirrorFaceGeo, mirrorGlassMat)
-        mirrorFace.position.set(portalX + outSign * 0.22, 2.25, -radius - 0.25)
-        mirrorFace.rotation.y = outSign * -0.25
-
-        rig.add(header, cornice, pilasterN, pilasterS, clockCase, intervalCase, stopPost, mirrorStand, mirrorFrame, mirrorFace)
+      // Кронштейны кабелей каждые 4 метра
+      const brStep = 4.0
+      const brCount = Math.max(2, Math.floor(len / brStep))
+      const brStartX = -((brCount - 1) * brStep) * 0.5
+      for (let b = 0; brCount > b; b++) {
+        const br = new THREE.Mesh(bracketGeo, rustIronMat)
+        br.position.set(brStartX + b * brStep, 0.55, sideSign * (radius - 0.22))
+        rig.add(br)
       }
     }
+
+    // 5. Портальная облицовка (только для внешних входов, где не задан noPortals: true)
+    if (!entity.meta.noPortals) {
+      const isServicePortal = Boolean(entity.meta.servicePortal)
+      const portalFrameMat = new THREE.MeshLambertMaterial({ color: 0x334155 })
+      const portalTrimMat = new THREE.MeshLambertMaterial({ color: 0x1e293b })
+      const clockBoxMat = new THREE.MeshLambertMaterial({ color: 0x09090b })
+      const deadLedMat = new THREE.MeshBasicMaterial({ color: 0x7f1d1d })
+      const mirrorGlassMat = new THREE.MeshLambertMaterial({ color: 0x64748b })
+      const signWhiteMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 })
+
+      const headerGeo = new THREE.BoxGeometry(0.32, 1.15, w + 0.8)
+      const corniceGeo = new THREE.BoxGeometry(0.42, 0.14, w + 1.0)
+      const pilasterGeo = new THREE.BoxGeometry(0.36, 5.15, 0.48)
+
+      disposables.push(
+        portalFrameMat,
+        portalTrimMat,
+        clockBoxMat,
+        deadLedMat,
+        mirrorGlassMat,
+        signWhiteMat,
+        headerGeo,
+        corniceGeo,
+        pilasterGeo
+      )
+
+      if (!isServicePortal) {
+        const clockCaseGeo = new THREE.BoxGeometry(0.18, 0.42, 1.38)
+        const intervalCaseGeo = new THREE.BoxGeometry(0.18, 0.42, 0.86)
+        const dashGeo = new THREE.BoxGeometry(0.03, 0.045, 0.13)
+        const stopPostGeo = new THREE.BoxGeometry(0.08, 1.1, 0.22)
+        const stripeGeo = new THREE.BoxGeometry(0.09, 0.16, 0.23)
+        const mirrorStandGeo = new THREE.CylinderGeometry(0.035, 0.035, 2.2, 8)
+        const mirrorFrameGeo = new THREE.BoxGeometry(0.1, 0.85, 0.68)
+        const mirrorFaceGeo = new THREE.BoxGeometry(0.11, 0.75, 0.58)
+
+        disposables.push(
+          clockCaseGeo,
+          intervalCaseGeo,
+          dashGeo,
+          stopPostGeo,
+          stripeGeo,
+          mirrorStandGeo,
+          mirrorFrameGeo,
+          mirrorFaceGeo
+        )
+
+        const clockY = 3.55
+        const platformSide = String(entity.meta.platformSide ?? 'south')
+        // Для Северного пути (Z = -9.1) платформа находится в +Z (+1), для Южного (Z = +9.1) — в -Z (-1)
+        const platSign = platformSide === 'north' ? -1 : 1
+        const edgeZ = platSign * (radius - 0.85)
+
+        const portalSide = String(entity.meta.portalSide ?? 'both')
+        const dirs = portalSide === 'west' ? [-1] : portalSide === 'east' ? [1] : [-1, 1]
+        for (const dir of dirs) {
+          const portalX = dir * (len * 0.5 - 0.16)
+          const outSign = dir
+
+          const header = new THREE.Mesh(headerGeo, portalFrameMat)
+          header.position.set(portalX, 3.72, 0)
+
+          const cornice = new THREE.Mesh(corniceGeo, portalTrimMat)
+          cornice.position.set(portalX, 4.28, 0)
+
+          const pilasterN = new THREE.Mesh(pilasterGeo, portalFrameMat)
+          pilasterN.position.set(portalX, 1.72, -radius - 0.12)
+          const pilasterS = new THREE.Mesh(pilasterGeo, portalFrameMat)
+          pilasterS.position.set(portalX, 1.72, radius + 0.12)
+
+          const clockCase = new THREE.Mesh(clockCaseGeo, clockBoxMat)
+          clockCase.position.set(portalX + outSign * 0.18, clockY, -0.58)
+
+          const intervalCase = new THREE.Mesh(intervalCaseGeo, clockBoxMat)
+          intervalCase.position.set(portalX + outSign * 0.18, clockY, 0.72)
+
+          for (const dz of [-0.98, -0.8, -0.58, -0.4, -0.18, 0.0, 0.54, 0.72, 0.92]) {
+            const dash = new THREE.Mesh(dashGeo, deadLedMat)
+            dash.position.set(portalX + outSign * 0.27, clockY, dz)
+            rig.add(dash)
+          }
+
+          // Черно-белая рейка остановки первого вагона на пилястре со стороны платформы
+          const stopPost = new THREE.Mesh(stopPostGeo, signWhiteMat)
+          stopPost.position.set(portalX + outSign * 0.14, 1.35, platSign * (radius + 0.12))
+
+          for (let s = 0; 3 > s; s++) {
+            const stripe = new THREE.Mesh(stripeGeo, clockBoxMat)
+            stripe.position.set(portalX + outSign * 0.14, 1.02 + s * 0.32, platSign * (radius + 0.12))
+            rig.add(stripe)
+          }
+
+          // Зеркало обзора состава на стойке строго на краю пассажирской платформы (выдвинуто перед торцевой стеной)
+          const mirrorX = portalX + outSign * 0.95
+          const mirrorStand = new THREE.Mesh(mirrorStandGeo, portalTrimMat)
+          mirrorStand.position.set(mirrorX, 1.1, edgeZ)
+
+          const mirrorFrame = new THREE.Mesh(mirrorFrameGeo, signWhiteMat)
+          mirrorFrame.position.set(mirrorX, 2.25, edgeZ)
+          mirrorFrame.rotation.y = outSign * platSign * 0.25
+
+          const mirrorFace = new THREE.Mesh(mirrorFaceGeo, mirrorGlassMat)
+          mirrorFace.position.set(mirrorX, 2.25, edgeZ)
+          mirrorFace.rotation.y = outSign * platSign * 0.25
+
+          rig.add(header, cornice, pilasterN, pilasterS, clockCase, intervalCase, stopPost, mirrorStand, mirrorFrame, mirrorFace)
+        }
+      }
+    }
+  
+  } else if (style === 'service-adit') {
+    // Технологическая сбойка (боковой вырез-вход в тоннель с распахнутой гермодверью и аварийным плафоном)
+    const aditW = entity.size.x || 4.4
+    const h = entity.size.y || 4.8
+    const tunnelW = entity.size.z || 5.4
+    const radius = tunnelW * 0.5
+    const wallBaseY = -0.85
+    const springY = h - radius
+
+    // 1. Верхний свод тоннеля над сбойкой (соединяет два участка тоннеля без дыры в потолке)
+    const archGeo = new THREE.CylinderGeometry(radius, radius, aditW, 24, 1, true, 0, Math.PI)
+    archGeo.rotateZ(Math.PI / 2)
+    const archMat = new THREE.MeshLambertMaterial({ color: 0x0b1120, side: THREE.DoubleSide })
+    const arch = new THREE.Mesh(archGeo, archMat)
+    arch.position.set(0, springY, 0)
+
+    // 2. Южная глухая стена тоннеля напротив выреза
+    const southWallGeo = new THREE.BoxGeometry(aditW, h - wallBaseY, 0.28)
+    const southWall = new THREE.Mesh(southWallGeo, darkMetalMat)
+    southWall.position.set(0, wallBaseY + (h - wallBaseY) * 0.5, radius - 0.14)
+
+    // 3. Бетонная рама технологического выреза в северной стене (-Z)
+    const frameMat = new THREE.MeshLambertMaterial({ color: 0x334155 })
+    const hazardMat = new THREE.MeshBasicMaterial({ color: 0xeab308 })
+    const jamGeo = new THREE.BoxGeometry(0.45, 3.3, 0.7)
+    const lintelGeo = new THREE.BoxGeometry(aditW, 1.85, 0.75)
+    const hazardStripGeo = new THREE.BoxGeometry(aditW - 0.5, 0.16, 0.78)
+
+    const jamW = new THREE.Mesh(jamGeo, frameMat)
+    jamW.position.set(-aditW * 0.5 + 0.22, 0.8, -radius)
+    const jamE = new THREE.Mesh(jamGeo, frameMat)
+    jamE.position.set(aditW * 0.5 - 0.22, 0.8, -radius)
+    const lintel = new THREE.Mesh(lintelGeo, frameMat)
+    lintel.position.set(0, 3.25, -radius)
+    const hazardStrip = new THREE.Mesh(hazardStripGeo, hazardMat)
+    hazardStrip.position.set(0, 2.38, -radius)
+
+    // 4. Распахнутая тяжёлая гермодверь (МД) на петлях у западного косяка
+    const doorLeafGeo = new THREE.BoxGeometry(0.18, 2.95, 1.85)
+    const doorRibGeo = new THREE.BoxGeometry(0.24, 0.12, 1.75)
+    const doorPivot = new THREE.Group()
+    doorPivot.position.set(-aditW * 0.5 + 0.45, -0.8, -radius - 0.25)
+    doorPivot.rotation.y = 0.35
+
+    const doorLeaf = new THREE.Mesh(doorLeafGeo, steelMat)
+    doorLeaf.position.set(0, 1.48, -0.92)
+    doorPivot.add(doorLeaf)
+
+    for (const ry of [0.55, 1.48, 2.4]) {
+      const rib = new THREE.Mesh(doorRibGeo, darkMetalMat)
+      rib.position.set(0, ry, -0.92)
+      doorPivot.add(rib)
+    }
+
+    // 5. Аварийный красный плафон над входом в тоннель
+    blinkLedMat = new THREE.MeshBasicMaterial({ color: accentColor })
+    const lampCaseGeo = new THREE.BoxGeometry(0.55, 0.22, 0.22)
+    const lampCase = new THREE.Mesh(lampCaseGeo, darkMetalMat)
+    lampCase.position.set(0, 2.15, -radius - 0.36)
+    const lampLensGeo = new THREE.BoxGeometry(0.45, 0.14, 0.06)
+    const lampLens = new THREE.Mesh(lampLensGeo, blinkLedMat)
+    lampLens.position.set(0, 2.15, -radius - 0.46)
+
+    const aditLight = new THREE.PointLight(accentColor, 1.8, 10, 1.5)
+    aditLight.position.set(0, 1.9, -radius - 0.8)
+
+    rig.add(arch, southWall, jamW, jamE, lintel, hazardStrip, doorPivot, lampCase, lampLens, aditLight)
+    disposables.push(
+      archGeo,
+      archMat,
+      southWallGeo,
+      frameMat,
+      hazardMat,
+      jamGeo,
+      lintelGeo,
+      hazardStripGeo,
+      doorLeafGeo,
+      doorRibGeo,
+      blinkLedMat,
+      lampCaseGeo,
+      lampLensGeo,
+      aditLight
+    )
 
 } else if (style === 'subway-tracks') {
 // Пути утоплены ниже уровня перрона (балласт на y = -0.82, головка рельса на y = -0.68)
@@ -537,32 +633,55 @@ chairSeat.position.set(0, 0.46, 0.58)
 const chairBack = new THREE.Mesh(chairBackGeo, steelMat)
 chairBack.position.set(0, 0.74, 0.8)
 rig.add(deskTop, legL, legR, chairBase, chairSeat, chairBack)
-} else if (style === 'wiretap-server') {
-const w = entity.size.x || 1.2
-const h = entity.size.y || 2.3
-const d = entity.size.z || 0.9
-const rackGeo = new THREE.BoxGeometry(w, h, d)
-const rack = new THREE.Mesh(rackGeo, darkMetalMat)
-rack.position.y = h * 0.5
-const frameGeo = new THREE.BoxGeometry(w + 0.08, h + 0.06, d - 0.06)
-const frame = new THREE.Mesh(frameGeo, steelMat)
-frame.position.y = h * 0.5
-blinkLedMat = new THREE.MeshBasicMaterial({ color: accentColor })
-const ledStripGeo = new THREE.BoxGeometry(w * 0.72, 0.14, 0.04)
-const reelGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.06, 14)
-reelGeo.rotateX(Math.PI / 2)
-disposables.push(rackGeo, frameGeo, blinkLedMat, ledStripGeo, reelGeo)
-rig.add(frame, rack)
-for (const ly of [0.7, 1.15, 1.95]) {
-const led = new THREE.Mesh(ledStripGeo, blinkLedMat)
-led.position.set(0, ly, d * 0.5 + 0.02)
-rig.add(led)
-}
-for (const rx of [-0.26, 0.26]) {
-const reel = new THREE.Mesh(reelGeo, lightTrimMat)
-reel.position.set(rx, 1.56, d * 0.5 + 0.03)
-rig.add(reel)
-}
+    } else if (style === 'wiretap-server') {
+    const w = entity.size.x || 1.4
+    const h = entity.size.y || 2.3
+    const d = entity.size.z || 1.0
+
+    // 1. Внешний 19-дюймовый металлический каркас шкафа
+    const cabinetGeo = new THREE.BoxGeometry(w, h, d)
+    const cabinet = new THREE.Mesh(cabinetGeo, darkMetalMat)
+    cabinet.position.set(0, h * 0.5, 0)
+
+    // 2. Утопленная передняя серверная ниша и боковые направляющие
+    const bayGeo = new THREE.BoxGeometry(w * 0.84, h * 0.88, 0.06)
+    const bayMat = new THREE.MeshLambertMaterial({ color: 0x050811 })
+    const bay = new THREE.Mesh(bayGeo, bayMat)
+    bay.position.set(0, h * 0.5, d * 0.5 - 0.01)
+
+    // 3. Верхний кабель-рост (труба-короб проводов к потолку)
+    const ductGeo = new THREE.BoxGeometry(w * 0.45, 1.9, d * 0.45)
+    const duct = new THREE.Mesh(ductGeo, steelMat)
+    duct.position.set(0, h + 0.95, 0)
+
+    rig.add(cabinet, bay, duct)
+    disposables.push(cabinetGeo, bayGeo, bayMat, ductGeo)
+
+    // 4. Блейд-серверы (8 ярусов 2U) со светодиодными индикаторами
+    const bladeGeo = new THREE.BoxGeometry(w * 0.78, h * 0.075, 0.05)
+    const ledGeo = new THREE.BoxGeometry(0.05, 0.035, 0.03)
+    const okLedMat = new THREE.MeshBasicMaterial({ color: 0x10b981 })
+    const netLedMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    blinkLedMat = new THREE.MeshBasicMaterial({ color: accentColor })
+    disposables.push(bladeGeo, ledGeo, okLedMat, netLedMat, blinkLedMat)
+
+    const levels = 8
+    for (let i = 0; levels > i; i++) {
+      const ly = h * 0.14 + i * (h * 0.095)
+      const blade = new THREE.Mesh(bladeGeo, steelMat)
+      blade.position.set(0, ly, d * 0.5 + 0.02)
+      rig.add(blade)
+
+      // Индикаторы активности на каждом блейде
+      const led1 = new THREE.Mesh(ledGeo, okLedMat)
+      led1.position.set(-w * 0.3, ly, d * 0.5 + 0.045)
+      const led2 = new THREE.Mesh(ledGeo, i % 2 === 0 ? netLedMat : blinkLedMat)
+      led2.position.set(-w * 0.22, ly, d * 0.5 + 0.045)
+      const led3 = new THREE.Mesh(ledGeo, blinkLedMat)
+      led3.position.set(w * 0.28, ly, d * 0.5 + 0.045)
+      rig.add(led1, led2, led3)
+    }
+
   } else if (style === 'escalator') {
     // Эскалатор метрополитена (спуск сверху слева +3.2м вправо вниз 0.0м)
     const len = entity.size.x || 10.6

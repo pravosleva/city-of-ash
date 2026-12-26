@@ -163,11 +163,15 @@ export const buildEd209BossPrefab: PrefabBuilder = (entity, engine) => {
     root,
     disposeBindings,
     onFrame: (dt, elapsed) => {
-      // Плавный разворот корпуса ED-209 на игрока
+      const waypoints = entity.meta.scriptedWaypoints as Array<{ x: number; z: number }> | undefined
+      const hasScriptedMove = Array.isArray(waypoints) && waypoints.length > 0
+
+      // Плавный разворот корпуса ED-209: во время кат-сцены — по направлению шага, в бою — на игрока
       const player = world.getEntity('player')
-      if (player && player.isAlive.value) {
-        const dx = player.pos.x - entity.pos.x
-        const dz = player.pos.z - entity.pos.z
+      const lookTarget = hasScriptedMove ? waypoints[0] : player && player.isAlive.value ? player.pos : null
+      if (lookTarget) {
+        const dx = lookTarget.x - entity.pos.x
+        const dz = lookTarget.z - entity.pos.z
         if (dx * dx + dz * dz > 0.01) {
           const targetYaw = Math.atan2(dx, dz)
           let diff = targetYaw - root.rotation.y
@@ -180,7 +184,11 @@ export const buildEd209BossPrefab: PrefabBuilder = (entity, engine) => {
       const moved = Math.hypot(entity.pos.x - prevX, entity.pos.z - prevZ)
       prevX = entity.pos.x
       prevZ = entity.pos.z
-      const isMoving = (dt > 0 && moved / dt > 0.12) || entity.state.value === 'chase' || entity.state.value === 'run'
+      const isMoving =
+        hasScriptedMove ||
+        (dt > 0 && moved / dt > 0.12) ||
+        entity.state.value === 'chase' ||
+        entity.state.value === 'run'
 
       if (isMoving) {
         walkPhase += dt * 7.5
