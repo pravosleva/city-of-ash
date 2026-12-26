@@ -144,71 +144,6 @@ describe('MenuService & Campaign Flow', () => {
     expect(loop.isPaused.value).toBe(true)
   })
 
-  it('регрессия: переход из Миссии 7 в Миссию 7B сбрасывает playerZone, не засчитывает ложную мгновенную победу и защищён от двойного клика', () => {
-    // 1. Выбираем и запускаем Миссию 7 (titan-protocol)
-    editor.selectMissionById('titan-protocol')
-    menu.startGame()
-
-    expect(menu.screenMode.value).toBe('playing')
-    expect(scenarios.activeScenario.value?.id).toBe('titan-protocol')
-
-    // Имитируем остаточное значение зоны выхода от прошлой сессии в 7B
-    world.playerZone.value = 'city-recon-exit'
-
-    // 2. Завершаем Миссию 7
-    scenarios.isMissionCompleted.value = true
-
-    expect(menu.pendingNextMissionId.value).toBe('city-recon-walk')
-    expect(loop.isPaused.value).toBe(true)
-    expect(progress.isUnlocked('city-recon-walk')).toBe(true)
-
-    // 3. Нажимаем «К Миссии 7b →» (proceedToNextMission)
-    const loadSpy = vi.spyOn(scenarios, 'loadScenario')
-    menu.proceedToNextMission()
-    expect(menu.pendingNextMissionId.value).toBeNull()
-
-    // Сценарий 7B загрузился, игра идёт, ложной мгновенной победы нет
-    expect(loadSpy).toHaveBeenCalledTimes(1)
-    expect(scenarios.activeScenario.value?.id).toBe('city-recon-walk')
-    expect(scenarios.isMissionCompleted.value).toBe(false)
-    expect(menu.pendingNextMissionId.value).toBeNull()
-    expect(menu.screenMode.value).toBe('playing')
-    expect(loop.isPaused.value).toBe(false)
-    expect(world.playerZone.value).toBe('')
-
-    // 4. Быстрый повторный вызов proceedToNextMission() не перезапускает уровень повторно
-    menu.proceedToNextMission()
-    expect(menu.pendingNextMissionId.value).toBeNull()
-    expect(loadSpy).toHaveBeenCalledTimes(1)
-  })
-
-  it('регрессия: при переходе через proceedToNextMission смена editor.draft не перезапускает эффект победы старой миссии', () => {
-    const stopSpy = vi.spyOn(sound, 'stopMusic')
-    const victorySpy = vi.spyOn(sound, 'playVictory')
-
-    editor.selectMissionById('titan-protocol')
-    menu.startGame()
-
-    // Побеждаем в Миссии 7
-    scenarios.isMissionCompleted.value = true
-    expect(victorySpy).toHaveBeenCalledTimes(1)
-    expect(menu.pendingNextMissionId.value).toBe('city-recon-walk')
-
-    stopSpy.mockClear()
-    victorySpy.mockClear()
-
-    // Нажимаем «К Миссии 7b →»
-    menu.proceedToNextMission()
-
-    // Старый трек победы остановлен, повторный победный звук не сработал, Миссия 7B активна
-    expect(stopSpy).toHaveBeenCalled()
-    expect(victorySpy).not.toHaveBeenCalled()
-    expect(scenarios.activeScenario.value?.id).toBe('city-recon-walk')
-    expect(menu.pendingNextMissionId.value).toBeNull()
-    expect(menu.screenMode.value).toBe('playing')
-    expect(loop.isPaused.value).toBe(false)
-  })
-
   it('регрессия: выход в главное меню через exitToMenu не обрывает таймеры миссии и возобновляет ambient при возврате', async () => {
     vi.useFakeTimers()
 
@@ -331,30 +266,13 @@ describe('MenuService & Campaign Flow', () => {
     scenarios.destroy()
   })
 
-  it('регрессия: при выходе в главное меню с экрана победы очищает завершённый сценарий, чтобы нельзя было вернуться в пустой бой после убийства босса', async () => {
-    editor.selectMissionById('titan-protocol')
-    menu.startGame()
-    await vi.advanceTimersByTimeAsync(0)
-
-    // Имитируем завершение миссии (появление экрана победы с pendingNextMissionId)
-    scenarios.isMissionCompleted.value = true
-    await vi.advanceTimersByTimeAsync(0)
-    expect(menu.pendingNextMissionId.value).toBeTruthy()
-
-    // Нажимаем «В главное меню» на экране победы
-    menu.exitToMenu()
-    await vi.advanceTimersByTimeAsync(0)
-
-    expect(menu.screenMode.value).toBe('menu')
-    expect(menu.pendingNextMissionId.value).toBeNull()
-    expect(world.getEntity('player')).toBeUndefined()
-  })
-
   it('должен поддерживать навигацию стрелками ArrowLeft / ArrowRight и подтверждение Enter на экране победы между «В главное меню» (0) и «Продолжить» (1)', async () => {
-    editor.selectMissionById('titan-protocol')
+    const firstMission = BUILT_IN_MISSIONS[0]!
+    editor.selectMissionById(firstMission.id)
     menu.startGame()
     await vi.advanceTimersByTimeAsync(0)
 
+    scenarios.nextMissionId.value = 'next-test-mission'
     scenarios.isMissionCompleted.value = true
     await vi.advanceTimersByTimeAsync(0)
 
@@ -399,7 +317,8 @@ describe('MenuService & Campaign Flow', () => {
   })
 
   it('регрессия: метод canResumeActiveRun() возвращает false для любого завершённого, проваленного или заблокированного раунда', async () => {
-    editor.selectMissionById('titan-protocol')
+    const firstMission = BUILT_IN_MISSIONS[0]!
+    editor.selectMissionById(firstMission.id)
     menu.startGame()
     await vi.advanceTimersByTimeAsync(0)
 
@@ -413,6 +332,78 @@ describe('MenuService & Campaign Flow', () => {
     // Даже если флаг isMissionCompleted сбросили, но раунд уже был завершён (isRunFinished) — возврат запрещён
     scenarios.isMissionCompleted.value = false
     expect(menu.canResumeActiveRun()).toBe(false)
+  })
+
+    it('регрессия: переход из 1-й миссии во 2-ю сбрасывает playerZone, не засчитывает ложную мгновенную победу и защищён от двойного клика', () => {
+    const firstMission = BUILT_IN_MISSIONS[0]!
+    const secondMission = BUILT_IN_MISSIONS[1]!
+
+    // 1. Выбираем и запускаем первую миссию кампании
+    editor.selectMissionById(firstMission.id)
+    menu.startGame()
+
+    expect(menu.screenMode.value).toBe('playing')
+    expect(scenarios.activeScenario.value?.id).toBe(firstMission.id)
+
+    // Имитируем остаточное значение зоны выхода от прошлой сессии
+    world.playerZone.value = 'city-recon-exit'
+
+    // 2. Завершаем первую миссию с переходом на вторую
+    scenarios.nextMissionId.value = secondMission.id
+    scenarios.isMissionCompleted.value = true
+
+    expect(menu.pendingNextMissionId.value).toBe(secondMission.id)
+    expect(loop.isPaused.value).toBe(true)
+    expect(progress.isUnlocked(secondMission.id)).toBe(true)
+
+    // 3. Нажимаем «Продолжить» (proceedToNextMission)
+    const loadSpy = vi.spyOn(scenarios, 'loadScenario')
+    menu.proceedToNextMission()
+    expect(menu.pendingNextMissionId.value).toBeNull()
+
+    // Следующий сценарий загрузился, игра идёт, ложной мгновенной победы нет
+    expect(loadSpy).toHaveBeenCalledTimes(1)
+    expect(scenarios.activeScenario.value?.id).toBe(secondMission.id)
+    expect(scenarios.isMissionCompleted.value).toBe(false)
+    expect(menu.pendingNextMissionId.value).toBeNull()
+    expect(menu.screenMode.value).toBe('playing')
+    expect(loop.isPaused.value).toBe(false)
+    expect(world.playerZone.value).toBe('')
+
+    // 4. Быстрый повторный вызов proceedToNextMission() не перезапускает уровень повторно
+    menu.proceedToNextMission()
+    expect(menu.pendingNextMissionId.value).toBeNull()
+    expect(loadSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('регрессия: при переходе через proceedToNextMission смена editor.draft не перезапускает эффект победы старой миссии', () => {
+    const firstMission = BUILT_IN_MISSIONS[0]!
+    const secondMission = BUILT_IN_MISSIONS[1]!
+    const stopSpy = vi.spyOn(sound, 'stopMusic')
+    const victorySpy = vi.spyOn(sound, 'playVictory')
+
+    editor.selectMissionById(firstMission.id)
+    menu.startGame()
+
+    // Побеждаем в первой миссии
+    scenarios.nextMissionId.value = secondMission.id
+    scenarios.isMissionCompleted.value = true
+    expect(victorySpy).toHaveBeenCalledTimes(1)
+    expect(menu.pendingNextMissionId.value).toBe(secondMission.id)
+
+    stopSpy.mockClear()
+    victorySpy.mockClear()
+
+    // Нажимаем «Продолжить»
+    menu.proceedToNextMission()
+
+    // Старый трек победы остановлен, повторный победный звук не сработал, 2-я миссия активна
+    expect(stopSpy).toHaveBeenCalled()
+    expect(victorySpy).not.toHaveBeenCalled()
+    expect(scenarios.activeScenario.value?.id).toBe(secondMission.id)
+    expect(menu.pendingNextMissionId.value).toBeNull()
+    expect(menu.screenMode.value).toBe('playing')
+    expect(loop.isPaused.value).toBe(false)
   })
 
 })

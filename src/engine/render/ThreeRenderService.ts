@@ -696,10 +696,11 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
 
       for (const z of zones) {
         const elev = z.elevation ?? 0
-        const plateGeo = new THREE.BoxGeometry(z.width, 0.08, z.depth)
+        const plateHeight = elev > 0 ? Math.min(elev + 0.08, 0.45) : 0.08
+        const plateGeo = new THREE.BoxGeometry(z.width, plateHeight, z.depth)
         const plateMat = new THREE.MeshLambertMaterial({ color: z.color ?? 0x131c2e })
         const plate = new THREE.Mesh(plateGeo, plateMat)
-        plate.position.set(z.x, elev - 0.04, z.z)
+        plate.position.set(z.x, elev - plateHeight * 0.5, z.z)
         borderGroup.add(plate)
 
         if (!showBorder) continue

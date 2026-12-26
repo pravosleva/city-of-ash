@@ -846,6 +846,11 @@ export class CombatService extends BaseREServiceEnhanced {
 
     for (const entity of this.world.getAllEntities()) {
       if (!entity.isAlive.value || !entity.isActive.value) continue
+      if (entity.prefab === 'security-turret' || entity.meta.stationary === true) {
+        entity.knockback.x = 0
+        entity.knockback.z = 0
+        continue
+      }
       const kx = entity.knockback.x
       const kz = entity.knockback.z
       if (0.02 >= Math.abs(kx) && 0.02 >= Math.abs(kz)) {
@@ -960,7 +965,7 @@ export class CombatService extends BaseREServiceEnhanced {
         if (target.meta.bulletPassable) continue
 
         const minHalf = target.kind === 'enemy' ? 0.65 : 0.25
-        
+
         const halfX = Math.max(minHalf, (target.size.x || 1) * 0.55)
         const halfZ = Math.max(minHalf, (target.size.z || 1) * 0.55)
 
@@ -1072,10 +1077,14 @@ export class CombatService extends BaseREServiceEnhanced {
             const isCriticalCoreHit = isBossTarget && coreRadius * coreRadius >= coreDistSq
             const finalDamage = isCriticalCoreHit ? Math.round(p.damage * 1.35) : p.damage
 
-            // Чтоб шальная пля не задела пользователя во время вставки
+            // Чтоб шальная пуля не задела пользователя во время вставки
             if (target.id === 'player' && this.scenarios.isCutscene.value) continue
 
-            this.world.damage(target.id, finalDamage, { x: p.vx, z: p.vz })
+            const isStationary =
+              target.prefab === 'security-turret' || target.meta.stationary === true
+            const knockbackVec = isStationary ? { x: 0, z: 0 } : { x: p.vx, z: p.vz }
+
+            this.world.damage(target.id, finalDamage, knockbackVec)
 
             if (p.ownerId === 'player' && target.kind === 'enemy') {
               this.shotsHit.value += 1
