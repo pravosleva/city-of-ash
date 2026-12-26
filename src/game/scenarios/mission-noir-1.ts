@@ -7,7 +7,7 @@ import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
  */
 export const MISSION_NOIR_1: ScenarioDefinition = {
   id: 'mission-noir-1',
-  nextMissionId: undefined,
+  nextMissionId: 'mission-noir-2s',
   previewBannerUrl: 'https://pravosleva.pro',
   title: {
     ru: '[PRIMARY=Город пепла. Глава I][SECONDARY=Холодный след]',
@@ -30,16 +30,16 @@ export const MISSION_NOIR_1: ScenarioDefinition = {
 
   victoryScreen: {
     title: {
-      ru: 'ВХОД В БУНКЕР ОТКРЫТ',
-      en: 'BUNKER ENTRANCE REACHED',
+      ru: 'ПОРТАЛ В ПОДЗЕМКУ АКТИВИРОВАН',
+      en: 'SUBWAY PORTAL ACTIVATED',
     },
     message: {
-      ru: 'Сделка на стройплощадке сорвана, чистильщики нейтрализованы, а гермолюк подземного бункера Сектора-4 разблокирован. Путь вглубь заговора открыт.',
-      en: 'The construction site deal is blown, the cleaners are neutralized, and the Sector-4 underground bunker hatch is unlocked. The path deeper into the conspiracy lies ahead.',
+      ru: 'Сделка на стройплощадке сорвана, чистильщики нейтрализованы, а закрытый телепорт перебросил Кая на законсервированную станцию метро — в тайный узел прослушки Сектора-4.',
+      en: 'The construction site deal is blown, the cleaners are neutralized, and the covert teleporter warped Kai into a mothballed subway station—Sector-4’s secret wiretap hub.',
     },
     continueLabel: {
-      ru: 'Завершить главу →',
-      en: 'Finish Chapter →',
+      ru: 'Спуститься на станцию →',
+      en: 'Enter the Station →',
     },
   },
 
@@ -856,7 +856,7 @@ meta: { noBulletDamage: true, propStyle: 'tree' },
       meta: { noBulletDamage: true, propStyle: 'barricade', rotY: -0.2 },
     },
 
-    // === СЦЕНА 5: ГЕРМЕТИЧНЫЙ СЛУЖЕБНЫЙ ШЛЮЗ И ВХОД В БУНКЕР ===
+    // === СЦЕНА 5: ГЕРМЕТИЧНЫЙ СЛУЖЕБНЫЙ ШЛЮЗ И СЕКРЕТНЫЙ ТЕЛЕПОРТ В МЕТРО ===
     {
       id: 'exit-gate',
       kind: 'door',
@@ -874,14 +874,14 @@ meta: { noBulletDamage: true, propStyle: 'tree' },
       },
     },
     {
-      id: 'bunker-entrance-portal',
+      id: 'sector-exit-teleporter',
       kind: 'prop',
-      prefab: 'city-prop',
-      position: { x: 49.5, y: 0, z: -41.5 },
-      size: { x: 3.2, y: 2.8, z: 3.6 },
-      color: 0x10b981,
+      prefab: 'teleporter',
+      position: { x: 49.5, y: 0, z: -40.2 },
+      size: { x: 2.2, y: 1.8, z: 2.2 },
+      color: 0x38bdf8,
       collisionMode: 'passable',
-      meta: { noBulletDamage: true, propStyle: 'subway-entrance', rotY: Math.PI },
+      meta: { noBulletDamage: true },
     },
     {
       id: 'bunker-wall-left',
@@ -904,11 +904,11 @@ meta: { noBulletDamage: true, propStyle: 'tree' },
     {
       id: 'zone-mission-exit',
       kind: 'trigger',
-      position: { x: 49.5, y: 0, z: -39.5 },
-      size: { x: 5.4, y: 0.25, z: 4.2 },
-      color: 0x10b981,
+      position: { x: 49.5, y: 0, z: -40.2 },
+      size: { x: 3.6, y: 0.3, z: 3.6 },
+      color: 0x38bdf8,
       collisionMode: 'passable',
-      meta: { zoneName: 'mission-exit-zone' },
+      meta: { hidden: true, zoneName: 'mission-exit-zone' },
     },
 
     // === УЛИЧНАЯ ИНФРАСТРУКТУРА И ФОНАРИ ===
@@ -1559,87 +1559,88 @@ en: 'Pick up the briefcase with the goods ([E]) at the construction site',
       ],
     },
 
-// === ШАГ 8: ПЕРЕДАЧА ТОВАРА МАРКУСУ -> МГНОВЕННАЯ РАЗБЛОКИРОВКА ТАКСОФОНА ===
-{
-id: 'noir-club-return-and-number',
-name: 'Передача товара Маркусу и разблокировка повторного звонка по таксофону',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'c-has-case', source: 'flag', targetId: 'hasGoodsCase', operator: 'eq', value: true },
-{
-id: 'c-marcus-2',
-source: 'entity.state',
-targetId: 'club-contact-talk',
-operator: 'eq',
-value: 'hacked',
-},
-],
-actions: [
-{ id: 'a-marcus2-flag', type: 'setFlag', key: 'hasHandlerNumber', value: true },
-{ id: 'a-unlock-payphone-2', type: 'setEntityState', targetId: 'payphone-main', state: 'idle' },
-{
-id: 'a-marcus2-obj',
-type: 'setObjective',
-text: {
-ru: 'Позвоните по номеру 555-0194 с уличного таксофона у перекрёстка ([E])',
-en: 'Call 555-0194 from the street payphone at the crossroad ([E])',
-},
-},
-{
-id: 'a-marcus2-dlg',
-type: 'showDialog',
-speaker: { ru: 'Маркус (бармен «Red Velvet»)', en: 'Marcus ("Red Velvet" Bartender)' },
-text: {
-ru: 'Товар в целости — чистая работа, Кай. Держи личный номер куратора: 555-0194. Набери его с таксофона у перекрёстка — он откроет тебе шлюз к подземному бункеру за стройплощадкой.',
-en: 'The goods are intact—clean work, Kai. Here’s the handler’s private number: 555-0194. Dial it from the crossroad payphone—he’ll pop the gate to the underground bunker past the construction site.',
-},
-},
-{ id: 'a-marcus2-wait', type: 'wait', ms: 4600 },
-{ id: 'a-marcus2-clear', type: 'clearDialog' },
-],
-},
-// === ШАГ 9: ФИНАЛЬНЫЙ ЗВОНОК ПО ТАКСОФОНУ -> ОТКРЫТИЕ ШЛЮЗА К БУНКЕРУ ===
-{
-id: 'noir-final-payphone-and-gate',
-name: 'Финальный звонок и открытие служебного шлюза к бункеру',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'c-got-number', source: 'flag', targetId: 'hasHandlerNumber', operator: 'eq', value: true },
-{
-id: 'c-phone-final',
-source: 'entity.state',
-targetId: 'payphone-main',
-operator: 'eq',
-value: 'hacked',
-},
-],
-actions: [
-{ id: 'a-set-final-call', type: 'setFlag', key: 'finalCallDone', value: true },
-{
-id: 'a-phone2-dlg',
-type: 'showDialog',
-speaker: { ru: 'Неизвестный куратор (в трубке)', en: 'Unknown Handler (On the Line)' },
-text: {
-ru: 'Значит, «Стекло» всё-таки передала контакт... Служебный шлюз в северной части стройплощадки разблокирован. Спускайся в подземный бункер, если хватит духу.',
-en: 'So "Glass" passed the contact after all... The service gate at the north end of the construction site is unlocked. Head down into the underground bunker, if you’ve got the nerve.',
-},
-},
-{ id: 'a-phone2-wait', type: 'wait', ms: 4500 },
-{ id: 'a-phone2-clear', type: 'clearDialog' },
-{ id: 'a-open-exit-gate', type: 'setEntityState', targetId: 'exit-gate', state: 'open' },
-{ id: 'a-despawn-exit-gate', type: 'despawnEntity', targetId: 'exit-gate' },
-{
-id: 'a-exit-obj',
-type: 'setObjective',
-text: {
-ru: 'Шлюз открыт! Пройдите в северный дворик стройплощадки к зелёной зоне входа в подземный бункер',
-en: 'Gate unlocked! Head through the north end of the construction site to the green underground bunker entrance zone',
-},
-},
-],
-},
+    // === ШАГ 8: ПЕРЕДАЧА ТОВАРА МАРКУСУ -> МГНОВЕННАЯ РАЗБЛОКИРОВКА ТАКСОФОНА ===
+    {
+    id: 'noir-club-return-and-number',
+    name: 'Передача товара Маркусу и разблокировка повторного звонка по таксофону',
+    once: true,
+    logic: 'AND',
+    conditions: [
+    { id: 'c-has-case', source: 'flag', targetId: 'hasGoodsCase', operator: 'eq', value: true },
+    {
+    id: 'c-marcus-2',
+    source: 'entity.state',
+    targetId: 'club-contact-talk',
+    operator: 'eq',
+    value: 'hacked',
+    },
+    ],
+    actions: [
+    { id: 'a-marcus2-flag', type: 'setFlag', key: 'hasHandlerNumber', value: true },
+    { id: 'a-unlock-payphone-2', type: 'setEntityState', targetId: 'payphone-main', state: 'idle' },
+    {
+        id: 'a-marcus2-obj',
+        type: 'setObjective',
+        text: {
+          ru: 'Позвоните по номеру 555-0194 с уличного таксофона у перекрёстка ([E])',
+          en: 'Call 555-0194 from the street payphone at the crossroad ([E])',
+        },
+      },
+      {
+        id: 'a-marcus2-dlg',
+        type: 'showDialog',
+        speaker: { ru: 'Маркус (бармен «Red Velvet»)', en: 'Marcus ("Red Velvet" Bartender)' },
+        text: {
+          ru: 'Товар в целости — чистая работа, Кай. Держи личный номер куратора: 555-0194. Набери его с таксофона у перекрёстка — он откроет шлюз к закрытому телепорту за стройплощадкой.',
+          en: 'The goods are intact—clean work, Kai. Here’s the handler’s private number: 555-0194. Dial it from the crossroad payphone—he’ll pop the gate to the covert teleporter past the construction site.',
+        },
+      },
+    { id: 'a-marcus2-wait', type: 'wait', ms: 4600 },
+    { id: 'a-marcus2-clear', type: 'clearDialog' },
+    ],
+    },
+
+    // === ШАГ 9: ФИНАЛЬНЫЙ ЗВОНОК ПО ТАКСОФОНУ -> ОТКРЫТИЕ ШЛЮЗА К БУНКЕРУ ===
+    {
+    id: 'noir-final-payphone-and-gate',
+    name: 'Финальный звонок и открытие служебного шлюза к бункеру',
+    once: true,
+    logic: 'AND',
+    conditions: [
+    { id: 'c-got-number', source: 'flag', targetId: 'hasHandlerNumber', operator: 'eq', value: true },
+    {
+    id: 'c-phone-final',
+    source: 'entity.state',
+    targetId: 'payphone-main',
+    operator: 'eq',
+    value: 'hacked',
+    },
+    ],
+    actions: [
+    { id: 'a-set-final-call', type: 'setFlag', key: 'finalCallDone', value: true },
+    {
+        id: 'a-phone2-dlg',
+        type: 'showDialog',
+        speaker: { ru: 'Неизвестный куратор (в трубке)', en: 'Unknown Handler (On the Line)' },
+        text: {
+          ru: 'Значит, «Стекло» всё-таки передала контакт... Шлюз в северной части стройплощадки открыт. Шагни в телепорт — он перебросит тебя на старую станцию метро, где хранятся все записи прослушки.',
+          en: 'So "Glass" passed the contact after all... The gate at the north end of the construction site is open. Step into the teleporter—it’ll take you to the old subway station where all wiretap records are kept.',
+        },
+      },
+      { id: 'a-phone2-wait', type: 'wait', ms: 4500 },
+      { id: 'a-phone2-clear', type: 'clearDialog' },
+      { id: 'a-open-exit-gate', type: 'setEntityState', targetId: 'exit-gate', state: 'open' },
+      { id: 'a-despawn-exit-gate', type: 'despawnEntity', targetId: 'exit-gate' },
+      {
+        id: 'a-exit-obj',
+        type: 'setObjective',
+        text: {
+          ru: 'Шлюз открыт! Пройдите в северный дворик стройплощадки и войдите в телепорт',
+          en: 'Gate unlocked! Head through the north end of the construction site and step into the teleporter',
+        },
+      },
+    ],
+    },
 // === ШАГ 10: ВХОД В ЗЕЛЁНУЮ ЗОНУ У БУНКЕРА -> ЗАВЕРШЕНИЕ МИССИИ ===
 {
 id: 'noir-complete-mission',
