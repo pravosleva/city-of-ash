@@ -204,7 +204,7 @@ export class CombatService extends BaseREServiceEnhanced {
               const oz =
                 Math.min(a.z + a.depth * 0.5, b.z + b.depth * 0.5) -
                 Math.max(a.z - a.depth * 0.5, b.z - b.depth * 0.5)
-              return ox >= -0.25 && oz >= -0.25 && (ox > 0.5 || oz > 0.5)
+              return ox >= -0.35 && oz >= -0.35 && (ox > 0.2 || oz > 0.2)
             }
 
             const playerZone = zones.find((z) => isInZone(player.pos.x, player.pos.z, z))
@@ -390,6 +390,7 @@ export class CombatService extends BaseREServiceEnhanced {
               entity.pos.z = candZ
             }
           }
+          entity.pos.y = this.world.getElevationAt(entity.pos.x, entity.pos.z)
 
           // Детектор застревания (только если враг ещё далеко от игрока: distToPlayer > 1.35)
           // - Когда стая псов или зомби догоняет игрока (distToPlayer <= 1.35) и замедляется для нанесения урона аурой, таймер детектора сбрасывается и [STUCK] не засоряет логи.
@@ -883,6 +884,8 @@ export class CombatService extends BaseREServiceEnhanced {
       } else {
         entity.knockback.z = 0
       }
+
+      entity.pos.y = this.world.getElevationAt(entity.pos.x, entity.pos.z)
 
       // Экспоненциальное вязкое затухание импульса (тяжёлое трение о пол)
       const damping = Math.exp(-11 * dt)
