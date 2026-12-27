@@ -1613,3 +1613,23 @@ user-select: none;
     padding: 10px 12px;
   }
 }
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.pause-modal,
+.main-menu-backdrop {
+  pointer-events: auto !important;
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px;
+  animation: modalFadeIn 0.35s ease-out;
+}
