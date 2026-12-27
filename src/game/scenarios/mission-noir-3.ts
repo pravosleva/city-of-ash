@@ -200,7 +200,10 @@ export const MISSION_NOIR_3: ScenarioDefinition = {
       meta: { noBulletDamage: true },
     },
 
-    // 2. Чугунный свод тоннеля (до входа на лестницу Z = +54.0, далее вдоль вагона только правая половина свода halfArc: true)
+        // 2. Чугунный свод тоннеля:
+    // - m3-tunnel-arch-1: полный закрытый свод на старте (Z: 54.0 .. 96.0)
+    // - m3-tunnel-arch-car: только правая половина свода вдоль вагона (Z: 22.0 .. 54.0), левая сторона открыта к платформе
+    // - m3-tunnel-arch-continuation: полный закрытый свод дальше по перегону (Z: -96.0 .. 22.0)
     {
       id: 'm3-tunnel-arch-1',
       kind: 'prop',
@@ -214,15 +217,15 @@ export const MISSION_NOIR_3: ScenarioDefinition = {
       id: 'm3-tunnel-arch-car',
       kind: 'prop',
       prefab: 'subway-prop',
-      position: { x: 0, y: 0, z: -37.0 },
-      size: { x: 118.0, y: 4.8, z: 5.6 },
+      position: { x: 0, y: 0, z: 38.0 },
+      size: { x: 32.0, y: 4.8, z: 5.6 },
       collisionMode: 'passable',
       meta: {
         noBulletDamage: true,
         propStyle: 'tunnel-arch',
-        halfArc: false,
+        halfArc: true,
         noPortals: true,
-        rotY: -Math.PI / 2,
+        rotY: Math.PI / 2,
       },
     },
     {
@@ -240,6 +243,7 @@ export const MISSION_NOIR_3: ScenarioDefinition = {
         rotY: Math.PI / 2,
       },
     },
+
 // 3. Низкая технологическая облицовка вдоль вагона (не выше уровня платформы +0.85 м, не перекрывает двери вагона)
 {
 id: 'm3-siding-tech-lining',

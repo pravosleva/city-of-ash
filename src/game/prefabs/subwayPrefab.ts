@@ -8,7 +8,6 @@ export const buildSubwayPrefab: PrefabBuilder = (entity, engine) => {
   const rig = new THREE.Group()
   rig.rotation.y = Number(entity.meta.rotY ?? 0)
   root.add(rig)
-  rig.rotation.y = Number(entity.meta.rotY ?? 0)
 
   const style = String(entity.meta.propStyle ?? 'station-pillar')
   const accentColor = entity.color || 0xdc2626
@@ -268,22 +267,24 @@ rig.add(wire)
     const portalStripMat = new THREE.MeshBasicMaterial({ color: entity.color || 0xdc2626 })
     disposables.push(shellMat, ribMat, cableMat, portalMat, portalStripMat)
 
-    // 1. Внешняя чугунная оболочка свода тоннеля (строго повторяет дугу рёбер ribGeo в плоскости Y-Z!)
-    const shellGeo = new THREE.CylinderGeometry(
-      radius,
-      radius,
-      len,
-      22,
-      1,
-      true,
-      Math.PI * 0.5 - arcSpan,
-      arcSpan
-    )
-    shellGeo.rotateZ(Math.PI / 2)
-    const shell = new THREE.Mesh(shellGeo, shellMat)
-    shell.position.set(0, h - radius, 0)
-    rig.add(shell)
-    disposables.push(shellGeo)
+    // 1. Внешняя чугунная оболочка свода тоннеля (сегменты строго по углам дуги рёбер ribGeo)
+    const arcSegs = halfArc ? 9 : 16
+    const segAngle = arcSpan / arcSegs
+    const chordH = 2 * radius * Math.sin(segAngle * 0.5) + 0.03
+    const panelGeo = new THREE.BoxGeometry(len, chordH, 0.08)
+    disposables.push(panelGeo)
+
+    for (let s = 0; arcSegs > s; s++) {
+      const ang = (s + 0.5) * segAngle
+      const panel = new THREE.Mesh(panelGeo, shellMat)
+      panel.position.set(
+        0,
+        h - radius + Math.sin(ang) * radius,
+        Math.cos(ang) * radius
+      )
+      panel.rotation.x = ang
+      rig.add(panel)
+    }
 
     // 2. Поперечные ребристые чугунные тюбинги и продольные балки-стрингеры
     const ribGeo = new THREE.TorusGeometry(radius - 0.08, 0.09, 8, 22, arcSpan)
