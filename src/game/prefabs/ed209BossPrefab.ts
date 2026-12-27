@@ -2,6 +2,16 @@ import * as THREE from 'three'
 import type { PrefabBuilder } from '~/engine/render/prefabs/types'
 import { WorldService } from '~/engine/core/WorldService'
 
+interface MechSparkState {
+  mesh: THREE.Mesh
+  active: boolean
+  vx: number
+  vy: number
+  vz: number
+  life: number
+  maxLife: number
+}
+
 export const buildEd209BossPrefab: PrefabBuilder = (entity, engine) => {
   const world = engine.inject(WorldService)
   const root = new THREE.Group()
@@ -14,6 +24,8 @@ export const buildEd209BossPrefab: PrefabBuilder = (entity, engine) => {
   const gunMat = new THREE.MeshLambertMaterial({ color: 0x1e293b })
   const visorMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 })
   const muzzleMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+  const sparkHotMat = new THREE.MeshBasicMaterial({ color: 0xfef08a })
+  const sparkAmberMat = new THREE.MeshBasicMaterial({ color: 0xf97316 })
 
   const disposables: Array<{ dispose: () => void }> = [
     hullMat,
@@ -22,6 +34,8 @@ export const buildEd209BossPrefab: PrefabBuilder = (entity, engine) => {
     gunMat,
     visorMat,
     muzzleMat,
+    sparkHotMat,
+    sparkAmberMat,
   ]
 
   // 1. Массивный куполообразный корпус-голова ED-209
@@ -65,14 +79,15 @@ export const buildEd209BossPrefab: PrefabBuilder = (entity, engine) => {
   const tipGeo = new THREE.CylinderGeometry(0.07, 0.07, 0.12, 10)
   tipGeo.rotateX(Math.PI / 2)
   const rocketPodGeo = new THREE.BoxGeometry(0.3, 0.22, 0.42)
-  disposables.push(podGeo, barrelGeo, tipGeo, rocketPodGeo)
+  const shoulderGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.22, 10)
+  shoulderGeo.rotateZ(Math.PI / 2)
+  disposables.push(podGeo, barrelGeo, tipGeo, rocketPodGeo, shoulderGeo)
 
   const buildWeaponArm = (side: -1 | 1) => {
     const armGroup = new THREE.Group()
     armGroup.position.set(side * 0.78, 0.04, 0.08)
 
-    const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.22, 10), jointMat)
-    shoulder.rotation.z = Math.PI / 2
+    const shoulder = new THREE.Mesh(shoulderGeo, jointMat)
     shoulder.position.set(-side * 0.16, 0, 0)
 
     const pod = new THREE.Mesh(podGeo, gunMat)
@@ -144,15 +159,93 @@ export const buildEd209BossPrefab: PrefabBuilder = (entity, engine) => {
   const leftLeg = buildMechLeg(-0.46)
   const rightLeg = buildMechLeg(0.46)
 
+  // 4. Пул искр короткого замыкания при попаданиях и гибели ED-209
+  const SPARK_POOL_SIZE = 32
+  const sparkGeo = new THREE.BoxGeometry(0.08, 0.08, 0.16)
+  disposables.push(sparkGeo)
+
+  const sparks: MechSparkState[] = []
+  for (let i = 0; SPARK_POOL_SIZE > i; i++) {
+    const mesh = new THREE.Mesh(sparkGeo, i % 2 === 0 ? sparkHotMat : sparkAmberMat)
+    mesh.visible = false
+    root.add(mesh)
+    sparks.push({ mesh, active: false, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.55 })
+  }
+
+  let sparkCursor = 0
+  let hitFlashTimer = 0
+  let prevHp = entity.hp.value
+  let hasDied = false
+  let wreckageSettled = false
+  const DEATH_ANIM_SEC = 1.65
+  let deathTimer = 0
+  let deathPulseTimer = 0
   let prevX = entity.pos.x
   let prevZ = entity.pos.z
   let walkPhase = 0
 
+  const spawnMechSparks = (count: number, power: number, spreadWidth = 2.4) => {
+    const dirX = entity.lastHitDir.x
+    const dirZ = entity.lastHitDir.z
+    const host = root.parent ?? root
+    const isWorldHost = host !== root
+
+    for (let i = 0; count > i; i++) {
+      const slot = sparks[sparkCursor]
+      sparkCursor = (sparkCursor + 1) % SPARK_POOL_SIZE
+      if (slot.mesh.parent !== host) host.add(slot.mesh)
+
+      slot.active = true
+      slot.life = 0
+      slot.maxLife = 0.35 + Math.random() * 0.35
+      slot.mesh.visible = true
+      slot.mesh.position.set(
+        (isWorldHost ? entity.pos.x : 0) + (Math.random() - 0.5) * 0.9,
+        (isWorldHost ? entity.pos.y : 0) + 1.25 + Math.random() * 0.65,
+        (isWorldHost ? entity.pos.z : 0) + (Math.random() - 0.5) * 0.9
+      )
+      const spread = (Math.random() - 0.5) * spreadWidth
+      slot.vx = (dirX + -dirZ * spread) * (power * (0.65 + Math.random() * 0.9))
+      slot.vz = (dirZ + dirX * spread) * (power * (0.65 + Math.random() * 0.9))
+      slot.vy = 2.2 + Math.random() * (power * 0.95)
+    }
+  }
+
   const disposeBindings = [
     engine.effect(() => {
-      root.visible = entity.isAlive.value && entity.isActive.value
+      const hp = entity.hp.value
+      if (prevHp > hp && entity.isActive.value) {
+        hitFlashTimer = 0.085
+        spawnMechSparks(0 >= hp ? 28 : 8, 0 >= hp ? 6.8 : 4.2)
+      }
+      prevHp = hp
+    }),
+    engine.effect(() => {
+      const alive = entity.isAlive.value
+      const active = entity.isActive.value
+
+      if (alive && hasDied) {
+        wreckageSettled = false
+        hasDied = false
+        deathTimer = 0
+        rig.position.set(0, 0, 0)
+        rig.rotation.set(0, 0, 0)
+        for (const s of sparks) {
+          s.active = false
+          s.mesh.visible = false
+        }
+      }
+      if (!alive && !hasDied && active) {
+        hasDied = true
+        deathTimer = DEATH_ANIM_SEC
+        deathPulseTimer = 0.2
+      }
+
+      rig.visible = alive || deathTimer > 0
+      root.visible = active && (alive || deathTimer > 0 || sparks.some((s) => s.active))
     }),
     () => {
+      for (const s of sparks) s.mesh.parent?.remove(s.mesh)
       for (const item of disposables) {
         item.dispose()
       }
@@ -163,62 +256,127 @@ export const buildEd209BossPrefab: PrefabBuilder = (entity, engine) => {
     root,
     disposeBindings,
     onFrame: (dt, elapsed) => {
-      const waypoints = entity.meta.scriptedWaypoints as Array<{ x: number; z: number }> | undefined
-      const hasScriptedMove = Array.isArray(waypoints) && waypoints.length > 0
-
-      // Плавный разворот корпуса ED-209: во время кат-сцены — по направлению шага, в бою — на игрока
-      const player = world.getEntity('player')
-      const lookTarget = hasScriptedMove ? waypoints[0] : player && player.isAlive.value ? player.pos : null
-      if (lookTarget) {
-        const dx = lookTarget.x - entity.pos.x
-        const dz = lookTarget.z - entity.pos.z
-        if (dx * dx + dz * dz > 0.01) {
-          const targetYaw = Math.atan2(dx, dz)
-          let diff = targetYaw - root.rotation.y
-          while (diff > Math.PI) diff -= Math.PI * 2
-          while (-Math.PI > diff) diff += Math.PI * 2
-          root.rotation.y += diff * Math.min(1, dt * 6)
+      // Физика разлетающихся искр с отскоком от земли
+      for (const s of sparks) {
+        if (!s.active) continue
+        s.life += dt
+        if (s.life >= s.maxLife) {
+          s.active = false
+          s.mesh.visible = false
+          continue
         }
+        s.vy -= 15 * dt
+        s.mesh.position.x += s.vx * dt
+        s.mesh.position.y += s.vy * dt
+        s.mesh.position.z += s.vz * dt
+        s.mesh.rotation.x += dt * 12
+        s.mesh.rotation.y += dt * 10
+
+        const isWorldSpark = s.mesh.parent !== root
+        const wx = isWorldSpark ? s.mesh.position.x : entity.pos.x + s.mesh.position.x
+        const wz = isWorldSpark ? s.mesh.position.z : entity.pos.z + s.mesh.position.z
+        const gy = world.getElevationAt(wx, wz)
+        const fy = isWorldSpark ? gy + 0.04 : gy - entity.pos.y + 0.04
+        if (fy >= s.mesh.position.y) {
+          s.mesh.position.y = fy
+          s.vy = Math.abs(s.vy) * 0.35
+          s.vx *= 0.65
+          s.vz *= 0.65
+        }
+        s.mesh.scale.setScalar(Math.max(0.25, 1 - s.life / s.maxLife))
       }
 
-      const moved = Math.hypot(entity.pos.x - prevX, entity.pos.z - prevZ)
-      prevX = entity.pos.x
-      prevZ = entity.pos.z
-      const isMoving =
-        hasScriptedMove ||
-        (dt > 0 && moved / dt > 0.12) ||
-        entity.state.value === 'chase' ||
-        entity.state.value === 'run'
-
-      if (isMoving) {
-        walkPhase += dt * 7.5
-        const sL = Math.sin(walkPhase)
-        const sR = Math.sin(walkPhase + Math.PI)
-
-        leftLeg.hipPivot.rotation.x = sL * 0.36
-        leftLeg.kneePivot.rotation.x = Math.max(0, -sL) * 0.35
-        rightLeg.hipPivot.rotation.x = sR * 0.36
-        rightLeg.kneePivot.rotation.x = Math.max(0, -sR) * 0.35
-
-        // Тяжёлая поступь и покачивание купола ED-209
-        bodyGroup.position.y = 1.55 + Math.abs(Math.cos(walkPhase)) * 0.08
-        bodyGroup.rotation.z = sL * 0.06
-        leftArm.rotation.x = sR * 0.12
-        rightArm.rotation.x = sL * 0.12
-      } else {
-        leftLeg.hipPivot.rotation.x = 0
-        leftLeg.kneePivot.rotation.x = 0
-        rightLeg.hipPivot.rotation.x = 0
-        rightLeg.kneePivot.rotation.x = 0
-        bodyGroup.position.y = 1.55 + Math.sin(elapsed * 2.5) * 0.025
-        bodyGroup.rotation.z = 0
-        leftArm.rotation.x = Math.sin(elapsed * 3) * 0.04
-        rightArm.rotation.x = -Math.sin(elapsed * 3) * 0.04
-      }
-
-      // Тревожное мерцание красного визора ED-209
-      const pulse = 0.65 + 0.35 * Math.sin(elapsed * 10)
-      visorMat.color.setHex(0xdc2626).multiplyScalar(pulse)
-    },
+      // Анимация крушения ED-209 при гибели: подлом гидравлических ног, завал вперёд на орудийные гондолы и залпы искр
+if (!entity.isAlive.value) {
+  if (deathTimer > 0) {
+  deathTimer = Math.max(0, deathTimer - dt)
+  const progress = 1 - deathTimer / DEATH_ANIM_SEC
+  const fallEase = Math.min(1, progress * 1.45)
+  deathPulseTimer -= dt
+  if (0 >= deathPulseTimer) {
+  deathPulseTimer = 0.22
+  spawnMechSparks(12, 5.6, 2.8)
   }
+  // Конвульсивная тряска при коротком замыкании и завал корпуса вперёд
+  const jitter = (1 - fallEase) * Math.sin(elapsed * 44) * 0.09
+  rig.rotation.x = fallEase * 1.05
+  rig.rotation.z = fallEase * 0.28 + jitter
+  rig.position.y = -fallEase * 0.62
+  leftLeg.hipPivot.rotation.x = -fallEase * 0.55
+  rightLeg.hipPivot.rotation.x = -fallEase * 0.45
+  leftArm.rotation.x = fallEase * 0.35
+  rightArm.rotation.x = fallEase * 0.45
+  // Угасающий аварийный визор
+  const blink = Math.sin(elapsed * 36) > 0 ? 1 - progress : 0.1
+  visorMat.color.setHex(0xdc2626).multiplyScalar(Math.max(0.05, blink))
+  if (0 >= deathTimer) {
+            if (!wreckageSettled) {
+              wreckageSettled = true
+              spawnMechSparks(26, 7.2, 3.2)
+            }
+            // Оставляем обломки робота лежать на земле до конца миссии
+            rig.visible = true
+            visorMat.color.setHex(0x1e293b)
+          }
+  }
+  return
+}
+const waypoints = entity.meta.scriptedWaypoints as Array<{ x: number; z: number }> | undefined
+const hasScriptedMove = Array.isArray(waypoints) && waypoints.length > 0
+// Плавный разворот ED-209 в сторону игрока
+rig.rotation.y = 0
+const player = world.getEntity('player')
+const lookTarget = player && player.isAlive.value ? player.pos : hasScriptedMove ? waypoints[0] : null
+if (lookTarget) {
+const dx = lookTarget.x - entity.pos.x
+const dz = lookTarget.z - entity.pos.z
+if (dx * dx + dz * dz > 0.01) {
+const targetYaw = Math.atan2(dx, dz)
+let diff = targetYaw - root.rotation.y
+while (diff > Math.PI) diff -= Math.PI * 2
+while (-Math.PI > diff) diff += Math.PI * 2
+root.rotation.y += diff * Math.min(1, dt * 6)
+}
+}
+const moved = Math.hypot(entity.pos.x - prevX, entity.pos.z - prevZ)
+prevX = entity.pos.x
+prevZ = entity.pos.z
+const isMoving =
+hasScriptedMove ||
+(dt > 0 && moved / dt > 0.12) ||
+entity.state.value === 'chase' ||
+entity.state.value === 'run'
+if (isMoving) {
+walkPhase += dt * 7.5
+const sL = Math.sin(walkPhase)
+const sR = Math.sin(walkPhase + Math.PI)
+leftLeg.hipPivot.rotation.x = sL * 0.36
+leftLeg.kneePivot.rotation.x = Math.max(0, -sL) * 0.35
+rightLeg.hipPivot.rotation.x = sR * 0.36
+rightLeg.kneePivot.rotation.x = Math.max(0, -sR) * 0.35
+// Тяжёлая поступь и покачивание купола ED-209
+bodyGroup.position.y = 1.55 + Math.abs(Math.cos(walkPhase)) * 0.08
+bodyGroup.rotation.z = sL * 0.06
+leftArm.rotation.x = sR * 0.12
+rightArm.rotation.x = sL * 0.12
+} else {
+leftLeg.hipPivot.rotation.x = 0
+leftLeg.kneePivot.rotation.x = 0
+rightLeg.hipPivot.rotation.x = 0
+rightLeg.kneePivot.rotation.x = 0
+bodyGroup.position.y = 1.55 + Math.sin(elapsed * 2.5) * 0.025
+bodyGroup.rotation.z = 0
+leftArm.rotation.x = Math.sin(elapsed * 3) * 0.04
+rightArm.rotation.x = -Math.sin(elapsed * 3) * 0.04
+}
+if (hitFlashTimer > 0) {
+hitFlashTimer = Math.max(0, hitFlashTimer - dt)
+visorMat.color.setHex(0xfef08a)
+} else {
+// Тревожное мерцание красного визора ED-209
+const pulse = 0.65 + 0.35 * Math.sin(elapsed * 10)
+visorMat.color.setHex(0xdc2626).multiplyScalar(pulse)
+}
+},
+}
 }

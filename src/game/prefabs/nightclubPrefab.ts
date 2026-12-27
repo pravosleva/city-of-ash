@@ -62,10 +62,30 @@ export const buildNightclubPrefab: PrefabBuilder = (entity, engine) => {
   rig.add(floor, carpet)
   disposables.push(floorGeo, carpetGeo)
 
-  // 2. Периметр стен 1-го этажа с парадным порталом
-  const backWallGeo = new THREE.BoxGeometry(W, H, 0.45)
-  const backWall = new THREE.Mesh(backWallGeo, wallMat)
-  backWall.position.set(0, H / 2, -D / 2 + 0.22)
+  // 2. Периметр стен 1-го этажа с парадным порталом и опциональным проёмом чёрного хода
+  const hasBackdoor = Boolean(entity.meta.hasBackdoor)
+  const backZ = -D / 2 + 0.22
+
+  if (hasBackdoor) {
+    const backWingGeo = new THREE.BoxGeometry(5.8, H, 0.45)
+    const backLeft = new THREE.Mesh(backWingGeo, wallMat)
+    backLeft.position.set(-5.1, H / 2, backZ)
+    const backRight = new THREE.Mesh(backWingGeo, wallMat)
+    backRight.position.set(5.1, H / 2, backZ)
+
+    const backHeaderGeo = new THREE.BoxGeometry(4.4, H - 3.1, 0.45)
+    const backHeader = new THREE.Mesh(backHeaderGeo, wallMat)
+    backHeader.position.set(0, 3.1 + (H - 3.1) / 2, backZ)
+
+    rig.add(backLeft, backRight, backHeader)
+    disposables.push(backWingGeo, backHeaderGeo)
+  } else {
+    const backWallGeo = new THREE.BoxGeometry(W, H, 0.45)
+    const backWall = new THREE.Mesh(backWallGeo, wallMat)
+    backWall.position.set(0, H / 2, backZ)
+    rig.add(backWall)
+    disposables.push(backWallGeo)
+  }
 
   const sideWallGeo = new THREE.BoxGeometry(0.45, H, D)
   const leftWall = new THREE.Mesh(sideWallGeo, wallMat)
@@ -83,8 +103,8 @@ export const buildNightclubPrefab: PrefabBuilder = (entity, engine) => {
   const frontHeader = new THREE.Mesh(headerGeo, facadeStoneMat)
   frontHeader.position.set(0, H - 0.7, D / 2 - 0.22)
 
-  rig.add(backWall, leftWall, rightWall, frontLeft, frontRight, frontHeader)
-  disposables.push(backWallGeo, sideWallGeo, frontSegmentGeo, headerGeo)
+  rig.add(leftWall, rightWall, frontLeft, frontRight, frontHeader)
+  disposables.push(sideWallGeo, frontSegmentGeo, headerGeo)
 
   // 3. Солидный архитектурный декор фасада: 4 пилястры, карнизы и 2-й VIP-этаж с витражами
   const pilasterGeo = new THREE.BoxGeometry(0.55, 7.5, 0.65)

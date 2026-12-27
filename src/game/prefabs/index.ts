@@ -39,6 +39,21 @@ import { buildLeviathanBossPrefab } from './leviathanBossPrefab'
 import { buildArchonBossPrefab } from './archonBossPrefab'
 import { buildEldritchHorrorPrefab } from './eldritchHorrorPrefab'
 import { buildEldritchHorrorV2Prefab } from './eldritchHorrorV2Prefab'
+import { buildSporeCrawlerPrefab } from './sporeCrawlerPrefab'
+import { buildBioEnforcerPrefab } from './bioEnforcerPrefab'
+import { buildCryoLabPrefab } from './cryoLabPrefab'
+import { buildCryoJuggernautPrefab } from './cryoJuggernautPrefab'
+import { buildIncubatorPrefab } from './incubatorPrefab'
+import { buildBroodMatriarchPrefab } from './broodMatriarchPrefab'
+import { buildSecretHangarPrefab } from './secretHangarPrefab'
+import { buildPlasmaMortarOrbPrefab } from './plasmaMortarOrbPrefab'
+import { buildReactorWellPrefab } from './reactorWellPrefab'
+import { buildCoreWyrmBossPrefab } from './coreWyrmBossPrefab'
+import { buildOmegaSovereignPrefab } from './omegaSovereignPrefab'
+import { buildEldritchHorrorV3Prefab } from './eldritchHorrorV3Prefab'
+import { buildTyphoonFactoryPrefab } from './typhoonFactoryPrefab'
+import { buildElectricalBreakerPrefab } from './electricalBreakerPrefab'
+import { buildSupermarketInteriorPrefab } from './supermarketInteriorPrefab'
 
 export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   juggernaut: buildJuggernautPrefab,
@@ -81,4 +96,19 @@ export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   'archon-boss': buildArchonBossPrefab,
   'eldritch-horror': buildEldritchHorrorPrefab,
   'eldritch-horror-v2': buildEldritchHorrorV2Prefab,
+  'spore-crawler': buildSporeCrawlerPrefab,
+  'bio-enforcer': buildBioEnforcerPrefab,
+  'cryo-prop': buildCryoLabPrefab,
+  'cryo-juggernaut': buildCryoJuggernautPrefab,
+  'incubator-prop': buildIncubatorPrefab,
+  'brood-matriarch': buildBroodMatriarchPrefab,
+  'secret-hangar-prop': buildSecretHangarPrefab,
+  'plasma-mortar-orb': buildPlasmaMortarOrbPrefab,
+  'reactor-well-prop': buildReactorWellPrefab,
+  'core-wyrm-boss': buildCoreWyrmBossPrefab,
+  'omega-sovereign': buildOmegaSovereignPrefab,
+  'eldritch-horror-v3': buildEldritchHorrorV3Prefab,
+  'typhoon-factory': buildTyphoonFactoryPrefab,
+  'electrical-breaker': buildElectricalBreakerPrefab,
+  'supermarket-interior': buildSupermarketInteriorPrefab,
 }

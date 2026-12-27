@@ -13,7 +13,7 @@ import type { ScenarioDefinition } from '../../../engine/scenario/ScenarioServic
  */
 export const CHAPTER_1_MISSION_NOIR_5: ScenarioDefinition = {
   id: 'mission-noir-5',
-  nextMissionId: undefined,
+  nextMissionId: 'chapter-2-mission-noir-1',
   previewBannerUrl: 'https://pravosleva.pro',
   title: {
     ru: '[PRIMARY=Город пепла. Глава V][SECONDARY=Цитадель Вэнса]',

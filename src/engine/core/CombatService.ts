@@ -755,7 +755,7 @@ export class CombatService extends BaseREServiceEnhanced {
     }
   }
 
-  private updateEnemyAi(dt: number): void {
+    private updateEnemyAi(dt: number): void {
     const player = this.world.getEntity('player')
     if (!player || !player.isAlive.value) return
 
@@ -768,11 +768,33 @@ export class CombatService extends BaseREServiceEnhanced {
 
       const isHydra = entity.prefab === 'hydra-boss'
       const isFireBoss = entity.prefab === 'fire-boss'
-      const isEldritch = entity.prefab === 'eldritch-horror' || entity.prefab === 'eldritch-horror-v2'
-      const isBoss = entity.prefab === 'juggernaut' || isHydra || isFireBoss || isEldritch
-      const maxRange = isEldritch ? 19 : isHydra ? 18 : isFireBoss ? 12.5 : isBoss ? 15 : 11
+      const isEldritch =
+        entity.prefab === 'eldritch-horror' ||
+        entity.prefab === 'eldritch-horror-v2' ||
+        entity.prefab === 'brood-matriarch' ||
+        entity.prefab === 'omega-sovereign'
+      const isBoss =
+        entity.prefab === 'juggernaut' ||
+        isHydra ||
+        isFireBoss ||
+        isEldritch ||
+        Boolean(entity.meta.isBoss)
+      const isCryoJug = !isBoss && entity.prefab === 'cryo-juggernaut'
+      const isBioEnforcer = !isBoss && entity.prefab === 'bio-enforcer'
+      const maxRange = isEldritch
+        ? 19
+        : isHydra
+          ? 18
+          : isFireBoss
+            ? 12.5
+            : isBoss
+              ? 15
+              : isCryoJug || isBioEnforcer
+                ? 14.5
+                : 11
 
-      const isMortar = entity.prefab === 'mortar'
+      const isMortar = entity.prefab === 'mortar' || entity.prefab === 'plasma-mortar-orb'
+
       if (isMortar) {
         const minRange = Number(entity.meta.minRange ?? 3.5)
         const maxMortarRange = Number(entity.meta.aggroRange ?? 24)
@@ -821,7 +843,19 @@ export class CombatService extends BaseREServiceEnhanced {
 
         const cd = (this.enemyCooldowns.get(entity.id) ?? 1.2) - dt
         if (0 >= cd) {
-          this.enemyCooldowns.set(entity.id, isFireBoss ? 1.9 : isHydra ? 1.55 : isBoss ? 1.65 : 1.4)
+          const baseCooldown = isFireBoss
+            ? 1.9
+            : isHydra
+              ? 1.55
+              : isBoss
+                ? 1.65
+                : isCryoJug
+                  ? 0.92
+                  : isBioEnforcer
+                    ? 0.98
+                    : 1.4
+
+          this.enemyCooldowns.set(entity.id, baseCooldown)
           entity.meta.lastShotAt = performance.now()
 
           if (isFireBoss) {
@@ -853,6 +887,22 @@ export class CombatService extends BaseREServiceEnhanced {
             for (const offset of [-0.18, 0, 0.18]) {
               const a = baseAngle + offset
               this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, Math.cos(a), Math.sin(a), 14, 0xf59e0b)
+            }
+          } else if (isCryoJug) {
+            // Сферический Крио-Скарб: частый сдвоенный залп из двух стволов каждые 0.92 с
+            this.sound.playEnemyShoot()
+            const baseAngle = Math.atan2(dz, dx)
+            for (const offset of [-0.07, 0.07]) {
+              const a = baseAngle + offset
+              this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, Math.cos(a), Math.sin(a), 11, 0x38bdf8, 1.45)
+            }
+          } else if (isBioEnforcer) {
+            // Кислотный Сфероид: частые парные кислотные плевки каждые 0.98 с
+            this.sound.playEnemyShoot()
+            const baseAngle = Math.atan2(dz, dx)
+            for (const offset of [-0.08, 0.08]) {
+              const a = baseAngle + offset
+              this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, Math.cos(a), Math.sin(a), 10, 0xa3e635, 1.4)
             }
           } else {
             this.sound.playEnemyShoot()

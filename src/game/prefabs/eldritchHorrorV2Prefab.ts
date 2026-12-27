@@ -401,7 +401,7 @@ onFrame: (dt, elapsed) => {
     }
     d.mesh.scale.setScalar(Math.max(0.2, 1 - d.life / d.maxLife))
   }
-        // Предсмертная агония чудовища (1.65 сек конвульсий, раздувания и кислотных брызг перед схлопыванием)
+      // Предсмертная агония чудовища (1.65 сек конвульсий, оседания на пол и финального био-взрыва без уменьшения)
       if (!entity.isAlive.value) {
         if (deathTimer > 0) {
           deathTimer = Math.max(0, deathTimer - dt)
@@ -413,12 +413,9 @@ onFrame: (dt, elapsed) => {
             spawnAcidBurst(14, 5.8, 2.8)
           }
 
-          // Судорожное раздувание перед взрывом и резкое схлопывание в последние 25% времени
-          const swell =
-            0.75 > progress
-              ? 1 + Math.sin(progress * Math.PI * 5) * 0.14 + progress * 0.22
-              : Math.max(0.01, (1 - progress) * 4.8)
-          rig.scale.setScalar(swell)
+          // Оседание туши на пол без уменьшения масштаба
+          rig.scale.setScalar(1)
+          rig.position.y = -progress * 0.45
 
           // Конвульсивная тряска туши и яростное свечение ядра
           bodyGroup.position.x = Math.sin(elapsed * 48) * 0.14 * (1 - progress)
@@ -440,6 +437,7 @@ onFrame: (dt, elapsed) => {
           }
 
           if (0 >= deathTimer) {
+            spawnAcidBurst(28, 7.2, 3.2)
             rig.visible = false
           }
         }
