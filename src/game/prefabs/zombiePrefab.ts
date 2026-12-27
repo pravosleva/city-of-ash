@@ -132,10 +132,11 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
   const puddleMat = new THREE.MeshBasicMaterial({
     color: 0x7f1d1d,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.88,
     depthWrite: false,
     polygonOffset: true,
-    polygonOffsetFactor: -1,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
   })
   disposables.push(splashGeo, puddleGeo, splashMat, puddleMat)
 
@@ -151,6 +152,7 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
   for (let i = 0; PUDDLE_POOL_SIZE > i; i++) {
     const mesh = new THREE.Mesh(puddleGeo, puddleMat)
     mesh.visible = false
+    mesh.frustumCulled = false
     puddles.push(mesh)
   }
 
@@ -166,6 +168,8 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
     for (const ent of world.getAllEntities()) {
       if (ent.kind !== 'prop' || ent.collisionMode.value !== 'solid' || !ent.isActive.value) continue
       if (ent.meta.hidden) continue
+      // Пропускаем круглые/низкие объекты (фонтаны, деревья, бочки, ограждения), чтобы пятна не зависали в воздухе по AABB
+      if (ent.collisionShape === 'circle' || ent.meta.propStyle === 'park-fountain' || (ent.size.y || 2) < 1.6) continue
 
       const halfX = (ent.size.x || 1) * 0.5
       const halfZ = (ent.size.z || 1) * 0.5
@@ -307,7 +311,7 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
     puddle.visible = true
     puddle.position.set(
       isWorldHost ? finalX : finalX - entity.pos.x,
-      (isWorldHost ? groundY : groundY - entity.pos.y) + 0.015 + (puddleCursor % 5) * 0.001,
+      (isWorldHost ? groundY : groundY - entity.pos.y) + 0.085 + (puddleCursor % 5) * 0.001,
       isWorldHost ? finalZ : finalZ - entity.pos.z
     )
     puddle.rotation.set(-Math.PI / 2, 0, yaw)
@@ -407,6 +411,10 @@ export const buildZombiePrefab: PrefabBuilder = (entity, engine) => {
       }
     },
   ]
+
+  root.traverse((child) => {
+    child.frustumCulled = false
+  })
 
   return {
     root,

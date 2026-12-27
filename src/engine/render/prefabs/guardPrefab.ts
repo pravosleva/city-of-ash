@@ -210,6 +210,8 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
     for (const ent of world.getAllEntities()) {
       if (ent.kind !== 'prop' || ent.collisionMode.value !== 'solid' || !ent.isActive.value) continue
       if (ent.meta.hidden) continue
+      // Пропускаем круглые/низкие объекты (фонтаны, деревья, бочки, ограждения), чтобы пятна не зависали в воздухе по AABB
+      if (ent.collisionShape === 'circle' || ent.meta.propStyle === 'park-fountain' || (ent.size.y || 2) < 1.6) continue
 
       const halfX = (ent.size.x || 1) * 0.5
       const halfZ = (ent.size.z || 1) * 0.5
