@@ -479,54 +479,68 @@ color: 0xdc2626,
 collisionMode: 'solid',
 meta: { noBulletDamage: true, propStyle: 'station-pillar' },
 },
-{
-id: 'm3-dispatch-rack-1',
-kind: 'prop',
-prefab: 'subway-prop',
-position: { x: -17.4, y: 0.85, z: -2.0 },
-size: { x: 1.4, y: 2.3, z: 1.0 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'wiretap-server', rotY: Math.PI / 2 },
-},
-{
-id: 'm3-dispatch-rack-2',
-kind: 'prop',
-prefab: 'subway-prop',
-position: { x: -17.4, y: 0.85, z: -4.2 },
-size: { x: 1.4, y: 2.3, z: 1.0 },
-color: 0x38bdf8,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'wiretap-server', rotY: Math.PI / 2 },
-},
-{
-id: 'm3-dispatch-desk',
-kind: 'prop',
-prefab: 'subway-prop',
-position: { x: -16.2, y: 0.85, z: 3.5 },
-size: { x: 1.7, y: 1.3, z: 1.4 },
-color: 0x38bdf8,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'office-desk', rotY: Math.PI / 2 },
-},
-{
-id: 'switch-control-terminal',
-kind: 'door',
-prefab: 'terminal',
-position: { x: -16.0, y: 0.85, z: -8.5 },
-size: { x: 1.5, y: 1.8, z: 1.5 },
-color: 0xf59e0b,
-collisionMode: 'solid',
-meta: {
-interactable: true,
-hackable: true,
-interactRadius: 2.4,
-actionLabel: {
-ru: 'аварийного разблокирования гермозатвора МД-2 в нижнее депо',
-en: 'emergency override of blast door MD-2 into the lower depot',
-},
-},
-},
+
+
+
+
+
+
+
+    {
+      id: 'm3-dispatch-rack-1',
+      kind: 'prop',
+      prefab: 'subway-prop',
+      position: { x: -17.4, y: 0.85, z: -17.2 },
+      size: { x: 1.4, y: 2.3, z: 1.0 },
+      color: 0xdc2626,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'wiretap-server', rotY: Math.PI / 2 },
+    },
+    {
+      id: 'm3-dispatch-rack-2',
+      kind: 'prop',
+      prefab: 'subway-prop',
+      position: { x: -17.4, y: 0.85, z: -19.5 },
+      size: { x: 1.4, y: 2.3, z: 1.0 },
+      color: 0x38bdf8,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'wiretap-server', rotY: Math.PI / 2 },
+    },
+    {
+      id: 'm3-dispatch-desk',
+      kind: 'prop',
+      prefab: 'subway-prop',
+      position: { x: -16.2, y: 0.85, z: -11.5 },
+      size: { x: 1.7, y: 1.3, z: 1.4 },
+      color: 0x38bdf8,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'office-desk', rotY: Math.PI / 2 },
+    },
+    // Диспетчерский пульт перенесён прямо к первому гермозатвору МД-2 (Z = -20.5)
+    {
+      id: 'switch-control-terminal',
+      kind: 'door',
+      prefab: 'terminal',
+      position: { x: -12.6, y: 0.85, z: -20.5 },
+      size: { x: 1.5, y: 1.8, z: 1.5 },
+      color: 0xf59e0b,
+      collisionMode: 'solid',
+      meta: {
+        interactable: true,
+        hackable: true,
+        interactRadius: 2.4,
+        actionLabel: {
+          ru: 'аварийного подъёма гермозатвора МД-2 в нижнее депо',
+          en: 'emergency lift of blast door MD-2 into the lower depot',
+        },
+      },
+    },
+
+
+
+
+
+
 {
 id: 'm3-chamber-medkit',
 kind: 'trigger',
@@ -1005,140 +1019,196 @@ en: 'Clear the ambush at the "Adit-07" entrance and hack the dispatch console ([
 { id: 'a3-ambush-clear', type: 'clearDialog' },
 ],
 },
-// === ШАГ 3: ВЗЛОМ ДИСПЕТЧЕРСКОГО ПУЛЬТА «СБОЙКА-07» -> ШТУРМОВОЙ ДРОИД TIER 2, ТУРЕЛЬ И ОТРЯД «ЭГИДЫ» ===
-{
-id: 'noir3-switch-hack-assault',
-name: 'Аварийная тревога при взломе пульта «Сбойка-07» (паукообразный дроид Tier 2 + охрана)',
-once: true,
-logic: 'AND',
-conditions: [
-{
-id: 'c3-switch-hacked',
-source: 'entity.state',
-targetId: 'switch-control-terminal',
-operator: 'eq',
-value: 'hacked',
-},
-],
-actions: [
-{ id: 'a3-flag-switch', type: 'setFlag', key: 'switchHacked', value: true },
-{
-id: 'a3-alarm-atm',
-type: 'setAtmosphere',
-fogColor: 0x1d070c,
-fogDensity: 0.026,
-ambientLightIntensity: 0.62,
-transitionSec: 0.8,
-},
-{
-id: 'a3-cam-assault',
-type: 'focusCamera',
-x: -9.5,
-z: -15.0,
-durationMs: 3200,
-heightScale: 0.65,
-},
-{
-id: 'a3-slowmo-assault',
-type: 'setTimeScale',
-scale: 0.4,
-durationMs: 2000,
-fade: { fadeInBefore: true, fadeOutAfter: true, opacity: 0.32 },
-},
-{
-id: 'a3-spawn-spider-t2',
-type: 'spawnEntity',
-spec: {
-id: 'm3-assault-spider-t2',
-kind: 'enemy',
-prefab: 'spider-drone',
-position: { x: -9.5, y: 0.85, z: -16.5 },
-hp: 260,
-maxHp: 260,
-size: { x: 1.25, y: 1.35, z: 1.25 },
-color: 0xf59e0b,
-collisionMode: 'solid',
-meta: {
-isBoss: true,
-bossTitle: {
-ru: 'ШТУРМОВОЙ ДРОИД «АРАХНИД-М2» (ЩИТ TIER 2)',
-en: 'ASSAULT DROID "ARACHNID-M2" (SHIELD TIER 2)',
-},
-shieldTier: 2,
-chaseSpeed: 4.2,
-aggroRange: 34,
-fireRate: 1.6,
-damage: 20,
-bulletDamage: 20,
-},
-},
-},
-{
-id: 'a3-spawn-chamber-turret',
-type: 'spawnEntity',
-spec: {
-id: 'm3-chamber-turret',
-kind: 'enemy',
-prefab: 'security-turret',
-position: { x: -5.5, y: 0.85, z: -20.5 },
-hp: 150,
-size: { x: 1.1, y: 1.5, z: 1.1 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { turretMount: 'floor', stationary: true, aggroRange: 28, fireRate: 1.3 },
-},
-},
-{
-id: 'a3-spawn-guard-w',
-type: 'spawnEntity',
-spec: {
-id: 'm3-chamber-guard-w',
-kind: 'enemy',
-prefab: 'guard',
-position: { x: -16.0, y: 0.85, z: -18.0 },
-hp: 145,
-size: { x: 0.9, y: 1.8, z: 0.9 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { chaseSpeed: 3.4, aggroRange: 32, fireRate: 1.3 },
-},
-},
-{
-id: 'a3-spawn-guard-e',
-type: 'spawnEntity',
-spec: {
-id: 'm3-chamber-guard-e',
-kind: 'enemy',
-prefab: 'guard',
-position: { x: -5.0, y: 0.85, z: -15.0 },
-hp: 145,
-size: { x: 0.9, y: 1.8, z: 0.9 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: { chaseSpeed: 3.4, aggroRange: 32, fireRate: 1.3 },
-},
-},
-{
-id: 'a3-assault-dlg',
-type: 'showDialog',
-speaker: { ru: 'ДИСПЕТЧЕРСКИЙ КОНТУР «СБОЙКА-07»', en: 'DISPATCH GRID "ADIT-07"' },
-text: {
-ru: '«АВАРИЙНЫЙ ПОДЪЁМ ГЕРМОЗАТВОРА МД-2 ПРЕРВАН. РАЗВЁРНУТ ШТУРМОВОЙ ДРОИД „АРАХНИД-М2“ И ОХРАННЫЙ ОТРЯД!»',
-en: '«EMERGENCY LIFT OF BLAST DOOR MD-2 INTERRUPTED. ASSAULT DROID "ARACHNID-M2" AND SECURITY SQUAD DEPLOYED!»',
-},
-},
-{
-id: 'a3-assault-obj',
-type: 'setObjective',
-text: {
-ru: 'Уничтожьте штурмового дроида «Арахнид-М2» (Tier 2), турель и бойцов «Эгиды», чтобы открыть гермозатвор МД-2!',
-en: 'Destroy the "Arachnid-M2" (Tier 2) assault droid, turret, and "Aegis" troopers to open blast door MD-2!',
-},
-},
-{ id: 'a3-assault-wait', type: 'wait', ms: 4000 },
-{ id: 'a3-assault-clear', type: 'clearDialog' },
-],
-},
+
+    // === ШАГ 3: ВЗЛОМ ПУЛЬТА У ШЛЮЗА МД-2 -> ПОДЪЁМ ШЛЮЗА И ЗАХОД ШТУРМОВОГО ОТРЯДА ИЗ ДЕПО ===
+    {
+      id: 'noir3-switch-hack-assault',
+      name: 'Открытие первого гермозатвора МД-2 по взлому пульта и заход отряда из-за шлюза',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        {
+          id: 'c3-switch-hacked',
+          source: 'entity.state',
+          targetId: 'switch-control-terminal',
+          operator: 'eq',
+          value: 'hacked',
+        },
+      ],
+      actions: [
+        { id: 'a3-flag-switch', type: 'setFlag', key: 'switchHacked', value: true },
+        { id: 'a3-flag-bd', type: 'setFlag', key: 'blastDoorUnlocked', value: true },
+        {
+          id: 'a3-alarm-atm',
+          type: 'setAtmosphere',
+          fogColor: 0x1d070c,
+          fogDensity: 0.026,
+          ambientLightIntensity: 0.62,
+          transitionSec: 0.8,
+        },
+        // 1. Открываем первый гермозатвор МД-2 прямо перед игроком
+        {
+          id: 'a3-open-bd',
+          type: 'setEntityState',
+          targetId: 'depot-blast-door',
+          state: 'open',
+          soundUrl: 'https://pravosleva.pro',
+        },
+        { id: 'a3-wait-open-bd', type: 'wait', ms: 650 },
+        { id: 'a3-despawn-bd', type: 'despawnEntity', targetId: 'depot-blast-door' },
+
+        // 2. Спавним врагов ЗА шлюзом в ремонтном депо (Z: -28.5 .. -36.5) с веерным заходом через проём
+        {
+          id: 'a3-spawn-spider-t2',
+          type: 'spawnEntity',
+          spec: {
+            id: 'm3-assault-spider-t2',
+            kind: 'enemy',
+            prefab: 'spider-drone',
+            position: { x: -8.0, y: 0.85, z: -31.5 },
+            hp: 260,
+            maxHp: 260,
+            size: { x: 1.25, y: 1.35, z: 1.25 },
+            color: 0xf59e0b,
+            collisionMode: 'solid',
+            meta: {
+              isBoss: true,
+              bossTitle: {
+                ru: 'ШТУРМОВОЙ ДРОИД «АРАХНИД-М2» (ЩИТ TIER 2)',
+                en: 'ASSAULT DROID "ARACHNID-M2" (SHIELD TIER 2)',
+              },
+              shieldTier: 2,
+              scriptedWaypoints: [{ x: -8.0, z: -21.5 }],
+              scriptedSpeed: 3.8,
+              chaseSpeed: 4.1,
+              aggroRange: 38,
+              fireRate: 1.6,
+              damage: 20,
+              bulletDamage: 20,
+            },
+          },
+        },
+        {
+          id: 'a3-spawn-guard-w',
+          type: 'spawnEntity',
+          spec: {
+            id: 'm3-chamber-guard-w',
+            kind: 'enemy',
+            prefab: 'guard',
+            position: { x: -11.2, y: 0.85, z: -29.0 },
+            hp: 145,
+            size: { x: 0.9, y: 1.8, z: 0.9 },
+            color: 0xdc2626,
+            collisionMode: 'solid',
+            meta: {
+              scriptedWaypoints: [
+                { x: -9.4, z: -23.5 },
+                { x: -14.5, z: -17.0 },
+              ],
+              scriptedSpeed: 3.4,
+              chaseSpeed: 3.3,
+              aggroRange: 36,
+              fireRate: 1.3,
+            },
+          },
+        },
+        {
+          id: 'a3-spawn-guard-e',
+          type: 'spawnEntity',
+          spec: {
+            id: 'm3-chamber-guard-e',
+            kind: 'enemy',
+            prefab: 'guard',
+            position: { x: -4.8, y: 0.85, z: -34.5 },
+            hp: 145,
+            size: { x: 0.9, y: 1.8, z: 0.9 },
+            color: 0xdc2626,
+            collisionMode: 'solid',
+            meta: {
+              scriptedWaypoints: [
+                { x: -6.6, z: -23.5 },
+                { x: -5.2, z: -15.5 },
+              ],
+              scriptedSpeed: 3.4,
+              chaseSpeed: 3.3,
+              aggroRange: 36,
+              fireRate: 1.3,
+            },
+          },
+        },
+        {
+          id: 'a3-spawn-chamber-turret',
+          type: 'spawnEntity',
+          spec: {
+            id: 'm3-chamber-turret',
+            kind: 'enemy',
+            prefab: 'security-turret',
+            position: { x: -5.0, y: 0.85, z: -28.0 },
+            hp: 150,
+            size: { x: 1.1, y: 1.5, z: 1.1 },
+            color: 0xdc2626,
+            collisionMode: 'solid',
+            meta: { turretMount: 'floor', stationary: true, aggroRange: 30, fireRate: 1.3 },
+          },
+        },
+        {
+          id: 'a3-assault-dlg',
+          type: 'showDialog',
+          speaker: { ru: 'ДИСПЕТЧЕРСКИЙ КОНТУР «СБОЙКА-07»', en: 'DISPATCH GRID "ADIT-07"' },
+          text: {
+            ru: '«ГЕРМОЗАТВОР МД-2 ПОДНЯТ. ИЗ РЕМОНТНОГО ОТСЕКА ДЕПО ВЫДВИНУТ ШТУРМОВОЙ ДРОИД „АРАХНИД-М2“ И ОХРАННЫЙ ОТРЯД!»',
+            en: '«BLAST DOOR MD-2 LIFTED. ASSAULT DROID "ARACHNID-M2" AND SECURITY SQUAD ADVANCING FROM THE DEPOT BAY!»',
+          },
+        },
+        {
+          id: 'a3-assault-obj',
+          type: 'setObjective',
+          text: {
+            ru: 'Подавите отряд, входящий через открывшийся шлюз МД-2, и считайте маяк Миры в ремонтном отсеке ([E])',
+            en: 'Eliminate the squad breaching through blast door MD-2 and read Mira’s beacon in the depot ([E])',
+          },
+        },
+        { id: 'a3-assault-wait', type: 'wait', ms: 4000 },
+        { id: 'a3-assault-clear', type: 'clearDialog' },
+      ],
+    },
+
+    // === ШАГ 4: ПОДАВЛЕНИЕ ЗАСАДЫ У ШЛЮЗА МД-2 -> ОБНОВЛЕНИЕ ЗАДАЧИ НА МАЯК МИРЫ ===
+    {
+      id: 'noir3-open-blast-door',
+      name: 'Подтверждение зачистки прохода за первым шлюзом МД-2',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'c3-sw-done', source: 'flag', targetId: 'switchHacked', operator: 'eq', value: true },
+        { id: 'c3-dead-t2', source: 'entity.isAlive', targetId: 'm3-assault-spider-t2', operator: 'eq', value: false },
+        { id: 'c3-dead-turret', source: 'entity.isAlive', targetId: 'm3-chamber-turret', operator: 'eq', value: false },
+        { id: 'c3-dead-gw', source: 'entity.isAlive', targetId: 'm3-chamber-guard-w', operator: 'eq', value: false },
+        { id: 'c3-dead-ge', source: 'entity.isAlive', targetId: 'm3-chamber-guard-e', operator: 'eq', value: false },
+      ],
+      actions: [
+        {
+          id: 'a3-bd-dlg',
+          type: 'showDialog',
+          speaker: { ru: 'Кай (внутренний голос)', en: 'Kai (Inner Voice)' },
+          text: {
+            ru: 'Проход за гермозатвором чист. Пройду вглубь ремонтного депо и считаю координаты аварийного маяка Миры.',
+            en: 'The breach past the blast door is clear. I’ll push into the maintenance depot and read Mira’s emergency beacon.',
+          },
+        },
+        {
+          id: 'a3-bd-obj',
+          type: 'setObjective',
+          text: {
+            ru: 'Пройдите в ремонтный отсек депо и считайте координаты аварийного маяка Миры ([E])',
+            en: 'Enter the depot maintenance bay and read Mira’s emergency beacon coordinates ([E])',
+          },
+        },
+        { id: 'a3-bd-wait', type: 'wait', ms: 3600 },
+        { id: 'a3-bd-clear', type: 'clearDialog' },
+      ],
+    },
+
 // === ШАГ 4: ЗАЧИСТКА «СБОЙКИ-07» -> ОТКРЫТИЕ ПЕРВОГО ГЕРМОЗАТВОРА МД-2 ===
 {
 id: 'noir3-open-blast-door',
@@ -1154,15 +1224,15 @@ conditions: [
 ],
 actions: [
 { id: 'a3-flag-bd', type: 'setFlag', key: 'blastDoorUnlocked', value: true },
-{
-id: 'a3-cam-bd',
-type: 'focusCamera',
-x: -8.0,
-z: -24.0,
-durationMs: 2600,
-heightScale: 0.65,
-},
-{ id: 'a3-wait-cam-bd', type: 'wait', ms: 450 },
+// {
+// id: 'a3-cam-bd',
+// type: 'focusCamera',
+// x: -8.0,
+// z: -24.0,
+// durationMs: 2600,
+// heightScale: 0.65,
+// },
+// { id: 'a3-wait-cam-bd', type: 'wait', ms: 450 },
 {
 id: 'a3-open-bd',
 type: 'setEntityState',
