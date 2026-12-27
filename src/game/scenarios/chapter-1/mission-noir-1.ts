@@ -1,11 +1,11 @@
-import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
+import type { ScenarioDefinition } from '../../../engine/scenario/ScenarioService'
 
 /**
  * «Город пепла» — Часть 1, Миссия 1: «Холодный след»
  * Стилистика Sin City: ночной лунный свет, дождь, туман, проспекты с дорожными знаками,
  * благоустроенный сквер с парковкой, ночной клуб «Red Velvet», восточная стройплощадка с краном и вход в бункер.
  */
-export const MISSION_NOIR_1: ScenarioDefinition = {
+export const CHAPTER_1_MISSION_NOIR_1: ScenarioDefinition = {
   id: 'mission-noir-1',
   nextMissionId: 'mission-noir-2',
   previewBannerUrl: 'https://pravosleva.pro',

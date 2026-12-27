@@ -505,6 +505,100 @@ rig.add(wire)
       lampLensGeo,
       aditLight
     )
+  } else if (style === 'loft-ceiling') {
+    // Индустриальный потолок в стиле лофт: бетонное перекрытие, стальные фермы-двутавры,
+    // вентиляционные короба, шинопроводы и подвесные светильники на тросах
+    const len = entity.size.x || 56
+    const h = entity.size.y || 8.8
+    const w = entity.size.z || 36
+
+    const concreteMat = new THREE.MeshLambertMaterial({ color: 0x0f172a })
+    const steelBeamMat = new THREE.MeshLambertMaterial({ color: 0x1e293b })
+    const darkIronMat = new THREE.MeshLambertMaterial({ color: 0x090d16 })
+    const ductMat = new THREE.MeshLambertMaterial({ color: 0x334155 })
+    const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+    const accentStripMat = new THREE.MeshBasicMaterial({ color: entity.color || 0xf59e0b })
+
+    disposables.push(concreteMat, steelBeamMat, darkIronMat, ductMat, warmLampMat, accentStripMat)
+
+    // 1. Тёмная монолитная плита перекрытия
+    const slabGeo = new THREE.BoxGeometry(len, 0.28, w)
+    const slab = new THREE.Mesh(slabGeo, concreteMat)
+    slab.position.set(0, h, 0)
+    rig.add(slab)
+    disposables.push(slabGeo)
+
+    // 2. Поперечные стальные двутавровые фермы и продольные балки (клетка лофта)
+    const crossBeamGeo = new THREE.BoxGeometry(0.32, 0.56, w)
+    const longBeamGeo = new THREE.BoxGeometry(len, 0.42, 0.28)
+    const ductGeo = new THREE.BoxGeometry(len - 1.2, 0.52, 0.78)
+    const trackGeo = new THREE.BoxGeometry(len - 2.0, 0.1, 0.14)
+    disposables.push(crossBeamGeo, longBeamGeo, ductGeo, trackGeo)
+
+    const beamStep = 6.2
+    const beamCount = Math.max(2, Math.floor(len / beamStep))
+    const startX = -((beamCount - 1) * beamStep) * 0.5
+    for (let i = 0; beamCount > i; i++) {
+      const bx = startX + i * beamStep
+      const crossBeam = new THREE.Mesh(crossBeamGeo, steelBeamMat)
+      crossBeam.position.set(bx, h - 0.36, 0)
+      rig.add(crossBeam)
+    }
+
+    const zLines = [-w * 0.34, -w * 0.12, w * 0.12, w * 0.34]
+    for (const lz of zLines) {
+      const longBeam = new THREE.Mesh(longBeamGeo, darkIronMat)
+      longBeam.position.set(0, h - 0.32, lz)
+      rig.add(longBeam)
+    }
+
+    // 3. Оцинкованные прямоугольные короба вентиляции под перекрытием
+    for (const dz of [-w * 0.23, w * 0.23]) {
+      const duct = new THREE.Mesh(ductGeo, ductMat)
+      duct.position.set(0, h - 0.62, dz)
+      rig.add(duct)
+    }
+
+    // 4. Трековые шинопроводы и подвесные лофт-светильники на тросах с тёплым янтарным светом
+    const cordLen = Math.min(2.1, h * 0.24)
+    const cordGeo = new THREE.CylinderGeometry(0.025, 0.025, cordLen, 6)
+    const shadeGeo = new THREE.CylinderGeometry(0.24, 0.48, 0.34, 12, 1, true)
+    const bulbGeo = new THREE.SphereGeometry(0.18, 10, 8)
+    const linearLoftGeo = new THREE.BoxGeometry(2.4, 0.12, 0.26)
+    disposables.push(cordGeo, shadeGeo, bulbGeo, linearLoftGeo)
+
+    const trackZList = [-w * 0.12, w * 0.12]
+    for (const tz of trackZList) {
+      const track = new THREE.Mesh(trackGeo, darkIronMat)
+      track.position.set(0, h - 0.56, tz)
+      rig.add(track)
+
+      for (let i = 0; beamCount - 1 > i; i++) {
+        const lx = startX + (i + 0.5) * beamStep
+
+        // Подвесной плафон-купол на тросе
+        const cord = new THREE.Mesh(cordGeo, darkIronMat)
+        cord.position.set(lx, h - 0.56 - cordLen * 0.5, tz)
+
+        const shade = new THREE.Mesh(shadeGeo, darkIronMat)
+        shade.position.set(lx, h - 0.56 - cordLen, tz)
+
+        const bulb = new THREE.Mesh(bulbGeo, warmLampMat)
+        bulb.position.set(lx, h - 0.56 - cordLen - 0.08, tz)
+
+        rig.add(cord, shade, bulb)
+      }
+    }
+
+    // Линейные подвесные лофт-балки подсветки вдоль боковых галерей
+    for (const sideZ of [-w * 0.38, w * 0.38]) {
+      for (let i = 0; beamCount - 1 > i; i += 2) {
+        const lx = startX + (i + 0.5) * beamStep
+        const linearFixture = new THREE.Mesh(linearLoftGeo, accentStripMat)
+        linearFixture.position.set(lx, h - 1.15, sideZ)
+        rig.add(linearFixture)
+      }
+    }
 
 } else if (style === 'subway-tracks') {
 // Пути утоплены ниже уровня перрона (балласт на y = -0.82, головка рельса на y = -0.68)

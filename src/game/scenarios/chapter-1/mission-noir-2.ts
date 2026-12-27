@@ -1,4 +1,4 @@
-import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
+import type { ScenarioDefinition } from '../../../engine/scenario/ScenarioService'
 
 /**
  * «Город пепла» — Часть 1, Миссия 2: «Мёртвая ветка»
@@ -12,7 +12,7 @@ import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
  * 5. Тяжёлый бой против дроида «ED-209», 4 скорострельных турелей и 2 миномётных установок периметра.
  * 6. Спуск через технологическую сбойку с гермодверью на рельсы западного перегона.
  */
-export const MISSION_NOIR_2: ScenarioDefinition = {
+export const CHAPTER_1_MISSION_NOIR_2: ScenarioDefinition = {
   id: 'mission-noir-2',
   nextMissionId: 'mission-noir-3',
   previewBannerUrl: 'https://pravosleva.pro',

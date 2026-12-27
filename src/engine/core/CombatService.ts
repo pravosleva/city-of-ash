@@ -493,8 +493,24 @@ export class CombatService extends BaseREServiceEnhanced {
       }
     })
     // Автоматически достаём оружие при появлении живых врагов и убираем в мирной обстановке
-    this.engine.effect(() => {
+     this.engine.effect(() => {
       void this.world.entityIds.value
+      const player = this.world.getEntity('player')
+      const disabled =
+        !player ||
+        !player.isAlive.value ||
+        !player.isActive.value ||
+        Boolean(player.meta.weaponsDisabled) ||
+        this.world.flag('weaponsDisabled', false).value
+
+      if (disabled) {
+        if (this.isWeaponDrawn.value) {
+          this.cancelReload()
+          this.isWeaponDrawn.value = false
+        }
+        return
+      }
+
       let hasAliveEnemies = false
       for (const ent of this.world.getAllEntities()) {
         if (ent.kind === 'enemy' && ent.isAlive.value && ent.isActive.value) {
@@ -506,7 +522,6 @@ export class CombatService extends BaseREServiceEnhanced {
       this.hasActiveEnemies.value = hasAliveEnemies
 
       if (hasAliveEnemies) {
-        // При появлении угрозы сбрасываем ручное убирание и сразу достаём оружие
         if (this.manualHolsterOverride === false) {
           this.manualHolsterOverride = null
         }
@@ -753,8 +768,9 @@ export class CombatService extends BaseREServiceEnhanced {
 
       const isHydra = entity.prefab === 'hydra-boss'
       const isFireBoss = entity.prefab === 'fire-boss'
-      const isBoss = entity.prefab === 'juggernaut' || isHydra || isFireBoss
-      const maxRange = isHydra ? 18 : isFireBoss ? 12.5 : isBoss ? 15 : 11
+      const isEldritch = entity.prefab === 'eldritch-horror' || entity.prefab === 'eldritch-horror-v2'
+      const isBoss = entity.prefab === 'juggernaut' || isHydra || isFireBoss || isEldritch
+      const maxRange = isEldritch ? 19 : isHydra ? 18 : isFireBoss ? 12.5 : isBoss ? 15 : 11
 
       const isMortar = entity.prefab === 'mortar'
       if (isMortar) {
@@ -815,6 +831,14 @@ export class CombatService extends BaseREServiceEnhanced {
             for (const offset of [-0.24, -0.08, 0.08, 0.24]) {
               const a = baseAngle + offset
               this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, Math.cos(a), Math.sin(a), 12, 0xf97316, 0.65)
+            }
+          } else if (isEldritch) {
+            // Кислотный плевок чудовища веером из 5 ядовитых сгустков
+            this.sound.playPlasmaShoot()
+            const baseAngle = Math.atan2(dz, dx)
+            for (const offset of [-0.3, -0.15, 0, 0.15, 0.3]) {
+              const a = baseAngle + offset
+              this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, Math.cos(a), Math.sin(a), 18, 0x84cc16, 1.35)
             }
           } else if (isHydra) {
             this.sound.playEnemyShoot()
@@ -1037,7 +1061,7 @@ export class CombatService extends BaseREServiceEnhanced {
                 id: `${target.id}-zombie-${spawnCount + 1}`,
                 kind: 'enemy',
                 prefab: 'zombie',
-                position: { x: spawnX, y: 0, z: spawnZ },
+                position: { x: spawnX, y: target.pos.y, z: spawnZ },
                 hp: 75,
                 size: { x: 0.9, y: 1.7, z: 0.9 },
                 color: 0x3f6212,
@@ -1078,7 +1102,17 @@ export class CombatService extends BaseREServiceEnhanced {
 
             const coreRadius = Math.min(halfX, halfZ) * 0.38
             const isCriticalCoreHit = isBossTarget && coreRadius * coreRadius >= coreDistSq
-            const finalDamage = isCriticalCoreHit ? Math.round(p.damage * 1.35) : p.damage
+            let finalDamage = isCriticalCoreHit ? Math.round(p.damage * 1.35) : p.damage
+
+            // Поддержка внешних генераторов щита босса (meta.shieldPylons: string[])
+            const shieldPylons = target.meta.shieldPylons as string[] | undefined
+            if (shieldPylons && shieldPylons.length > 0) {
+              const hasActivePylon = shieldPylons.some((id) => Boolean(this.world.getEntity(id)?.isAlive.value))
+              target.meta.shieldActive = hasActivePylon
+              if (hasActivePylon) {
+                finalDamage = Math.max(1, Math.round(finalDamage * 0.15))
+              }
+            }
 
             // Чтоб шальная пуля не задела пользователя во время вставки
             if (target.id === 'player' && this.scenarios.isCutscene.value) continue
@@ -1094,6 +1128,26 @@ export class CombatService extends BaseREServiceEnhanced {
               this.totalDamageDealt.value += finalDamage
               if (wasAlive && !target.isAlive.value) {
                 this.enemiesDefeated.value += 1
+
+                // Если у босса включён флаг killMinionsOnDeath — уничтожаем всех споровых мутантов и отключаем очаги плесени
+                if (target.meta.killMinionsOnDeath) {
+                  for (const ent of this.world.getAllEntities()) {
+                    if (ent.meta.spawnZombieOnHit) {
+                      ent.meta.spawnZombieOnHit = false
+                    }
+                    if (
+                      ent.id !== target.id &&
+                      ent.kind === 'enemy' &&
+                      ent.isAlive.value &&
+                      (ent.meta.parentMoldId || ent.prefab === 'zombie')
+                    ) {
+                      this.world.damage(ent.id, 99999, {
+                        x: ent.pos.x - target.pos.x,
+                        z: ent.pos.z - target.pos.z,
+                      })
+                    }
+                  }
+                }
               }
             }
 

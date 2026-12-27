@@ -8,19 +8,23 @@ import {
   type ScenarioRule,
 } from './ScenarioService'
 import { getStorageKey, IS_DEBUG_MODE } from '~/engine/core/storageVersion'
-import { MISSION_NOIR_1 } from '~/game/scenarios/mission-noir-1'
-import { MISSION_NOIR_2 } from '~/game/scenarios/mission-noir-2'
-import { MISSION_NOIR_3 } from '~/game/scenarios/mission-noir-3'
+import { CHAPTER_1_MISSION_NOIR_1 } from '~/game/scenarios/chapter-1/mission-noir-1'
+import { CHAPTER_1_MISSION_NOIR_2 } from '~/game/scenarios/chapter-1/mission-noir-2'
+import { CHAPTER_1_MISSION_NOIR_3 } from '~/game/scenarios/chapter-1/mission-noir-3'
+import { CHAPTER_1_MISSION_NOIR_4 } from '~/game/scenarios/chapter-1/mission-noir-4'
+import { CHAPTER_1_MISSION_NOIR_5 } from '~/game/scenarios/chapter-1/mission-noir-5'
 
-const DEMO_MISSION = MISSION_NOIR_1
+const DEMO_MISSION = CHAPTER_1_MISSION_NOIR_1
 
 const STORAGE_SCENARIOS_KEY = getStorageKey('re_3d_custom_scenarios_v1')
 const STORAGE_ACTIVE_DRAFT_KEY = getStorageKey('re_3d_active_draft_v1')
 
 export const ALL_BUILT_IN_MISSIONS: ScenarioDefinition[] = [
-  MISSION_NOIR_1,
-  MISSION_NOIR_2,
-  MISSION_NOIR_3,
+  CHAPTER_1_MISSION_NOIR_1,
+  CHAPTER_1_MISSION_NOIR_2,
+  CHAPTER_1_MISSION_NOIR_3,
+  CHAPTER_1_MISSION_NOIR_4,
+  CHAPTER_1_MISSION_NOIR_5,
 ]
 
 export const BUILT_IN_MISSIONS: ScenarioDefinition[] = ALL_BUILT_IN_MISSIONS.filter(

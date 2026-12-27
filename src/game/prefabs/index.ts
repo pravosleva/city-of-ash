@@ -34,6 +34,11 @@ import { buildSecurityTurretPrefab } from './securityTurretPrefab'
 import { buildEd209BossPrefab } from './ed209BossPrefab'
 import { buildSpiderDronePrefab } from './spiderDronePrefab'
 import { buildCentaurBossPrefab } from './centaurBossPrefab'
+import { buildPortPrefab } from './portPrefab'
+import { buildLeviathanBossPrefab } from './leviathanBossPrefab'
+import { buildArchonBossPrefab } from './archonBossPrefab'
+import { buildEldritchHorrorPrefab } from './eldritchHorrorPrefab'
+import { buildEldritchHorrorV2Prefab } from './eldritchHorrorV2Prefab'
 
 export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   juggernaut: buildJuggernautPrefab,
@@ -71,4 +76,9 @@ export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   'ed209-boss': buildEd209BossPrefab,
   'spider-drone': buildSpiderDronePrefab,
   'centaur-boss': buildCentaurBossPrefab,
+  'port-prop': buildPortPrefab,
+  'leviathan-boss': buildLeviathanBossPrefab,
+  'archon-boss': buildArchonBossPrefab,
+  'eldritch-horror': buildEldritchHorrorPrefab,
+  'eldritch-horror-v2': buildEldritchHorrorV2Prefab,
 }

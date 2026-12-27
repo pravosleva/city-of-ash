@@ -1,4 +1,4 @@
-import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
+import type { ScenarioDefinition } from '../../../engine/scenario/ScenarioService'
 
 /**
  * «Город пепла» — Часть 1, Миссия 3: «Перегон»
@@ -7,9 +7,9 @@ import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
  * После открытия второго шлюза и подъёма по вентиляционной шахте (+5.0 м) на набережной старых доков
  * игрока встречает тяжёлый шагающий босс «Кентавр-Х7» (1350 HP) с эскортом.
  */
-export const MISSION_NOIR_3: ScenarioDefinition = {
+export const CHAPTER_1_MISSION_NOIR_3: ScenarioDefinition = {
   id: 'mission-noir-3',
-  nextMissionId: undefined,
+  nextMissionId: 'mission-noir-4',
   previewBannerUrl: 'https://pravosleva.pro',
   title: {
     ru: '[PRIMARY=Город пепла. Глава III][SECONDARY=Перегон]',
