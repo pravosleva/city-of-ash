@@ -9,6 +9,7 @@ export const MISSION_0K_ELEVATION_DEMO: ScenarioDefinition = {
   id: 'elevation-demo',
   nextMissionId: 'demo-zenith-finale-sandbox',
   previewBannerUrl: 'https://pravosleva.pro',
+  isForDebugMode: true,
   title: {
     ru: '[PRIMARY=Полигон высот][SECONDARY=Демо уровней]',
     en: '[PRIMARY=Elevation Range][SECONDARY=Levels Demo]',
