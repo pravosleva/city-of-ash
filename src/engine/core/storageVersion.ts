@@ -2,7 +2,7 @@ import pkg from '../../../package.json'
 import { GAME_CONFIG, STORAGE_PREFIX } from '../../game/game.config'
 
 export const APP_VERSION = pkg.version
-export const ENGINE_VERSION = '0.0.3-alpha.2'
+export const ENGINE_VERSION = '0.0.3-alpha.3'
 
 function readEnv(key: string): string | undefined {
   const metaEnv =
