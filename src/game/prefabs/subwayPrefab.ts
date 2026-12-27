@@ -288,7 +288,7 @@ rig.add(wire)
 
     // 2. Поперечные ребристые чугунные тюбинги и продольные балки-стрингеры
     const ribGeo = new THREE.TorusGeometry(radius - 0.08, 0.09, 8, 22, arcSpan)
-    ribGeo.rotateY(Math.PI / 2)
+    ribGeo.rotateY(halfArc ? -Math.PI / 2 : Math.PI / 2)
     const stringerGeo = new THREE.BoxGeometry(len, 0.09, 0.1)
     disposables.push(ribGeo, stringerGeo)
 
