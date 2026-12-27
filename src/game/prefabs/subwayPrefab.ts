@@ -329,6 +329,75 @@ rig.add(wire)
       }
     }
 
+        // 3.5. Вертикальные чугунные стены от основания свода (springY) до пола (y = 0) и путевая атрибутика
+    const springY = Math.max(0.2, h - radius)
+    const lowerWallGeo = new THREE.BoxGeometry(len, springY + 0.08, 0.14)
+    const pilasterGeo = new THREE.BoxGeometry(0.18, springY + 0.08, 0.16)
+    const ductGeo = new THREE.BoxGeometry(len, 0.26, 0.22)
+    const boxGeo = new THREE.BoxGeometry(0.46, 0.58, 0.16)
+    const ledGeo = new THREE.BoxGeometry(0.08, 0.08, 0.04)
+    const signalHoodGeo = new THREE.BoxGeometry(0.18, 0.42, 0.18)
+    const signalLensGeo = new THREE.CircleGeometry(0.055, 10)
+
+    const junctionMat = new THREE.MeshLambertMaterial({ color: 0x475569 })
+    const greenSignalMat = new THREE.MeshBasicMaterial({ color: 0x10b981 })
+    const amberSignalMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+
+    disposables.push(
+      lowerWallGeo,
+      pilasterGeo,
+      ductGeo,
+      boxGeo,
+      ledGeo,
+      signalHoodGeo,
+      signalLensGeo,
+      junctionMat,
+      greenSignalMat,
+      amberSignalMat
+    )
+
+    for (const side of sideSigns) {
+      const wallZ = side * (radius - 0.07)
+
+      // Сплошная вертикальная стена от пола до пяты свода
+      const lowerWall = new THREE.Mesh(lowerWallGeo, shellMat)
+      lowerWall.position.set(0, springY * 0.5, wallZ)
+      rig.add(lowerWall)
+
+      // Нижний силовой кабельный коллектор вдоль шпал
+      const lowerDuct = new THREE.Mesh(ductGeo, ribMat)
+      lowerDuct.position.set(0, 0.22, side * (radius - 0.22))
+      rig.add(lowerDuct)
+
+      // Вертикальные контрфорсы под каждым кольцом тюбингов
+      for (let i = 0; count > i; i++) {
+        const pilaster = new THREE.Mesh(pilasterGeo, ribMat)
+        pilaster.position.set(startX + i * step, springY * 0.5, side * (radius - 0.15))
+        rig.add(pilaster)
+      }
+
+      // Распределительные щитки связи и тоннельные светофоры автоблокировки каждые 3 пролёта (9.6 м)
+      for (let i = 1; count - 1 > i; i += 3) {
+        const bx = startX + i * step + step * 0.5
+        const inwardZ = side * (radius - 0.22)
+
+        const jBox = new THREE.Mesh(boxGeo, junctionMat)
+        jBox.position.set(bx, 1.15, inwardZ)
+
+        const statusLed = new THREE.Mesh(ledGeo, i % 2 === 0 ? amberSignalMat : greenSignalMat)
+        statusLed.position.set(bx, 1.32, inwardZ - side * 0.09)
+
+        const sigHead = new THREE.Mesh(signalHoodGeo, darkMetalMat)
+        sigHead.position.set(bx + 0.55, 2.15, side * (radius - 0.34))
+
+        const sigLens = new THREE.Mesh(signalLensGeo, i % 6 === 1 ? portalStripMat : greenSignalMat)
+        sigLens.position.set(bx + 0.45, 2.22, side * (radius - 0.34))
+        sigLens.rotation.y = -Math.PI / 2
+
+        rig.add(jBox, statusLed, sigHead, sigLens)
+      }
+    }
+
     // 4. Торцевые порталы тоннеля (отключаются при noPortals: true)
     if (!noPortals) {
       const portalFrameGeo = new THREE.BoxGeometry(0.45, h, 0.6)

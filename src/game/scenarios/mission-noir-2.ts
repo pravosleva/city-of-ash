@@ -1067,6 +1067,69 @@ color: 0x10b981,
 collisionMode: 'passable',
 meta: { zoneName: 'mission-exit-zone' },
 },
+    // === ОФОРМЛЕНИЕ ПОДЗЕМНОЙ КАМЕРЫ-КОЛЛЕКТОРА НА СПУСКЕ К ПЕРЕГОННОМУ ТОННЕЛЮ ===
+    // 1. Технологическое перекрытие камеры спуска (убирает красную пустоту над лестницей и трубой тоннеля)
+    // {
+    //   id: 'evac-collector-tech-ceiling',
+    //   kind: 'prop',
+    //   prefab: 'subway-prop',
+    //   position: { x: -11.0, y: 5.0, z: -69.5 },
+    //   size: { x: 20.0, y: 4.8, z: 14.0 },
+    //   collisionMode: 'passable',
+    //   meta: { noBulletDamage: true, propStyle: 'tech-ceiling', rotY: Math.PI / 2 },
+    // },
+    // 2. Восточная стена камеры коллектора (строго ниже мостика +5.0 м, не перекрывает выход из офиса!)
+    // {
+    //   id: 'evac-collector-wall-e',
+    //   kind: 'prop',
+    //   position: { x: -4.8, y: -0.8, z: -69.5 },
+    //   size: { x: 0.9, y: 5.7, z: 20.0 },
+    //   color: 0x1e293b,
+    //   collisionMode: 'solid',
+    //   meta: { noBulletDamage: true },
+    // },
+    // 3. Северная стенка слева от трубы тоннеля (не перегораживает проход в сам тоннель X = -9.1!)
+    // {
+    //   id: 'evac-collector-wall-nw',
+    //   kind: 'prop',
+    //   position: { x: -14.8, y: -0.8, z: -79.0 },
+    //   size: { x: 5.6, y: 5.7, z: 0.9 },
+    //   color: 0x1e293b,
+    //   collisionMode: 'solid',
+    //   meta: { noBulletDamage: true },
+    // },
+    // 4. Бетонная опорная обойма-портал вокруг трубы тоннеля внизу спуска (X = -9.1, Z = -72.8)
+    // {
+    //   id: 'evac-tunnel-concrete-collar',
+    //   kind: 'prop',
+    //   position: { x: -9.1, y: -0.8, z: -72.8 },
+    //   size: { x: 6.4, y: 5.6, z: 1.2 },
+    //   color: 0x334155,
+    //   collisionMode: 'passable',
+    //   meta: { noBulletDamage: true },
+    // },
+    // 5. Невысокое ограждение вдоль нижнего края лестничного спуска (не перекрывает верхний мостик!)
+    // {
+    //   id: 'evac-stairs-inner-rail',
+    //   kind: 'prop',
+    //   position: { x: -13.3, y: -0.6, z: -68.2 },
+    //   size: { x: 0.16, y: 1.6, z: 11.4 },
+    //   color: 0x334155,
+    //   collisionMode: 'solid',
+    //   meta: { noBulletDamage: true },
+    // },
+
+    // Только верхний технологический свод над шахтой спуска (passable, на высоте +5.0 м — ничего не перекрывает на путях)
+    {
+      id: 'evac-collector-tech-ceiling',
+      kind: 'prop',
+      prefab: 'subway-prop',
+      position: { x: -11.0, y: 5.0, z: -69.5 },
+      size: { x: 20.0, y: 4.8, z: 14.0 },
+      collisionMode: 'passable',
+      meta: { noBulletDamage: true, propStyle: 'tech-ceiling', rotY: Math.PI / 2 },
+    },
+
 ],
 rules: [
 // === ШАГ 1: ВСТУПИТЕЛЬНЫЙ МОНОЛОГ КАЯ В ВЕРХНЕМ ВЕСТИБЮЛЕ ===
