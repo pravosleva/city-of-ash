@@ -26,6 +26,7 @@ import { GAME_PREFABS } from '~/game/prefabs'
 import { buildMortarPrefab } from './prefabs/mortarPrefab'
 import { buildPanelHousePrefab } from './prefabs/panelHousePrefab'
 import { buildSkyscraperPrefab } from './prefabs/skyscraperPrefab'
+import { buildRibbedContainerPrefab, buildSmoothContainerPrefab } from './prefabs/testWallPropsPrefab'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -128,6 +129,8 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
     this.registerPrefab('mortar', buildMortarPrefab)
     this.registerPrefab('panel-house', buildPanelHousePrefab)
     this.registerPrefab('skyscraper', buildSkyscraperPrefab)
+    this.registerPrefab('smooth-container', buildSmoothContainerPrefab)
+    this.registerPrefab('ribbed-container', buildRibbedContainerPrefab)
 
     // 2. Префабы конкретной игры (защищены от перезаписи при sync-engine.sh)
     for (const [name, builder] of Object.entries(GAME_PREFABS)) {

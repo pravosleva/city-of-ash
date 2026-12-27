@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { WorldService } from '../../core/WorldService'
+import { clampWallSplatter, type WallBounds } from './bloodWallSplatter'
 import type { PrefabBuilder } from './types'
 
 interface DropletState {
@@ -100,7 +101,7 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
 
   bodyGroup.add(torso, vestFront, backpack, antenna, leftPauldron, rightPauldron)
 
-  // 3. Тактический шлем со светящимся визором (в root, чтобы при гибели мог отлетать отдельно)
+  // 3. Тактический шлем со светящимся визором
   const headGroup = new THREE.Group()
   headGroup.position.set(0, 1.44, 0.02)
 
@@ -126,7 +127,7 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
   headGroup.add(helmet, visor, crest, earL, earR)
   root.add(headGroup)
 
-  // 4. Руки и тактическая штурмовая винтовка (направлена вдоль +Z)
+  // 4. Руки и тактическая штурмовая винтовка
   const armGeo = new THREE.BoxGeometry(0.15, 0.48, 0.16)
   const rifleBodyGeo = new THREE.BoxGeometry(0.09, 0.14, 0.68)
   const rifleBarrelGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.24, 8)
@@ -166,7 +167,7 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
   rifleGroup.add(rifleBody, rifleBarrel, mag, sight, muzzleFlash)
   bodyGroup.add(leftArm, rightArm, rifleGroup)
 
-  // 5. Пул сферических брызг, луж на полу и вертикальных пятен крови на стенах
+  // 5. Пул брызг, луж и настенных пятен (с polygonOffset против мерцания)
   const DROPLET_POOL_SIZE = 28
   const PUDDLE_POOL_SIZE = 28
   const splashGeo = new THREE.SphereGeometry(0.055, 6, 6)
@@ -178,6 +179,8 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
     transparent: true,
     opacity: 0.85,
     depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
   })
   disposables.push(splashGeo, puddleGeo, splashMat, puddleMat)
 
@@ -198,13 +201,12 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
 
   let dropletCursor = 0
   let puddleCursor = 0
-
-  const findWallHit = (
+    const findWallHit = (
     worldX: number,
     worldY: number,
     worldZ: number,
     pad = 0.05
-  ): { x: number; z: number; nx: number; nz: number } | null => {
+  ): { x: number; z: number; nx: number; nz: number; wall: WallBounds } | null => {
     for (const ent of world.getAllEntities()) {
       if (ent.kind !== 'prop' || ent.collisionMode.value !== 'solid' || !ent.isActive.value) continue
       if (ent.meta.hidden) continue
@@ -221,12 +223,20 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
       const penZ = halfZ + pad - Math.abs(dz)
 
       if (penX > 0 && penZ > 0) {
+        const wall: WallBounds = {
+          posX: ent.pos.x,
+          posY: ent.pos.y,
+          posZ: ent.pos.z,
+          sizeX: ent.size.x || 1,
+          sizeY: ent.size.y || 2,
+          sizeZ: ent.size.z || 1,
+        }
         if (penZ >= penX) {
           const nx = dx >= 0 ? 1 : -1
-          return { x: ent.pos.x + nx * (halfX + 0.015), z: worldZ, nx, nz: 0 }
+          return { x: ent.pos.x + nx * (halfX + 0.015), z: worldZ, nx, nz: 0, wall }
         } else {
           const nz = dz >= 0 ? 1 : -1
-          return { x: worldX, z: ent.pos.z + nz * (halfZ + 0.015), nx: 0, nz }
+          return { x: worldX, z: ent.pos.z + nz * (halfZ + 0.015), nx: 0, nz, wall }
         }
       }
     }
@@ -269,7 +279,8 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
     scaleZ = 1,
     yaw = Math.random() * Math.PI * 2,
     wallNormal?: { x: number; z: number },
-    worldY?: number
+    worldY?: number,
+    wallBounds?: WallBounds
   ) => {
     const puddle = puddles[puddleCursor]
     puddleCursor = (puddleCursor + 1) % PUDDLE_POOL_SIZE
@@ -281,182 +292,217 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
     const isWorldHost = host !== root
 
     if (wallNormal) {
-      const hitY = worldY ?? entity.pos.y + 0.8
+      const rawY = worldY ?? entity.pos.y + 0.8
+      const clamped = wallBounds
+        ? clampWallSplatter(
+            worldX,
+            rawY,
+            worldZ,
+            wallNormal.x,
+            wallNormal.z,
+            scaleX,
+            scaleZ,
+            wallBounds
+          )
+        : { x: worldX, y: rawY, z: worldZ, scaleX, scaleY: scaleZ, visible: true }
+
+      if (!clamped.visible) return
+
       puddle.visible = true
       puddle.position.set(
-        isWorldHost ? worldX : worldX - entity.pos.x,
-        isWorldHost ? hitY : hitY - entity.pos.y,
-        isWorldHost ? worldZ : worldZ - entity.pos.z
+        isWorldHost ? clamped.x : clamped.x - entity.pos.x,
+        isWorldHost ? clamped.y : clamped.y - entity.pos.y,
+        isWorldHost ? clamped.z : clamped.z - entity.pos.z
       )
       puddle.rotation.set(0, Math.atan2(wallNormal.x, wallNormal.z), 0)
-      puddle.scale.set(scaleX, scaleZ, 1)
-return
-}
-const groundY = world.getElevationAt(worldX, worldZ)
-const baseR = 0.19
-let finalX = worldX
-let finalZ = worldZ
-let finalScaleX = scaleX
-let finalScaleZ = scaleZ
-const checkR = baseR * Math.max(scaleX, scaleZ)
-const dropPosX = groundY - 0.1 > world.getElevationAt(finalX + checkR, finalZ)
-const dropNegX = groundY - 0.1 > world.getElevationAt(finalX - checkR, finalZ)
-const dropPosZ = groundY - 0.1 > world.getElevationAt(finalX, finalZ + checkR)
-const dropNegZ = groundY - 0.1 > world.getElevationAt(finalX, finalZ - checkR)
-if (dropPosX && !dropNegX) finalX -= checkR * 0.85
-else if (dropNegX && !dropPosX) finalX += checkR * 0.85
-if (dropPosZ && !dropNegZ) finalZ -= checkR * 0.85
-else if (dropNegZ && !dropPosZ) finalZ += checkR * 0.85
-const stillOverhangs =
-groundY - 0.1 > world.getElevationAt(finalX + checkR, finalZ) ||
-groundY - 0.1 > world.getElevationAt(finalX - checkR, finalZ) ||
-groundY - 0.1 > world.getElevationAt(finalX, finalZ + checkR) ||
-groundY - 0.1 > world.getElevationAt(finalX, finalZ - checkR)
-if (stillOverhangs) {
-finalScaleX *= 0.55
-finalScaleZ *= 0.55
-}
-puddle.visible = true
-puddle.position.set(
-isWorldHost ? finalX : finalX - entity.pos.x,
-(isWorldHost ? groundY : groundY - entity.pos.y) + 0.015 + (puddleCursor % 5) * 0.001,
-isWorldHost ? finalZ : finalZ - entity.pos.z
-)
-puddle.rotation.set(-Math.PI / 2, 0, yaw)
-puddle.scale.set(finalScaleX, finalScaleZ, 1)
-}
-let prevHp = entity.hp.value
-let hasDied = false
-let deathMode: 'none' | 'head-slide' | 'heavy-splatter' = 'none'
-let headSettled = false
-let hitFlashTimer = 0
-let hitTiltX = 0
-let prevX = entity.pos.x
-let prevZ = entity.pos.z
-let lastSmearX = 0
-let lastSmearZ = 0
-const phaseOffset = (entity.pos.x + entity.pos.z) * 0.6
-const headVel = { x: 0, y: 0, z: 0 }
-const headRotVel = { x: 0, y: 0, z: 0 }
-const disposeBindings = [
-engine.effect(() => {
-const hp = entity.hp.value
-if (prevHp > hp && entity.isActive.value) {
-const isFatal = 0 >= hp
-hitFlashTimer = 0.085
-hitTiltX = -0.22
-if (!isFatal) {
-spawnSplashBurst(5, 3.1, 1.3)
-} else {
-deathMode = Math.random() < 0.5 ? 'head-slide' : 'heavy-splatter'
-if (deathMode === 'head-slide') {
-spawnSplashBurst(12, 4.6, 0.95)
-} else {
-spawnSplashBurst(24, 5.4, 2.1)
-}
-}
-}
-prevHp = hp
-}),
-engine.effect(() => {
-const alive = entity.isAlive.value
-const active = entity.isActive.value
-if (alive && hasDied) {
-hasDied = false
-deathMode = 'none'
-headSettled = false
-visorMat.color.setHex(0xfef08a)
-headGroup.visible = true
-headGroup.position.set(0, 1.44, 0.02)
-headGroup.rotation.set(0, 0, 0)
-for (const d of droplets) {
-d.active = false
-d.mesh.visible = false
-}
-for (const p of puddles) {
-p.visible = false
-}
-}
-if (!alive && !hasDied && active) {
-hasDied = true
-visorMat.color.setHex(0x1e293b)
-if (deathMode === 'head-slide') {
-headGroup.visible = true
-headSettled = false
-const hitLen = Math.hypot(entity.lastHitDir.x, entity.lastHitDir.z) || 1
-const dirX = entity.lastHitDir.x / hitLen
-const dirZ = entity.lastHitDir.z / hitLen
-const jitter = (Math.random() - 0.5) * 0.35
-const launchX = dirX - dirZ * jitter
-const launchZ = dirZ + dirX * jitter
-const speed = 5.4 + Math.random() * 1.8
-headVel.x = launchX * speed
-headVel.y = 4.4 + Math.random() * 1.1
-headVel.z = launchZ * speed
-headRotVel.x = (Math.random() - 0.5) * 14
-headRotVel.z = (Math.random() - 0.5) * 14
-lastSmearX = headGroup.position.x
-lastSmearZ = headGroup.position.z
-} else {
-headGroup.visible = false
-}
-}
-if (!alive) {
-muzzleFlash.visible = false
-}
-bodyGroup.visible = alive
-const hasActiveDrops = droplets.some((d) => d.active)
-const hasVisiblePuddles = puddles.some((p) => p.visible)
-root.visible =
-active && (alive || hasDied || hasActiveDrops || hasVisiblePuddles)
-}),
-() => {
-for (const d of droplets) {
-d.mesh.parent?.remove(d.mesh)
-}
-for (const p of puddles) {
-p.parent?.remove(p)
-}
-for (const item of disposables) {
-item.dispose()
-}
-},
-]
-return {
-root,
-disposeBindings,
-onFrame: (dt, elapsed) => {
-// 1. Симуляция дуги падения капель, попаданий в стены и образования луж на полу
-for (const drop of droplets) {
-if (!drop.active) continue
-drop.vy -= 15 * dt
-drop.mesh.position.x += drop.vx * dt
-drop.mesh.position.y += drop.vy * dt
-drop.mesh.position.z += drop.vz * dt
-const isWorldDrop = drop.mesh.parent !== root
-const worldX = isWorldDrop ? drop.mesh.position.x : entity.pos.x + drop.mesh.position.x
-const worldY = isWorldDrop ? drop.mesh.position.y : entity.pos.y + drop.mesh.position.y
-const worldZ = isWorldDrop ? drop.mesh.position.z : entity.pos.z + drop.mesh.position.z
-const wallHit = findWallHit(worldX, worldY, worldZ, 0.04)
-if (wallHit) {
-const isHeavy = deathMode === 'heavy-splatter'
-const r = (isHeavy ? 0.9 : 0.6) + Math.random() * 0.65
-placePuddle(wallHit.x, wallHit.z, r, r * 1.25, 0, { x: wallHit.nx, z: wallHit.nz }, worldY)
+      puddle.scale.set(clamped.scaleX, clamped.scaleY, 1)
+      return
+    }
+
+    const groundY = world.getElevationAt(worldX, worldZ)
+    const baseR = 0.19
+    let finalX = worldX
+    let finalZ = worldZ
+    let finalScaleX = scaleX
+    let finalScaleZ = scaleZ
+    const checkR = baseR * Math.max(scaleX, scaleZ)
+
+    const dropPosX = groundY - 0.1 > world.getElevationAt(finalX + checkR, finalZ)
+    const dropNegX = groundY - 0.1 > world.getElevationAt(finalX - checkR, finalZ)
+    const dropPosZ = groundY - 0.1 > world.getElevationAt(finalX, finalZ + checkR)
+    const dropNegZ = groundY - 0.1 > world.getElevationAt(finalX, finalZ - checkR)
+
+    if (dropPosX && !dropNegX) finalX -= checkR * 0.85
+    else if (dropNegX && !dropPosX) finalX += checkR * 0.85
+
+    if (dropPosZ && !dropNegZ) finalZ -= checkR * 0.85
+    else if (dropNegZ && !dropPosZ) finalZ += checkR * 0.85
+
+    const stillOverhangs =
+      groundY - 0.1 > world.getElevationAt(finalX + checkR, finalZ) ||
+      groundY - 0.1 > world.getElevationAt(finalX - checkR, finalZ) ||
+      groundY - 0.1 > world.getElevationAt(finalX, finalZ + checkR) ||
+      groundY - 0.1 > world.getElevationAt(finalX, finalZ - checkR)
+
+    if (stillOverhangs) {
+      finalScaleX *= 0.55
+      finalScaleZ *= 0.55
+    }
+
+    puddle.visible = true
+    puddle.position.set(
+      isWorldHost ? finalX : finalX - entity.pos.x,
+      (isWorldHost ? groundY : groundY - entity.pos.y) + 0.015 + (puddleCursor % 5) * 0.001,
+      isWorldHost ? finalZ : finalZ - entity.pos.z
+    )
+    puddle.rotation.set(-Math.PI / 2, 0, yaw)
+    puddle.scale.set(finalScaleX, finalScaleZ, 1)
+  }
+
+  let prevHp = entity.hp.value
+  let hasDied = false
+  let deathMode: 'none' | 'head-slide' | 'heavy-splatter' = 'none'
+  let headSettled = false
+  let hitFlashTimer = 0
+  let hitTiltX = 0
+  let prevX = entity.pos.x
+  let prevZ = entity.pos.z
+  let lastSmearX = 0
+  let lastSmearZ = 0
+  const phaseOffset = (entity.pos.x + entity.pos.z) * 0.6
+  const headVel = { x: 0, y: 0, z: 0 }
+  const headRotVel = { x: 0, y: 0, z: 0 }
+
+  const disposeBindings = [
+    engine.effect(() => {
+      const hp = entity.hp.value
+      if (prevHp > hp && entity.isActive.value) {
+        const isFatal = 0 >= hp
+        hitFlashTimer = 0.085
+        hitTiltX = -0.22
+        if (!isFatal) {
+          spawnSplashBurst(5, 3.1, 1.3)
+        } else {
+          deathMode = Math.random() < 0.5 ? 'head-slide' : 'heavy-splatter'
+          if (deathMode === 'head-slide') {
+            spawnSplashBurst(12, 4.6, 0.95)
+          } else {
+            spawnSplashBurst(24, 5.4, 2.1)
+          }
+        }
+      }
+      prevHp = hp
+    }),
+    engine.effect(() => {
+      const alive = entity.isAlive.value
+      const active = entity.isActive.value
+      if (alive && hasDied) {
+        hasDied = false
+        deathMode = 'none'
+        headSettled = false
+        visorMat.color.setHex(0xfef08a)
+        headGroup.visible = true
+        headGroup.position.set(0, 1.44, 0.02)
+        headGroup.rotation.set(0, 0, 0)
+        for (const d of droplets) {
+          d.active = false
+          d.mesh.visible = false
+        }
+        for (const p of puddles) {
+          p.visible = false
+        }
+      }
+      if (!alive && !hasDied && active) {
+        hasDied = true
+        visorMat.color.setHex(0x1e293b)
+        if (deathMode === 'head-slide') {
+          headGroup.visible = true
+          headSettled = false
+          const hitLen = Math.hypot(entity.lastHitDir.x, entity.lastHitDir.z) || 1
+          const dirX = entity.lastHitDir.x / hitLen
+          const dirZ = entity.lastHitDir.z / hitLen
+          const jitter = (Math.random() - 0.5) * 0.35
+          const launchX = dirX - dirZ * jitter
+          const launchZ = dirZ + dirX * jitter
+          const speed = 5.4 + Math.random() * 1.8
+          headVel.x = launchX * speed
+          headVel.y = 4.4 + Math.random() * 1.1
+          headVel.z = launchZ * speed
+          headRotVel.x = (Math.random() - 0.5) * 14
+          headRotVel.z = (Math.random() - 0.5) * 14
+          lastSmearX = headGroup.position.x
+          lastSmearZ = headGroup.position.z
+        } else {
+          headGroup.visible = false
+        }
+      }
+      if (!alive) {
+        muzzleFlash.visible = false
+      }
+      bodyGroup.visible = alive
+      const hasActiveDrops = droplets.some((d) => d.active)
+      const hasVisiblePuddles = puddles.some((p) => p.visible)
+      root.visible =
+        active && (alive || hasDied || hasActiveDrops || hasVisiblePuddles)
+    }),
+    () => {
+      for (const d of droplets) {
+        d.mesh.parent?.remove(d.mesh)
+      }
+      for (const p of puddles) {
+        p.parent?.remove(p)
+      }
+      for (const item of disposables) {
+        item.dispose()
+      }
+    },
+  ]
+
+  return {
+    root,
+    disposeBindings,
+    onFrame: (dt, elapsed) => {
+      for (const drop of droplets) {
+        if (!drop.active) continue
+        drop.vy -= 15 * dt
+        drop.mesh.position.x += drop.vx * dt
+        drop.mesh.position.y += drop.vy * dt
+        drop.mesh.position.z += drop.vz * dt
+
+        const isWorldDrop = drop.mesh.parent !== root
+        const worldX = isWorldDrop ? drop.mesh.position.x : entity.pos.x + drop.mesh.position.x
+        const worldY = isWorldDrop ? drop.mesh.position.y : entity.pos.y + drop.mesh.position.y
+        const worldZ = isWorldDrop ? drop.mesh.position.z : entity.pos.z + drop.mesh.position.z
+
+        const wallHit = findWallHit(worldX, worldY, worldZ, 0.04)
+        if (wallHit) {
+          const isHeavy = deathMode === 'heavy-splatter'
+          const r = (isHeavy ? 0.9 : 0.6) + Math.random() * 0.65
+          placePuddle(
+            wallHit.x,
+            wallHit.z,
+            r,
+            r * 1.25,
+            0,
+            { x: wallHit.nx, z: wallHit.nz },
+            worldY,
+            wallHit.wall
+          )
+          drop.active = false
+          drop.mesh.visible = false
+          continue
+        }
+
+        const groundY = world.getElevationAt(worldX, worldZ)
+        const targetY = isWorldDrop ? groundY + 0.02 : groundY - entity.pos.y + 0.02
+        if (targetY >= drop.mesh.position.y) {
+          const isHeavy = deathMode === 'heavy-splatter'
+          const r = (isHeavy ? 0.95 : 0.65) + Math.random() * (isHeavy ? 1.35 : 0.85)
+          placePuddle(worldX, worldZ, r, r)
 drop.active = false
 drop.mesh.visible = false
-continue
-}
-const groundY = world.getElevationAt(worldX, worldZ)
-const targetY = isWorldDrop ? groundY + 0.02 : groundY - entity.pos.y + 0.02
-if (targetY >= drop.mesh.position.y) {
-const isHeavy = deathMode === 'heavy-splatter'
-const r = (isHeavy ? 0.95 : 0.65) + Math.random() * (isHeavy ? 1.35 : 0.85)
-placePuddle(worldX, worldZ, r, r)
-drop.active = false
-drop.mesh.visible = false
 }
 }
-// 2. Анимация живого охранника
 if (entity.isAlive.value) {
 if (hitFlashTimer > 0) {
 hitFlashTimer = Math.max(0, hitFlashTimer - dt)
@@ -510,7 +556,6 @@ return
 headGroup.rotation.y = bodyGroup.rotation.y + Math.sin(elapsed * 1.4 + phaseOffset) * 0.45
 return
 }
-// 3. Физика отлетающей головы с отпечатком и отскоком от стен + скольжение по полу
 if (deathMode === 'head-slide' && !headSettled) {
 const localBaseY =
 world.getElevationAt(entity.pos.x + headGroup.position.x, entity.pos.z + headGroup.position.z) -
@@ -537,7 +582,8 @@ headWallHit.z,
 1.15,
 0,
 { x: headWallHit.nx, z: headWallHit.nz },
-worldHeadY
+worldHeadY,
+headWallHit.wall
 )
 if (headWallHit.nx !== 0) {
 headGroup.position.x = headWallHit.x + headWallHit.nx * 0.16 - entity.pos.x

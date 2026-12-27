@@ -5,39 +5,61 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
   isForDebugMode: true,
   previewBannerUrl: 'https://pravosleva.pro',
   title: {
-    ru: '[PRIMARY=Демо-полигон: Физика крови, выстрелов и миномёта][SECONDARY=Отладочная сцена]',
-    en: '[PRIMARY=Demo Range: Blood, Impact & Mortar FX][SECONDARY=Debug Scene]',
+    ru: '[PRIMARY=Демо-полигон: Уровни высоты, брызги крови и миномёт][SECONDARY=Отладочная сцена]',
+    en: '[PRIMARY=Demo Range: Elevation, Blood FX & Mortar][SECONDARY=Debug Scene]',
   },
   unlockPlasma: true,
   unlockMinigun: true,
-  topDownCameraHeight: 14,
+  topDownCameraHeight: 15,
   skyPreset: 'sunset',
   initialObjective: {
-    ru: 'Протестируйте эффекты попаданий по манекенам и уничтожьте миномётную установку, затем активируйте терминал выхода ([E])',
-    en: 'Test impact effects on the targets and destroy the mortar launcher, then activate the exit terminal ([E])',
+    ru: 'Протестируйте подъём/спуск по уровням, следы крови на гладком и ребристом контейнерах у охранника, затем активируйте терминал выхода ([E])',
+    en: 'Test elevation ramps, blood splatters on smooth and ribbed containers by the guard, then activate the exit terminal ([E])',
   },
   bounds: {
-    width: 28,
-    depth: 26,
+    width: 34,
+    depth: 30,
     showBorder: true,
     borderColor: 0xdc2626,
-    walkableZones: [{ id: 'demo-arena', x: 0, z: 0, width: 26, depth: 24, color: 0x291812 }],
+    walkableZones: [
+      // Основной нижний полигон (elevation: 0)
+      { id: 'demo-arena', x: -2, z: 0, width: 24, depth: 26, color: 0x291812, elevation: 0 },
+      // Ступенчатый подъём на возвышенную площадку слева (elevation: 0.4 -> 0.8 -> 1.2)
+      { id: 'demo-step-1', x: -12, z: 6, width: 4, depth: 3.5, color: 0x3b231a, elevation: 0.4 },
+      { id: 'demo-step-2', x: -12, z: 2.5, width: 4, depth: 3.5, color: 0x472a1f, elevation: 0.8 },
+      // Верхняя платформа (elevation: 1.2) для теста обрезки луж у края и полёта головы вниз
+      { id: 'demo-high-platform', x: -12, z: -4.5, width: 6, depth: 10.5, color: 0x523124, elevation: 1.2 },
+    ],
   },
   entities: [
     {
       id: 'player',
       kind: 'player',
-      position: { x: 0, y: 0, z: 7 },
+      position: { x: 0, y: 0, z: 8.5 },
       hp: 100,
       color: 0x38bdf8,
     },
 
-    // === 4 МАНЕКЕНА-ЦЕЛИ ===
+    // === 1. ЗОМБИ НА ВОЗВЫШЕННОЙ ПЛАТФОРМЕ (elevation: 1.2) ===
+    {
+      id: 'demo-target-zombie',
+      kind: 'enemy',
+      prefab: 'zombie',
+      position: { x: -11.5, y: 1.2, z: -6.5 },
+      hp: 45,
+      maxHp: 45,
+      size: { x: 0.9, y: 1.7, z: 0.9 },
+      color: 0x3f6212,
+      collisionMode: 'passable',
+      meta: { noShoot: true, chaseSpeed: 0, aggroRange: 0, noKnockback: true },
+    },
+
+    // === 2. КРАСНАЯ КЕПКА, БАРМЕН И ШЕРИФ ===
     {
       id: 'demo-target-redcap',
       kind: 'enemy',
       prefab: 'red-cap',
-      position: { x: -7.5, y: 0, z: -4.5 },
+      position: { x: -6.5, y: 0, z: -6.5 },
       hp: 40,
       maxHp: 40,
       size: { x: 1.0, y: 1.8, z: 1.0 },
@@ -49,7 +71,7 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
       id: 'demo-target-bartender',
       kind: 'enemy',
       prefab: 'bartender-enemy',
-      position: { x: -2.5, y: 0, z: -5.5 },
+      position: { x: -2.8, y: 0, z: -7.5 },
       hp: 40,
       maxHp: 40,
       size: { x: 0.95, y: 1.8, z: 0.95 },
@@ -61,7 +83,7 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
       id: 'demo-target-sheriff',
       kind: 'enemy',
       prefab: 'sheriff-boss',
-      position: { x: 2.5, y: 0, z: -5.5 },
+      position: { x: 0.5, y: 0, z: -7.5 },
       hp: 60,
       maxHp: 60,
       size: { x: 1.4, y: 2.3, z: 1.4 },
@@ -69,11 +91,23 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
       collisionMode: 'solid',
       meta: { noShoot: true, chaseSpeed: 0, aggroRange: 0, noKnockback: true },
     },
+
+    // === 3. ОХРАННИК (guard) МЕЖДУ ДВУМЯ КОНТЕЙНЕРАМИ (ГЛАДКИМ И РЕБРИСТЫМ) ===
+    {
+      id: 'demo-container-smooth',
+      kind: 'prop',
+      prefab: 'smooth-container',
+      position: { x: 4.2, y: 0, z: -3.5 },
+      size: { x: 1.6, y: 2.5, z: 4.8 },
+      color: 0x475569,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true },
+    },
     {
       id: 'demo-target-guard',
       kind: 'enemy',
       prefab: 'guard',
-      position: { x: 7.5, y: 0, z: -4.5 },
+      position: { x: 6.4, y: 0, z: -3.5 },
       hp: 40,
       maxHp: 40,
       size: { x: 0.9, y: 1.8, z: 0.9 },
@@ -81,13 +115,23 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
       collisionMode: 'solid',
       meta: { noShoot: true, chaseSpeed: 0, aggroRange: 0, noKnockback: true },
     },
+    {
+      id: 'demo-container-ribbed',
+      kind: 'prop',
+      prefab: 'ribbed-container',
+      position: { x: 8.6, y: 0, z: -3.5 },
+      size: { x: 1.6, y: 2.5, z: 4.8 },
+      color: 0x1e293b,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true },
+    },
 
-    // === СТАЦИОНАРНЫЙ МИНОМЁТ ===
+    // === 4. СТАЦИОНАРНЫЙ МИНОМЁТ ===
     {
       id: 'demo-target-mortar',
       kind: 'enemy',
       prefab: 'mortar',
-      position: { x: 0, y: 0, z: -8.5 },
+      position: { x: -1.2, y: 0, z: -11.0 },
       hp: 100,
       maxHp: 100,
       size: { x: 1.4, y: 1.5, z: 1.4 },
@@ -97,11 +141,11 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
         chaseSpeed: 0,
         aggroRange: 28,
         minRange: 2.5,
-        shootInterval: 3.2,
+        shootInterval: 3.4,
         flightSec: 1.65,
         peakHeight: 9.0,
         blastRadius: 2.5,
-        projectileDamage: 18,
+        projectileDamage: 16,
         leadFactor: 1.2,
       },
     },
@@ -111,7 +155,7 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
       id: 'demo-medkit',
       kind: 'trigger',
       prefab: 'pickup',
-      position: { x: -3.5, y: 0, z: 8.5 },
+      position: { x: -3.5, y: 0, z: 9.5 },
       size: { x: 1, y: 1, z: 1 },
       color: 0x10b981,
       meta: { pickupType: 'medkit', healAmount: 80 },
@@ -120,7 +164,7 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
       id: 'demo-exit-terminal',
       kind: 'door',
       prefab: 'terminal',
-      position: { x: 3.5, y: 0, z: 8.5 },
+      position: { x: 3.5, y: 0, z: 9.5 },
       size: { x: 1.2, y: 1.5, z: 1.2 },
       color: 0x10b981,
       collisionMode: 'solid',
@@ -136,7 +180,6 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
   ],
 
   rules: [
-    // 1. Смерть Красной Кепки -> слоумо + кино-камера + отлетающая голова со следом крови
     {
       id: 'demo-kill-redcap',
       once: true,
@@ -148,8 +191,8 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
         {
           id: 'a-rc-cam',
           type: 'focusCamera',
-          x: -7.5,
-          z: -4.5,
+          x: -6.5,
+          z: -6.5,
           durationMs: 2200,
           heightScale: 0.72,
         },
@@ -166,7 +209,7 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
             id: 'demo-fx-redcap-head',
             kind: 'prop',
             prefab: 'red-cap-head',
-            position: { x: -7.5, y: 0, z: -4.5 },
+            position: { x: -6.5, y: 0, z: -6.5 },
             color: 0xef4444,
             collisionMode: 'passable',
             meta: { noBulletDamage: true, victimId: 'demo-target-redcap' },
@@ -175,7 +218,6 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
       ],
     },
 
-    // 2. Смерть Бармена Джо -> направленный веер брызг
     {
       id: 'demo-kill-bartender',
       once: true,
@@ -191,7 +233,7 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
             id: 'demo-fx-bartender-blood',
             kind: 'prop',
             prefab: 'blood-splatter',
-            position: { x: -2.5, y: 0, z: -5.5 },
+            position: { x: -2.8, y: 0, z: -7.5 },
             color: 0xdc2626,
             collisionMode: 'passable',
             meta: {
@@ -205,7 +247,6 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
       ],
     },
 
-    // 3. Смерть Шерифа Блэквуда -> усиленный фонтан и большая лужа
     {
       id: 'demo-kill-sheriff',
       once: true,
@@ -221,7 +262,7 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
             id: 'demo-fx-sheriff-blood',
             kind: 'prop',
             prefab: 'blood-splatter',
-            position: { x: 2.5, y: 0, z: -5.5 },
+            position: { x: 0.5, y: 0, z: -7.5 },
             color: 0xdc2626,
             collisionMode: 'passable',
             meta: {
@@ -235,37 +276,6 @@ export const MISSION_0SB_9_BLOOD_DEMO: ScenarioDefinition = {
       ],
     },
 
-    // 4. Смерть Бандита -> базовый брызг
-    {
-      id: 'demo-kill-guard',
-      once: true,
-      logic: 'AND',
-      conditions: [
-        { id: 'c-gd-dead', source: 'entity.isAlive', targetId: 'demo-target-guard', operator: 'eq', value: false },
-      ],
-      actions: [
-        {
-          id: 'a-gd-splat',
-          type: 'spawnEntity',
-          spec: {
-            id: 'demo-fx-guard-blood',
-            kind: 'prop',
-            prefab: 'blood-splatter',
-            position: { x: 7.5, y: 0, z: -4.5 },
-            color: 0xdc2626,
-            collisionMode: 'passable',
-            meta: {
-              noBulletDamage: true,
-              victimId: 'demo-target-guard',
-              hitHeight: 1.15,
-              intensity: 1.0,
-            },
-          },
-        },
-      ],
-    },
-
-    // 5. Завершение демо-сцены
     {
       id: 'demo-complete',
       once: true,
