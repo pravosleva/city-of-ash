@@ -14,7 +14,7 @@ import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
  */
 export const MISSION_NOIR_2: ScenarioDefinition = {
   id: 'mission-noir-2',
-  nextMissionId: undefined,
+  nextMissionId: 'mission-noir-3',
   previewBannerUrl: 'https://pravosleva.pro',
   title: {
     ru: '[PRIMARY=Город пепла. Глава II][SECONDARY=Мёртвая ветка]',
@@ -30,7 +30,7 @@ export const MISSION_NOIR_2: ScenarioDefinition = {
   fogColor: 0x0b101a,
   fogDensity: 0.021,
   ambientLightIntensity: 0.72,
-  ashEffect: true,
+  ashEffect: false,
   ambientMusicUrl: 'https://pravosleva.pro',
   ambientMusicVolume: 0.25,
   ambientMusicLoop: true,

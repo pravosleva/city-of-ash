@@ -10,6 +10,7 @@ import {
 import { getStorageKey, IS_DEBUG_MODE } from '~/engine/core/storageVersion'
 import { MISSION_NOIR_1 } from '~/game/scenarios/mission-noir-1'
 import { MISSION_NOIR_2 } from '~/game/scenarios/mission-noir-2'
+import { MISSION_NOIR_3 } from '~/game/scenarios/mission-noir-3'
 
 const DEMO_MISSION = MISSION_NOIR_1
 
@@ -19,6 +20,7 @@ const STORAGE_ACTIVE_DRAFT_KEY = getStorageKey('re_3d_active_draft_v1')
 export const ALL_BUILT_IN_MISSIONS: ScenarioDefinition[] = [
   MISSION_NOIR_1,
   MISSION_NOIR_2,
+  MISSION_NOIR_3,
 ]
 
 export const BUILT_IN_MISSIONS: ScenarioDefinition[] = ALL_BUILT_IN_MISSIONS.filter(
