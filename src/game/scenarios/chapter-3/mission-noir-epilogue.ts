@@ -14,7 +14,7 @@ import type { ScenarioDefinition } from '../../../engine/scenario/ScenarioServic
  */
 export const CHAPTER_3_MISSION_NOIR_EPILOGUE: ScenarioDefinition = {
   id: 'chapter-3-mission-noir-epilogue',
-  nextMissionId: 'demo-epilogue-finale',
+  nextMissionId: undefined,
   previewBannerUrl: 'https://pravosleva.pro',
   title: {
     ru: '[PRIMARY=Город пепла. Эпилог][SECONDARY=Пепельный Рассвет]',
@@ -1229,10 +1229,10 @@ color: 0xdc2626,
 collisionMode: 'solid',
 meta: {
 scriptedWaypoints: [
-{ x: 76.0, z: -2.5 },
-{ x: 68.0, z: -16.0 },
-{ x: 52.0, z: -15.0 },
-],
+                { x: 76.0, z: -2.5 },
+                { x: 60.0, z: -2.5 },
+                { x: 56.0, z: -8.5 },
+              ],
 scriptedSpeed: 3.6,
 chaseSpeed: 3.1,
 aggroRange: 220,
@@ -1264,49 +1264,61 @@ en: 'Destroy the "Ash Devourer" and the ED-209 hunter droids (grab the minigun a
 { id: 'cep-bosses-clear', type: 'clearDialog' },
 ],
 },
-// === ШАГ 4Б: ВЫХОД ВТОРОГО ДРОИДА-ПРЕСЛЕДОВАТЕЛЯ ED-209 С УВЕЛИЧЕННОЙ ЗАДЕРЖКОЙ (18.5 СЕК) ===
-{
-id: 'epilogue-second-ed209-hunter',
-name: 'Выход второго дроида-преследователя ED-209 с завода Тайфун с увеличенным интервалом',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'cep-b1-started', source: 'flag', targetId: 'siteBossesSpawned', operator: 'eq', value: true },
-],
-actions: [
-{ id: 'cep-wait-ed2', type: 'wait', ms: 18500 },
-{
-id: 'cep-spawn-ed-e',
-type: 'spawnEntity',
-spec: {
-id: 'ep-site-ed209-beta',
-kind: 'enemy',
-prefab: 'ed209-boss',
-position: { x: 138.0, y: 0, z: -2.5 },
-hp: 850,
-maxHp: 850,
-size: { x: 1.8, y: 2.3, z: 1.8 },
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: {
-scriptedWaypoints: [
-{ x: 118.0, z: -2.5 },
-{ x: 76.0, z: -2.5 },
-{ x: 68.0, z: -18.5 },
-{ x: 46.0, z: -15.0 },
-],
-scriptedSpeed: 3.6,
-chaseSpeed: 3.1,
-aggroRange: 220,
-fireRate: 1.85,
-damage: 18,
-bulletDamage: 18,
-knockbackResist: 0.92,
-},
-},
-},
-],
-},
+    // === ШАГ 4Б: ВЫХОД ВТОРОГО ДРОИДА-ПРЕСЛЕДОВАТЕЛЯ ED-209 (ЧЕРЕЗ 28 СЕК, КОГДА ПЕРВЫЙ ПОЧТИ ПОВЕРЖЕН) ===
+    {
+      id: 'epilogue-second-ed209-hunter',
+      name: 'Выход второго дроида-преследователя ED-209 с завода Тайфун через 28 секунд',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'cep-b1-started', source: 'flag', targetId: 'siteBossesSpawned', operator: 'eq', value: true },
+      ],
+      actions: [
+        { id: 'cep-wait-ed2', type: 'wait', ms: 28000 },
+        {
+          id: 'cep-spawn-ed-e',
+          type: 'spawnEntity',
+          spec: {
+            id: 'ep-site-ed209-beta',
+            kind: 'enemy',
+            prefab: 'ed209-boss',
+            position: { x: 138.0, y: 0, z: -2.5 },
+            hp: 850,
+            maxHp: 850,
+            size: { x: 1.8, y: 2.3, z: 1.8 },
+            color: 0xdc2626,
+            collisionMode: 'solid',
+            meta: {
+              scriptedWaypoints: [
+                { x: 118.0, z: -2.5 },
+                { x: 76.0, z: -2.5 },
+                { x: 60.0, z: -2.5 },
+                { x: 56.0, z: -8.5 },
+              ],
+              scriptedSpeed: 3.6,
+              chaseSpeed: 3.1,
+              aggroRange: 220,
+              fireRate: 1.85,
+              damage: 18,
+              bulletDamage: 18,
+              knockbackResist: 0.92,
+            },
+          },
+        },
+        {
+          id: 'cep-ed2-warn-dlg',
+          type: 'showDialog',
+          speaker: { ru: 'Кай (радарный пеленг)', en: 'Kai (Radar Ping)' },
+          text: {
+            ru: '«Из цехов „Тайфуна“ вышел второй охотник ED-209 — движется по проспекту ко мне!»',
+            en: '«A second ED-209 hunter just rolled out of the "Typhoon" plant—heading straight down the avenue!»',
+          },
+        },
+        { id: 'cep-ed2-warn-wait', type: 'wait', ms: 3000 },
+        { id: 'cep-ed2-warn-clear', type: 'clearDialog' },
+      ],
+    },
+
 // === ШАГ 5: ПОБЕДА НАД БОССАМИ -> РАЗБЛОКИРОВКА ЭЛЕКТРОЩИТА ЗА КЛУБОМ «RED VELVET» ===
 {
 id: 'epilogue-site-cleared',
@@ -1343,34 +1355,35 @@ en: 'Walk around "Red Velvet" via the side alley and shut down the backdoor elec
 { id: 'cep-sc-clear', type: 'clearDialog' },
 ],
 },
-// === ШАГ 6: ОТКРЫТИЕ ГЕРМОШЛЮЗА ЧЁРНОГО ХОДА -> 2 ВЫДВИЖНЫХ УЛИЧНЫХ ПУЛЕМЁТА И МАРКУС ===
-{
-id: 'epilogue-club-backdoor-raid',
-name: 'Открытие гермошлюза Red Velvet, выдвижение двух уличных пулемётов из асфальта и бой с Маркусом',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'cep-sc-ok', source: 'flag', targetId: 'siteBossesDefeated', operator: 'eq', value: true },
-{
-id: 'cep-bd-hacked',
-source: 'entity.state',
-targetId: 'club-backdoor-breaker',
-operator: 'eq',
-value: 'hacked',
-},
-],
-actions: [
-{ id: 'cep-flag-raid', type: 'setFlag', key: 'marcusRaidStarted', value: true },
-{
-id: 'cep-open-bd',
-type: 'setEntityState',
-targetId: 'club-back-door',
-state: 'open',
-soundUrl: 'https://pravosleva.pro',
-},
-{ id: 'cep-wait-bd-open', type: 'wait', ms: 650 },
-{ id: 'cep-despawn-bd', type: 'despawnEntity', targetId: 'club-back-door' },
-          // Два уличных пулемёта, выдвигающихся из асфальта прямо перед дверью чёрного хода
+    // === ШАГ 6: ОТКРЫТИЕ ГЕРМОШЛЮЗА ЧЁРНОГО ХОДА -> 2 ШЕСТИСТВОЛЬНЫХ УЛИЧНЫХ ПУЛЕМЁТА И МАРКУС ===
+    {
+      id: 'epilogue-club-backdoor-raid',
+      name: 'Открытие гермошлюза Red Velvet, выдвижение шестиствольных уличных пулемётов и бой с Маркусом',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'cep-sc-ok', source: 'flag', targetId: 'siteBossesDefeated', operator: 'eq', value: true },
+        {
+          id: 'cep-bd-hacked',
+          source: 'entity.state',
+          targetId: 'club-backdoor-breaker',
+          operator: 'eq',
+          value: 'hacked',
+        },
+      ],
+      actions: [
+        { id: 'cep-flag-raid', type: 'setFlag', key: 'marcusRaidStarted', value: true },
+        {
+          id: 'cep-open-bd',
+          type: 'setEntityState',
+          targetId: 'club-back-door',
+          state: 'open',
+          soundUrl: 'https://pravosleva.pro',
+        },
+        { id: 'cep-wait-bd-open', type: 'wait', ms: 650 },
+        { id: 'cep-despawn-bd', type: 'despawnEntity', targetId: 'club-back-door' },
+
+        // Два шестиствольных уличных пулемёта, выдвигающихся из асфальта по бокам переулка
         {
           id: 'cep-spawn-alley-turret-w',
           type: 'spawnEntity',
@@ -1378,12 +1391,19 @@ soundUrl: 'https://pravosleva.pro',
             id: 'club-alley-turret-w',
             kind: 'enemy',
             prefab: 'security-turret',
-            position: { x: -2.6, y: 0, z: -43.1 },
-            hp: 185,
-            size: { x: 1.1, y: 1.5, z: 1.1 },
-            color: 0xe11d48,
+            position: { x: -4.2, y: 0, z: -44.2 },
+            hp: 210,
+            size: { x: 1.2, y: 1.8, z: 1.2 },
+            color: 0xf59e0b,
             collisionMode: 'solid',
-            meta: { turretMount: 'ground', stationary: true, aggroRange: 24, fireRate: 1.4 },
+            meta: {
+              turretMount: 'ground',
+              minigunTurret: true,
+              fireCooldown: 0.16,
+              bulletDamage: 5,
+              stationary: true,
+              aggroRange: 24,
+            },
           },
         },
         {
@@ -1393,69 +1413,83 @@ soundUrl: 'https://pravosleva.pro',
             id: 'club-alley-turret-e',
             kind: 'enemy',
             prefab: 'security-turret',
-            position: { x: 2.6, y: 0, z: -43.1 },
-            hp: 185,
-            size: { x: 1.1, y: 1.5, z: 1.1 },
-            color: 0xe11d48,
+            position: { x: 4.2, y: 0, z: -44.2 },
+            hp: 210,
+            size: { x: 1.2, y: 1.8, z: 1.2 },
+            color: 0xf59e0b,
             collisionMode: 'solid',
-            meta: { turretMount: 'ground', stationary: true, aggroRange: 24, fireRate: 1.4 },
+            meta: {
+              turretMount: 'ground',
+              minigunTurret: true,
+              fireCooldown: 0.16,
+              bulletDamage: 5,
+              stationary: true,
+              aggroRange: 24,
+            },
           },
         },
 
-// Предатель Маркус (модель бармена с проработанной походкой и револьвером) внутри клуба
-{
-id: 'cep-spawn-marcus',
-type: 'spawnEntity',
-spec: {
-id: 'villain-marcus',
-kind: 'enemy',
-prefab: 'bartender-enemy',
-position: { x: -2.4, y: 0, z: -33.5 },
-hp: 480,
-maxHp: 480,
-size: { x: 1.0, y: 1.85, z: 1.0 },
-color: 0xe11d48,
-collisionMode: 'solid',
-meta: {
-isBoss: true,
-strafeDodge: true,
-bossTitle: {
-ru: 'МАРКУС — КООРДИНАТОР ЗАГОВОРА «ЭГИДЫ»',
-en: 'MARCUS — "AEGIS" CONSPIRACY COORDINATOR',
-},
-chaseSpeed: 3.4,
-aggroRange: 26,
-fireRate: 1.75,
-damage: 16,
-bulletDamage: 16,
-},
-},
-},
-{
-id: 'cep-marcus-dlg',
-type: 'showDialog',
-speaker: { ru: 'Маркус (из зала «Red Velvet»)', en: 'Marcus (Inside "Red Velvet")' },
-text: {
-ru: '«Думал, доберёшься до меня так просто, Кай?! Я активировал скрытые уличные турели в переулке — посмотрим, как ты пройдёшь мимо них!»',
-en: '«Thought you could waltz right in, Kai?! I just raised the concealed street turrets in the alley—let’s see you get past them!»',
-},
-},
-{
-id: 'cep-marcus-obj',
-type: 'setObjective',
-text: {
-ru: 'Прорвитесь мимо уличных турелей в переулке и ликвидируйте Маркуса внутри «Red Velvet»!',
-en: 'Push past the pop-up street turrets in the alley and eliminate Marcus inside "Red Velvet"!',
-},
-},
-{ id: 'cep-marcus-wait', type: 'wait', ms: 3400 },
-{ id: 'cep-marcus-clear', type: 'clearDialog' },
-],
-},
-    // === ШАГ 7: КИНЕМАТОГРАФИЧНАЯ ГИБЕЛЬ МАРКУСА В СЛОУМО, ФОКУС КАМЕРЫ И ПЛАВНОЕ ЗАТЕМНЕНИЕ ===
+        // Предатель Маркус (модель бармена с выходом по центру проёма в переулок)
+        {
+          id: 'cep-spawn-marcus',
+          type: 'spawnEntity',
+          spec: {
+            id: 'villain-marcus',
+            kind: 'enemy',
+            prefab: 'bartender-enemy',
+            position: { x: 0, y: 0, z: -34.5 },
+            hp: 480,
+            maxHp: 480,
+            size: { x: 0.85, y: 1.85, z: 0.85 },
+            color: 0xe11d48,
+            collisionMode: 'solid',
+            meta: {
+              isBoss: true,
+              avoidRadiusPad: -0.15,
+              zonePortalPad: 0.9,
+              scriptedWaypoints: [
+                { x: 0, z: -41.8 },
+                { x: 0, z: -45.5 },
+              ],
+              scriptedSpeed: 3.8,
+              bossTitle: {
+                ru: 'МАРКУС — КООРДИНАТОР ЗАГОВОРА «ЭГИДЫ»',
+                en: 'MARCUS — "AEGIS" CONSPIRACY COORDINATOR',
+              },
+              chaseSpeed: 3.5,
+              aggroRange: 28,
+              fireRate: 1.75,
+              damage: 16,
+              bulletDamage: 16,
+            },
+          },
+        },
+        {
+          id: 'cep-marcus-dlg',
+          type: 'showDialog',
+          speaker: { ru: 'Маркус (из зала «Red Velvet»)', en: 'Marcus (Inside "Red Velvet")' },
+          text: {
+            ru: '«Думал, доберёшься до меня так просто, Кай?! Я активировал скрытые шестиствольные турели в переулке — посмотрим, как ты пройдёшь мимо них!»',
+            en: '«Thought you could waltz right in, Kai?! I just raised the concealed rotary turrets in the alley—let’s see you get past them!»',
+          },
+        },
+        {
+          id: 'cep-marcus-obj',
+          type: 'setObjective',
+          text: {
+            ru: 'Ликвидируйте Маркуса!',
+            en: 'Eliminate Marcus!',
+          },
+        },
+        { id: 'cep-marcus-wait', type: 'wait', ms: 3400 },
+        { id: 'cep-marcus-clear', type: 'clearDialog' },
+      ],
+    },
+
+    // === ШАГ 7: КИНЕМАТОГРАФИЧНАЯ ГИБЕЛЬ МАРКУСА И ФИНАЛ КАМПАНИИ ===
     {
       id: 'epilogue-marcus-cinematic-finale',
-      name: 'Кинематографичная гибель Маркуса в слоумо с фокусом камеры и плавным затемнением',
+      name: 'Кинематографичная гибель Маркуса и финал кампании Город Пепла',
       once: true,
       logic: 'AND',
       conditions: [
@@ -1465,8 +1499,6 @@ en: 'Push past the pop-up street turrets in the alley and eliminate Marcus insid
       actions: [
         { id: 'cep-flag-mdead', type: 'setFlag', key: 'marcusEliminated', value: true },
         { id: 'cep-wep-off', type: 'setFlag', key: 'weaponsDisabled', value: true },
-
-        // 1. Эффект обезглавливания Маркуса точно в месте его гибели и отключение уличных турелей
         {
           id: 'cep-spawn-marcus-head',
           type: 'spawnEntity',
@@ -1484,49 +1516,25 @@ en: 'Push past the pop-up street turrets in the alley and eliminate Marcus insid
         { id: 'cep-despawn-marcus-body', type: 'despawnEntity', targetId: 'villain-marcus' },
         { id: 'cep-kill-turret-w', type: 'damageEntity', targetId: 'club-alley-turret-w', amount: 9999 },
         { id: 'cep-kill-turret-e', type: 'damageEntity', targetId: 'club-alley-turret-e', amount: 9999 },
-
-        // 2. Фокус камеры на точку гибели Маркуса и слоумо 0.22x на 3.2 секунды
-        {
-          id: 'cep-cam-marcus-death',
-          type: 'focusCamera',
-          targetId: 'marcus-severed-head',
-          x: 0,
-          z: -38.5,
-          durationMs: 3400,
-          heightScale: 0.58,
-        },
         {
           id: 'cep-marcus-slowmo',
           type: 'setTimeScale',
-          scale: 0.22,
-          durationMs: 3200,
-          fade: { fadeInBefore: true, fadeOutAfter: false, opacity: 0.36 },
+          scale: 0.4,
+          durationMs: 2500,
         },
         {
           id: 'cep-marcus-death-sound',
           type: 'playSound',
           soundUrl: 'https://pravosleva.pro',
         },
-        {
-          id: 'cep-finale-obj',
-          type: 'setObjective',
-          text: {
-            ru: 'Заговор «Эгиды» раскрыт — передача доказательств в эфир...',
-            en: '"Aegis" conspiracy exposed — broadcasting evidence citywide...',
-          },
-        },
-
-        // Пауза на слоумо-сцену гибели Маркуса
         { id: 'cep-slowmo-hold', type: 'wait', ms: 3300 },
-
-        // 3. Плавное затемнение экрана и затухание света, пока игрок читает 3 финальные реплики
         {
           id: 'cep-dawn-atm',
           type: 'setAtmosphere',
           fogColor: 0x05070c,
           fogDensity: 0.048,
           ambientLightIntensity: 0.14,
-          transitionSec: 11.5,
+          transitionSec: 5,
         },
         { id: 'cep-finale-fade-1', type: 'fadeScreen', opacity: 0.28 },
         {
@@ -1539,7 +1547,6 @@ en: 'Push past the pop-up street turrets in the alley and eliminate Marcus insid
           },
         },
         { id: 'cep-finale-wait-1', type: 'wait', ms: 4200 },
-
         { id: 'cep-finale-fade-2', type: 'fadeScreen', opacity: 0.62 },
         {
           id: 'cep-finale-dlg-2',
@@ -1551,7 +1558,6 @@ en: 'Push past the pop-up street turrets in the alley and eliminate Marcus insid
           },
         },
         { id: 'cep-finale-wait-2', type: 'wait', ms: 4800 },
-
         { id: 'cep-finale-fade-3', type: 'fadeScreen', opacity: 0.88 },
         {
           id: 'cep-finale-dlg-3',
@@ -1563,14 +1569,11 @@ en: 'Push past the pop-up street turrets in the alley and eliminate Marcus insid
           },
         },
         { id: 'cep-finale-wait-3', type: 'wait', ms: 4200 },
-
-        // 4. Полное затемнение и автоматический переход к финальным титрам
         { id: 'cep-finale-fade-final', type: 'fadeScreen', opacity: 1 },
         { id: 'cep-finale-fade-wait', type: 'wait', ms: 1300 },
         { id: 'cep-finale-clear', type: 'clearDialog' },
         { id: 'cep-complete', type: 'completeMission' },
       ],
     },
-
-],
+  ],
 }

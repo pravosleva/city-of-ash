@@ -60,6 +60,7 @@ import { buildChillerSystemPrefab } from './chillerSystemPrefab'
 import { buildCryoWormPrefab } from './cryoWormPrefab'
 import { buildBartenderEnemyPrefab } from './bartenderEnemyPrefab'
 import { buildBartenderHeadPrefab } from './bartenderHeadPrefab'
+import { buildBartenderSeatedPrefab } from './bartenderSeatedPrefab'
 
 export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   juggernaut: buildJuggernautPrefab,
@@ -124,4 +125,5 @@ export const GAME_PREFABS: Record<string, PrefabBuilder> = {
 
   'bartender-enemy': buildBartenderEnemyPrefab,
   'bartender-head': buildBartenderHeadPrefab,
+  'bartender-seated': buildBartenderSeatedPrefab,
 }
