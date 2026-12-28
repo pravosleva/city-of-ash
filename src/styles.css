@@ -1633,3 +1633,9 @@ user-select: none;
   padding: 20px;
   animation: modalFadeIn 0.35s ease-out;
 }
+
+/* Отключение SVG-фильтра канваса для цветных флешбэк/экшн-миссий внутри нуар-кампании */
+html[data-canvas-filter='off'] #canvas-root,
+html[data-canvas-filter='off'] #canvas-root canvas {
+  filter: none !important;
+}
