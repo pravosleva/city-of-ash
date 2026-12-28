@@ -193,12 +193,17 @@ export class CombatService extends BaseREServiceEnhanced {
           let targetX = player.pos.x
           let targetZ = player.pos.z
 
-          // Если у врага заданы маршрутные точки выхода (например, выход через дверной проём), ведём его по ним
+          // Если у врага заданы маршрутные точки выхода (например, выход через дверной проём), ведём его по ним,
+          // автоматически отбрасывая точки за пределами walkableZones
           const waypoints = entity.meta.scriptedWaypoints as Array<{ x: number; z: number }> | undefined
           if (waypoints && waypoints.length > 0) {
-            const wp = waypoints[0]
-            if (Math.hypot(wp.x - entity.pos.x, wp.z - entity.pos.z) <= 0.45) {
-              waypoints.shift()
+            while (waypoints.length > 0) {
+              const wp = waypoints[0]
+              if (!isInsideZones(wp.x, wp.z) || Math.hypot(wp.x - entity.pos.x, wp.z - entity.pos.z) <= 0.55) {
+                waypoints.shift()
+              } else {
+                break
+              }
             }
           }
 
@@ -206,6 +211,7 @@ export class CombatService extends BaseREServiceEnhanced {
             targetX = waypoints[0].x
             targetZ = waypoints[0].z
           } else if (zones && zones.length > 1) {
+
             const isInZone = (px: number, pz: number, z: (typeof zones)[number]) =>
               z.width * 0.5 >= Math.abs(px - z.x) && z.depth * 0.5 >= Math.abs(pz - z.z)
 

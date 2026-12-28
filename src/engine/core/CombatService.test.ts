@@ -1020,4 +1020,65 @@ describe('CombatService', () => {
 
   })
 
+  it('не должен заводить робота (ed209-boss) в тупик вне walkableZones из-за недостижимых scriptedWaypoints и должен вести его к игроку по соединённым зонам', () => {
+    world.bounds.value = {
+      width: 240,
+      depth: 100,
+      showBorder: false,
+      borderColor: 0x38bdf8,
+      walkableZones: [
+        { id: 'central-crossroad', x: 1, z: 2, width: 46, depth: 16 },
+        { id: 'east-industrial-street', x: 51, z: 2, width: 54, depth: 16 },
+        { id: 'east-construction-yard', x: 50, z: -17.5, width: 28, depth: 25 },
+        { id: 'typhoon-access-road', x: 96, z: -2.5, width: 42, depth: 8.4 },
+      ],
+    }
+
+    // Игрок находится на перекрёстке (x = 10, z = 2)
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 10, y: 0, z: 2 },
+      hp: 100,
+    })
+
+    // Робот выходит со стороны завода с маршрутными точками, одна из которых (x: 68, z: -16) лежит вне walkableZones
+    const mech = world.spawn({
+      id: 'ed209-hunter',
+      kind: 'enemy',
+      prefab: 'ed209-boss',
+      position: { x: 82, y: 0, z: -2.5 },
+      size: { x: 1.8, y: 2.3, z: 1.8 },
+      hp: 850,
+      maxHp: 850,
+      meta: {
+        scriptedWaypoints: [
+          { x: 76.0, z: -2.5 },
+          { x: 68.0, z: -16.0 },
+          { x: 52.0, z: -15.0 },
+        ],
+        scriptedSpeed: 4.5,
+        chaseSpeed: 4.5,
+        aggroRange: 220,
+        noShoot: true,
+      },
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+
+    loop.start()
+
+    // Прокручиваем 12 секунд преследования (кадрами по 50 мс)
+    for (let i = 0; 240 > i; i++) {
+      now += 50
+      stepFrame(now)
+    }
+
+    // Робот не застрял у x = 68, z = -16, а прошёл по улице на запад в сторону игрока (x < 40)
+    expect(mech.pos.x).toBeLessThan(40)
+  })
+
 })
