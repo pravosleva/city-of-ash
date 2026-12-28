@@ -296,20 +296,134 @@ export class CombatService extends BaseREServiceEnhanced {
 
           }
 
+          // - Телепортационный рывок (blink-dash) с фазой зарядки (0.85 сек) и окном контратаки
+          const canBlinkDash =
+            (entity.prefab === 'omega-sovereign' && entity.meta.shieldActive === false) ||
+            Boolean(entity.meta.blinkDash)
+          const nowMs = performance.now()
+          const blinkChargeUntil = Number(entity.meta.blinkChargeUntil ?? 0)
+          const blinkStunUntil = Number(entity.meta.blinkStunUntil ?? 0)
+
+          if (canBlinkDash && blinkChargeUntil > 0) {
+            if (nowMs >= blinkChargeUntil) {
+              // Завершение зарядки -> перенос в заранее отмеченную точку
+              const bx = Number(entity.meta.blinkTargetX ?? entity.pos.x)
+              const bz = Number(entity.meta.blinkTargetZ ?? entity.pos.z)
+              entity.meta.blinkChargeUntil = 0
+              entity.meta.blinkFromX = entity.pos.x
+              entity.meta.blinkFromZ = entity.pos.z
+              entity.meta.blinkAt = nowMs
+              entity.meta.blinkStunUntil = nowMs + 650 // 0.65 сек окно на реакцию игрока после телепорта
+              entity.meta.nextBlinkAt = nowMs + 7800 + Math.random() * 1400
+
+              entity.pos.x = bx
+              entity.pos.z = bz
+              entity.pos.y = this.world.getElevationAt(bx, bz)
+              entity.meta.avoidUntil = 0
+              entity.meta.stuckCheckTime = 0
+              this.sound.playTerminalHack()
+            }
+            // Во время зарядки телепорта босс замирает на месте, предупреждая игрока
+            continue
+          }
+
+          if (canBlinkDash && blinkStunUntil > nowMs) {
+            // Кратковременная стабилизация после выхода из портала
+            continue
+          }
+
+          if (canBlinkDash && targetX === player.pos.x && targetZ === player.pos.z && 24 >= distToPlayer) {
+            const nextBlinkAt = Number(entity.meta.nextBlinkAt ?? 0)
+            if (nextBlinkAt === 0) {
+              entity.meta.nextBlinkAt = nowMs + 5500
+            } else if (nowMs >= nextBlinkAt) {
+              // Выбираем точку в передне-боковой полусфере игрока на дистанции 10.5 м (не прямо за спиной)
+              const baseAngle = Math.atan2(entity.pos.z - player.pos.z, entity.pos.x - player.pos.x)
+              const sideSign = Math.random() > 0.5 ? 1 : -1
+              const candidateOffsets = [
+                sideSign * 1.15,
+                -sideSign * 1.15,
+                sideSign * 1.55,
+                -sideSign * 1.55,
+                sideSign * 0.75,
+              ]
+              const radius = 10.5
+              const bossRadius = Math.max(0.85, Math.min(entity.size.x || 1, entity.size.z || 1) * 0.45)
+
+              for (const offset of candidateOffsets) {
+                const ang = baseAngle + offset
+                const bx = player.pos.x + Math.cos(ang) * radius
+                const bz = player.pos.z + Math.sin(ang) * radius
+
+                if (isInsideZones(bx, bz) && !this.isBlockedByObstacle(bx, bz, bossRadius)) {
+                  entity.meta.blinkTargetX = bx
+                  entity.meta.blinkTargetZ = bz
+                  entity.meta.blinkChargeUntil = nowMs + 850
+                  this.sound.playHoundeyeCharge?.()
+                  break
+                }
+              }
+            }
+          }
+
+          // -
+
           const dx = targetX - entity.pos.x
           const dz = targetZ - entity.pos.z
           const dist = Math.hypot(dx, dz) || 1
-          const nx = dx / dist
-          const nz = dz / dist
+          let nx = dx / dist
+          let nz = dz / dist
+
+          const nowSec = performance.now() * 0.001
+
+          // Боковой стрейф-уклонение для bio-enforcer (и врагов с meta.strafeDodge) на огневой дистанции
+          const hasStrafeDodge = entity.prefab === 'bio-enforcer' || Boolean(entity.meta.strafeDodge)
+          let speedMult = 1
+          if (hasStrafeDodge && targetX === player.pos.x && targetZ === player.pos.z && 16 >= distToPlayer) {
+            let strafeDir = Number(entity.meta.strafeDir ?? 0)
+            let strafeUntil = Number(entity.meta.strafeUntil ?? 0)
+
+            // Периодическая смена фланга стрейфа каждые 1.3..2.1 сек
+            if (strafeDir === 0 || nowSec >= strafeUntil) {
+              strafeDir = strafeDir === 0 ? (Math.random() > 0.5 ? 1 : -1) : -strafeDir
+              entity.meta.strafeDir = strafeDir
+              entity.meta.strafeUntil = nowSec + 1.3 + Math.random() * 0.8
+            }
+
+            // Резкий рывок в сторону при выстреле игрока
+            const playerShotAt = Number(player.meta.lastShotAt ?? 0)
+            const lastDodgeAt = Number(entity.meta.lastDodgeAt ?? 0)
+            if (playerShotAt > lastDodgeAt && 180 > performance.now() - playerShotAt) {
+              entity.meta.lastDodgeAt = playerShotAt
+              strafeDir = -strafeDir
+              entity.meta.strafeDir = strafeDir
+              entity.meta.strafeUntil = nowSec + 1.1
+              entity.meta.dodgeBoostUntil = nowSec + 0.34
+            }
+
+            if (Number(entity.meta.dodgeBoostUntil ?? 0) > nowSec) {
+              speedMult = 1.38
+            }
+
+            // Перпендикуляр к линии прицела: на ближней дистанции (< 6.5 м) почти чистый боковой стрейф, дальше — диагональный обход
+            const perpX = -nz * strafeDir
+            const perpZ = nx * strafeDir
+            const strafeWeight = 6.5 >= distToPlayer ? 0.92 : 0.68
+            const forwardWeight = 4.2 >= distToPlayer ? -0.15 : 0.72
+
+            const mixX = nx * forwardWeight + perpX * strafeWeight
+            const mixZ = nz * forwardWeight + perpZ * strafeWeight
+            const mixLen = Math.hypot(mixX, mixZ) || 1
+            nx = mixX / mixLen
+            nz = mixZ / mixLen
+          }
 
           const isHeavyMech = entity.prefab === 'ed209-boss' || Boolean(entity.meta.wideAvoidance)
           const baseRadius = Math.max(0.42, Math.min(entity.size.x || 1, entity.size.z || 1) * 0.42)
           const avoidRadiusPad = Number(entity.meta.avoidRadiusPad ?? (isHeavyMech ? 0.06 : 0))
           const entityRadius = baseRadius + avoidRadiusPad
 
-          const moveDist = chaseSpeed * dt
-
-          const nowSec = performance.now() * 0.001
+          const moveDist = chaseSpeed * speedMult * dt
 
           const isStepFree = (px: number, pz: number) =>
             isInsideZones(px, pz) && !this.isBlockedByObstacle(px, pz, entityRadius)
@@ -788,6 +902,10 @@ export class CombatService extends BaseREServiceEnhanced {
 
     for (const entity of this.world.getAllEntities()) {
       if (entity.kind !== 'enemy' || !entity.isAlive.value || !entity.isActive.value) continue
+      const nowMs = performance.now()
+      if (Number(entity.meta.blinkChargeUntil ?? 0) > nowMs || Number(entity.meta.blinkStunUntil ?? 0) > nowMs) {
+        continue
+      }
 
       const dx = player.pos.x - entity.pos.x
       const dz = player.pos.z - entity.pos.z
@@ -1134,26 +1252,36 @@ export class CombatService extends BaseREServiceEnhanced {
                 }
               }
 
+              const isCocoon =
+                target.meta.propStyle === 'egg-sac' || target.meta.spawnPrefab === 'spore-crawler'
+              const spawnPrefab = String(target.meta.spawnPrefab ?? (isCocoon ? 'spore-crawler' : 'zombie'))
+
               this.world.spawn({
-                id: `${target.id}-zombie-${spawnCount + 1}`,
+                id: `${target.id}-${isCocoon ? 'spider' : 'zombie'}-${spawnCount + 1}`,
                 kind: 'enemy',
-                prefab: 'zombie',
+                prefab: spawnPrefab,
                 position: { x: spawnX, y: target.pos.y, z: spawnZ },
-                hp: 75,
-                size: { x: 0.9, y: 1.7, z: 0.9 },
-                color: 0x3f6212,
+                hp: isCocoon ? 95 : 75,
+                size: isCocoon ? { x: 0.95, y: 0.85, z: 1.1 } : { x: 0.9, y: 1.7, z: 0.9 },
+                color: isCocoon ? Number(target.color || 0xf97316) : 0x3f6212,
                 collisionMode: 'passable',
                 meta: {
                   parentMoldId: target.id,
                   noShoot: true,
-                  chaseSpeed: 5.2,
-                  aggroRange: 32,
-                  auraRadius: 1.2,
-                  auraDamage: 14,
-                  auraInterval: 0.75,
+                  chaseSpeed: isCocoon ? 5.9 : 5.2,
+                  aggroRange: 34,
+                  auraRadius: isCocoon ? 1.35 : 1.2,
+                  auraDamage: isCocoon ? 16 : 14,
+                  auraInterval: isCocoon ? 0.65 : 0.75,
                 },
               })
               this.sound.playExplosion()
+
+              // После выхода 3 пауков кокон визуально разрывается и перестаёт выпускать новых
+              if (isCocoon && spawnCount + 1 >= 3) {
+                target.state.value = 'ruptured'
+                target.meta.spawnZombieOnHit = false
+              }
             }
           }
           if (target.kind !== 'door' && target.kind !== 'prop' && !target.meta.noBulletDamage) {
@@ -1216,7 +1344,7 @@ export class CombatService extends BaseREServiceEnhanced {
                       ent.id !== target.id &&
                       ent.kind === 'enemy' &&
                       ent.isAlive.value &&
-                      (ent.meta.parentMoldId || ent.prefab === 'zombie')
+                      (ent.meta.parentMoldId || ent.prefab === 'zombie' || ent.prefab === 'spore-crawler')
                     ) {
                       this.world.damage(ent.id, 99999, {
                         x: ent.pos.x - target.pos.x,

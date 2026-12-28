@@ -7,16 +7,16 @@ export const buildChillerSystemPrefab: PrefabBuilder = (entity, engine) => {
   rig.rotation.y = Number(entity.meta.rotY ?? 0)
   root.add(rig)
 
-  const frameMat = new THREE.MeshLambertMaterial({ color: 0x1e293b })
-  const chillerBodyMat = new THREE.MeshLambertMaterial({ color: 0x334155 })
-  const hydroBodyMat = new THREE.MeshLambertMaterial({ color: 0x475569 })
-  const coilFinMat = new THREE.MeshLambertMaterial({ color: 0x64748b })
-  const fanBladeMat = new THREE.MeshLambertMaterial({ color: 0x090d16 })
-  const supplyPipeMat = new THREE.MeshLambertMaterial({ color: 0x0284c7 }) // Подающий контур охлаждённой воды
-  const returnPipeMat = new THREE.MeshLambertMaterial({ color: 0xd97706 }) // Обратный контур тёплого гликоля/хладагента
-  const pumpMotorMat = new THREE.MeshLambertMaterial({ color: 0x15803d })
-  const tankMat = new THREE.MeshLambertMaterial({ color: 0x0f172a })
-  const statusLedMat = new THREE.MeshBasicMaterial({ color: 0x22c55e })
+  const frameMat = new THREE.MeshLambertMaterial({ color: 0x1f242d })
+  const chillerBodyMat = new THREE.MeshLambertMaterial({ color: 0x374151 })
+  const hydroBodyMat = new THREE.MeshLambertMaterial({ color: 0x4b5563 })
+  const coilFinMat = new THREE.MeshLambertMaterial({ color: 0x6b7280 })
+  const fanBladeMat = new THREE.MeshLambertMaterial({ color: 0x111827 })
+  const supplyPipeMat = new THREE.MeshLambertMaterial({ color: 0x64748b }) // Изолированный подающий контур (светло-стальной)
+  const returnPipeMat = new THREE.MeshLambertMaterial({ color: 0x475569 }) // Обратный контур (тёмно-стальной)
+  const pumpMotorMat = new THREE.MeshLambertMaterial({ color: 0x27272a })
+  const tankMat = new THREE.MeshLambertMaterial({ color: 0x18181b })
+  const statusLedMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8 })
 
   const disposables: Array<{ dispose: () => void }> = [
     frameMat,

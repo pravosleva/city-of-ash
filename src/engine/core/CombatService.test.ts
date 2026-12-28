@@ -745,4 +745,279 @@ describe('CombatService', () => {
     expect(combat.minigunReserve.value).toBe(0)
   })
 
+  it('должен заставлять bio-enforcer выполнять боковой стрейф и менять направление рывком при выстреле игрока', () => {
+    world.setBounds({ width: 40, depth: 40 })
+
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 8 },
+      hp: 100,
+    })
+
+    const arachnid = world.spawn({
+      id: 'bio-enforcer-1',
+      kind: 'enemy',
+      prefab: 'bio-enforcer',
+      position: { x: 0, y: 0, z: -2 }, // дистанция 10 <= 16 (огневая дистанция стрейфа)
+      size: { x: 1.05, y: 1.95, z: 1.05 },
+      hp: 220,
+      maxHp: 220,
+      meta: {
+        chaseSpeed: 4.0,
+        aggroRange: 30,
+        noShoot: true,
+        strafeDir: 1,
+        strafeUntil: 999,
+      },
+    })
+
+    const moveSpy = vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    const isPressedSpy = vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+
+    combat.drawWeapon(true)
+    loop.start()
+
+    // 1. Арахнид начинает движение по дуге вправо (strafeDir = 1 -> смещение по -X при движении вдоль +Z)
+    for (let i = 0; 8 > i; i++) {
+      now += 40
+      stepFrame(now)
+    }
+
+    const xBeforeShot = arachnid.pos.x
+    expect(Math.abs(xBeforeShot)).toBeGreaterThan(0.35)
+    expect(arachnid.meta.strafeDir).toBe(1)
+
+    // 2. Игрок делает выстрел -> арахнид мгновенно меняет фланг стрейфа на противоположный и включает рывок
+    moveSpy.mockReturnValue({ x: 0, z: -1 })
+    isPressedSpy.mockImplementation((code) => code === 'Space')
+    now += 40
+    stepFrame(now)
+
+    moveSpy.mockReturnValue({ x: 0, z: 0 })
+    isPressedSpy.mockReturnValue(false)
+    now += 40
+    stepFrame(now)
+
+    expect(arachnid.meta.strafeDir).toBe(-1)
+    expect(Number(arachnid.meta.dodgeBoostUntil)).toBeGreaterThan(now * 0.001)
+  })
+
+  it('должен спавнить зомби при попадании пули в плесень (spawnZombieOnHit) с учётом кулдауна и лимита в 3 живых зомби', () => {
+    world.setBounds({ width: 30, depth: 30 })
+
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 4 },
+      hp: 100,
+    })
+
+    world.spawn({
+      id: 'mold-1',
+      kind: 'prop',
+      prefab: 'lab-prop',
+      position: { x: 0, y: 0, z: 0 },
+      size: { x: 2.0, y: 1.4, z: 2.0 },
+      collisionMode: 'solid',
+      meta: { propStyle: 'alien-mold', spawnZombieOnHit: true },
+    })
+
+    const moveSpy = vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: -1 })
+    const isPressedSpy = vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+
+    combat.drawWeapon(true)
+    loop.start()
+
+    const fireAndHit = () => {
+      // Отводим ранее заспавненных зомби далеко вбок от линии огня (x = 0)
+      for (const ent of world.getAllEntities()) {
+        if (ent.meta.parentMoldId === 'mold-1') {
+          ent.pos.x = 12
+        }
+      }
+
+      combat.blasterClip.value = 12
+      moveSpy.mockReturnValue({ x: 0, z: -1 })
+      isPressedSpy.mockImplementation((code) => code === 'Space')
+      now += 40
+      stepFrame(now)
+
+      moveSpy.mockReturnValue({ x: 0, z: 0 })
+      isPressedSpy.mockReturnValue(false)
+      // Прокручиваем 7 кадров по 45 мс (315 мс > 260 мс кулдауна карабина и ~5.6 м полёта пули до плесени)
+      for (let i = 0; 7 > i; i++) {
+        now += 45
+        stepFrame(now)
+      }
+    }
+
+    // 1. Первое попадание -> спавнится 1-й зомби
+    fireAndHit()
+    expect(world.getEntity('mold-1-zombie-1')).toBeDefined()
+    expect(world.getEntity('mold-1-zombie-1')?.meta.parentMoldId).toBe('mold-1')
+
+    // 2. Попадание раньше кулдауна 1100 мс -> 2-й зомби ещё не спавнится
+    fireAndHit()
+    expect(world.getEntity('mold-1-zombie-2')).toBeUndefined()
+
+    // 3. После истечения кулдауна спавнятся 2-й и 3-й зомби, но 4-й блокируется лимитом в 3 живых зомби
+    now += 1200
+    fireAndHit()
+    expect(world.getEntity('mold-1-zombie-2')).toBeDefined()
+
+    now += 1200
+    fireAndHit()
+    expect(world.getEntity('mold-1-zombie-3')).toBeDefined()
+
+    now += 1200
+    fireAndHit()
+    expect(world.getEntity('mold-1-zombie-4')).toBeUndefined()
+  })
+
+  it('должен вылуплять пауков (spore-crawler) из био-кокона и разрывать кокон (state = ruptured) после выхода 3 пауков', () => {
+    world.setBounds({ width: 30, depth: 30 })
+
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 4 },
+      hp: 100,
+    })
+
+    const cocoon = world.spawn({
+      id: 'cocoon-1',
+      kind: 'prop',
+      prefab: 'lab-prop',
+      position: { x: 0, y: 0, z: 0 },
+      size: { x: 1.6, y: 2.0, z: 1.6 },
+      collisionMode: 'solid',
+      meta: { propStyle: 'egg-sac', spawnZombieOnHit: true },
+    })
+
+    const moveSpy = vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: -1 })
+    const isPressedSpy = vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+
+    combat.drawWeapon(true)
+    loop.start()
+
+    const fireAtCocoon = () => {
+      // Отводим вылупившихся пауков далеко в сторону от линии огня (x = 0)
+      for (const ent of world.getAllEntities()) {
+        if (ent.meta.parentMoldId === 'cocoon-1') {
+          ent.pos.x = 12
+        }
+      }
+
+      combat.blasterClip.value = 12
+      moveSpy.mockReturnValue({ x: 0, z: -1 })
+      isPressedSpy.mockImplementation((code) => code === 'Space')
+      now += 40
+      stepFrame(now)
+
+      moveSpy.mockReturnValue({ x: 0, z: 0 })
+      isPressedSpy.mockReturnValue(false)
+      for (let i = 0; 7 > i; i++) {
+        now += 45
+        stepFrame(now)
+      }
+    }
+
+    // 1-е попадание -> 1-й паук, кокон ещё цел
+    fireAtCocoon()
+    const spider1 = world.getEntity('cocoon-1-spider-1')
+    expect(spider1).toBeDefined()
+    expect(spider1?.prefab).toBe('spore-crawler')
+    expect(cocoon.state.value).not.toBe('ruptured')
+
+    // 2-е попадание -> 2-й паук, кокон ещё цел
+    now += 1200
+    fireAtCocoon()
+    expect(world.getEntity('cocoon-1-spider-2')).toBeDefined()
+    expect(cocoon.state.value).not.toBe('ruptured')
+
+    // 3-е попадание -> 3-й паук и визуальный разрыв кокона ('ruptured')
+    now += 1200
+    fireAtCocoon()
+    expect(world.getEntity('cocoon-1-spider-3')).toBeDefined()
+    expect(cocoon.state.value).toBe('ruptured')
+    expect(cocoon.meta.spawnZombieOnHit).toBe(false)
+
+    // 4-е попадание -> разорванный кокон больше не спавнит пауков
+    now += 1200
+    fireAtCocoon()
+    expect(world.getEntity('cocoon-1-spider-4')).toBeUndefined()
+  })
+
+  it('должен выполнять телепортационный рывок (blink-dash) для omega-sovereign только во 2-й фазе (shieldActive = false) в свободную точку вокруг игрока', () => {
+    world.setBounds({ width: 50, depth: 50 })
+
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 6 },
+      hp: 100,
+    })
+
+    const sovereign = world.spawn({
+      id: 'sovereign-1',
+      kind: 'enemy',
+      prefab: 'omega-sovereign',
+      position: { x: 0, y: 0, z: -8 }, // дистанция 14 <= 24
+      size: { x: 2.3, y: 3.1, z: 2.3 },
+      hp: 2400,
+      maxHp: 2400,
+      meta: {
+        isBoss: true,
+        shieldActive: true,
+        chaseSpeed: 2.5,
+        aggroRange: 40,
+        noShoot: true,
+        nextBlinkAt: 1050,
+      },
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+
+    loop.start()
+
+    // 1. В Фазе 1 (shieldActive = true) телепорт не срабатывает даже при now >= nextBlinkAt
+    now = 1100
+    stepFrame(now)
+    expect(sovereign.meta.blinkAt).toBeUndefined()
+
+        // 2. Переводим босса во 2-ю фазу -> начинается 850 мс фаза зарядки с меткой выхода на полу
+    sovereign.meta.shieldActive = false
+    sovereign.meta.nextBlinkAt = 1120
+
+    now = 1140
+    stepFrame(now)
+    expect(Number(sovereign.meta.blinkChargeUntil)).toBe(1140 + 850)
+    const posDuringCharge = { x: sovereign.pos.x, z: sovereign.pos.z }
+
+    // Промежуточный кадр во время зарядки -> босс неподвижно ждёт завершения зарядки
+    now = 1500
+    stepFrame(now)
+    expect(sovereign.pos.x).toBe(posDuringCharge.x)
+    expect(sovereign.pos.z).toBe(posDuringCharge.z)
+
+    // 3. Через 850 мс зарядка завершается и босс переносится в отмеченную точку (dist ~ 10.5 м)
+    now = 2000
+    stepFrame(now)
+
+    expect(sovereign.meta.blinkAt).toBe(2000)
+    expect(sovereign.meta.blinkFromX).toBe(posDuringCharge.x)
+    expect(sovereign.meta.blinkFromZ).toBe(posDuringCharge.z)
+
+  })
+
 })

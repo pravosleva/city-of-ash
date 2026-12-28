@@ -51,7 +51,28 @@ export const buildLabPropPrefab: PrefabBuilder = (entity, engine) => {
     nodes: Array<{ mesh: THREE.Mesh; baseScale: number; offset: number }>
     ring: THREE.Mesh
   } | null = null
+  let eggSacRef: {
+    sacMesh: THREE.Mesh
+    embryoMesh: THREE.Mesh
+    baseScaleX: number
+    baseScaleY: number
+    baseScaleZ: number
+  } | null = null
+  let slimeBurstRef: {
+    drops: Array<{
+      mesh: THREE.Mesh
+      active: boolean
+      vx: number
+      vy: number
+      vz: number
+      life: number
+      maxLife: number
+    }>
+    world: WorldService
+  } | null = null
+
   const phase = (entity.pos.x + entity.pos.z) * 0.7
+
 
   if (style === 'bio-tank') {
     // Биокапсула с чудовищем внутри (или разбитая капсула при meta.broken === true)
@@ -454,12 +475,206 @@ export const buildLabPropPrefab: PrefabBuilder = (entity, engine) => {
     const floorPool = new THREE.Mesh(glowPoolGeo, poolMat)
     floorPool.position.y = 0.015
 
-    root.add(fixture, tube, floorPool)
+        root.add(fixture, tube, floorPool)
 
     lampRef = { tubeMat, poolMat, flicker }
+  } else if (style === 'egg-sac') {
+    // Пульсирующий био-кокон с полупрозрачной оболочкой, прожилками, гнездовым основанием и эмбрионом внутри
+    const w = entity.size.x || 1.4
+    const h = entity.size.y || 1.85
+    const baseR = Math.max(0.55, w * 0.44)
+    const accent = entity.color || 0xf97316
+
+    const nestMat = new THREE.MeshLambertMaterial({
+      color: 0x1c1412,
+      emissive: 0x451a03,
+      emissiveIntensity: 0.25,
+    })
+    const veinMat = new THREE.MeshLambertMaterial({
+      color: 0x431407,
+      emissive: accent,
+      emissiveIntensity: 0.35,
+    })
+    const membraneMat = new THREE.MeshLambertMaterial({
+      color: accent,
+      emissive: accent,
+      emissiveIntensity: 0.42,
+      transparent: true,
+      opacity: 0.68,
+    })
+    const embryoMat = new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    const slimePoolMat = new THREE.MeshBasicMaterial({
+      color: accent,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    })
+
+    const poolGeo = new THREE.CircleGeometry(baseR * 1.45, 22)
+    poolGeo.rotateX(-Math.PI / 2)
+    const nestGeo = new THREE.CylinderGeometry(baseR * 0.92, baseR * 1.18, 0.28, 14)
+    const sacGeo = new THREE.SphereGeometry(baseR * 0.88, 16, 14)
+    const embryoGeo = new THREE.OctahedronGeometry(baseR * 0.36, 1)
+    const veinGeo = new THREE.TorusGeometry(baseR * 0.86, 0.032, 6, 16, Math.PI * 1.05)
+    const rootTendrilGeo = new THREE.CylinderGeometry(0.025, 0.065, baseR * 0.9, 5)
+    rootTendrilGeo.translate(0, baseR * 0.45, 0)
+    rootTendrilGeo.rotateX(Math.PI / 2)
+
+    disposables.push(
+      nestMat,
+      veinMat,
+      membraneMat,
+      embryoMat,
+      slimePoolMat,
+      poolGeo,
+      nestGeo,
+      sacGeo,
+      embryoGeo,
+      veinGeo,
+      rootTendrilGeo
+    )
+
+    // 1. Лужа биослизи и хитиновое гнездо-чаша в основании
+    const slimePool = new THREE.Mesh(poolGeo, slimePoolMat)
+    slimePool.position.y = 0.03
+    const nestBase = new THREE.Mesh(nestGeo, nestMat)
+    nestBase.position.y = 0.14
+    root.add(slimePool, nestBase)
+
+    // Корневые отростки, прикрепляющие кокон к полу
+    for (let r = 0; 6 > r; r++) {
+      const yaw = (r * Math.PI * 2) / 6 + phase
+      const rootTendril = new THREE.Mesh(rootTendrilGeo, nestMat)
+      rootTendril.position.set(Math.cos(yaw) * (baseR * 0.72), 0.06, Math.sin(yaw) * (baseR * 0.72))
+      rootTendril.rotation.y = yaw + Math.PI * 0.5
+      root.add(rootTendril)
+    }
+
+    // 2. Полупрозрачная вытянутая яйцевидная оболочка кокона и светящийся эмбрион внутри
+    const sacHeightScale = Math.max(1.15, (h * 0.86) / (baseR * 1.76))
+    const sacMesh = new THREE.Mesh(sacGeo, membraneMat)
+    sacMesh.position.y = h * 0.5
+    sacMesh.scale.set(1, sacHeightScale, 1)
+
+    const embryoMesh = new THREE.Mesh(embryoGeo, embryoMat)
+    embryoMesh.position.y = h * 0.48
+    embryoMesh.scale.set(0.85, 1.35, 0.85)
+
+    root.add(sacMesh, embryoMesh)
+
+    // 3. Органические прожилки-рёбра, оплетающие оболочку снаружи
+    const intactVeins: THREE.Mesh[] = []
+    for (let v = 0; 5 > v; v++) {
+      const vein = new THREE.Mesh(veinGeo, veinMat)
+      vein.position.y = h * 0.5
+      vein.rotation.y = (v * Math.PI * 2) / 5 + phase
+      vein.rotation.z = Math.PI * 0.48
+      vein.scale.set(sacHeightScale * 0.96, 1.02, 1.02)
+      root.add(vein)
+      intactVeins.push(vein)
+    }
+
+    // 4. Разорванные лоскуты оболочки (появляются, когда кокон выпустил 3 пауков -> state === 'ruptured')
+    const rupturedGroup = new THREE.Group()
+    rupturedGroup.visible = false
+    root.add(rupturedGroup)
+
+    const flapGeo = new THREE.ConeGeometry(baseR * 0.46, h * 0.58, 4)
+    flapGeo.translate(0, h * 0.29, 0)
+    disposables.push(flapGeo)
+
+    for (let f = 0; 6 > f; f++) {
+      const ang = (f * Math.PI * 2) / 6 + phase
+      const flapPivot = new THREE.Group()
+      flapPivot.position.set(Math.cos(ang) * (baseR * 0.62), 0.22, Math.sin(ang) * (baseR * 0.62))
+      flapPivot.rotation.y = -ang + Math.PI * 0.5
+      flapPivot.rotation.x = 0.78 + (f % 2) * 0.22
+
+      const flap = new THREE.Mesh(flapGeo, f % 2 === 0 ? veinMat : nestMat)
+      flap.scale.set(1.15, 0.85 + (f % 3) * 0.12, 0.35)
+      flapPivot.add(flap)
+      rupturedGroup.add(flapPivot)
+    }
+
+        // 5. Фонтан брызг биослизи при разрыве кокона
+    const world = engine.inject(WorldService)
+    const DROP_COUNT = 24
+    const dropGeo = new THREE.SphereGeometry(0.085, 6, 6)
+    disposables.push(dropGeo)
+
+    const burstDrops: Array<{
+      mesh: THREE.Mesh
+      active: boolean
+      vx: number
+      vy: number
+      vz: number
+      life: number
+      maxLife: number
+    }> = []
+
+    for (let i = 0; DROP_COUNT > i; i++) {
+      const m = new THREE.Mesh(dropGeo, i % 2 === 0 ? embryoMat : membraneMat)
+      m.visible = false
+      root.add(m)
+      burstDrops.push({ mesh: m, active: false, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.7 })
+    }
+
+    let wasRuptured = false
+    disposeBindings.push(
+      engine.effect(() => {
+        const isRuptured = entity.state.value === 'ruptured'
+        sacMesh.visible = !isRuptured
+        embryoMesh.visible = !isRuptured
+        for (const v of intactVeins) v.visible = !isRuptured
+        rupturedGroup.visible = isRuptured
+        slimePoolMat.opacity = isRuptured ? 0.52 : 0.28
+
+        if (isRuptured && !wasRuptured) {
+          wasRuptured = true
+          for (let i = 0; burstDrops.length > i; i++) {
+            const slot = burstDrops[i]
+            const ang = (i * Math.PI * 2) / burstDrops.length + (Math.random() - 0.5) * 0.35
+            const speed = 1.8 + Math.random() * 3.4
+            slot.active = true
+            slot.life = 0
+            slot.maxLife = 0.55 + Math.random() * 0.35
+            slot.mesh.visible = true
+            slot.mesh.scale.setScalar(0.8 + Math.random() * 0.6)
+            slot.mesh.position.set(
+              Math.cos(ang) * (baseR * 0.35),
+              h * 0.45 + (Math.random() - 0.5) * 0.3,
+              Math.sin(ang) * (baseR * 0.35)
+            )
+            slot.vx = Math.cos(ang) * speed
+            slot.vz = Math.sin(ang) * speed
+            slot.vy = 2.8 + Math.random() * 3.2
+          }
+        } else if (!isRuptured && wasRuptured) {
+          wasRuptured = false
+          for (const slot of burstDrops) {
+            slot.active = false
+            slot.mesh.visible = false
+          }
+        }
+      })
+    )
+
+    slimeBurstRef = { drops: burstDrops, world }
+
+    eggSacRef = {
+      sacMesh,
+      embryoMesh,
+      baseScaleX: 1,
+      baseScaleY: sacHeightScale,
+      baseScaleZ: 1,
+    }
   }
 
   disposeBindings.push(
+
     engine.effect(() => {
       root.visible = entity.isAlive.value && entity.isActive.value
     }),
@@ -472,7 +687,7 @@ export const buildLabPropPrefab: PrefabBuilder = (entity, engine) => {
     root,
     disposeBindings,
     onFrame: (dt, elapsed) => {
-            if (specimenMesh) {
+      if (specimenMesh) {
         specimenMesh.rotation.y += dt * 0.75
         specimenMesh.position.y = 1.45 + Math.sin(elapsed * 2.2 + phase) * 0.12
       }
@@ -485,6 +700,73 @@ export const buildLabPropPrefab: PrefabBuilder = (entity, engine) => {
         for (const sp of moldAnimRef.spores) {
           sp.mesh.position.y = sp.baseY + Math.sin(elapsed * 2.1 + sp.offset) * 0.14
           sp.mesh.position.x = sp.baseX + Math.cos(elapsed * 1.6 + sp.offset) * 0.08
+        }
+      }
+      if (eggSacRef && eggSacRef.sacMesh.visible) {
+        const pulse = Math.sin(elapsed * 3.4 + phase)
+        eggSacRef.sacMesh.scale.set(
+          eggSacRef.baseScaleX * (1 + pulse * 0.065),
+          eggSacRef.baseScaleY * (1 - pulse * 0.04),
+          eggSacRef.baseScaleZ * (1 + pulse * 0.065)
+        )
+        eggSacRef.embryoMesh.rotation.y = elapsed * 1.4 + phase
+        eggSacRef.embryoMesh.rotation.z = Math.sin(elapsed * 2.8 + phase) * 0.25
+        eggSacRef.embryoMesh.scale.setScalar(0.92 + Math.cos(elapsed * 4.2 + phase) * 0.12)
+      }
+
+            if (slimeBurstRef) {
+        for (const d of slimeBurstRef.drops) {
+          if (!d.active) continue
+          d.life += dt
+          if (d.life >= d.maxLife) {
+            d.active = false
+            d.mesh.visible = false
+            continue
+          }
+          d.vy -= 14.5 * dt
+          d.mesh.position.x += d.vx * dt
+          d.mesh.position.y += d.vy * dt
+          d.mesh.position.z += d.vz * dt
+
+          const wx = entity.pos.x + d.mesh.position.x
+          const wz = entity.pos.z + d.mesh.position.z
+          const groundY = slimeBurstRef.world.getElevationAt(wx, wz)
+          const floorY = groundY - entity.pos.y + 0.04
+          if (floorY >= d.mesh.position.y) {
+            d.mesh.position.y = floorY
+            d.vy = Math.abs(d.vy) * 0.32
+            d.vx *= 0.62
+            d.vz *= 0.62
+          }
+          d.mesh.scale.setScalar(Math.max(0.2, 1 - d.life / d.maxLife))
+        }
+      }
+
+      if (slimeBurstRef) {
+        for (const d of slimeBurstRef.drops) {
+          if (!d.active) continue
+          d.life += dt
+          if (d.life >= d.maxLife) {
+            d.active = false
+            d.mesh.visible = false
+            continue
+          }
+          d.vy -= 14.5 * dt
+          d.mesh.position.x += d.vx * dt
+          d.mesh.position.y += d.vy * dt
+          d.mesh.position.z += d.vz * dt
+
+          const wx = entity.pos.x + d.mesh.position.x
+          const wz = entity.pos.z + d.mesh.position.z
+          const groundY = slimeBurstRef.world.getElevationAt(wx, wz)
+          const floorY = groundY - entity.pos.y + 0.04
+          if (floorY >= d.mesh.position.y) {
+            d.mesh.position.y = floorY
+            d.vy = Math.abs(d.vy) * 0.32
+            d.vx *= 0.62
+            d.vz *= 0.62
+          }
+          d.mesh.scale.setScalar(Math.max(0.2, 1 - d.life / d.maxLife))
         }
       }
 

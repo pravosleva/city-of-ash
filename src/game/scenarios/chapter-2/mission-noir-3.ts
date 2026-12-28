@@ -693,7 +693,7 @@ meta: { hidden: true, zoneName: 'ch2-m3-matriarch-zone' },
             size: { x: 1.15, y: 1.5, z: 1.15 },
             color: 0x84cc16,
             collisionMode: 'solid',
-            meta: { chaseSpeed: 3.4, aggroRange: 46, fireRate: 1.4, damage: 18, bulletDamage: 18 },
+            meta: { chaseSpeed: 3.4, aggroRange: 46, fireRate: 1.4, damage: 18, bulletDamage: 18, strafeDodge: true },
           },
         },
         // 3. Кислотный Сфероид перед терминалом (свободная площадка z: 16.5 — не застревает в терминале!)

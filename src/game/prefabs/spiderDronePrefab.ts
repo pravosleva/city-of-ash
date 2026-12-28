@@ -106,9 +106,59 @@ export const buildSpiderDronePrefab: PrefabBuilder = (entity, engine) => {
   const barrelR = new THREE.Mesh(barrelGeo, gunMat)
   barrelR.position.set(0.1, 0.03, 0.26)
 
-  turretGroup.add(turretBase, barrelL, barrelR)
+    turretGroup.add(turretBase, barrelL, barrelR)
   bodyGroup.add(core, carapace, visor)
   disposables.push(coreGeo, carapaceGeo, visorGeo, turretBaseGeo, barrelGeo)
+
+  // Усиленный устрашающий обвес для больших штурмовых пауков (tier >= 2)
+  if (tier >= 2) {
+    const heavyBustleGeo = new THREE.SphereGeometry(0.36, 12, 10)
+    heavyBustleGeo.scale(1.05, 0.78, 1.38)
+    const heavyBustle = new THREE.Mesh(heavyBustleGeo, armorMat)
+    heavyBustle.position.set(0, 0.14, -0.46)
+
+    const ribBandGeo = new THREE.TorusGeometry(0.32, 0.04, 6, 12, Math.PI * 1.2)
+    for (let r = 0; 3 > r; r++) {
+      const rib = new THREE.Mesh(ribBandGeo, chassisMat)
+      rib.position.set(0, 0.16, -0.32 - r * 0.18)
+      rib.rotation.z = -Math.PI * 0.1
+      rib.scale.setScalar(1.02 - r * 0.08)
+      bodyGroup.add(rib)
+    }
+
+    // Хищные боковые оптические глаза-линзы и передние вибро-жвалы
+    const sideEyeGeo = new THREE.SphereGeometry(0.045, 7, 7)
+    for (const [ex, ey, ez] of [
+      [-0.22, 0.08, 0.34],
+      [0.22, 0.08, 0.34],
+      [-0.27, 0.03, 0.28],
+      [0.27, 0.03, 0.28],
+    ] as const) {
+      const sEye = new THREE.Mesh(sideEyeGeo, eyeMat)
+      sEye.position.set(ex, ey, ez)
+      bodyGroup.add(sEye)
+    }
+
+    const mechMandibleGeo = new THREE.ConeGeometry(0.045, 0.36, 5)
+    mechMandibleGeo.rotateX(Math.PI * 0.52)
+    const mandL = new THREE.Mesh(mechMandibleGeo, pistonMat)
+    mandL.position.set(-0.18, -0.04, 0.48)
+    mandL.rotation.y = 0.24
+    const mandR = new THREE.Mesh(mechMandibleGeo, pistonMat)
+    mandR.position.set(0.18, -0.04, 0.48)
+    mandR.rotation.y = -0.24
+
+    // Боковые ракетные блоки на башне
+    const podGeo = new THREE.BoxGeometry(0.14, 0.14, 0.28)
+    const podL = new THREE.Mesh(podGeo, chassisMat)
+    podL.position.set(-0.24, 0.04, 0.02)
+    const podR = new THREE.Mesh(podGeo, chassisMat)
+    podR.position.set(0.24, 0.04, 0.02)
+
+    turretGroup.add(podL, podR)
+    bodyGroup.add(heavyBustle, mandL, mandR)
+    disposables.push(heavyBustleGeo, ribBandGeo, sideEyeGeo, mechMandibleGeo, podGeo)
+  }
 
   // 2. Детализированные 3-суставные паучьи лапы (бедро + гидроцилиндр + колено + голень + коготь)
   const hipSocketGeo = new THREE.CylinderGeometry(0.065, 0.065, 0.12, 8)
@@ -132,16 +182,30 @@ export const buildSpiderDronePrefab: PrefabBuilder = (entity, engine) => {
     clawGeo
   )
 
-  const legConfigs = [
-    { name: 'FL', baseYaw: Math.PI * 0.26, side: 1, frontSign: 1, phase: 0 },
-    { name: 'RR', baseYaw: -Math.PI * 0.74, side: -1, frontSign: -1, phase: 0 },
-    { name: 'FR', baseYaw: -Math.PI * 0.26, side: -1, frontSign: 1, phase: Math.PI },
-    { name: 'RL', baseYaw: Math.PI * 0.74, side: 1, frontSign: -1, phase: Math.PI },
-  ]
+  const legConfigs =
+    tier >= 2
+      ? [
+          // 8 лап для больших штурмовых пауков (tier 2 и 3)
+          { name: 'FL1', baseYaw: Math.PI * 0.18, side: 1, frontSign: 1, zPos: 0.28, phase: 0 },
+          { name: 'FR1', baseYaw: -Math.PI * 0.18, side: -1, frontSign: 1, zPos: 0.28, phase: Math.PI },
+          { name: 'FL2', baseYaw: Math.PI * 0.36, side: 1, frontSign: 1, zPos: 0.1, phase: Math.PI },
+          { name: 'FR2', baseYaw: -Math.PI * 0.36, side: -1, frontSign: 1, zPos: 0.1, phase: 0 },
+          { name: 'RL1', baseYaw: Math.PI * 0.64, side: 1, frontSign: -1, zPos: -0.08, phase: 0 },
+          { name: 'RR1', baseYaw: -Math.PI * 0.64, side: -1, frontSign: -1, zPos: -0.08, phase: Math.PI },
+          { name: 'RL2', baseYaw: Math.PI * 0.82, side: 1, frontSign: -1, zPos: -0.26, phase: Math.PI },
+          { name: 'RR2', baseYaw: -Math.PI * 0.82, side: -1, frontSign: -1, zPos: -0.26, phase: 0 },
+        ]
+      : [
+          // Классические 4 лапы для лёгких разведывательных дронов (tier 1, станция метро)
+          { name: 'FL', baseYaw: Math.PI * 0.26, side: 1, frontSign: 1, zPos: 0.22, phase: 0 },
+          { name: 'RR', baseYaw: -Math.PI * 0.74, side: -1, frontSign: -1, zPos: -0.22, phase: 0 },
+          { name: 'FR', baseYaw: -Math.PI * 0.26, side: -1, frontSign: 1, zPos: 0.22, phase: Math.PI },
+          { name: 'RL', baseYaw: Math.PI * 0.74, side: 1, frontSign: -1, zPos: -0.22, phase: Math.PI },
+        ]
 
   const legs = legConfigs.map((cfg) => {
     const yawPivot = new THREE.Group()
-    yawPivot.position.set(cfg.side * 0.24, 0.48, cfg.frontSign * 0.22)
+    yawPivot.position.set(cfg.side * 0.24, 0.48, cfg.zPos)
     yawPivot.rotation.y = cfg.baseYaw
 
     const hipSocket = new THREE.Mesh(hipSocketGeo, armorMat)
