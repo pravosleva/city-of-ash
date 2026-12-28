@@ -193,7 +193,19 @@ export class CombatService extends BaseREServiceEnhanced {
           let targetX = player.pos.x
           let targetZ = player.pos.z
 
-          if (zones && zones.length > 1) {
+          // Если у врага заданы маршрутные точки выхода (например, выход через дверной проём), ведём его по ним
+          const waypoints = entity.meta.scriptedWaypoints as Array<{ x: number; z: number }> | undefined
+          if (waypoints && waypoints.length > 0) {
+            const wp = waypoints[0]
+            if (Math.hypot(wp.x - entity.pos.x, wp.z - entity.pos.z) <= 0.45) {
+              waypoints.shift()
+            }
+          }
+
+          if (waypoints && waypoints.length > 0) {
+            targetX = waypoints[0].x
+            targetZ = waypoints[0].z
+          } else if (zones && zones.length > 1) {
             const isInZone = (px: number, pz: number, z: (typeof zones)[number]) =>
               z.width * 0.5 >= Math.abs(px - z.x) && z.depth * 0.5 >= Math.abs(pz - z.z)
 
@@ -986,19 +998,22 @@ export class CombatService extends BaseREServiceEnhanced {
       if (dist <= maxRange && dist > 0.1) {
         if (entity.meta.noShoot) continue
 
-        const cd = (this.enemyCooldowns.get(entity.id) ?? 1.2) - dt
+        const isMinigunTurret = Boolean(entity.meta.minigunTurret)
+        const cd = (this.enemyCooldowns.get(entity.id) ?? (isMinigunTurret ? 0.65 : 1.2)) - dt
         if (0 >= cd) {
-          const baseCooldown = isFireBoss
-            ? 1.9
-            : isHydra
-              ? 1.55
-              : isBoss
-                ? 1.65
-                : isCryoJug
-                  ? 0.92
-                  : isBioEnforcer
-                    ? 0.98
-                    : 1.4
+          const baseCooldown = isMinigunTurret
+            ? Number(entity.meta.fireCooldown ?? 0.16)
+            : isFireBoss
+              ? 1.9
+              : isHydra
+                ? 1.55
+                : isBoss
+                  ? 1.65
+                  : isCryoJug
+                    ? 0.92
+                    : isBioEnforcer
+                      ? 0.98
+                      : 1.4
 
           this.enemyCooldowns.set(entity.id, baseCooldown)
           entity.meta.lastShotAt = performance.now()
@@ -1049,6 +1064,12 @@ export class CombatService extends BaseREServiceEnhanced {
               const a = baseAngle + offset
               this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, Math.cos(a), Math.sin(a), 10, 0xa3e635, 1.4)
             }
+          } else if (isMinigunTurret) {
+            this.sound.playShoot()
+            const spread = (Math.random() - 0.5) * 0.16
+            const a = Math.atan2(dz, dx) + spread
+            const dmg = Number(entity.meta.bulletDamage ?? 5)
+            this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, Math.cos(a), Math.sin(a), dmg, 0xf59e0b, 1.35)
           } else {
             this.sound.playEnemyShoot()
             this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, dx / dist, dz / dist, 10, 0xf43f5e)
@@ -1188,8 +1209,9 @@ export class CombatService extends BaseREServiceEnhanced {
 
         const minHalf = target.kind === 'enemy' ? 0.65 : 0.25
 
-        const halfX = Math.max(minHalf, (target.size.x || 1) * 0.55)
-        const halfZ = Math.max(minHalf, (target.size.z || 1) * 0.55)
+        const hitScale = target.meta.hidden ? 0.5 : 0.55
+        const halfX = Math.max(minHalf, (target.size.x || 1) * hitScale)
+        const halfZ = Math.max(minHalf, (target.size.z || 1) * hitScale)
 
         const offsetX = Math.abs(target.pos.x - p.x)
         const offsetZ = Math.abs(target.pos.z - p.z)

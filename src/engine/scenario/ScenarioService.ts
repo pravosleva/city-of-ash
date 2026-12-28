@@ -86,13 +86,14 @@ export type ScenarioAction =
       rainEffect?: boolean
     }
   | {
-    id: string
-    type: 'focusCamera'
-    x: number
-    z: number
-    durationMs: number
-    heightScale?: number
-  }
+      id: string
+      type: 'focusCamera'
+      targetId?: string
+      x: number
+      z: number
+      durationMs: number
+      heightScale?: number
+    }
   | { id: string; type: 'fadeScreen'; opacity: number }
   | {
       id: string
@@ -354,10 +355,14 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         lastActionWasDialog = false
         break
       case 'focusCamera': {
-        ctx.focusCamera?.(action.x, action.z, action.durationMs, action.heightScale)
+        const targetEntity = action.targetId ? ctx.world.getEntity(action.targetId) : undefined
+        const fx = targetEntity ? targetEntity.pos.x : action.x
+        const fz = targetEntity ? targetEntity.pos.z : action.z
+        ctx.focusCamera?.(fx, fz, action.durationMs, action.heightScale)
         lastActionWasDialog = false
         break
       }
+
       case 'setTimeScale':
         ctx.setTimeScale?.(action.scale, action.durationMs, action.fade)
         lastActionWasDialog = false

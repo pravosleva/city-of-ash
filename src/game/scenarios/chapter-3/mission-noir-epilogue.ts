@@ -3,18 +3,18 @@ import type { ScenarioDefinition } from '../../../engine/scenario/ScenarioServic
 /**
  * «Город пепла» — Эпилог (Финальная Часть): «Пепельный Рассвет»
  * Финальная сборка заключительной миссии кампании:
- * 1. Точная планировка Сектора-4 из Миссии 1 (без дымящейся машины и телепортов) в депрессивном тумане,
- *    обходные переулки за ночной клуб «Red Velvet» и отодвинутый на восток завод «Тайфун» с крышей от снега.
+ * 1. Точная планировка Сектора-4 в депрессивном тумане, обходные переулки за ночной клуб «Red Velvet»
+ *    и завод «Тайфун» на востоке с крышей от пепла и снега.
  * 2. Дефицит боезапаса: для победы над «Пожирателем Пепла» и роботами-преследователями ED-209 с завода «Тайфун»
  *    игроку придётся зачистить Западный сквер от орды зомби и забрать боезапас минигана у фонтана.
- * 3. Полый интерактивный магазин «Пятёрочка» (prefab: 'supermarket-interior') со стеллажами, кассами, КСО,
- *    зомби-кассиром и припасами перед штурмом клуба + поэтапный дроп патронов с охранников Маркуса.
- * 4. Открываемый гермошлюз чёрного хода клуба «Red Velvet», напольный пулемёт внутри, поочерёдный выход
- *    бандитов в переулок, битва с Маркусом и выезд через северный шлюз Сектора-4 к финальным титрам.
+ * 3. Полый интерактивный магазин «Пятёрочка» (prefab: 'supermarket-interior') со стеллажами, кассами
+ *    и припасами перед штурмом клуба.
+ * 4. Открываемый гермошлюз чёрного хода клуба «Red Velvet», два выдвижных уличных пулемёта из асфальта,
+ *    финальный бой с Маркусом (prefab: 'bartender-enemy'), слоумо-обезглавливание и кинематографичная концовка.
  */
 export const CHAPTER_3_MISSION_NOIR_EPILOGUE: ScenarioDefinition = {
   id: 'chapter-3-mission-noir-epilogue',
-  nextMissionId: undefined,
+  nextMissionId: 'demo-epilogue-finale',
   previewBannerUrl: 'https://pravosleva.pro',
   title: {
     ru: '[PRIMARY=Город пепла. Эпилог][SECONDARY=Пепельный Рассвет]',
@@ -58,8 +58,8 @@ export const CHAPTER_3_MISSION_NOIR_EPILOGUE: ScenarioDefinition = {
       en: '⚠️ ASH AND DARKNESS OF SECTOR-4',
     },
     message: {
-      ru: 'Против «Пожирателя Пепла» и роботов-преследователей ED-209 с завода «Тайфун» заберите пулемётный боезапас в Западном сквере за ордой зомби. Перед штурмом «Red Velvet» пополните припасы в «Пятёрочке» и подбирайте патроны с охранников Маркуса!',
-      en: 'Grab the minigun ammo behind the zombie horde in the West Park to defeat the "Ash Devourer" and ED-209 hunters. Before storming "Red Velvet", scavenge supplies inside "Pyaterochka" and loot ammo drops from Marcus’s guards!',
+      ru: 'Против «Пожирателя Пепла» и роботов-преследователей ED-209 с завода «Тайфун» заберите пулемётный боезапас в Западном сквере за ордой зомби. Перед штурмом «Red Velvet» пополните припасы в «Пятёрочке»!',
+      en: 'Grab the minigun ammo behind the zombie horde in the West Park to defeat the "Ash Devourer" and ED-209 hunters. Before storming "Red Velvet", scavenge supplies inside "Pyaterochka"!',
     },
     retryLabel: {
       ru: 'Повторить',
@@ -90,11 +90,10 @@ export const CHAPTER_3_MISSION_NOIR_EPILOGUE: ScenarioDefinition = {
       { id: 'club-alley-east', x: 10.6, z: -36.5, width: 5.2, depth: 22.0, color: 0x111827 },
       { id: 'club-alley-back', x: 0, z: -45.0, width: 26.4, depth: 6.0, color: 0x0f172a },
 
-      // === ВОСТОЧНЫЙ РАЙОН, СТРОЙПЛОЩАДКА И СЕВЕРНЫЙ ВЫЕЗД ИЗ СЕКТОРА-4 ===
+      // === ВОСТОЧНЫЙ РАЙОН И СТРОЙПЛОЩАДКА ===
       { id: 'east-industrial-street', x: 51, z: 2, width: 54, depth: 16, color: 0x111827 },
       { id: 'east-panel-district', x: 68, z: 19, width: 32, depth: 20, color: 0x131c2e },
       { id: 'east-construction-yard', x: 50, z: -17.5, width: 28, depth: 25, color: 0x1c1917 },
-      { id: 'bunker-exit-sector', x: 49.5, z: -38.5, width: 13, depth: 17, color: 0x1e293b },
 
       // === РАСШИРЕНИЕ НА ВОСТОК: ПРОЕЗД И ЗАВОД «ТАЙФУН» С ПОТОЛКОМ ОТ ОСАДКОВ (X: +76 .. +156) ===
       { id: 'typhoon-access-road', x: 96.0, z: -2.5, width: 42.0, depth: 8.4, color: 0x0f172a },
@@ -239,20 +238,20 @@ export const CHAPTER_3_MISSION_NOIR_EPILOGUE: ScenarioDefinition = {
       prefab: 'secret-hangar-prop',
       position: { x: 141.5, y: 0, z: 10.5 },
       size: { x: 8.0, y: 3.5, z: 3.4 },
-color: 0x475569,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'horizontal-cistern', rotY: 0 },
-},
-{
-id: 'typhoon-in-cryo-1',
-kind: 'prop',
-prefab: 'cryo-prop',
-position: { x: 147.5, y: 0, z: -9.5 },
-size: { x: 2.0, y: 3.8, z: 2.0 },
-color: 0x38bdf8,
-collisionMode: 'solid',
-meta: { noBulletDamage: true, propStyle: 'cryo-pod' },
-},
+      color: 0x475569,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'horizontal-cistern', rotY: 0 },
+    },
+    {
+      id: 'typhoon-in-cryo-1',
+      kind: 'prop',
+      prefab: 'cryo-prop',
+      position: { x: 147.5, y: 0, z: -9.5 },
+      size: { x: 2.0, y: 3.8, z: 2.0 },
+      color: 0x38bdf8,
+      collisionMode: 'solid',
+      meta: { noBulletDamage: true, propStyle: 'cryo-pod' },
+      },
 {
 id: 'typhoon-in-cryo-2',
 kind: 'prop',
@@ -427,7 +426,7 @@ size: { x: 1.0, y: 1.0, z: 1.0 },
 color: 0x38bdf8,
 meta: { pickupType: 'ammo-blaster', ammoAmount: 24 },
 },
-// === ЗДАНИЯ, ДОРОГИ И ПРОПЫ ТОЧНО КАК В МИССИИ 1 (БЕЗ ДЫМЯЩЕЙСЯ МАШИНЫ И ТЕЛЕПОРТА) ===
+// === ЗДАНИЯ, ДОРОГИ И ПРОПЫ СЕКТОРА-4 ===
 {
 id: 'dock-store-car-1',
 kind: 'prop',
@@ -731,18 +730,19 @@ en: '"Red Velvet" backdoor airlock is sealed! Eliminate "Aegis" forces at the co
 },
 },
 {
-id: 'club-backdoor-breaker',
-kind: 'door',
-prefab: 'electrical-breaker',
-position: { x: -3.6, y: 0, z: -44.2 },
-size: { x: 1.1, y: 1.9, z: 0.9 },
-color: 0xe11d48,
-collisionMode: 'solid',
-meta: {
-rotY: 0,
-interactable: true,
-hackable: true,
-interactRadius: 2.5,
+      id: 'club-backdoor-breaker',
+      kind: 'door',
+      prefab: 'electrical-breaker',
+      position: { x: -3.8, y: 0, z: -42.6 },
+      size: { x: 1.0, y: 1.4, z: 0.7 },
+      color: 0xe11d48,
+      collisionMode: 'solid',
+      meta: {
+        rotY: 0,
+        bulletPassable: true,
+        interactable: true,
+        hackable: true,
+        interactRadius: 2.5,
 actionLabel: {
 ru: 'отключения уличного электрощита гермошлюза «Red Velvet»',
 en: 'shut down the "Red Velvet" backdoor airlock electrical breaker',
@@ -805,7 +805,7 @@ size: { x: 1.65, y: 1.3, z: 6.4 },
 collisionMode: 'solid',
 meta: { hidden: true, noBulletDamage: true },
 },
-// === ВОСТОЧНАЯ СТРОЙПЛОЩАДКА И СЕВЕРНЫЙ ЭВАКУАЦИОННЫЙ ВЫЕЗД ===
+// === ВОСТОЧНАЯ СТРОЙПЛОЩАДКА ===
 {
 id: 'zone-deal-ambush',
 kind: 'trigger',
@@ -872,49 +872,6 @@ position: { x: 44.8, y: 0, z: -16.5 },
 size: { x: 1.0, y: 1.0, z: 1.0 },
 color: 0x10b981,
 meta: { pickupType: 'medkit', healAmount: 95 },
-},
-{
-id: 'exit-gate',
-kind: 'door',
-position: { x: 49.5, y: 0, z: -33.8 },
-size: { x: 6.6, y: 3.6, z: 0.8 },
-hp: 99999,
-color: 0xdc2626,
-collisionMode: 'solid',
-meta: {
-unbreakable: true,
-deniedMessage: {
-ru: 'Выезд из Сектора-4 заблокирован пультом Маркуса из клуба «Red Velvet»! Сначала ликвидируйте предателя.',
-en: 'Sector-4 exit is locked from Marcus’s console inside "Red Velvet"! Eliminate the traitor first.',
-},
-},
-},
-{
-id: 'bunker-wall-left',
-kind: 'prop',
-position: { x: 44.2, y: 0, z: -39.5 },
-size: { x: 4.4, y: 4.5, z: 12.2 },
-color: 0x0f172a,
-collisionMode: 'solid',
-meta: { noBulletDamage: true },
-},
-{
-id: 'bunker-wall-right',
-kind: 'prop',
-position: { x: 54.8, y: 0, z: -39.5 },
-size: { x: 4.4, y: 4.5, z: 12.2 },
-color: 0x0f172a,
-collisionMode: 'solid',
-meta: { noBulletDamage: true },
-},
-{
-id: 'zone-mission-exit',
-kind: 'trigger',
-position: { x: 49.5, y: 0, z: -43.0 },
-size: { x: 5.6, y: 0.4, z: 5.6 },
-color: 0x10b981,
-collisionMode: 'passable',
-meta: { zoneName: 'mission-exit-zone' },
 },
 // === ТУСКЛЫЕ УЛИЧНЫЕ ФОНАРИ ===
 {
@@ -1055,7 +1012,7 @@ meta: { noBulletDamage: true, rotY: Math.PI },
       ],
     },
 
-    // === ПРЕДОХРАНИТЕЛИ ГЕРМОШЛЮЗОВ ===
+    // === ПРЕДОХРАНИТЕЛЬ ВОРОТ ЗАВОДА «ТАЙФУН» ===
     {
       id: 'epilogue-guard-foundry-gate',
       name: 'Защита ворот завода Тайфун до звонка Дэну',
@@ -1067,19 +1024,6 @@ meta: { noBulletDamage: true, rotY: Math.PI },
       ],
       actions: [
         { id: 'cep-keep-fg', type: 'setEntityState', targetId: 'foundry-inner-gate', state: 'idle' },
-      ],
-    },
-    {
-      id: 'epilogue-guard-exit-gate',
-      name: 'Защита северного выезда из Сектора-4 до ликвидации Маркуса',
-      once: false,
-      logic: 'AND',
-      conditions: [
-        { id: 'cep-not-marcus-dead', source: 'flag', targetId: 'marcusEliminated', operator: 'neq', value: true },
-        { id: 'cep-eg-tampered', source: 'entity.state', targetId: 'exit-gate', operator: 'neq', value: 'idle' },
-      ],
-      actions: [
-        { id: 'cep-keep-eg', type: 'setEntityState', targetId: 'exit-gate', state: 'idle' },
       ],
     },
 
@@ -1185,18 +1129,18 @@ meta: { noBulletDamage: true, rotY: Math.PI },
           id: 'cep-f-hacked',
           source: 'entity.state',
           targetId: 'factory-intel-terminal',
-operator: 'eq',
-value: 'hacked',
-},
-],
-actions: [
-{ id: 'cep-flag-intel', type: 'setFlag', key: 'marcusExposed', value: true },
-{
-id: 'cep-intel-dlg',
-type: 'showDialog',
-speaker: { ru: 'Расшифровка сервера завода «Тайфун»', en: '"Typhoon" Plant Mainframe Decryption' },
-text: {
-ru: '«ОТПРАВИТЕЛЬ: Директор Вэнс. ПОЛУЧАТЕЛЬ: Маркус (бармен клуба „Red Velvet“). НАЗНАЧЕНИЕ: устранение связной „Стекло“, активация мутанта „Пожиратель Пепла“ на стройплощадке и переброска охотников ED-209 с завода „Тайфун“.»',
+          operator: 'eq',
+          value: 'hacked',
+        },
+      ],
+      actions: [
+        { id: 'cep-flag-intel', type: 'setFlag', key: 'marcusExposed', value: true },
+        {
+          id: 'cep-intel-dlg',
+          type: 'showDialog',
+          speaker: { ru: 'Расшифровка сервера завода «Тайфун»', en: '"Typhoon" Plant Mainframe Decryption' },
+          text: {
+            ru: '«ОТПРАВИТЕЛЬ: Директор Вэнс. ПОЛУЧАТЕЛЬ: Маркус (бармен клуба „Red Velvet“). НАЗНАЧЕНИЕ: устранение связной „Стекло“, активация мутанта „Пожиратель Пепла“ на стройплощадке и переброска охотников ED-209 с завода „Тайфун“.»',
 en: '«SENDER: Director Vance. RECIPIENT: Marcus ("Red Velvet" bartender). MEMO: elimination of contact "Glass", deployment of the "Ash Devourer" at the construction site, and dispatch of ED-209 hunters from the "Typhoon" plant.»',
 },
 },
@@ -1320,17 +1264,17 @@ en: 'Destroy the "Ash Devourer" and the ED-209 hunter droids (grab the minigun a
 { id: 'cep-bosses-clear', type: 'clearDialog' },
 ],
 },
-// === ШАГ 4Б: НЕЗАВИСИМЫЙ ВЫХОД ВТОРОГО ДРОИДА-ПРЕСЛЕДОВАТЕЛЯ ED-209 С ЗАВОДА «ТАЙФУН» ===
+// === ШАГ 4Б: ВЫХОД ВТОРОГО ДРОИДА-ПРЕСЛЕДОВАТЕЛЯ ED-209 С УВЕЛИЧЕННОЙ ЗАДЕРЖКОЙ (18.5 СЕК) ===
 {
 id: 'epilogue-second-ed209-hunter',
-name: 'Выход второго дроида-преследователя ED-209 с завода Тайфун с интервалом',
+name: 'Выход второго дроида-преследователя ED-209 с завода Тайфун с увеличенным интервалом',
 once: true,
 logic: 'AND',
 conditions: [
 { id: 'cep-b1-started', source: 'flag', targetId: 'siteBossesSpawned', operator: 'eq', value: true },
 ],
 actions: [
-{ id: 'cep-wait-ed2', type: 'wait', ms: 6500 },
+{ id: 'cep-wait-ed2', type: 'wait', ms: 18500 },
 {
 id: 'cep-spawn-ed-e',
 type: 'spawnEntity',
@@ -1399,10 +1343,10 @@ en: 'Walk around "Red Velvet" via the side alley and shut down the backdoor elec
 { id: 'cep-sc-clear', type: 'clearDialog' },
 ],
 },
-// === ШАГ 6: ОТКРЫТИЕ ГЕРМОШЛЮЗА ЧЁРНОГО ХОДА -> ВЫХОД ОХРАНЫ С ИНТЕРВАЛОМ + НАПОЛЬНЫЙ ПУЛЕМЁТ + МАРКУС ===
+// === ШАГ 6: ОТКРЫТИЕ ГЕРМОШЛЮЗА ЧЁРНОГО ХОДА -> 2 ВЫДВИЖНЫХ УЛИЧНЫХ ПУЛЕМЁТА И МАРКУС ===
 {
 id: 'epilogue-club-backdoor-raid',
-name: 'Открытие гермошлюза Red Velvet, напольный пулемёт, выход бандитов и финальный бой с Маркусом',
+name: 'Открытие гермошлюза Red Velvet, выдвижение двух уличных пулемётов из асфальта и бой с Маркусом',
 once: true,
 logic: 'AND',
 conditions: [
@@ -1426,68 +1370,64 @@ soundUrl: 'https://pravosleva.pro',
 },
 { id: 'cep-wait-bd-open', type: 'wait', ms: 650 },
 { id: 'cep-despawn-bd', type: 'despawnEntity', targetId: 'club-back-door' },
-// Напольный автоматический пулемёт внутри зала клуба
-{
-id: 'cep-spawn-club-turret',
-type: 'spawnEntity',
-spec: {
-id: 'club-floor-turret',
-kind: 'enemy',
-prefab: 'security-turret',
-position: { x: 4.6, y: 0, z: -34.5 },
-hp: 180,
-size: { x: 1.1, y: 1.5, z: 1.1 },
-color: 0xe11d48,
-collisionMode: 'solid',
-meta: { turretMount: 'floor', stationary: true, aggroRange: 22, fireRate: 1.35 },
-},
-},
-// Предатель Маркус за барной стойкой внутри клуба
+          // Два уличных пулемёта, выдвигающихся из асфальта прямо перед дверью чёрного хода
+        {
+          id: 'cep-spawn-alley-turret-w',
+          type: 'spawnEntity',
+          spec: {
+            id: 'club-alley-turret-w',
+            kind: 'enemy',
+            prefab: 'security-turret',
+            position: { x: -2.6, y: 0, z: -43.1 },
+            hp: 185,
+            size: { x: 1.1, y: 1.5, z: 1.1 },
+            color: 0xe11d48,
+            collisionMode: 'solid',
+            meta: { turretMount: 'ground', stationary: true, aggroRange: 24, fireRate: 1.4 },
+          },
+        },
+        {
+          id: 'cep-spawn-alley-turret-e',
+          type: 'spawnEntity',
+          spec: {
+            id: 'club-alley-turret-e',
+            kind: 'enemy',
+            prefab: 'security-turret',
+            position: { x: 2.6, y: 0, z: -43.1 },
+            hp: 185,
+            size: { x: 1.1, y: 1.5, z: 1.1 },
+            color: 0xe11d48,
+            collisionMode: 'solid',
+            meta: { turretMount: 'ground', stationary: true, aggroRange: 24, fireRate: 1.4 },
+          },
+        },
+
+// Предатель Маркус (модель бармена с проработанной походкой и револьвером) внутри клуба
 {
 id: 'cep-spawn-marcus',
 type: 'spawnEntity',
 spec: {
 id: 'villain-marcus',
 kind: 'enemy',
-prefab: 'red-cap',
-position: { x: -2.6, y: 0, z: -33.5 },
-hp: 460,
-maxHp: 460,
+prefab: 'bartender-enemy',
+position: { x: -2.4, y: 0, z: -33.5 },
+hp: 480,
+maxHp: 480,
 size: { x: 1.0, y: 1.85, z: 1.0 },
 color: 0xe11d48,
 collisionMode: 'solid',
 meta: {
 isBoss: true,
+strafeDodge: true,
 bossTitle: {
 ru: 'МАРКУС — КООРДИНАТОР ЗАГОВОРА «ЭГИДЫ»',
 en: 'MARCUS — "AEGIS" CONSPIRACY COORDINATOR',
 },
-chaseSpeed: 3.3,
-aggroRange: 24,
-fireRate: 1.8,
+chaseSpeed: 3.4,
+aggroRange: 26,
+fireRate: 1.75,
 damage: 16,
 bulletDamage: 16,
-},
-},
-},
-// Первый охранник сразу выбегает наружу через открытый гермошлюз в переулок (не стреляет в стену!)
-{
-id: 'cep-spawn-mg1',
-type: 'spawnEntity',
-spec: {
-id: 'marcus-bodyguard-1',
-kind: 'enemy',
-prefab: 'guard',
-position: { x: 0, y: 0, z: -39.5 },
-hp: 150,
-size: { x: 0.9, y: 1.8, z: 0.9 },
-color: 0xf43f5e,
-collisionMode: 'solid',
-meta: {
-scriptedWaypoints: [{ x: 0, z: -44.8 }],
-scriptedSpeed: 3.8,
-chaseSpeed: 3.4,
-aggroRange: 28,
 },
 },
 },
@@ -1496,187 +1436,141 @@ id: 'cep-marcus-dlg',
 type: 'showDialog',
 speaker: { ru: 'Маркус (из зала «Red Velvet»)', en: 'Marcus (Inside "Red Velvet")' },
 text: {
-ru: '«Гермошлюз взломан! Парни, выходите в переулок и прикончите его, я включаю охранную турель!»',
-en: '«The backdoor airlock is breached! Boys, push into the alley and waste him—I’m bringing the floor turret online!»',
+ru: '«Думал, доберёшься до меня так просто, Кай?! Я активировал скрытые уличные турели в переулке — посмотрим, как ты пройдёшь мимо них!»',
+en: '«Thought you could waltz right in, Kai?! I just raised the concealed street turrets in the alley—let’s see you get past them!»',
 },
 },
 {
 id: 'cep-marcus-obj',
 type: 'setObjective',
 text: {
-ru: 'Отразите вылазку бандитов из гермошлюза, уничтожьте напольный пулемёт и ликвидируйте Маркуса внутри «Red Velvet»!',
-en: 'Repel the airlock ambush, destroy the floor turret, and eliminate Marcus inside "Red Velvet"!',
+ru: 'Прорвитесь мимо уличных турелей в переулке и ликвидируйте Маркуса внутри «Red Velvet»!',
+en: 'Push past the pop-up street turrets in the alley and eliminate Marcus inside "Red Velvet"!',
 },
 },
-// Второй охранник выбегает из гермошлюза с интервалом 2.8 секунды
-{ id: 'cep-wait-mg2', type: 'wait', ms: 2800 },
-{
-id: 'cep-spawn-mg2',
-type: 'spawnEntity',
-spec: {
-id: 'marcus-bodyguard-2',
-kind: 'enemy',
-prefab: 'guard',
-position: { x: 0, y: 0, z: -39.5 },
-hp: 150,
-size: { x: 0.9, y: 1.8, z: 0.9 },
-color: 0xf43f5e,
-collisionMode: 'solid',
-meta: {
-scriptedWaypoints: [{ x: 1.8, z: -44.8 }],
-scriptedSpeed: 3.8,
-chaseSpeed: 3.4,
-aggroRange: 28,
-},
-},
-},
-{ id: 'cep-marcus-wait', type: 'wait', ms: 1200 },
+{ id: 'cep-marcus-wait', type: 'wait', ms: 3400 },
 { id: 'cep-marcus-clear', type: 'clearDialog' },
 ],
 },
-// === ДИНАМИЧЕСКИЙ ДРОП ПАТРОНОВ ПРИ ГИБЕЛИ ОХРАННИКОВ МАРКУСА В КЛУБЕ ===
-{
-id: 'epilogue-guard1-ammo-drop',
-name: 'Появление патронов после смерти первого охранника Маркуса',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'cep-raid-on-1', source: 'flag', targetId: 'marcusRaidStarted', operator: 'eq', value: true },
-{ id: 'cep-g1-dead', source: 'entity.isAlive', targetId: 'marcus-bodyguard-1', operator: 'eq', value: false },
-],
-actions: [
-{
-id: 'cep-drop-g1-mg',
-type: 'spawnEntity',
-spec: {
-id: 'club-drop-ammo-1',
-kind: 'trigger',
-prefab: 'pickup',
-position: { x: 0.5, y: 0, z: -44.2 },
-size: { x: 1.0, y: 1.0, z: 1.0 },
-color: 0xf59e0b,
-meta: { pickupType: 'ammo-minigun', ammoAmount: 55 },
-},
-},
-],
-},
-{
-id: 'epilogue-guard2-ammo-drop',
-name: 'Появление патронов и аптечки после смерти второго охранника Маркуса',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'cep-raid-on-2', source: 'flag', targetId: 'marcusRaidStarted', operator: 'eq', value: true },
-{ id: 'cep-g2-dead', source: 'entity.isAlive', targetId: 'marcus-bodyguard-2', operator: 'eq', value: false },
-],
-actions: [
-{
-id: 'cep-drop-g2-mg',
-type: 'spawnEntity',
-spec: {
-id: 'club-drop-ammo-2',
-kind: 'trigger',
-prefab: 'pickup',
-position: { x: 2.0, y: 0, z: -44.2 },
-size: { x: 1.0, y: 1.0, z: 1.0 },
-color: 0xf59e0b,
-meta: { pickupType: 'ammo-minigun', ammoAmount: 65 },
-},
-},
-{
-id: 'cep-drop-g2-med',
-type: 'spawnEntity',
-spec: {
-id: 'club-drop-med-2',
-kind: 'trigger',
-prefab: 'pickup',
-position: { x: -1.5, y: 0, z: -44.2 },
-size: { x: 1.0, y: 1.0, z: 1.0 },
-color: 0x10b981,
-meta: { pickupType: 'medkit', healAmount: 50 },
-},
-},
-],
-},
-// === ШАГ 7: ЛИКВИДАЦИЯ МАРКУСА И ТУРЕЛИ -> ОТКРЫТИЕ СЕВЕРНОГО ВЫЕЗДА ИЗ СЕКТОРА-4 ===
-{
-id: 'epilogue-marcus-defeated',
-name: 'Открытие северного выезда из Сектора-4 после гибели Маркуса и зачистки клуба',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'cep-raid-ok', source: 'flag', targetId: 'marcusRaidStarted', operator: 'eq', value: true },
-{ id: 'cep-dead-marcus', source: 'entity.isAlive', targetId: 'villain-marcus', operator: 'eq', value: false },
-{ id: 'cep-dead-mbg1', source: 'entity.isAlive', targetId: 'marcus-bodyguard-1', operator: 'eq', value: false },
-{ id: 'cep-dead-mbg2', source: 'entity.isAlive', targetId: 'marcus-bodyguard-2', operator: 'eq', value: false },
-{ id: 'cep-dead-cturret', source: 'entity.isAlive', targetId: 'club-floor-turret', operator: 'eq', value: false },
-],
-actions: [
-{ id: 'cep-flag-mdead', type: 'setFlag', key: 'marcusEliminated', value: true },
-{
-id: 'cep-open-eg',
-type: 'setEntityState',
-targetId: 'exit-gate',
-state: 'open',
-soundUrl: 'https://pravosleva.pro',
-},
-{ id: 'cep-despawn-eg', type: 'despawnEntity', targetId: 'exit-gate' },
-{
-id: 'cep-mdead-dlg',
-type: 'showDialog',
-speaker: { ru: 'Кай (у тела Маркуса)', en: 'Kai (Over Marcus’s Body)' },
-text: {
-ru: '«С „Стеклом“ и инженерами Сектора-4 мы в расчёте, Маркус. Ключ-карта у меня, северный выезд за стройплощадкой открыт — пора уходить из этого города пепла.»',
-en: '«That squares things for "Glass" and the Sector-4 engineers, Marcus. I’ve got the override keycard and the north exit past the construction site is open—time to leave this city of ash.»',
-},
-},
-{
-id: 'cep-mdead-obj',
-type: 'setObjective',
-text: {
-ru: 'Маркус повержен! Пройдите к открытому северному выезду из Сектора-4 за стройплощадкой',
-en: 'Marcus is down! Head to the unlocked Sector-4 north exit past the construction site',
-},
-},
-{ id: 'cep-mdead-wait', type: 'wait', ms: 3800 },
-{ id: 'cep-mdead-clear', type: 'clearDialog' },
-],
-},
-// === ШАГ 8: ФИНАЛЬНЫЙ ВЫЕЗД ИЗ СЕКТОРА-4 И ЗАВЕРШЕНИЕ КАМПАНИИ ===
-{
-id: 'epilogue-complete-game',
-name: 'Завершение Эпилога и всей кампании Город Пепла',
-once: true,
-logic: 'AND',
-conditions: [
-{ id: 'cep-mdead-ok', source: 'flag', targetId: 'marcusEliminated', operator: 'eq', value: true },
-{ id: 'cep-exit-zone', source: 'playerZone', operator: 'eq', value: 'mission-exit-zone' },
-],
-actions: [
-{ id: 'cep-wep-off', type: 'setFlag', key: 'weaponsDisabled', value: true },
-{
-id: 'cep-outro-atm',
-type: 'setAtmosphere',
-fogColor: 0x05070c,
-fogDensity: 0.05,
-ambientLightIntensity: 0.1,
-transitionSec: 4.5,
-},
-{
-id: 'cep-outro-dlg',
-type: 'showDialog',
-speaker: { ru: 'Кай (на выезде из Сектора-4)', en: 'Kai (Exiting Sector-4)' },
-text: {
-ru: '«Все записи прослушки и счета „Эгиды“ ушли в открытый эфир. Над Городом пепла впервые за много лет пробивается рассвет...»',
-en: '«Every wiretap log and "Aegis" ledger is now live on the airwaves. For the first time in years, dawn is breaking over the City of Ash...»',
-},
-},
-{ id: 'cep-outro-wait', type: 'wait', ms: 3800 },
-{ id: 'cep-outro-fade', type: 'fadeScreen', opacity: 1 },
-{ id: 'cep-outro-fade-wait', type: 'wait', ms: 1100 },
-{ id: 'cep-outro-clear', type: 'clearDialog' },
-{ id: 'cep-complete', type: 'completeMission' },
-],
-},
+    // === ШАГ 7: КИНЕМАТОГРАФИЧНАЯ ГИБЕЛЬ МАРКУСА В СЛОУМО, ФОКУС КАМЕРЫ И ПЛАВНОЕ ЗАТЕМНЕНИЕ ===
+    {
+      id: 'epilogue-marcus-cinematic-finale',
+      name: 'Кинематографичная гибель Маркуса в слоумо с фокусом камеры и плавным затемнением',
+      once: true,
+      logic: 'AND',
+      conditions: [
+        { id: 'cep-m-raid-on', source: 'flag', targetId: 'marcusRaidStarted', operator: 'eq', value: true },
+        { id: 'cep-m-just-died', source: 'entity.isAlive', targetId: 'villain-marcus', operator: 'eq', value: false },
+      ],
+      actions: [
+        { id: 'cep-flag-mdead', type: 'setFlag', key: 'marcusEliminated', value: true },
+        { id: 'cep-wep-off', type: 'setFlag', key: 'weaponsDisabled', value: true },
+
+        // 1. Эффект обезглавливания Маркуса точно в месте его гибели и отключение уличных турелей
+        {
+          id: 'cep-spawn-marcus-head',
+          type: 'spawnEntity',
+          spec: {
+            id: 'marcus-severed-head',
+            kind: 'prop',
+            prefab: 'bartender-head',
+            position: { x: -2.4, y: 0, z: -33.5 },
+            size: { x: 0.9, y: 1.8, z: 0.9 },
+            collisionMode: 'passable',
+            meta: { noBulletDamage: true, victimId: 'villain-marcus' },
+          },
+        },
+        { id: 'cep-wait-head-sync', type: 'wait', ms: 50 },
+        { id: 'cep-despawn-marcus-body', type: 'despawnEntity', targetId: 'villain-marcus' },
+        { id: 'cep-kill-turret-w', type: 'damageEntity', targetId: 'club-alley-turret-w', amount: 9999 },
+        { id: 'cep-kill-turret-e', type: 'damageEntity', targetId: 'club-alley-turret-e', amount: 9999 },
+
+        // 2. Фокус камеры на точку гибели Маркуса и слоумо 0.22x на 3.2 секунды
+        {
+          id: 'cep-cam-marcus-death',
+          type: 'focusCamera',
+          targetId: 'marcus-severed-head',
+          x: 0,
+          z: -38.5,
+          durationMs: 3400,
+          heightScale: 0.58,
+        },
+        {
+          id: 'cep-marcus-slowmo',
+          type: 'setTimeScale',
+          scale: 0.22,
+          durationMs: 3200,
+          fade: { fadeInBefore: true, fadeOutAfter: false, opacity: 0.36 },
+        },
+        {
+          id: 'cep-marcus-death-sound',
+          type: 'playSound',
+          soundUrl: 'https://pravosleva.pro',
+        },
+        {
+          id: 'cep-finale-obj',
+          type: 'setObjective',
+          text: {
+            ru: 'Заговор «Эгиды» раскрыт — передача доказательств в эфир...',
+            en: '"Aegis" conspiracy exposed — broadcasting evidence citywide...',
+          },
+        },
+
+        // Пауза на слоумо-сцену гибели Маркуса
+        { id: 'cep-slowmo-hold', type: 'wait', ms: 3300 },
+
+        // 3. Плавное затемнение экрана и затухание света, пока игрок читает 3 финальные реплики
+        {
+          id: 'cep-dawn-atm',
+          type: 'setAtmosphere',
+          fogColor: 0x05070c,
+          fogDensity: 0.048,
+          ambientLightIntensity: 0.14,
+          transitionSec: 11.5,
+        },
+        { id: 'cep-finale-fade-1', type: 'fadeScreen', opacity: 0.28 },
+        {
+          id: 'cep-finale-dlg-1',
+          type: 'showDialog',
+          speaker: { ru: 'Кай (в зале «Red Velvet»)', en: 'Kai (Inside "Red Velvet")' },
+          text: {
+            ru: '«Вот и всё, Маркус. За „Стекло“, за инженеров Сектора-4 и за каждого, кого ты продал „Эгиде“ за барной стойкой.»',
+            en: '«It’s over, Marcus. For "Glass", for the Sector-4 engineers, and for everyone you sold out to "Aegis" from behind this bar.»',
+          },
+        },
+        { id: 'cep-finale-wait-1', type: 'wait', ms: 4200 },
+
+        { id: 'cep-finale-fade-2', type: 'fadeScreen', opacity: 0.62 },
+        {
+          id: 'cep-finale-dlg-2',
+          type: 'showDialog',
+          speaker: { ru: 'Мира (по открытой частоте связи)', en: 'Mira (Open Comms Channel)' },
+          text: {
+            ru: '«Кай, сигнал пошёл! Все записи прослушки из клуба, чёрная бухгалтерия Вэнса и коды проекта „Омега“ уже транслируются на всех частотах города. Корпорации больше негде спрятаться!»',
+            en: '«Kai, the signal is live! Every wiretap log from the club, Vance’s black ledgers, and the "Omega" project files are broadcasting on every city frequency. The corporation has nowhere left to hide!»',
+          },
+        },
+        { id: 'cep-finale-wait-2', type: 'wait', ms: 4800 },
+
+        { id: 'cep-finale-fade-3', type: 'fadeScreen', opacity: 0.88 },
+        {
+          id: 'cep-finale-dlg-3',
+          type: 'showDialog',
+          speaker: { ru: 'Кай', en: 'Kai' },
+          text: {
+            ru: '«Пепел над Сектором-4 начинает оседать, Мира. Впервые за долгие годы над этим городом встаёт настоящий рассвет...»',
+            en: '«The ash over Sector-4 is finally settling, Mira. For the first time in years, a real dawn is rising over this city...»',
+          },
+        },
+        { id: 'cep-finale-wait-3', type: 'wait', ms: 4200 },
+
+        // 4. Полное затемнение и автоматический переход к финальным титрам
+        { id: 'cep-finale-fade-final', type: 'fadeScreen', opacity: 1 },
+        { id: 'cep-finale-fade-wait', type: 'wait', ms: 1300 },
+        { id: 'cep-finale-clear', type: 'clearDialog' },
+        { id: 'cep-complete', type: 'completeMission' },
+      ],
+    },
+
 ],
 }

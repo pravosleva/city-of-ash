@@ -19,6 +19,7 @@ import { CHAPTER_2_MISSION_NOIR_3 } from '~/game/scenarios/chapter-2/mission-noi
 import { CHAPTER_2_MISSION_NOIR_4 } from '~/game/scenarios/chapter-2/mission-noir-4'
 import { CHAPTER_2_MISSION_NOIR_5 } from '~/game/scenarios/chapter-2/mission-noir-5'
 import { CHAPTER_3_MISSION_NOIR_EPILOGUE } from '~/game/scenarios/chapter-3/mission-noir-epilogue'
+import { DEMO_EPILOGUE_FINALE } from '~/game/scenarios/debug/demo-epilogue-finale'
 
 const DEMO_MISSION = CHAPTER_1_MISSION_NOIR_1
 
@@ -37,6 +38,7 @@ export const ALL_BUILT_IN_MISSIONS: ScenarioDefinition[] = [
   CHAPTER_2_MISSION_NOIR_4,
   CHAPTER_2_MISSION_NOIR_5,
   CHAPTER_3_MISSION_NOIR_EPILOGUE,
+  DEMO_EPILOGUE_FINALE,
 ]
 
 export const BUILT_IN_MISSIONS: ScenarioDefinition[] = ALL_BUILT_IN_MISSIONS.filter(

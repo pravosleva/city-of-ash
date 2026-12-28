@@ -58,6 +58,8 @@ import { buildArchonMechPrefab } from './archonMechPrefab'
 import { buildVendingMachinePrefab } from './vendingMachinePrefab'
 import { buildChillerSystemPrefab } from './chillerSystemPrefab'
 import { buildCryoWormPrefab } from './cryoWormPrefab'
+import { buildBartenderEnemyPrefab } from './bartenderEnemyPrefab'
+import { buildBartenderHeadPrefab } from './bartenderHeadPrefab'
 
 export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   juggernaut: buildJuggernautPrefab,
@@ -119,4 +121,7 @@ export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   'vending-machine': buildVendingMachinePrefab,
   'chiller-system': buildChillerSystemPrefab,
   'cryo-worm': buildCryoWormPrefab,
+
+  'bartender-enemy': buildBartenderEnemyPrefab,
+  'bartender-head': buildBartenderHeadPrefab,
 }
