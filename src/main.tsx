@@ -87,6 +87,25 @@ const i18n = engine.inject(I18nService)
 const theme = engine.inject(ThemeService)
 void theme.applyThemeCss(theme.theme.value)
 
+// Временное переопределение визуального фильтра/темы для конкретной миссии (только во время геймплея, меню остаётся в noir)
+engine.effect(() => {
+  const def = scenarios.activeScenario.value
+  const isPlaying = menu.screenMode.value === 'playing'
+  const disableFilter = Boolean(isPlaying && def?.disableCanvasFilter)
+  const overrideTheme = isPlaying ? def?.uiThemeOverride : undefined
+
+  if (typeof document !== 'undefined') {
+    if (disableFilter) {
+      document.documentElement.setAttribute('data-canvas-filter', 'off')
+    } else {
+      document.documentElement.removeAttribute('data-canvas-filter')
+    }
+
+    const effectiveTheme = overrideTheme ?? theme.theme.value
+    void theme.applyThemeCss(effectiveTheme)
+  }
+})
+
 debugLog.log('BOOT', `App started v${APP_VERSION}`, {
   debug: IS_DEBUG_MODE,
   lastMissionId: progress.state.value.lastMissionId,

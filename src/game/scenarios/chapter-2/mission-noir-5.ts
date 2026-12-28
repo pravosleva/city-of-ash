@@ -14,6 +14,7 @@ import type { ScenarioDefinition } from '../../../engine/scenario/ScenarioServic
  */
 export const CHAPTER_2_MISSION_NOIR_5: ScenarioDefinition = {
   id: 'chapter-2-mission-noir-5',
+  disableCanvasFilter: true,
   nextMissionId: 'chapter-3-mission-noir-epilogue',
   previewBannerUrl: 'https://pravosleva.pro',
   title: {

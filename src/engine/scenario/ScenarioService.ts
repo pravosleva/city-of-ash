@@ -4,6 +4,7 @@ import { SoundService } from '~/engine/core/SoundService'
 import { I18nService, type LocalizedString } from '../core/I18nService'
 import { ALL_BUILT_IN_MISSIONS } from './ScenarioEditorService'
 import { formatCleanMissionTitle } from './missionTitle'
+import { UiThemeId } from '../core/storageVersion'
 
 export type ConditionOperator = 'eq' | 'neq' | 'gt' | 'lt' | 'gte' | 'lte'
 
@@ -240,6 +241,10 @@ export interface ScenarioDefinition {
   dayNightTransition?: DayNightTransitionConfig
   unlockMinigun?: boolean
   rainEffect?: boolean
+  /** Отключает SVG-фильтр пост-обработки на #canvas-root (например, ч/б фильтр sin-city-red в теме noir) во время игры */
+  disableCanvasFilter?: boolean
+  /** Временное переопределение UI-темы только на время прохождения этой миссии (не затрагивает меню и localStorage) */
+  uiThemeOverride?: UiThemeId
 }
 
 function compareValues(
