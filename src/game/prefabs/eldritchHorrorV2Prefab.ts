@@ -100,8 +100,102 @@ export const buildEldritchHorrorV2Prefab: PrefabBuilder = (entity, engine) => {
   auraInnerRingGeo.rotateX(-Math.PI / 2)
   const auraInnerRing = new THREE.Mesh(auraInnerRingGeo, auraRingMat)
 
-  auraGroup.add(auraDisc, auraOuterRing, auraInnerRing)
+    auraGroup.add(auraDisc, auraOuterRing, auraInnerRing)
   disposables.push(auraDiscGeo, auraOuterRingGeo, auraInnerRingGeo)
+
+  // 1Б. Радиоактивный био-кратер и ударная волна, остающиеся после гибели мутанта
+  const craterRimMat = new THREE.MeshBasicMaterial({
+    color: 0x1a2e05,
+    transparent: true,
+    opacity: 0.92,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  })
+  const craterGlowMat = new THREE.MeshBasicMaterial({
+    color: 0xa3e635,
+    transparent: true,
+    opacity: 0.85,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+    polygonOffsetUnits: -3,
+  })
+  const shockRingMat = new THREE.MeshBasicMaterial({
+    color: 0xd9f99d,
+    transparent: true,
+    opacity: 0.95,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  })
+
+  const deathCraterGroup = new THREE.Group()
+  deathCraterGroup.position.y = 0.085
+  deathCraterGroup.visible = false
+  root.add(deathCraterGroup)
+
+  const craterRimGeo = new THREE.CircleGeometry(3.2, 32)
+  craterRimGeo.rotateX(-Math.PI / 2)
+  const craterRim = new THREE.Mesh(craterRimGeo, craterRimMat)
+
+  const craterMidGeo = new THREE.CircleGeometry(2.15, 28)
+  craterMidGeo.rotateX(-Math.PI / 2)
+  const craterMid = new THREE.Mesh(craterMidGeo, pustuleMat)
+  craterMid.position.y = 0.004
+
+  const craterCoreGeo = new THREE.CircleGeometry(1.15, 24)
+  craterCoreGeo.rotateX(-Math.PI / 2)
+  const craterCore = new THREE.Mesh(craterCoreGeo, craterGlowMat)
+  craterCore.position.y = 0.008
+
+  const craterRingGeo = new THREE.RingGeometry(2.45, 2.75, 32)
+  craterRingGeo.rotateX(-Math.PI / 2)
+  const craterRing = new THREE.Mesh(craterRingGeo, craterGlowMat)
+  craterRing.position.y = 0.006
+
+  deathCraterGroup.add(craterRim, craterMid, craterCore, craterRing)
+
+  // Вплавленные обугленные обломки хитина и споровые наросты в кратере
+  const shardGeo = new THREE.DodecahedronGeometry(0.28, 0)
+  for (let i = 0; 10 > i; i++) {
+    const ang = (i * Math.PI * 2) / 10 + 0.2
+    const dist = 0.7 + (i % 3) * 0.65
+    const shard = new THREE.Mesh(shardGeo, i % 2 === 0 ? chitinMat : pustuleMat)
+    shard.position.set(Math.cos(ang) * dist, 0.06, Math.sin(ang) * dist)
+    shard.scale.set(1.2, 0.35, 1.1)
+    shard.rotation.y = ang
+    deathCraterGroup.add(shard)
+  }
+
+  // Расширяющаяся ударная волна и точечный радиоактивный прожектор в момент взрыва
+  const shockRingGeo = new THREE.RingGeometry(0.6, 1.0, 36)
+  shockRingGeo.rotateX(-Math.PI / 2)
+  const shockRingMesh = new THREE.Mesh(shockRingGeo, shockRingMat)
+  shockRingMesh.position.y = 0.14
+  shockRingMesh.visible = false
+  root.add(shockRingMesh)
+
+  const deathFlashLight = new THREE.PointLight(0xa3e635, 0, 28, 1.4)
+  deathFlashLight.position.set(0, 1.8, 0)
+  root.add(deathFlashLight)
+
+  deathCraterGroup.traverse((child) => {
+    child.frustumCulled = false
+  })
+  shockRingMesh.frustumCulled = false
+
+  disposables.push(
+    craterRimMat,
+    craterGlowMat,
+    shockRingMat,
+    craterRimGeo,
+    craterMidGeo,
+    craterCoreGeo,
+    craterRingGeo,
+    shardGeo,
+    shockRingGeo
+  )
 
   // 2. Многослойная центральная туша с хитиновыми пластинами хребта и светящимися жабрами
   const bodyGroup = new THREE.Group()
@@ -300,14 +394,19 @@ mesh.visible = false
 root.add(mesh)
 drops.push({ mesh, active: false, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.65 })
 }
+
 let dropCursor = 0
 let auraDripTimer = 0
+let aftermathDripTimer = 0
 let hitFlashTimer = 0
 let prevHp = entity.hp.value
 let hasDied = false
+let craterRevealed = false
+let shockWaveProgress = 0
 const DEATH_ANIM_SEC = 1.65
   let deathTimer = 0
   let deathPulseTimer = 0
+
 const spawnAcidBurst = (count: number, power: number, spreadWidth = 2.2) => {
 const dirX = entity.lastHitDir.x
 const dirZ = entity.lastHitDir.z
@@ -348,8 +447,14 @@ prevHp = hp
 
       if (alive && hasDied) {
         hasDied = false
+        craterRevealed = false
+        shockWaveProgress = 0
         deathTimer = 0
+        deathCraterGroup.visible = false
+        shockRingMesh.visible = false
+        deathFlashLight.intensity = 0
         rig.scale.setScalar(1)
+        rig.position.y = 0
         for (const d of drops) {
           d.active = false
           d.mesh.visible = false
@@ -360,11 +465,12 @@ prevHp = hp
         deathTimer = DEATH_ANIM_SEC
         deathPulseTimer = 0.22
         auraGroup.visible = false
+        deathFlashLight.intensity = 16
       }
 
       rig.visible = alive || deathTimer > 0
       const hasActiveDrops = drops.some((d) => d.active)
-      root.visible = active && (alive || deathTimer > 0 || hasActiveDrops)
+      root.visible = active && (alive || deathTimer > 0 || craterRevealed || hasActiveDrops)
     }),
 
 () => {
@@ -401,7 +507,7 @@ onFrame: (dt, elapsed) => {
     }
     d.mesh.scale.setScalar(Math.max(0.2, 1 - d.life / d.maxLife))
   }
-      // Предсмертная агония чудовища (1.65 сек конвульсий, оседания на пол и финального био-взрыва без уменьшения)
+      // Предсмертная агония чудовища -> радиоактивная вспышка, ударная волна и светящийся кратер на полу
       if (!entity.isAlive.value) {
         if (deathTimer > 0) {
           deathTimer = Math.max(0, deathTimer - dt)
@@ -409,21 +515,20 @@ onFrame: (dt, elapsed) => {
 
           deathPulseTimer -= dt
           if (0 >= deathPulseTimer) {
-            deathPulseTimer = 0.24
+            deathPulseTimer = 0.22
             spawnAcidBurst(14, 5.8, 2.8)
           }
 
-          // Оседание туши на пол без уменьшения масштаба
-          rig.scale.setScalar(1)
+          // Оседание туши на пол и нарастающий радиоактивный перегрев перед разрывом
+          rig.scale.setScalar(1 + progress * 0.08)
           rig.position.y = -progress * 0.45
 
-          // Конвульсивная тряска туши и яростное свечение ядра
           bodyGroup.position.x = Math.sin(elapsed * 48) * 0.14 * (1 - progress)
           bodyGroup.position.z = Math.cos(elapsed * 42) * 0.14 * (1 - progress)
-          fleshMat.emissiveIntensity = 0.45 + Math.sin(elapsed * 32) * 0.4
-          pustuleMat.emissiveIntensity = 1.0
+          fleshMat.emissiveIntensity = 0.55 + progress * 1.8 + Math.sin(elapsed * 36) * 0.45
+          pustuleMat.emissiveIntensity = 1.2 + progress * 2.2
+          deathFlashLight.intensity = 14 + progress * 22
 
-          // Бешеные конвульсии всех 8 щупалец и ротовых усиков
           for (const t of tentacles) {
             for (let s = 0; t.joints.length > s; s++) {
               const j = t.joints[s]
@@ -437,8 +542,63 @@ onFrame: (dt, elapsed) => {
           }
 
           if (0 >= deathTimer) {
-            spawnAcidBurst(28, 7.2, 3.2)
+            spawnAcidBurst(32, 7.6, 3.4)
             rig.visible = false
+            craterRevealed = true
+            deathCraterGroup.visible = true
+            shockRingMesh.visible = true
+            shockWaveProgress = 0.01
+            deathFlashLight.intensity = 34
+            root.visible = true
+          }
+        } else if (craterRevealed) {
+          root.visible = true
+          // Затухание радиоактивной вспышки после разрыва
+          if (deathFlashLight.intensity > 2.4) {
+            deathFlashLight.intensity = Math.max(2.4, deathFlashLight.intensity - dt * 28)
+          } else {
+            deathFlashLight.intensity = 2.4 + Math.sin(elapsed * 4.2) * 0.65
+          }
+
+          // Расширение ударной волны по полу в первую секунду после взрыва
+          if (shockWaveProgress > 0 && 1 > shockWaveProgress) {
+            shockWaveProgress = Math.min(1, shockWaveProgress + dt * 1.35)
+            const waveScale = 0.8 + shockWaveProgress * 7.5
+            shockRingMesh.scale.setScalar(waveScale)
+            shockRingMat.opacity = (1 - shockWaveProgress) * 0.95
+            if (shockWaveProgress >= 1) {
+              shockRingMesh.visible = false
+            }
+          }
+
+          // Пульсация радиоактивного био-кратера и редкие поднимающиеся споры до конца миссии
+          const glowPulse = 0.72 + Math.sin(elapsed * 3.6) * 0.22
+          craterGlowMat.opacity = glowPulse
+          craterCore.scale.setScalar(0.94 + Math.sin(elapsed * 4.5) * 0.08)
+          craterRing.rotation.y = elapsed * 0.45
+
+          aftermathDripTimer -= dt
+          if (0 >= aftermathDripTimer) {
+            aftermathDripTimer = 0.28
+            const ang = Math.random() * Math.PI * 2
+            const r = Math.random() * 2.1
+            const host = root.parent ?? root
+            const isWorldHost = host !== root
+            const slot = drops[dropCursor]
+            dropCursor = (dropCursor + 1) % DROP_POOL_SIZE
+            if (slot.mesh.parent !== host) host.add(slot.mesh)
+            slot.active = true
+            slot.life = 0
+            slot.maxLife = 0.75
+            slot.mesh.visible = true
+            slot.mesh.position.set(
+              (isWorldHost ? entity.pos.x : 0) + Math.cos(ang) * r,
+              (isWorldHost ? entity.pos.y : 0) + 0.14,
+              (isWorldHost ? entity.pos.z : 0) + Math.sin(ang) * r
+            )
+            slot.vx = Math.cos(ang) * 0.25
+            slot.vy = 1.65
+            slot.vz = Math.sin(ang) * 0.25
           }
         }
         return

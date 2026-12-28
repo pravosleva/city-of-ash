@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
 
-const SRC_SVG = path.resolve('public/rocket-thruster.svg')
+const SRC_SVG = path.resolve('public/biohazard.svg')
 const OUT_DIR = path.resolve('public/icons')
 
 const BG_COLOR = { r: 8, g: 12, b: 20, alpha: 1 } // #080c14

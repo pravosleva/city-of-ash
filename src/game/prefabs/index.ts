@@ -54,6 +54,7 @@ import { buildEldritchHorrorV3Prefab } from './eldritchHorrorV3Prefab'
 import { buildTyphoonFactoryPrefab } from './typhoonFactoryPrefab'
 import { buildElectricalBreakerPrefab } from './electricalBreakerPrefab'
 import { buildSupermarketInteriorPrefab } from './supermarketInteriorPrefab'
+import { buildArchonMechPrefab } from './archonMechPrefab'
 
 export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   juggernaut: buildJuggernautPrefab,
@@ -111,4 +112,5 @@ export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   'typhoon-factory': buildTyphoonFactoryPrefab,
   'electrical-breaker': buildElectricalBreakerPrefab,
   'supermarket-interior': buildSupermarketInteriorPrefab,
+  'archon-mech': buildArchonMechPrefab,
 }

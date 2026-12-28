@@ -857,24 +857,28 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
 
         const m = activeMortars[i]
         const progress = Math.min(1, m.elapsed / Math.max(0.1, m.duration))
+        const startGroundY = this.world.getElevationAt(m.startX, m.startZ)
+        const targetGroundY = this.world.getElevationAt(m.targetX, m.targetZ)
+        const interpGroundY = startGroundY + (targetGroundY - startGroundY) * progress
 
-        // 1. Позиция и наклон ракеты по касательной к параболе
+        // 1. Позиция и наклон ракеты по касательной к параболе с учётом высоты поверхности
         vis.shellMesh.visible = true
-        vis.shellMesh.position.set(m.x, m.y, m.z)
+        vis.shellMesh.position.set(m.x, interpGroundY + m.y, m.z)
         const nextT = Math.min(1, progress + 0.04)
         const nx = m.startX + (m.targetX - m.startX) * nextT
         const nz = m.startZ + (m.targetZ - m.startZ) * nextT
-        const ny = 1.4 * (1 - nextT) + 4 * m.peakHeight * nextT * (1 - nextT)
+        const nextGroundY = startGroundY + (targetGroundY - startGroundY) * nextT
+        const ny = nextGroundY + 1.4 * (1 - nextT) + 4 * m.peakHeight * nextT * (1 - nextT)
         vis.shellMesh.lookAt(nx, ny, nz)
         vis.shellMesh.rotateX(Math.PI / 2)
 
-        // 2. Красный контур радиуса поражения и расширяющийся внутренний круг-таймер
+        // 2. Красный контур радиуса поражения и расширяющийся внутренний круг-таймер строго на высоте пола цели
         vis.outerRing.visible = true
-        vis.outerRing.position.set(m.targetX, 0.03, m.targetZ)
+        vis.outerRing.position.set(m.targetX, targetGroundY + 0.04, m.targetZ)
         vis.outerRing.scale.set(m.blastRadius, 1, m.blastRadius)
 
         vis.innerFill.visible = true
-        vis.innerFill.position.set(m.targetX, 0.025, m.targetZ)
+        vis.innerFill.position.set(m.targetX, targetGroundY + 0.032, m.targetZ)
         const fillRadius = Math.max(0.15, m.blastRadius * progress)
         vis.innerFill.scale.set(fillRadius, 1, fillRadius)
 
@@ -883,7 +887,8 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
           const st = progress + ((1 - progress) * step) / mortarArcDotsPerShell
           const ax = m.startX + (m.targetX - m.startX) * st
           const az = m.startZ + (m.targetZ - m.startZ) * st
-          const ay = 1.4 * (1 - st) + 4 * m.peakHeight * st * (1 - st)
+          const stepGroundY = startGroundY + (targetGroundY - startGroundY) * st
+          const ay = stepGroundY + 1.4 * (1 - st) + 4 * m.peakHeight * st * (1 - st)
           dummyMatrix.makeTranslation(ax, ay, az)
           mortarArcInstanced.setMatrixAt(arcDotCursor++, dummyMatrix)
         }

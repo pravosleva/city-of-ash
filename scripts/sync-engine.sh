@@ -11,6 +11,8 @@ PROTECTED_PATHS=(
   ".env.example"
   ".env.development.local"
   ".env.production.local"
+  "index.html"
+  "public/"
 )
 
 # Проверка 1: git-репозиторий

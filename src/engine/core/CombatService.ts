@@ -262,13 +262,15 @@ export class CombatService extends BaseREServiceEnhanced {
               const overlapZ = maxZ - minZ
 
               if (overlapX >= -0.25 && overlapZ >= -0.25) {
-                const padX = Math.min(0.8, Math.max(0, overlapX * 0.35))
-                const padZ = Math.min(0.8, Math.max(0, overlapZ * 0.35))
+                const isHeavyMech = entity.prefab === 'ed209-boss' || Boolean(entity.meta.wideAvoidance)
+                const maxPad = Number(entity.meta.zonePortalPad ?? (isHeavyMech ? 1.25 : 0.8))
+                const padRatio = isHeavyMech ? 0.44 : 0.35
+                const padX = Math.min(maxPad, Math.max(0, overlapX * padRatio))
+                const padZ = Math.min(maxPad, Math.max(0, overlapZ * padRatio))
 
-                // Если следующий шаг — уже зона игрока, целиться можно ближе к игроку вдоль стыка;
-                // если промежуточная зона — ведём через центр проёма, чтобы не цепляться за косяки стен
-                const aimX = nextStepZone.id === playerZone.id ? player.pos.x : (minX + maxX) * 0.5
-                const aimZ = nextStepZone.id === playerZone.id ? player.pos.z : (minZ + maxZ) * 0.5
+                const useCenterAim = Boolean(entity.meta.centerPortalAim ?? isHeavyMech)
+                const aimX = !useCenterAim && nextStepZone.id === playerZone.id ? player.pos.x : (minX + maxX) * 0.5
+                const aimZ = !useCenterAim && nextStepZone.id === playerZone.id ? player.pos.z : (minZ + maxZ) * 0.5
 
                 let pX =
                   overlapX > 0
@@ -300,8 +302,13 @@ export class CombatService extends BaseREServiceEnhanced {
           const nx = dx / dist
           const nz = dz / dist
 
-                    const entityRadius = Math.max(0.42, Math.min(entity.size.x || 1, entity.size.z || 1) * 0.42)
+          const isHeavyMech = entity.prefab === 'ed209-boss' || Boolean(entity.meta.wideAvoidance)
+          const baseRadius = Math.max(0.42, Math.min(entity.size.x || 1, entity.size.z || 1) * 0.42)
+          const avoidRadiusPad = Number(entity.meta.avoidRadiusPad ?? (isHeavyMech ? 0.06 : 0))
+          const entityRadius = baseRadius + avoidRadiusPad
+
           const moveDist = chaseSpeed * dt
+
           const nowSec = performance.now() * 0.001
 
           const isStepFree = (px: number, pz: number) =>
@@ -410,6 +417,25 @@ export class CombatService extends BaseREServiceEnhanced {
                 entity.pos.z - Number(entity.meta.stuckCheckZ ?? entity.pos.z)
               )
               const expectedMin = chaseSpeed * 0.18
+
+              if (expectedMin > movedDist) {
+                // Сбрасываем залипшее направление обхода и мягко смещаем юнита к центру его walkableZone
+                entity.meta.avoidSide = -(Number(entity.meta.avoidSide ?? 1))
+                entity.meta.avoidUntil = nowSec + 1.2
+                if (zones && zones.length > 0) {
+                  const curZ = zones.find(
+                    (z) => z.width * 0.5 >= Math.abs(entity.pos.x - z.x) && z.depth * 0.5 >= Math.abs(entity.pos.z - z.z)
+                  )
+                  if (curZ) {
+                    const pullX = entity.pos.x + Math.sign(curZ.x - entity.pos.x) * 0.18
+                    const pullZ = entity.pos.z + Math.sign(curZ.z - entity.pos.z) * 0.18
+                    if (isStepFree(pullX, pullZ)) {
+                      entity.pos.x = pullX
+                      entity.pos.z = pullZ
+                    }
+                  }
+                }
+              }
 
               if (expectedMin > movedDist && !entity.meta.stuckLogged) {
                 entity.meta.stuckLogged = true
@@ -586,11 +612,12 @@ export class CombatService extends BaseREServiceEnhanced {
       s.y = 1.4 * (1 - t) + 4 * s.peakHeight * t * (1 - t)
 
       if (t >= 1) {
+        const impactY = this.world.getElevationAt(s.targetX, s.targetZ)
         this.sound.playExplosion()
         this.scenarios.lastExplosion.value = {
           id: `${s.id}-${Date.now()}`,
           x: s.targetX,
-          y: 0.25,
+          y: impactY + 0.25,
           z: s.targetZ,
           color: s.color,
         }

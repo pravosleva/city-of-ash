@@ -40,6 +40,9 @@ export const buildSecretHangarPrefab: PrefabBuilder = (entity, engine) => {
 
   let scannerRing: THREE.Mesh | null = null
   let liftPlatformGroup: THREE.Group | null = null
+  let conveyorWorkpieces: THREE.Group[] | null = null
+  let conveyorArms: Array<{ armPivot: THREE.Group; forearmPivot: THREE.Group; spark: THREE.Mesh }> | null = null
+  let conveyorLen = 13
 
   if (style === 'hangar-roof') {
     // Высокий ангарный купол с мостовыми кран-балками, прожекторами и световыми люками
@@ -80,6 +83,148 @@ export const buildSecretHangarPrefab: PrefabBuilder = (entity, engine) => {
       rail.position.set(0, h - 1.15, rz)
       rig.add(rail)
     }
+    } else if (style === 'robotic-conveyor') {
+    const w = entity.size.x || 2.4
+    const len = entity.size.z || 13.0
+    conveyorLen = len
+
+    const frameMat = new THREE.MeshLambertMaterial({ color: 0x1e293b })
+    const beltMat = new THREE.MeshLambertMaterial({ color: 0x090d16 })
+    const rollerMat = new THREE.MeshLambertMaterial({ color: 0x64748b })
+    const armOrangeMat = new THREE.MeshLambertMaterial({ color: entity.color || 0xf59e0b })
+    const partHullMat = new THREE.MeshLambertMaterial({ color: 0x334155 })
+    const goldAccentMat = new THREE.MeshLambertMaterial({ color: 0xfbbf24 })
+    const weldSparkMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+
+    disposables.push(frameMat, beltMat, rollerMat, armOrangeMat, partHullMat, goldAccentMat, weldSparkMat)
+
+    // 1. Несущая станина конвейера на опорах и тёмная лента транспортёра
+    const bedH = 0.78
+    const railGeo = new THREE.BoxGeometry(0.18, 0.24, len)
+    const legGeo = new THREE.BoxGeometry(0.22, bedH, 0.22)
+    const beltGeo = new THREE.BoxGeometry(w - 0.56, 0.08, len - 0.2)
+    const rollerGeo = new THREE.CylinderGeometry(0.06, 0.06, w - 0.44, 8)
+    rollerGeo.rotateZ(Math.PI / 2)
+    disposables.push(railGeo, legGeo, beltGeo, rollerGeo)
+
+    for (const sx of [-1, 1] as const) {
+      const rail = new THREE.Mesh(railGeo, frameMat)
+      rail.position.set(sx * (w * 0.5 - 0.22), bedH, 0)
+      rig.add(rail)
+
+      const legStep = 3.2
+      const legCount = Math.max(2, Math.floor(len / legStep))
+      const startZ = -((legCount - 1) * legStep) * 0.5
+      for (let i = 0; legCount > i; i++) {
+        const leg = new THREE.Mesh(legGeo, frameMat)
+        leg.position.set(sx * (w * 0.5 - 0.22), bedH * 0.5, startZ + i * legStep)
+        rig.add(leg)
+      }
+    }
+
+    const belt = new THREE.Mesh(beltGeo, beltMat)
+    belt.position.set(0, bedH + 0.04, 0)
+    rig.add(belt)
+
+    const rollerStep = 0.65
+    const rollerCount = Math.floor((len - 0.4) / rollerStep)
+    const rStartZ = -((rollerCount - 1) * rollerStep) * 0.5
+    for (let i = 0; rollerCount > i; i++) {
+      const roller = new THREE.Mesh(rollerGeo, rollerMat)
+      roller.position.set(0, bedH + 0.06, rStartZ + i * rollerStep)
+      rig.add(roller)
+    }
+
+    // 2. Заготовки узлов шагохода «Архонт», движущиеся по конвейерной ленте
+    conveyorWorkpieces = []
+    const palletGeo = new THREE.BoxGeometry(w - 0.78, 0.08, 1.35)
+    const podCoreGeo = new THREE.BoxGeometry(0.95, 0.62, 0.88)
+    const limbCoreGeo = new THREE.BoxGeometry(0.42, 0.48, 0.96)
+    const drumCoreGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.76, 10)
+    drumCoreGeo.rotateX(Math.PI / 2)
+    disposables.push(palletGeo, podCoreGeo, limbCoreGeo, drumCoreGeo)
+
+    const itemCount = Math.max(2, Math.floor(len / 3.8))
+    for (let i = 0; itemCount > i; i++) {
+      const wpGroup = new THREE.Group()
+      wpGroup.position.set(0, bedH + 0.12, -len * 0.42 + (i * (len * 0.84)) / itemCount)
+
+      const pallet = new THREE.Mesh(palletGeo, rollerMat)
+      pallet.position.y = 0.04
+      wpGroup.add(pallet)
+
+      if (i % 3 === 0) {
+        const pod = new THREE.Mesh(podCoreGeo, partHullMat)
+        pod.position.y = 0.38
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.1, 0.92), goldAccentMat)
+        trim.position.y = 0.68
+        wpGroup.add(pod, trim)
+      } else if (i % 3 === 1) {
+        const limbL = new THREE.Mesh(limbCoreGeo, partHullMat)
+        limbL.position.set(-0.28, 0.32, 0)
+        const limbR = new THREE.Mesh(limbCoreGeo, partHullMat)
+        limbR.position.set(0.28, 0.32, 0)
+        wpGroup.add(limbL, limbR)
+      } else {
+        const gunL = new THREE.Mesh(drumCoreGeo, partHullMat)
+        gunL.position.set(-0.32, 0.32, 0)
+        const gunR = new THREE.Mesh(drumCoreGeo, goldAccentMat)
+        gunR.position.set(0.32, 0.32, 0)
+        wpGroup.add(gunL, gunR)
+      }
+
+      rig.add(wpGroup)
+      conveyorWorkpieces.push(wpGroup)
+    }
+
+    // 3. Два промышленных робота-манипулятора на тумбах со сварочными головками
+    conveyorArms = []
+    const basePedGeo = new THREE.CylinderGeometry(0.34, 0.42, 0.85, 10)
+    const upperArmGeo = new THREE.BoxGeometry(0.18, 0.95, 0.18)
+    const forearmGeo = new THREE.BoxGeometry(0.14, 0.85, 0.14)
+    const torchGeo = new THREE.ConeGeometry(0.08, 0.24, 8)
+    torchGeo.rotateX(Math.PI)
+    const sparkGeo = new THREE.SphereGeometry(0.11, 8, 8)
+    disposables.push(basePedGeo, upperArmGeo, forearmGeo, torchGeo, sparkGeo)
+
+    const armConfigs: Array<[number, number]> = [
+      [-w * 0.5 - 0.25, -len * 0.24],
+      [w * 0.5 + 0.25, len * 0.24],
+    ]
+
+    for (const [ax, az] of armConfigs) {
+      const sideSign = ax < 0 ? 1 : -1
+      const ped = new THREE.Mesh(basePedGeo, frameMat)
+      ped.position.set(ax, 0.425, az)
+      rig.add(ped)
+
+      const armPivot = new THREE.Group()
+      armPivot.position.set(ax, 0.88, az)
+      armPivot.rotation.z = -sideSign * 0.42
+      rig.add(armPivot)
+
+      const upperArm = new THREE.Mesh(upperArmGeo, armOrangeMat)
+      upperArm.position.y = 0.44
+      armPivot.add(upperArm)
+
+      const forearmPivot = new THREE.Group()
+      forearmPivot.position.set(0, 0.88, 0)
+      forearmPivot.rotation.z = -sideSign * 0.78
+      armPivot.add(forearmPivot)
+
+      const forearm = new THREE.Mesh(forearmGeo, rollerMat)
+      forearm.position.y = 0.38
+
+      const torch = new THREE.Mesh(torchGeo, goldAccentMat)
+      torch.position.y = 0.88
+
+      const spark = new THREE.Mesh(sparkGeo, weldSparkMat)
+      spark.position.y = 1.04
+
+      forearmPivot.add(forearm, torch, spark)
+      conveyorArms.push({ armPivot, forearmPivot, spark })
+    }
+
   } else if (style === 'secret-rig') {
     // Секретный исследовательский стапель с голографическим проектором и био-капсулой
     const w = entity.size.x || 3.4
@@ -449,11 +594,11 @@ export const buildSecretHangarPrefab: PrefabBuilder = (entity, engine) => {
     },
   ]
 
-  return {
+    return {
     root,
     disposeBindings,
     onFrame:
-      scannerRing || liftPlatformGroup
+      scannerRing || liftPlatformGroup || conveyorWorkpieces || conveyorArms
         ? (dt, elapsed) => {
             if (scannerRing) {
               scannerRing.position.y = (entity.size.y || 3.2) * 0.5 + Math.sin(elapsed * 2.6) * 0.75
@@ -461,7 +606,25 @@ export const buildSecretHangarPrefab: PrefabBuilder = (entity, engine) => {
             if (liftPlatformGroup && entity.state.value === 'descending') {
               liftPlatformGroup.position.y -= dt * 2.2
             }
+            if (conveyorWorkpieces && conveyorWorkpieces.length > 0) {
+              const halfSpan = conveyorLen * 0.44
+              for (const wp of conveyorWorkpieces) {
+                wp.position.z += dt * 1.15
+                if (wp.position.z > halfSpan) {
+                  wp.position.z = -halfSpan
+                }
+              }
+            }
+            if (conveyorArms && conveyorArms.length > 0) {
+              for (let i = 0; conveyorArms.length > i; i++) {
+                const item = conveyorArms[i]
+                const phase = elapsed * 3.2 + i * Math.PI
+                item.forearmPivot.rotation.x = Math.sin(phase) * 0.24
+                item.spark.visible = Math.sin(elapsed * 38 + i * 5) > 0.35
+              }
+            }
           }
         : undefined,
   }
+
 }

@@ -593,4 +593,156 @@ describe('CombatService', () => {
     expect(farZombie.hp.value).toBeLessThan(100)
   })
 
+    it('должен вести крупного робота (ed209-boss) через центр стыка walkableZones и с увеличенным радиусом обхода, не ломая траекторию зомби', () => {
+    // Два соприкасающихся коридора с Г-образным поворотом (имитация лестничного марша)
+    world.bounds.value = {
+      width: 40,
+      depth: 40,
+      showBorder: false,
+      borderColor: 0x38bdf8,
+      walkableZones: [
+        { id: 'upper-hall', x: 0, z: 0, width: 10, depth: 8 },
+        { id: 'stair-landing', x: 0, z: 7, width: 5.2, depth: 6 },
+      ],
+    }
+
+    // Игрок стоит у левого края нижней площадки (x = -2.2, z = 9)
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: -2.2, y: 0, z: 9 },
+      hp: 100,
+    })
+
+    // Робот ED-209 начинает преследование сверху со смещением вправо (x = 3.0, z = 0)
+    const mech = world.spawn({
+      id: 'ed209-1',
+      kind: 'enemy',
+      prefab: 'ed209-boss',
+      position: { x: 3.0, y: 0, z: 0 },
+      size: { x: 1.8, y: 2.3, z: 1.8 },
+      hp: 850,
+      maxHp: 850,
+      meta: {
+        isBoss: true,
+        chaseSpeed: 4.0,
+        aggroRange: 40,
+        noShoot: true,
+      },
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+
+    loop.start()
+
+    // Прокручиваем 1.6 секунды движения робота к стыку зон (z = 4)
+    for (let t = 1040; 2640 >= t; t += 40) {
+      stepFrame(t)
+    }
+
+    // Робот должен сместиться к центру проёма (x ближе к 0) и продвинуться в сторону лестничной площадки
+    expect(Math.abs(mech.pos.x)).toBeLessThan(1.4)
+    expect(mech.pos.z).toBeGreaterThan(2.5)
+  })
+
+  it('должен поддерживать кастомные параметры навигации avoidRadiusPad и wideAvoidance при обходе препятствий', () => {
+    world.spawn({
+      id: 'pillar-1',
+      kind: 'prop',
+      position: { x: 0, y: 0, z: 0 },
+      size: { x: 1.6, y: 2.5, z: 1.6 },
+      collisionMode: 'solid',
+    })
+
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 5 },
+      hp: 100,
+    })
+
+    const wideBot = world.spawn({
+      id: 'wide-bot',
+      kind: 'enemy',
+      position: { x: 0.1, y: 0, z: -4 },
+      size: { x: 1.2, y: 2.0, z: 1.2 },
+      hp: 300,
+      meta: {
+        wideAvoidance: true,
+        avoidRadiusPad: 0.35,
+        chaseSpeed: 5.0,
+        aggroRange: 25,
+        noShoot: true,
+      },
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+
+    loop.start()
+    for (let t = 1040; 2400 >= t; t += 40) {
+      stepFrame(t)
+    }
+
+    // При проходе мимо колонны (полуширина 0.8 + базовый радиус 0.504 + pad 0.35 = 1.654) робот держит увеличенную дистанцию
+    const minClearance = Math.hypot(wideBot.pos.x, wideBot.pos.z)
+    expect(minClearance).toBeGreaterThan(1.55)
+    expect(wideBot.pos.z).toBeGreaterThan(-1.5)
+  })
+
+  it('должен корректно переключать оружие на пулемёт (minigun), расходовать ленту и перезаряжать магазин из резерва', () => {
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 4 },
+      hp: 100,
+    })
+
+    // Подбираем пулемёт
+    world.spawn({
+      id: 'pickup-mg',
+      kind: 'trigger',
+      position: { x: 0, y: 0, z: 4 },
+      meta: { pickupType: 'weapon-minigun' },
+    })
+
+    const moveSpy = vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: -1 })
+    const isPressedSpy = vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+
+    loop.start()
+    stepFrame(1020)
+
+    expect(combat.hasMinigunWeapon.value).toBe(true)
+    expect(combat.currentWeapon.value).toBe('minigun')
+    expect(combat.minigunClip.value).toBe(60)
+
+    // Делаем 2 выстрела очередью (cooldown пулемёта 0.085 с)
+    combat.minigunClip.value = 2
+    combat.minigunReserve.value = 60
+    moveSpy.mockReturnValue({ x: 0, z: -1 })
+    isPressedSpy.mockImplementation((code) => code === 'Space')
+
+    stepFrame(1040) // 1-й выстрел (остался 1 патрон)
+    expect(combat.minigunClip.value).toBe(1)
+
+    stepFrame(1090) // +50 мс (dt = 0.05 < 0.085, пулемёт ещё на кулдауне)
+    stepFrame(1140) // +50 мс (итого 0.10 >= 0.085 -> 2-й выстрел, 0 патронов -> автостарт перезарядки)
+    isPressedSpy.mockReturnValue(false)
+    expect(combat.minigunClip.value).toBe(0)
+    expect(combat.isReloading.value).toBe(true)
+
+    // Проматываем 1.6 секунды перезарядки пулемёта (reloadSec = 1.55)
+    for (let t = 1180; 2820 >= t; t += 40) {
+      stepFrame(t)
+    }
+
+    expect(combat.isReloading.value).toBe(false)
+    expect(combat.minigunClip.value).toBe(60)
+    expect(combat.minigunReserve.value).toBe(0)
+  })
+
 })

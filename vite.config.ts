@@ -40,7 +40,7 @@ export default defineConfig(({ mode }) => {
       emitVersionJsonPlugin(),
       VitePWA({
         registerType: 'prompt',
-        includeAssets: ['rocket-thruster.svg', 'icons/*.png'],
+        includeAssets: ['biohazard.svg', 'icons/*.png'],
         manifest: {
           name: gameTitle,
           short_name: 'Reactive 3D',
@@ -52,7 +52,7 @@ export default defineConfig(({ mode }) => {
           start_url: base,
           scope: base,
           icons: [
-            { src: `${base}rocket-thruster.svg`, sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+            { src: `${base}biohazard.svg`, sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
             { src: `${base}icons/icon-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
             { src: `${base}icons/icon-512.png`, sizes: '512x512', type: 'image/png', purpose: 'any' },
             { src: `${base}icons/icon-512-maskable.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },

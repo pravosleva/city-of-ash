@@ -69,6 +69,123 @@ export const buildEldritchHorrorV3Prefab: PrefabBuilder = (entity, engine) => {
   auraGroup.add(auraRing)
   disposables.push(auraRingGeo)
 
+  // 1Б. Левитирующий вулканический нимб из 6 раскалённых обсидиановых осколков вокруг живого босса
+  const orbitalHaloGroup = new THREE.Group()
+  orbitalHaloGroup.position.set(0, 1.95, 0)
+  orbitalHaloGroup.rotation.z = 0.18
+  rig.add(orbitalHaloGroup)
+
+  const emberShardGeo = new THREE.OctahedronGeometry(0.18, 0)
+  for (let i = 0; 6 > i; i++) {
+    const a = (i * Math.PI * 2) / 6
+    const shard = new THREE.Mesh(emberShardGeo, i % 2 === 0 ? magmaCoreMat : eyeGlowMat)
+    shard.position.set(Math.cos(a) * 1.48, Math.sin(a * 2) * 0.14, Math.sin(a) * 1.48)
+    shard.scale.set(0.85, 1.45, 0.85)
+    orbitalHaloGroup.add(shard)
+  }
+  disposables.push(emberShardGeo)
+
+  // 1В. Выжженный магматический разлом-кальдера и двойная ударная волна после гибели
+  const scorchedCrustMat = new THREE.MeshBasicMaterial({
+    color: 0x0c0708,
+    transparent: true,
+    opacity: 0.94,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  })
+  const lavaCrackMat = new THREE.MeshBasicMaterial({
+    color: 0xf97316,
+    transparent: true,
+    opacity: 0.9,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+    polygonOffsetUnits: -3,
+  })
+  const shockWaveMat = new THREE.MeshBasicMaterial({
+    color: 0xfef08a,
+    transparent: true,
+    opacity: 0.95,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  })
+
+  const deathRiftGroup = new THREE.Group()
+  deathRiftGroup.position.y = 0.085
+  deathRiftGroup.visible = false
+  root.add(deathRiftGroup)
+
+  const crustGeo = new THREE.CircleGeometry(3.4, 32)
+  crustGeo.rotateX(-Math.PI / 2)
+  const crustMesh = new THREE.Mesh(crustGeo, scorchedCrustMat)
+
+  const calderaMidGeo = new THREE.CircleGeometry(1.9, 28)
+  calderaMidGeo.rotateX(-Math.PI / 2)
+  const calderaMid = new THREE.Mesh(calderaMidGeo, crimsonPustuleMat)
+  calderaMid.position.y = 0.004
+
+  const calderaCoreGeo = new THREE.CircleGeometry(1.05, 24)
+  calderaCoreGeo.rotateX(-Math.PI / 2)
+  const calderaCore = new THREE.Mesh(calderaCoreGeo, lavaCrackMat)
+  calderaCore.position.y = 0.008
+
+  // 8 расходящихся огненных трещин-лучей от центра кальдеры
+  const fissureGeo = new THREE.PlaneGeometry(0.18, 2.75)
+  fissureGeo.rotateX(-Math.PI / 2)
+  for (let f = 0; 8 > f; f++) {
+    const ang = (f * Math.PI * 2) / 8 + (f % 2) * 0.14
+    const fissure = new THREE.Mesh(fissureGeo, f % 2 === 0 ? lavaCrackMat : eyeGlowMat)
+    fissure.position.set(Math.sin(ang) * 1.55, 0.006, Math.cos(ang) * 1.55)
+    fissure.rotation.y = ang
+    fissure.scale.set(f % 2 === 0 ? 1.15 : 0.75, 1, 0.85 + (f % 3) * 0.15)
+    deathRiftGroup.add(fissure)
+  }
+
+  // Обугленные базальтовые глыбы по краям разлома
+  const slagGeo = new THREE.DodecahedronGeometry(0.32, 0)
+  for (let s = 0; 10 > s; s++) {
+    const ang = (s * Math.PI * 2) / 10 + 0.3
+    const dist = 1.15 + (s % 3) * 0.65
+    const slag = new THREE.Mesh(slagGeo, s % 2 === 0 ? hornMat : crimsonPustuleMat)
+    slag.position.set(Math.cos(ang) * dist, 0.08, Math.sin(ang) * dist)
+    slag.scale.set(1.25, 0.42, 1.05)
+    slag.rotation.set(0.2, ang, 0.15)
+    deathRiftGroup.add(slag)
+  }
+
+  deathRiftGroup.add(crustMesh, calderaMid, calderaCore)
+
+  // Расширяющаяся огненная ударная волна и точечный прожектор взрыва
+  const shockWaveGeo = new THREE.RingGeometry(0.65, 1.05, 36)
+  shockWaveGeo.rotateX(-Math.PI / 2)
+  const shockWaveMesh = new THREE.Mesh(shockWaveGeo, shockWaveMat)
+  shockWaveMesh.position.y = 0.15
+  shockWaveMesh.visible = false
+  root.add(shockWaveMesh)
+
+  const deathFlashLight = new THREE.PointLight(0xf97316, 0, 30, 1.4)
+  deathFlashLight.position.set(0, 1.9, 0)
+  root.add(deathFlashLight)
+
+  deathRiftGroup.traverse((child) => {
+    child.frustumCulled = false
+  })
+  shockWaveMesh.frustumCulled = false
+
+  disposables.push(
+    scorchedCrustMat,
+    lavaCrackMat,
+    shockWaveMat,
+    crustGeo,
+    calderaMidGeo,
+    calderaCoreGeo,
+    fissureGeo,
+    slagGeo,
+    shockWaveGeo
+  )
+
   // 2. Исполинская обугленно-багровая туша с пылающим ядром, короной рогов и 9 глазами
   const bodyGroup = new THREE.Group()
   bodyGroup.position.set(0, 1.38, 0)
@@ -192,154 +309,239 @@ export const buildEldritchHorrorV3Prefab: PrefabBuilder = (entity, engine) => {
 
   const drops: EmberDropState[] = []
   for (let i = 0; DROP_POOL_SIZE > i; i++) {
-    const mesh = new THREE.Mesh(dropGeo, i % 2 === 0 ? magmaCoreMat : crimsonPustuleMat)
-    mesh.visible = false
-    root.add(mesh)
-    drops.push({ mesh, active: false, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.65 })
-  }
+const mesh = new THREE.Mesh(dropGeo, i % 2 === 0 ? magmaCoreMat : crimsonPustuleMat)
+mesh.visible = false
+root.add(mesh)
+drops.push({ mesh, active: false, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.65 })
+}
+let dropCursor = 0
+let aftermathEmberTimer = 0
+let hitFlashTimer = 0
+let prevHp = entity.hp.value
 
-  let dropCursor = 0
-  let hitFlashTimer = 0
-  let prevHp = entity.hp.value
   let hasDied = false
-  const DEATH_ANIM_SEC = 1.65
+  let riftRevealed = false
+  let shockWaveProgress = 0
+  const DEATH_ANIM_SEC = 3.4
   let deathTimer = 0
   let deathPulseTimer = 0
-  let prevX = entity.pos.x
-  let prevZ = entity.pos.z
-  let stridePhase = 0
 
-  const spawnEmberBurst = (count: number, power: number, spreadWidth = 2.4) => {
-    const dirX = entity.lastHitDir.x
-    const dirZ = entity.lastHitDir.z
-    const host = root.parent ?? root
-    const isWorldHost = host !== root
+let prevX = entity.pos.x
+let prevZ = entity.pos.z
+let stridePhase = 0
+const spawnEmberBurst = (count: number, power: number, spreadWidth = 2.4) => {
+const dirX = entity.lastHitDir.x
+const dirZ = entity.lastHitDir.z
+const host = root.parent ?? root
+const isWorldHost = host !== root
+for (let i = 0; count > i; i++) {
+const slot = drops[dropCursor]
+dropCursor = (dropCursor + 1) % DROP_POOL_SIZE
+if (slot.mesh.parent !== host) host.add(slot.mesh)
+slot.active = true
+slot.life = 0
+slot.maxLife = 0.45 + Math.random() * 0.35
+slot.mesh.visible = true
+slot.mesh.position.set(
+(isWorldHost ? entity.pos.x : 0) + (Math.random() - 0.5) * 0.9,
+(isWorldHost ? entity.pos.y : 0) + 1.25 + Math.random() * 0.6,
+(isWorldHost ? entity.pos.z : 0) + (Math.random() - 0.5) * 0.9
+)
+const spread = (Math.random() - 0.5) * spreadWidth
+slot.vx = (dirX + -dirZ * spread) * (power * (0.7 + Math.random() * 0.85))
+slot.vz = (dirZ + dirX * spread) * (power * (0.7 + Math.random() * 0.85))
+slot.vy = 2.4 + Math.random() * (power * 0.95)
+}
+}
+const disposeBindings = [
+engine.effect(() => {
+const hp = entity.hp.value
+if (prevHp > hp && entity.isActive.value) {
+hitFlashTimer = 0.095
+spawnEmberBurst(0 >= hp ? 28 : 9, 0 >= hp ? 6.8 : 4.0)
+}
+prevHp = hp
+}),
+engine.effect(() => {
+const alive = entity.isAlive.value
+const active = entity.isActive.value
+if (alive && hasDied) {
+hasDied = false
+riftRevealed = false
+shockWaveProgress = 0
+deathTimer = 0
+deathRiftGroup.visible = false
+shockWaveMesh.visible = false
+deathFlashLight.intensity = 0
+orbitalHaloGroup.visible = true
+rig.scale.setScalar(scaleFactor)
+rig.position.y = 0
+for (const d of drops) {
+d.active = false
+d.mesh.visible = false
+}
+}
 
-    for (let i = 0; count > i; i++) {
-      const slot = drops[dropCursor]
-      dropCursor = (dropCursor + 1) % DROP_POOL_SIZE
-      if (slot.mesh.parent !== host) host.add(slot.mesh)
-
-      slot.active = true
-      slot.life = 0
-      slot.maxLife = 0.45 + Math.random() * 0.35
-      slot.mesh.visible = true
-      slot.mesh.position.set(
-        (isWorldHost ? entity.pos.x : 0) + (Math.random() - 0.5) * 0.9,
-        (isWorldHost ? entity.pos.y : 0) + 1.25 + Math.random() * 0.6,
-        (isWorldHost ? entity.pos.z : 0) + (Math.random() - 0.5) * 0.9
-      )
-      const spread = (Math.random() - 0.5) * spreadWidth
-      slot.vx = (dirX + -dirZ * spread) * (power * (0.7 + Math.random() * 0.85))
-      slot.vz = (dirZ + dirX * spread) * (power * (0.7 + Math.random() * 0.85))
-      slot.vy = 2.4 + Math.random() * (power * 0.95)
-    }
-  }
-
-  const disposeBindings = [
-    engine.effect(() => {
-      const hp = entity.hp.value
-      if (prevHp > hp && entity.isActive.value) {
-        hitFlashTimer = 0.095
-        spawnEmberBurst(0 >= hp ? 28 : 9, 0 >= hp ? 6.8 : 4.0)
-      }
-      prevHp = hp
-    }),
-    engine.effect(() => {
-      const alive = entity.isAlive.value
-      const active = entity.isActive.value
-
-      if (alive && hasDied) {
-        hasDied = false
-        deathTimer = 0
-        rig.position.y = 0
-        for (const d of drops) {
-          d.active = false
-          d.mesh.visible = false
-        }
-      }
-      if (!alive && !hasDied && active) {
+if (!alive && !hasDied && active) {
         hasDied = true
+        riftRevealed = true
         deathTimer = DEATH_ANIM_SEC
         deathPulseTimer = 0.22
         auraGroup.visible = false
+        orbitalHaloGroup.visible = false
+        deathRiftGroup.visible = true
+        shockWaveMesh.visible = true
+        shockWaveProgress = 0.01
+        deathFlashLight.intensity = 28
       }
 
-      rig.visible = alive || deathTimer > 0
-      root.visible = active && (alive || deathTimer > 0 || drops.some((d) => d.active))
-    }),
-    () => {
-      for (const d of drops) d.mesh.parent?.remove(d.mesh)
-      for (const item of disposables) item.dispose()
-    },
-  ]
+rig.visible = alive || deathTimer > 0
+root.visible = active && (alive || deathTimer > 0 || riftRevealed || drops.some((d) => d.active))
+}),
+() => {
+for (const d of drops) d.mesh.parent?.remove(d.mesh)
+for (const item of disposables) item.dispose()
+},
+]
+return {
+root,
+disposeBindings,
+onFrame: (dt, elapsed) => {
+for (const d of drops) {
+if (!d.active) continue
+d.life += dt
+if (d.life >= d.maxLife) {
+d.active = false
+d.mesh.visible = false
+continue
+}
+d.vy -= 14 * dt
+d.mesh.position.x += d.vx * dt
+d.mesh.position.y += d.vy * dt
+d.mesh.position.z += d.vz * dt
+const isWorldDrop = d.mesh.parent !== root
+const wx = isWorldDrop ? d.mesh.position.x : entity.pos.x + d.mesh.position.x
+const wz = isWorldDrop ? d.mesh.position.z : entity.pos.z + d.mesh.position.z
+const gy = world.getElevationAt(wx, wz)
+const fy = isWorldDrop ? gy + 0.04 : gy - entity.pos.y + 0.04
+if (fy >= d.mesh.position.y) {
+d.mesh.position.y = fy
+d.vy = Math.abs(d.vy) * 0.35
+d.vx *= 0.65
+d.vz *= 0.65
+}
+d.mesh.scale.setScalar(Math.max(0.2, 1 - d.life / d.maxLife))
+}
 
-  return {
-    root,
-    disposeBindings,
-    onFrame: (dt, elapsed) => {
-      for (const d of drops) {
-        if (!d.active) continue
-        d.life += dt
-        if (d.life >= d.maxLife) {
-          d.active = false
-          d.mesh.visible = false
-          continue
-        }
-        d.vy -= 14 * dt
-        d.mesh.position.x += d.vx * dt
-        d.mesh.position.y += d.vy * dt
-        d.mesh.position.z += d.vz * dt
-
-        const isWorldDrop = d.mesh.parent !== root
-        const wx = isWorldDrop ? d.mesh.position.x : entity.pos.x + d.mesh.position.x
-        const wz = isWorldDrop ? d.mesh.position.z : entity.pos.z + d.mesh.position.z
-        const gy = world.getElevationAt(wx, wz)
-        const fy = isWorldDrop ? gy + 0.04 : gy - entity.pos.y + 0.04
-        if (fy >= d.mesh.position.y) {
-          d.mesh.position.y = fy
-          d.vy = Math.abs(d.vy) * 0.35
-          d.vx *= 0.65
-          d.vz *= 0.65
-        }
-        d.mesh.scale.setScalar(Math.max(0.2, 1 - d.life / d.maxLife))
-      }
-
-      // Предсмертная агония без сжатия в точку
+        // Предсмертная агония и утопание туши по оси Y в пылающий магматический разлом
       if (!entity.isAlive.value) {
+        if (shockWaveProgress > 0 && 1 > shockWaveProgress) {
+          shockWaveProgress = Math.min(1, shockWaveProgress + dt * 1.25)
+          const waveScale = 0.85 + shockWaveProgress * 8.2
+          shockWaveMesh.scale.setScalar(waveScale)
+          shockWaveMat.opacity = (1 - shockWaveProgress) * 0.95
+          if (shockWaveProgress >= 1) {
+            shockWaveMesh.visible = false
+          }
+        }
+
         if (deathTimer > 0) {
           deathTimer = Math.max(0, deathTimer - dt)
-          const progress = 1 - deathTimer / DEATH_ANIM_SEC
+          const progress = 1 - deathTimer / DEATH_ANIM_SEC // 0 -> 1
+          const sinkPhase = Math.max(0, (progress - 0.25) / 0.75) // 0.0..0.25 агония, 0.25..1.0 погружение под пол
+
           deathPulseTimer -= dt
           if (0 >= deathPulseTimer) {
             deathPulseTimer = 0.24
-            spawnEmberBurst(14, 5.8, 2.8)
-}
-rig.position.y = -progress * 0.45
-bodyGroup.position.x = Math.sin(elapsed * 48) * 0.14 * (1 - progress)
-bodyGroup.position.z = Math.cos(elapsed * 42) * 0.14 * (1 - progress)
-ashFleshMat.emissiveIntensity = 0.5 + Math.sin(elapsed * 32) * 0.4
-for (const t of tentacles) {
-for (let s = 0; t.joints.length > s; s++) {
-const j = t.joints[s]
-const spasm = elapsed * 18 + t.phase * 1.7 + s * 0.9
-j.pivot.rotation.x = j.basePitch + Math.sin(spasm) * (0.35 + s * 0.08)
-j.pivot.rotation.z = Math.cos(spasm * 1.2) * (0.32 + s * 0.07)
-}
-}
-if (0 >= deathTimer) {
-spawnEmberBurst(28, 7.2, 3.2)
-rig.visible = false
-}
-}
-return
-}
+            spawnEmberBurst(12, 5.2, 2.6)
+          }
+
+          // Плавное погружение по оси Y в кальдеру (от 0 до -3.1 м) с лёгким креном туши
+          rig.scale.setScalar(scaleFactor)
+          rig.position.y = -(progress * 0.45 + sinkPhase * sinkPhase * 2.65)
+          rig.rotation.z = Math.sin(sinkPhase * Math.PI * 0.5) * 0.16
+
+          bodyGroup.position.x = Math.sin(elapsed * 44) * 0.12 * (1 - progress)
+          bodyGroup.position.z = Math.cos(elapsed * 38) * 0.12 * (1 - progress)
+          ashFleshMat.emissiveIntensity = 0.75 + progress * 2.0 + Math.sin(elapsed * 34) * 0.4
+          crimsonPustuleMat.emissiveIntensity = 1.2 + progress * 2.0
+          deathFlashLight.intensity = 18 + (1 - sinkPhase) * 16
+
+          // Щупальца тянутся вверх из разлома по мере утопания
+          for (const t of tentacles) {
+            for (let s = 0; t.joints.length > s; s++) {
+              const j = t.joints[s]
+              const spasm = elapsed * 16 + t.phase * 1.7 + s * 0.9
+              const reachUp = -sinkPhase * 0.42
+              j.pivot.rotation.x = j.basePitch + reachUp + Math.sin(spasm) * (0.28 + s * 0.06)
+              j.pivot.rotation.z = Math.cos(spasm * 1.2) * (0.26 + s * 0.06)
+            }
+          }
+
+          // Пульсация кальдеры во время погружения
+          lavaCrackMat.opacity = 0.78 + Math.sin(elapsed * 4.5) * 0.2
+          calderaCore.scale.setScalar(0.92 + Math.sin(elapsed * 5.0) * 0.1)
+
+          if (0 >= deathTimer) {
+            spawnEmberBurst(26, 6.8, 3.0)
+            rig.visible = false
+            root.visible = true
+          }
+        } else if (riftRevealed) {
+
+  root.visible = true
+  if (deathFlashLight.intensity > 2.8) {
+  deathFlashLight.intensity = Math.max(2.8, deathFlashLight.intensity - dt * 30)
+  } else {
+  deathFlashLight.intensity = 2.8 + Math.sin(elapsed * 4.5) * 0.75
+  }
+  if (shockWaveProgress > 0 && 1 > shockWaveProgress) {
+  shockWaveProgress = Math.min(1, shockWaveProgress + dt * 1.35)
+  const waveScale = 0.85 + shockWaveProgress * 8.0
+  shockWaveMesh.scale.setScalar(waveScale)
+  shockWaveMat.opacity = (1 - shockWaveProgress) * 0.95
+  if (shockWaveProgress >= 1) {
+  shockWaveMesh.visible = false
+  }
+  }
+  // Пульсация магматического разлома и поднимающиеся вверх раскалённые искры-угли
+  lavaCrackMat.opacity = 0.74 + Math.sin(elapsed * 4.0) * 0.22
+  calderaCore.scale.setScalar(0.92 + Math.sin(elapsed * 4.8) * 0.1)
+  aftermathEmberTimer -= dt
+  if (0 >= aftermathEmberTimer) {
+  aftermathEmberTimer = 0.26
+  const ang = Math.random() * Math.PI * 2
+  const r = Math.random() * 2.2
+  const host = root.parent ?? root
+  const isWorldHost = host !== root
+  const slot = drops[dropCursor]
+  dropCursor = (dropCursor + 1) % DROP_POOL_SIZE
+  if (slot.mesh.parent !== host) host.add(slot.mesh)
+  slot.active = true
+  slot.life = 0
+  slot.maxLife = 0.75
+  slot.mesh.visible = true
+  slot.mesh.position.set(
+  (isWorldHost ? entity.pos.x : 0) + Math.cos(ang) * r,
+  (isWorldHost ? entity.pos.y : 0) + 0.14,
+  (isWorldHost ? entity.pos.z : 0) + Math.sin(ang) * r
+  )
+  slot.vx = Math.cos(ang) * 0.25
+  slot.vy = 1.75
+  slot.vz = Math.sin(ang) * 0.25
+  }
+  }
+  return
+  }
+
 if (hitFlashTimer > 0) {
 hitFlashTimer = Math.max(0, hitFlashTimer - dt)
 ashFleshMat.emissiveIntensity = 0.22 + (hitFlashTimer / 0.095) * 0.85
 } else {
 ashFleshMat.emissiveIntensity = 0.22
 }
+orbitalHaloGroup.rotation.y = elapsed * 1.85
+orbitalHaloGroup.position.y = 1.95 + Math.sin(elapsed * 2.8) * 0.12
 heartCore.rotation.y = elapsed * 2.8
 const lastShotAt = Number(entity.meta.lastShotAt ?? 0)
 const shotAgeMs = lastShotAt > 0 ? performance.now() - lastShotAt : Infinity
