@@ -22,8 +22,8 @@ export const CHAPTER_1_MISSION_NOIR_5: ScenarioDefinition = {
     en: '[PRIMARY=City of Ash. Chapter V][SECONDARY=Vance’s Citadel]',
   },
   initialObjective: {
-    ru: 'Прорвитесь с вертолётной террасы к шлюзу лифтового атриума Цитадели',
-    en: 'Fight across the helipad terrace to the Citadel atrium airlock',
+    ru: 'Спуститесь с вертолётной террасы по парадной лестнице в Атриум и запустите трансляцию «Чёрного реестра» ([E])',
+    en: 'Descend the grand staircase from the helipad terrace into the Atrium and launch the "Black Ledger" broadcast ([E])',
   },
   showRadar: true,
   topDownCameraHeight: 19,
@@ -917,10 +917,10 @@ meta: { zoneName: 'mission-exit-zone' },
 },
 ],
   rules: [
-    // === ШАГ 1: ВСТУПИТЕЛЬНЫЙ ДИАЛОГ КАЯ И МИРЫ НА КРЫШЕ ЦИТАДЕЛИ ===
+    // === ШАГ 1: ВСТУПИТЕЛЬНЫЙ ДИАЛОГ КАЯ И МИРЫ НА КРЫШЕ ЦИТАДЕЛИ -> ОТКРЫТИЕ СПУСКА В АТРИУМ ===
     {
-      id: 'noir5-intro-monologue',
-      name: 'Вступительный диалог Кая и Миры на вертолётной террасе Цитадели',
+      id: 'noir5-intro-and-open-atrium',
+      name: 'Вступительный диалог Кая и Миры на вертолётной террасе и открытие шлюза в Атриум',
       once: true,
       logic: 'AND',
       conditions: [
@@ -928,16 +928,26 @@ meta: { zoneName: 'mission-exit-zone' },
       ],
       actions: [
         { id: 'a5-weapons-ready', type: 'setFlag', key: 'weaponsDisabled', value: false },
+        { id: 'a5-flag-roof', type: 'setFlag', key: 'roofCleared', value: true },
+        {
+          id: 'a5-open-lg',
+          type: 'setEntityState',
+          targetId: 'citadel-lobby-gate',
+          state: 'open',
+          soundUrl: 'https://pravosleva.pro',
+        },
         {
           id: 'a5-intro-dlg',
           type: 'showDialog',
           speaker: { ru: 'Мира (по связи с вертолёта)', en: 'Mira (Helicopter Comms)' },
           text: {
-            ru: '«Кай, ухожу на второй круг над башней! Спускайся в Атриум трансляции, подключай „Чёрный реестр“ к главному ретранслятору города и бери Вэнса, пока он не сжёг архивы!»',
-            en: '«Kai, circling the spire! Push down into the Broadcast Atrium, hook the "Black Ledger" into the city relay, and take Vance before he purges the archives!»',
+            ru: '«Кай, высадка прошла чисто, ухожу на второй круг над башней! Спускайся по парадной лестнице в Атриум трансляции, подключай „Чёрный реестр“ к главному ретранслятору города и бери Вэнса, пока он не сжёг архивы!»',
+            en: '«Kai, drop zone is clear, circling the spire! Push down the grand staircase into the Broadcast Atrium, hook the "Black Ledger" into the city relay, and take Vance before he purges the archives!»',
           },
         },
-        { id: 'a5-intro-wait', type: 'wait', ms: 4600 },
+        { id: 'a5-wait-lg', type: 'wait', ms: 650 },
+        { id: 'a5-despawn-lg', type: 'despawnEntity', targetId: 'citadel-lobby-gate' },
+        { id: 'a5-intro-wait', type: 'wait', ms: 3950 },
         { id: 'a5-intro-clear', type: 'clearDialog' },
       ],
     },
