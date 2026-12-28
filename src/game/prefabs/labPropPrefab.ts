@@ -46,6 +46,11 @@ export const buildLabPropPrefab: PrefabBuilder = (entity, engine) => {
 
   let specimenMesh: THREE.Group | null = null
   let cameraHead: THREE.Group | null = null
+  let moldAnimRef: {
+    spores: Array<{ mesh: THREE.Mesh; baseX: number; baseY: number; baseZ: number; offset: number }>
+    nodes: Array<{ mesh: THREE.Mesh; baseScale: number; offset: number }>
+    ring: THREE.Mesh
+  } | null = null
   const phase = (entity.pos.x + entity.pos.z) * 0.7
 
   if (style === 'bio-tank') {
@@ -152,38 +157,207 @@ export const buildLabPropPrefab: PrefabBuilder = (entity, engine) => {
 
     body.add(blood, torso, legL, legR, armL, armR, head)
     root.add(body)
-  } else if (style === 'alien-mold') {
-    // Наросты инопланетной биоплесени на стенах и полу со светящимися спорами
-    const w = entity.size.x || 1.6
+    } else if (style === 'alien-mold') {
+    // Ветвистая инопланетная биоплесень: ползучий мицелий по полу и заползающие отростки на соседние стены/колонны
+    const world = engine.inject(WorldService)
+    const w = entity.size.x || 1.8
     const h = entity.size.y || 1.4
-    const nodeGeo = new THREE.DodecahedronGeometry(0.45, 0)
-    const sporeGeo = new THREE.SphereGeometry(0.11, 8, 8)
-    disposables.push(nodeGeo, sporeGeo)
+    const spreadR = Math.max(1.25, w * 0.68)
 
-    const count = Math.max(4, Math.round((w + h) * 2.5))
-    for (let i = 0; count > i; i++) {
-      const k = i / count
-      const node = new THREE.Mesh(nodeGeo, moldMat)
-      const scale = 0.55 + ((i * 37) % 10) * 0.09
-      node.scale.set(scale * 1.2, scale, scale)
-      node.position.set(
-        Math.sin(i * 2.4 + phase) * (w * 0.42),
-        0.2 + k * Math.max(0.3, h - 0.3),
-        Math.cos(i * 1.9 + phase) * 0.32
-      )
-      root.add(node)
+    const branchVeinMat = new THREE.MeshLambertMaterial({
+      color: entity.color || 0x4d7c0f,
+      emissive: entity.color || 0x3f6212,
+      emissiveIntensity: 0.32,
+    })
+    const podGlowMat = new THREE.MeshBasicMaterial({ color: 0xa3e635 })
+    const radDiscMat = new THREE.MeshBasicMaterial({
+      color: 0x365314,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    })
+    const radRingMat = new THREE.MeshBasicMaterial({
+      color: 0x84cc16,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.56,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
+    })
 
+    const radDiscGeo = new THREE.CircleGeometry(spreadR * 1.08, 28)
+    radDiscGeo.rotateX(-Math.PI / 2)
+    const radRingGeo = new THREE.RingGeometry(spreadR * 0.96, spreadR * 1.08, 28)
+    radRingGeo.rotateX(-Math.PI / 2)
+
+    const nodeGeo = new THREE.DodecahedronGeometry(0.32, 0)
+    const sporeGeo = new THREE.SphereGeometry(0.085, 7, 7)
+    const mainTendrilGeo = new THREE.CylinderGeometry(0.032, 0.085, 1.0, 6)
+    mainTendrilGeo.translate(0, 0.5, 0)
+    mainTendrilGeo.rotateX(Math.PI / 2)
+
+    const subTendrilGeo = new THREE.CylinderGeometry(0.016, 0.045, 1.0, 5)
+    subTendrilGeo.translate(0, 0.5, 0)
+    subTendrilGeo.rotateX(Math.PI / 2)
+
+    disposables.push(
+      branchVeinMat,
+      podGlowMat,
+      radDiscMat,
+      radRingMat,
+      radDiscGeo,
+      radRingGeo,
+      nodeGeo,
+      sporeGeo,
+      mainTendrilGeo,
+      subTendrilGeo
+    )
+
+    const radDisc = new THREE.Mesh(radDiscGeo, radDiscMat)
+    radDisc.position.y = 0.03
+    const radRing = new THREE.Mesh(radRingGeo, radRingMat)
+    radRing.position.y = 0.036
+    root.add(radDisc, radRing)
+
+    const animNodes: Array<{ mesh: THREE.Mesh; baseScale: number; offset: number }> = []
+    const animSpores: Array<{ mesh: THREE.Mesh; baseX: number; baseY: number; baseZ: number; offset: number }> = []
+
+    // 1. Центральный споровый узел и купол плодовых тел
+    for (let c = 0; 5 > c; c++) {
+      const ang = (c * Math.PI * 2) / 5 + phase
+      const dist = c === 0 ? 0 : 0.28 + (c % 2) * 0.16
+      const sc = c === 0 ? 1.35 : 0.72 + (c % 3) * 0.18
+      const bulb = new THREE.Mesh(nodeGeo, c % 2 === 0 ? moldMat : branchVeinMat)
+      bulb.position.set(Math.cos(ang) * dist, 0.16 + (c === 0 ? 0.12 : 0), Math.sin(ang) * dist)
+      bulb.scale.set(sc * 1.15, sc * 0.85, sc * 1.15)
+      bulb.rotation.set(0.2, ang, 0.15)
+      root.add(bulb)
+      animNodes.push({ mesh: bulb, baseScale: sc, offset: c * 1.1 })
+    }
+
+    // 2. Ветвистый мицелий на полу (8 главных стеблей + боковые ответвления + спорангии на развилках)
+    const armCount = 8
+    for (let i = 0; armCount > i; i++) {
+      const baseYaw = (i * Math.PI * 2) / armCount + Math.sin(i * 1.7 + phase) * 0.25
+      const seg1Len = spreadR * (0.48 + ((i * 29) % 10) * 0.032)
+
+      const stem1 = new THREE.Mesh(mainTendrilGeo, branchVeinMat)
+      stem1.position.set(0, 0.055, 0)
+      stem1.rotation.y = baseYaw
+      stem1.scale.set(1, 0.55, seg1Len)
+      root.add(stem1)
+
+      const j1X = Math.sin(baseYaw) * seg1Len
+      const j1Z = Math.cos(baseYaw) * seg1Len
+
+      // Узел-развилка со светящейся капсулой
+      const jointPod = new THREE.Mesh(nodeGeo, podGlowMat)
+      jointPod.position.set(j1X, 0.08, j1Z)
+      jointPod.scale.set(0.42, 0.28, 0.42)
+      root.add(jointPod)
+      animNodes.push({ mesh: jointPod, baseScale: 0.42, offset: i * 0.9 })
+
+      // Продолжение основного побега с изгибом
+      const yaw2 = baseYaw + (i % 2 === 0 ? 0.34 : -0.34)
+      const seg2Len = seg1Len * 0.72
+      const stem2 = new THREE.Mesh(subTendrilGeo, branchVeinMat)
+      stem2.position.set(j1X, 0.048, j1Z)
+      stem2.rotation.y = yaw2
+      stem2.scale.set(1, 0.5, seg2Len)
+      root.add(stem2)
+
+      // Боковой ветвистый отросток в сторону
+      const branchYaw = baseYaw + (i % 2 === 0 ? -0.62 : 0.62)
+      const branchLen = seg1Len * 0.64
+      const subStem = new THREE.Mesh(subTendrilGeo, moldMat)
+      subStem.position.set(j1X * 0.72, 0.045, j1Z * 0.72)
+      subStem.rotation.y = branchYaw
+      subStem.scale.set(0.95, 0.48, branchLen)
+      root.add(subStem)
+
+      // Парящая спора над ветвью
       if (i % 2 === 0) {
-        const spore = new THREE.Mesh(sporeGeo, sporeMat)
-        spore.position.set(
-          node.position.x + 0.18,
-          node.position.y + 0.15,
-          node.position.z + 0.22
-        )
-        root.add(spore)
+        const sp = new THREE.Mesh(sporeGeo, podGlowMat)
+        const sx = j1X + Math.sin(yaw2) * (seg2Len * 0.5)
+        const sz = j1Z + Math.cos(yaw2) * (seg2Len * 0.5)
+        const sy = 0.36 + (i % 3) * 0.18
+        sp.position.set(sx, sy, sz)
+        root.add(sp)
+        animSpores.push({ mesh: sp, baseX: sx, baseY: sy, baseZ: sz, offset: i * 1.3 })
       }
     }
+
+        // 3. Поиск ближайших стен, колонн и установок (в радиусе 3.4 м) — пускаем туда ползучие вертикальные ветви!
+    for (const other of world.getAllEntities()) {
+      if (other.id === entity.id || other.kind !== 'prop' || other.collisionMode.value !== 'solid') continue
+      if (!other.isActive.value || other.meta.hidden || 1.1 > (other.size.y || 0)) continue
+
+      const halfX = (other.size.x || 1) * 0.5
+      const halfZ = (other.size.z || 1) * 0.5
+      const minX = other.pos.x - halfX
+      const maxX = other.pos.x + halfX
+      const minZ = other.pos.z - halfZ
+      const maxZ = other.pos.z + halfZ
+
+      const closestX = Math.max(minX, Math.min(maxX, entity.pos.x))
+      const closestZ = Math.max(minZ, Math.min(maxZ, entity.pos.z))
+      const dx = closestX - entity.pos.x
+      const dz = closestZ - entity.pos.z
+      const dist = Math.hypot(dx, dz)
+
+      if (dist > 0.15 && 3.4 >= dist) {
+        // Тянем корневой стебель по полу до точки касания со стеной/колонной
+        const bridgeYaw = Math.atan2(dx, dz)
+        const bridge = new THREE.Mesh(mainTendrilGeo, branchVeinMat)
+        bridge.position.set(0, 0.055, 0)
+        bridge.rotation.y = bridgeYaw
+        bridge.scale.set(1.15, 0.55, dist + 0.06)
+        root.add(bridge)
+
+        // Нормаль от стены к очагу плесени, чтобы ветви не утопали внутри геометрии стены
+        const invD = 1 / dist
+        const nx = -dx * invD
+        const nz = -dz * invD
+        const wallX = dx + nx * 0.06
+        const wallZ = dz + nz * 0.06
+        const wallFacingYaw = Math.atan2(nx, nz)
+
+        const climbGroup = new THREE.Group()
+        climbGroup.position.set(wallX, 0.05, wallZ)
+        climbGroup.rotation.y = wallFacingYaw
+        root.add(climbGroup)
+
+        const climbH = Math.min(other.size.y - 0.25, Math.max(1.4, h * 1.35))
+        for (let v = 0; 4 > v; v++) {
+          const spreadAngle = (v - 1.5) * 0.36
+          const vLen = climbH * (0.65 + (v % 2) * 0.28)
+          const climber = new THREE.Mesh(mainTendrilGeo, v % 2 === 0 ? branchVeinMat : moldMat)
+          // Направляем цилиндр вверх (+Y) с расхождением веером вдоль плоскости стены
+          climber.rotation.x = -Math.PI / 2
+          climber.rotation.z = spreadAngle
+          climber.scale.set(0.95, 0.5, vLen)
+          climbGroup.add(climber)
+
+          // Боковой усик на стене и споровая капсула на кончике
+          const tipX = -Math.sin(spreadAngle) * vLen
+          const tipY = Math.cos(spreadAngle) * vLen
+          const wallPod = new THREE.Mesh(nodeGeo, podGlowMat)
+          wallPod.position.set(tipX, tipY, 0.04)
+          wallPod.scale.set(0.32, 0.32, 0.22)
+          climbGroup.add(wallPod)
+          animNodes.push({ mesh: wallPod, baseScale: 0.32, offset: v * 1.4 + dist })
+        }
+      }
+    }
+
+    moldAnimRef = { spores: animSpores, nodes: animNodes, ring: radRing }
   } else if (style === 'security-camera') {
+
     // Настенная камера видеонаблюдения с поворачивающимся объективом и красным индикатором
     const rotY = Number(entity.meta.rotY ?? 0)
     const baseGroup = new THREE.Group()
@@ -283,177 +457,6 @@ export const buildLabPropPrefab: PrefabBuilder = (entity, engine) => {
     root.add(fixture, tube, floorPool)
 
     lampRef = { tubeMat, poolMat, flicker }
-  } else if (style === 'alien-mold') {
-    // Ярко-зелёная радиоактивная аура вокруг плесени
-    const radRadius = Math.max(1.8, (entity.size.x || 1.6) * 0.65)
-    const radDiscGeo = new THREE.CircleGeometry(radRadius, 28)
-    radDiscGeo.rotateX(-Math.PI / 2)
-    const radRingGeo = new THREE.RingGeometry(radRadius - 0.1, radRadius, 28)
-    radRingGeo.rotateX(-Math.PI / 2)
-
-    const radDiscMat = new THREE.MeshBasicMaterial({
-      color: 0x22c55e,
-      transparent: true,
-      opacity: 0.16,
-      depthWrite: false,
-    })
-    const radRingMat = new THREE.MeshBasicMaterial({
-      color: 0x4ade80,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.68,
-      depthWrite: false,
-    })
-    disposables.push(radDiscGeo, radRingGeo, radDiscMat, radRingMat)
-
-    const radDisc = new THREE.Mesh(radDiscGeo, radDiscMat)
-    radDisc.position.y = 0.018
-    const radRing = new THREE.Mesh(radRingGeo, radRingMat)
-    radRing.position.y = 0.024
-    root.add(radDisc, radRing)
-
-    } else if (style === 'scientist') {
-    // Учёный в белом халате и очках сидит в командном кресле перед пультом и поворачивает голову к игроку
-    const world = engine.inject(WorldService)
-    const rotY = Number(entity.meta.rotY ?? 0)
-    const sciGroup = new THREE.Group()
-    sciGroup.rotation.y = rotY
-    root.add(sciGroup)
-
-    // --- 1. Командное кресло (крестовина, газлифт, сиденье, спинка, подлокотники) ---
-    const chairBaseGeo = new THREE.CylinderGeometry(0.36, 0.42, 0.08, 12)
-    const chairStemGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.42, 8)
-    const seatGeo = new THREE.BoxGeometry(0.66, 0.1, 0.62)
-    const backrestGeo = new THREE.BoxGeometry(0.62, 0.86, 0.12)
-    const armrestGeo = new THREE.BoxGeometry(0.08, 0.06, 0.48)
-    const armrestPostGeo = new THREE.BoxGeometry(0.06, 0.24, 0.06)
-
-    const chairDarkMat = new THREE.MeshLambertMaterial({ color: 0x0f172a })
-    const chairTrimMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4 })
-    disposables.push(
-      chairBaseGeo,
-      chairStemGeo,
-      seatGeo,
-      backrestGeo,
-      armrestGeo,
-      armrestPostGeo,
-      chairDarkMat,
-      chairTrimMat
-    )
-
-    const chairBase = new THREE.Mesh(chairBaseGeo, metalMat)
-    chairBase.position.set(0, 0.04, -0.06)
-    const chairStem = new THREE.Mesh(chairStemGeo, metalMat)
-    chairStem.position.set(0, 0.26, -0.06)
-    const seat = new THREE.Mesh(seatGeo, chairDarkMat)
-    seat.position.set(0, 0.5, -0.04)
-
-    const backrest = new THREE.Mesh(backrestGeo, chairDarkMat)
-    backrest.position.set(0, 0.96, -0.32)
-    backrest.rotation.x = -0.12
-
-    // Неоновая окантовка спинки кресла
-    const backrestTrim = new THREE.Mesh(backrestGeo, chairTrimMat)
-    backrestTrim.scale.set(1.03, 1.02, 0.4)
-    backrestTrim.position.set(0, 0.96, -0.35)
-    backrestTrim.rotation.x = -0.12
-
-    for (const side of [-0.34, 0.34]) {
-      const post = new THREE.Mesh(armrestPostGeo, metalMat)
-      post.position.set(side, 0.64, -0.06)
-      const pad = new THREE.Mesh(armrestGeo, chairDarkMat)
-      pad.position.set(side, 0.77, -0.02)
-      sciGroup.add(post, pad)
-    }
-
-    sciGroup.add(chairBase, chairStem, seat, backrest, backrestTrim)
-
-    // --- 2. Сидящий учёный ---
-    const thighGeo = new THREE.BoxGeometry(0.18, 0.16, 0.44)
-    const shinGeo = new THREE.BoxGeometry(0.17, 0.48, 0.18)
-    const shoeGeo = new THREE.BoxGeometry(0.18, 0.1, 0.26)
-    const coatBodyGeo = new THREE.BoxGeometry(0.5, 0.76, 0.28)
-    const headGeo = new THREE.BoxGeometry(0.28, 0.3, 0.28)
-    const hairGeo = new THREE.BoxGeometry(0.3, 0.09, 0.3)
-    const glassesGeo = new THREE.BoxGeometry(0.26, 0.065, 0.04)
-    const upperArmGeo = new THREE.BoxGeometry(0.13, 0.34, 0.14)
-    const forearmGeo = new THREE.BoxGeometry(0.12, 0.12, 0.34)
-    const tabletGeo = new THREE.BoxGeometry(0.28, 0.025, 0.2)
-    const tabletScreenGeo = new THREE.BoxGeometry(0.22, 0.01, 0.14)
-
-    const hairMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
-    const glassesMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-    disposables.push(
-      thighGeo,
-      shinGeo,
-      shoeGeo,
-      coatBodyGeo,
-      headGeo,
-      hairGeo,
-      glassesGeo,
-      upperArmGeo,
-      forearmGeo,
-      tabletGeo,
-      tabletScreenGeo,
-      hairMat,
-      glassesMat
-    )
-
-    // Согнутые в коленях ноги и ботинки на полу
-    for (const lx of [-0.13, 0.13]) {
-      const thigh = new THREE.Mesh(thighGeo, metalMat)
-      thigh.position.set(lx, 0.6, 0.16)
-      const shin = new THREE.Mesh(shinGeo, metalMat)
-      shin.position.set(lx, 0.28, 0.34)
-      const shoe = new THREE.Mesh(shoeGeo, chairDarkMat)
-      shoe.position.set(lx, 0.05, 0.38)
-      sciGroup.add(thigh, shin, shoe)
-    }
-
-    // Торс в белом халате (сидит на сиденье на высоте y = 0.55..1.31)
-    const torso = new THREE.Mesh(coatBodyGeo, coatMat)
-    torso.position.set(0, 0.93, -0.08)
-    torso.rotation.x = 0.06
-
-    const badge = new THREE.Mesh(tabletScreenGeo, glassesMat)
-    badge.rotation.x = Math.PI / 2
-    badge.scale.set(0.45, 1, 0.55)
-    badge.position.set(0.14, 1.12, 0.07)
-
-    // Плечи и предплечья с планшетом перед собой
-    for (const ax of [-0.31, 0.31]) {
-      const upperArm = new THREE.Mesh(upperArmGeo, coatMat)
-      upperArm.position.set(ax, 1.04, -0.02)
-      upperArm.rotation.x = -0.35
-      const forearm = new THREE.Mesh(forearmGeo, coatMat)
-      forearm.position.set(ax * 0.85, 0.88, 0.2)
-      forearm.rotation.y = ax > 0 ? -0.25 : 0.25
-      sciGroup.add(upperArm, forearm)
-    }
-
-    const tablet = new THREE.Mesh(tabletGeo, metalMat)
-    tablet.position.set(0, 0.89, 0.36)
-    tablet.rotation.x = 0.32
-    const tabletScreen = new THREE.Mesh(tabletScreenGeo, glassesMat)
-    tabletScreen.position.set(0, 0.908, 0.36)
-    tabletScreen.rotation.x = 0.32
-
-    // Поворотная голова на уровне шеи (y = 1.32) для живого слежения за игроком
-    const headPivot = new THREE.Group()
-    headPivot.position.set(0, 1.32, -0.05)
-
-    const head = new THREE.Mesh(headGeo, skinMat)
-    head.position.set(0, 0.15, 0)
-    const hair = new THREE.Mesh(hairGeo, hairMat)
-    hair.position.set(0, 0.3, -0.01)
-    const glasses = new THREE.Mesh(glassesGeo, glassesMat)
-    glasses.position.set(0, 0.17, 0.145)
-
-    headPivot.add(head, hair, glasses)
-    sciGroup.add(torso, badge, tablet, tabletScreen, headPivot)
-
-    // Сохраняем ссылку на шарнир шеи для плавного поворота к игроку в onFrame
-    cameraHead = headPivot
   }
 
   disposeBindings.push(
@@ -469,10 +472,22 @@ export const buildLabPropPrefab: PrefabBuilder = (entity, engine) => {
     root,
     disposeBindings,
     onFrame: (dt, elapsed) => {
-      if (specimenMesh) {
+            if (specimenMesh) {
         specimenMesh.rotation.y += dt * 0.75
         specimenMesh.position.y = 1.45 + Math.sin(elapsed * 2.2 + phase) * 0.12
       }
+      if (moldAnimRef) {
+        moldAnimRef.ring.scale.setScalar(0.97 + Math.sin(elapsed * 2.6 + phase) * 0.04)
+        for (const n of moldAnimRef.nodes) {
+          const p = n.baseScale * (1 + Math.sin(elapsed * 3.8 + n.offset) * 0.14)
+          n.mesh.scale.set(p * 1.1, p * 0.85, p * 1.1)
+        }
+        for (const sp of moldAnimRef.spores) {
+          sp.mesh.position.y = sp.baseY + Math.sin(elapsed * 2.1 + sp.offset) * 0.14
+          sp.mesh.position.x = sp.baseX + Math.cos(elapsed * 1.6 + sp.offset) * 0.08
+        }
+      }
+
       if (cameraHead) {
         if (style === 'scientist') {
           const world = engine.inject(WorldService)

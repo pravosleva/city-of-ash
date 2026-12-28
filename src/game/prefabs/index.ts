@@ -55,6 +55,8 @@ import { buildTyphoonFactoryPrefab } from './typhoonFactoryPrefab'
 import { buildElectricalBreakerPrefab } from './electricalBreakerPrefab'
 import { buildSupermarketInteriorPrefab } from './supermarketInteriorPrefab'
 import { buildArchonMechPrefab } from './archonMechPrefab'
+import { buildVendingMachinePrefab } from './vendingMachinePrefab'
+import { buildChillerSystemPrefab } from './chillerSystemPrefab'
 
 export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   juggernaut: buildJuggernautPrefab,
@@ -113,4 +115,6 @@ export const GAME_PREFABS: Record<string, PrefabBuilder> = {
   'electrical-breaker': buildElectricalBreakerPrefab,
   'supermarket-interior': buildSupermarketInteriorPrefab,
   'archon-mech': buildArchonMechPrefab,
+  'vending-machine': buildVendingMachinePrefab,
+  'chiller-system': buildChillerSystemPrefab,
 }
