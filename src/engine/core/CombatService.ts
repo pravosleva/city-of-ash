@@ -219,51 +219,95 @@ export class CombatService extends BaseREServiceEnhanced {
               return ox >= -0.35 && oz >= -0.35 && (ox > 0.2 || oz > 0.2)
             }
 
-            const playerZone = zones.find((z) => isInZone(player.pos.x, player.pos.z, z))
-            const alreadyInPlayerZone =
-              playerZone ? isInZone(entity.pos.x, entity.pos.z, playerZone) : false
-
+            const candidatePlayerZones = zones.filter((z) => isInZone(player.pos.x, player.pos.z, z))
             const candidateEnemyZones = zones.filter((z) => isInZone(entity.pos.x, entity.pos.z, z))
-            const enemyZone = alreadyInPlayerZone
-              ? playerZone
-              : (playerZone
-                  ? candidateEnemyZones.find((z) => zonesOverlap(z, playerZone))
-                  : undefined) ?? candidateEnemyZones[0]
 
-                        if (enemyZone && playerZone && enemyZone.id !== playerZone.id) {
-              // Строим кратчайший маршрут по графу соприкасающихся walkableZones (BFS)
-              const queue: Array<(typeof zones)[number]> = [enemyZone]
-              const cameFrom = new Map<string, (typeof zones)[number]>()
-              const visited = new Set<string>([enemyZone.id])
-              let foundPath = false
+            const sharedZone = candidateEnemyZones.find((ez) =>
+              candidatePlayerZones.some((pz) => pz.id === ez.id)
+            )
 
-              while (queue.length > 0) {
-                const curr = queue.shift()!
-                if (curr.id === playerZone.id) {
-                  foundPath = true
-                  break
+            type ZoneItem = NonNullable<typeof zones>[number]
+            let enemyZone: ZoneItem | undefined = sharedZone ?? candidateEnemyZones[0]
+            let playerZone: ZoneItem | undefined = sharedZone ?? candidatePlayerZones[0]
+            let bestNextStepZone: ZoneItem | undefined
+
+            if (!sharedZone && candidateEnemyZones.length > 0 && candidatePlayerZones.length > 0) {
+              const playerZoneIds = new Set(candidatePlayerZones.map((z) => z.id))
+              const distMap = new Map<string, number>()
+              const pointMap = new Map<string, { x: number; z: number }>()
+              const cameFrom = new Map<string, ZoneItem>()
+              const startMap = new Map<string, ZoneItem>()
+              const unvisited = new Set<string>(zones.map((z) => z.id))
+
+              for (const sz of candidateEnemyZones) {
+                distMap.set(sz.id, 0)
+                pointMap.set(sz.id, { x: entity.pos.x, z: entity.pos.z })
+                startMap.set(sz.id, sz)
+              }
+
+              let bestEndZone: ZoneItem | null = null
+              let bestEndDist = Infinity
+
+              while (unvisited.size > 0) {
+                let currId: string | null = null
+                let minD = Infinity
+                for (const id of unvisited) {
+                  const d = distMap.get(id) ?? Infinity
+                  if (minD > d) {
+                    minD = d
+                    currId = id
+                  }
                 }
+                if (!currId || minD === Infinity) break
+                unvisited.delete(currId)
+
+                const curr = zones.find((z) => z.id === currId)!
+                const currPt = pointMap.get(currId)!
+
+                if (playerZoneIds.has(currId)) {
+                  const totalD = minD + Math.hypot(player.pos.x - currPt.x, player.pos.z - currPt.z)
+                  if (bestEndDist > totalD) {
+                    bestEndDist = totalD
+                    bestEndZone = curr
+                  }
+                  continue
+                }
+
                 for (const nextZ of zones) {
-                  if (visited.has(nextZ.id)) continue
-                  if (zonesOverlap(curr, nextZ)) {
-                    visited.add(nextZ.id)
+                  if (!unvisited.has(nextZ.id) || !zonesOverlap(curr, nextZ)) continue
+                  const pX =
+                    (Math.max(curr.x - curr.width * 0.5, nextZ.x - nextZ.width * 0.5) +
+                      Math.min(curr.x + curr.width * 0.5, nextZ.x + nextZ.width * 0.5)) *
+                    0.5
+                  const pZ =
+                    (Math.max(curr.z - curr.depth * 0.5, nextZ.z - nextZ.depth * 0.5) +
+                      Math.min(curr.z + curr.depth * 0.5, nextZ.z + nextZ.depth * 0.5)) *
+                    0.5
+                  const edgeCost = Math.hypot(pX - currPt.x, pZ - currPt.z)
+                  const candDist = minD + edgeCost
+                  if ((distMap.get(nextZ.id) ?? Infinity) > candDist) {
+                    distMap.set(nextZ.id, candDist)
+                    pointMap.set(nextZ.id, { x: pX, z: pZ })
                     cameFrom.set(nextZ.id, curr)
-                    queue.push(nextZ)
+                    startMap.set(nextZ.id, startMap.get(currId)!)
                   }
                 }
               }
 
-              // Восстанавливаем первую соседнюю зону на пути к игроку
-              let nextStepZone = playerZone
-              if (foundPath) {
-                let trace: (typeof zones)[number] | undefined = playerZone
-                while (trace && cameFrom.get(trace.id)?.id !== enemyZone.id) {
+              if (bestEndZone) {
+                const startZ = startMap.get(bestEndZone.id)!
+                let trace: ZoneItem | undefined = bestEndZone
+                while (trace && cameFrom.get(trace.id)?.id !== startZ.id) {
                   trace = cameFrom.get(trace.id)
                 }
-                if (trace) {
-                  nextStepZone = trace
-                }
+                enemyZone = startZ
+                playerZone = bestEndZone
+                bestNextStepZone = trace ?? bestEndZone
               }
+            }
+
+            if (enemyZone && playerZone && enemyZone.id !== playerZone.id) {
+              const nextStepZone = bestNextStepZone ?? playerZone
 
               const minX = Math.max(enemyZone.x - enemyZone.width * 0.5, nextStepZone.x - nextStepZone.width * 0.5)
               const maxX = Math.min(enemyZone.x + enemyZone.width * 0.5, nextStepZone.x + nextStepZone.width * 0.5)
@@ -457,8 +501,8 @@ export class CombatService extends BaseREServiceEnhanced {
 
               let leftClear = 0
               let rightClear = 0
-              for (let step = 1; 6 >= step; step++) {
-                const probe = Math.max(0.45, moveDist * 2.5) * step
+              for (let step = 1; 12 >= step; step++) {
+                const probe = 0.42 * step
                 if (leftClear === step - 1 && isStepFree(entity.pos.x + leftX * probe, entity.pos.z + leftZ * probe)) {
                   leftClear = step
                 }
@@ -544,17 +588,75 @@ export class CombatService extends BaseREServiceEnhanced {
               )
               const expectedMin = chaseSpeed * 0.18
 
-              if (expectedMin > movedDist) {
-                // Сбрасываем залипшее направление обхода и мягко смещаем юнита к центру его walkableZone
+                            if (expectedMin > movedDist) {
                 entity.meta.avoidSide = -(Number(entity.meta.avoidSide ?? 1))
                 entity.meta.avoidUntil = nowSec + 1.2
+
+                // Для обычных врагов строим обходной угол вокруг ближайшего препятствия на открытом пространстве
+                if (!isHeavyMech) {
+                  let closestObs: (typeof entity) | null = null
+                  let closestObsDist = 4.5
+                  for (const obs of this.world.getAllEntities()) {
+                    if (obs.id === entity.id || !obs.isActive.value || obs.collisionMode.value !== 'solid') continue
+                    if (obs.kind === 'player' || obs.kind === 'enemy') continue
+                    if (obs.kind === 'door' && obs.state.value === 'open') continue
+                    const d = Math.hypot(obs.pos.x - entity.pos.x, obs.pos.z - entity.pos.z)
+                    if (closestObsDist > d) {
+                      closestObsDist = d
+                      closestObs = obs
+                    }
+                  }
+
+                  if (closestObs) {
+                    const rotY = Number(closestObs.meta.rotY ?? 0)
+                    const cos = Math.abs(Math.cos(rotY))
+                    const sin = Math.abs(Math.sin(rotY))
+                    const rawHX = (closestObs.size.x || 1) * 0.5
+                    const rawHZ = (closestObs.size.z || 1) * 0.5
+                    const padX = rawHX * cos + rawHZ * sin + entityRadius + 0.45
+                    const padZ = rawHX * sin + rawHZ * cos + entityRadius + 0.45
+
+                    const corners = [
+                      { x: closestObs.pos.x - padX, z: closestObs.pos.z - padZ },
+                      { x: closestObs.pos.x - padX, z: closestObs.pos.z + padZ },
+                      { x: closestObs.pos.x + padX, z: closestObs.pos.z - padZ },
+                      { x: closestObs.pos.x + padX, z: closestObs.pos.z + padZ },
+                    ]
+
+                    let bestCorner: { x: number; z: number } | null = null
+                    let bestScore = Infinity
+                    for (const c of corners) {
+                      if (!isStepFree(c.x, c.z)) continue
+                      const toPx = player.pos.x - c.x
+                      const toPz = player.pos.z - c.z
+                      const toPLen = Math.hypot(toPx, toPz) || 1
+                      const forwardClear = isStepFree(c.x + (toPx / toPLen) * 1.1, c.z + (toPz / toPLen) * 1.1)
+                      const score =
+                        Math.hypot(c.x - entity.pos.x, c.z - entity.pos.z) +
+                        toPLen +
+                        (forwardClear ? 0 : 12)
+                      if (bestScore > score) {
+                        bestScore = score
+                        bestCorner = c
+                      }
+                    }
+
+                    if (bestCorner) {
+                      entity.meta.scriptedWaypoints = [bestCorner]
+                      entity.meta.avoidUntil = 0
+                    }
+                  }
+                }
+
+                // Для тяжёлых роботов на узких лестницах увеличиваем шаг выравнивания к центральной оси пролёта
                 if (zones && zones.length > 0) {
                   const curZ = zones.find(
                     (z) => z.width * 0.5 >= Math.abs(entity.pos.x - z.x) && z.depth * 0.5 >= Math.abs(entity.pos.z - z.z)
                   )
                   if (curZ) {
-                    const pullX = entity.pos.x + Math.sign(curZ.x - entity.pos.x) * 0.18
-                    const pullZ = entity.pos.z + Math.sign(curZ.z - entity.pos.z) * 0.18
+                    const stepPull = isHeavyMech ? 0.35 : 0.18
+                    const pullX = entity.pos.x + Math.sign(curZ.x - entity.pos.x) * stepPull
+                    const pullZ = entity.pos.z + Math.sign(curZ.z - entity.pos.z) * stepPull
                     if (isStepFree(pullX, pullZ)) {
                       entity.pos.x = pullX
                       entity.pos.z = pullZ

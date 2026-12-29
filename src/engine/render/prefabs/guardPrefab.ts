@@ -174,13 +174,14 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
   const puddleGeo = new THREE.CircleGeometry(0.19, 10)
 
   const splashMat = new THREE.MeshBasicMaterial({ color: 0xb91c1c })
-  const puddleMat = new THREE.MeshBasicMaterial({
+    const puddleMat = new THREE.MeshBasicMaterial({
     color: 0x7f1d1d,
     transparent: true,
     opacity: 0.85,
     depthWrite: false,
     polygonOffset: true,
-    polygonOffsetFactor: -1,
+    polygonOffsetFactor: -3,
+    polygonOffsetUnits: -3,
   })
   disposables.push(splashGeo, puddleGeo, splashMat, puddleMat)
 
@@ -351,10 +352,10 @@ export const buildGuardPrefab: PrefabBuilder = (entity, engine) => {
       finalScaleZ *= 0.55
     }
 
-    puddle.visible = true
+        puddle.visible = true
     puddle.position.set(
       isWorldHost ? finalX : finalX - entity.pos.x,
-      (isWorldHost ? groundY : groundY - entity.pos.y) + 0.015 + (puddleCursor % 5) * 0.001,
+      (isWorldHost ? groundY : groundY - entity.pos.y) + 0.072 + (puddleCursor % 5) * 0.001,
       isWorldHost ? finalZ : finalZ - entity.pos.z
     )
     puddle.rotation.set(-Math.PI / 2, 0, yaw)

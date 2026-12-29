@@ -942,26 +942,47 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         let fpsX = player.pos.x
         const fpsY = player.pos.y + 1.45
         let fpsZ = player.pos.z
-        if (focus && isFps) {
+                if (focus && isFps) {
           const dx = focus.x - fpsX
           const dz = focus.z - fpsZ
           const distToFocus = Math.hypot(dx, dz)
           if (distToFocus > 0.25) {
             const dirX = dx / distToFocus
             const dirZ = dz / distToFocus
-            // Если на линии взгляда в упор (< 3.2 м) стоит центральная стойка — смещаем камеру чуть вбок для чистого обзора
+            const zones = this.world.bounds.value.walkableZones
+            const isInsideWalkable = (px: number, pz: number) =>
+              !zones ||
+              zones.length === 0 ||
+              zones.some(
+                (z) =>
+                  Math.max(0.2, z.width * 0.5 - 0.35) >= Math.abs(px - z.x) &&
+                  Math.max(0.2, z.depth * 0.5 - 0.35) >= Math.abs(pz - z.z)
+              )
+
+            // Если на линии взгляда в упор (< 3.2 м) стоит высокое препятствие — смещаем камеру чуть вбок, не выходя за walkableZones
             for (const ent of this.world.getAllEntities()) {
               if (ent.id === 'player' || ent.collisionMode.value !== 'solid' || !ent.isActive.value) continue
+              if (1.35 >= (ent.size.y || 0)) continue // Низкие стойки и столы не перекрывают взгляд стоящего человека
               const toEntX = ent.pos.x - fpsX
               const toEntZ = ent.pos.z - fpsZ
               const along = toEntX * dirX + toEntZ * dirZ
               if (along > 0.1 && 3.2 > along && distToFocus > along + 1.0) {
+                const rotY = Number(ent.meta.rotY ?? 0)
+                const cos = Math.abs(Math.cos(rotY))
+                const sin = Math.abs(Math.sin(rotY))
+                const effHalfX = (ent.size.x || 1) * 0.5 * cos + (ent.size.z || 1) * 0.5 * sin
+                const effHalfZ = (ent.size.x || 1) * 0.5 * sin + (ent.size.z || 1) * 0.5 * cos
+                const perpHalf = effHalfX * Math.abs(-dirZ) + effHalfZ * Math.abs(dirX)
                 const perp = Math.abs(toEntX * -dirZ + toEntZ * dirX)
-                const minClear = Math.max(ent.size.x, ent.size.z) * 0.5 + 0.65
+                const minClear = perpHalf + 0.45
                 if (minClear > perp) {
                   const sideSign = toEntX * -dirZ + toEntZ * dirX >= 0 ? -1 : 1
-                  fpsX += -dirZ * sideSign * (minClear - perp + 0.35)
-                  fpsZ += dirX * sideSign * (minClear - perp + 0.35)
+                  const candX = fpsX + -dirZ * sideSign * (minClear - perp + 0.25)
+                  const candZ = fpsZ + dirX * sideSign * (minClear - perp + 0.25)
+                  if (isInsideWalkable(candX, candZ)) {
+                    fpsX = candX
+                    fpsZ = candZ
+                  }
                   break
                 }
               }
@@ -971,8 +992,11 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
             let diff = desiredYaw - this.input.yaw
             while (diff > Math.PI) diff -= Math.PI * 2
             while (-Math.PI > diff) diff += Math.PI * 2
-            this.input.yaw += diff * Math.min(1, dt * 8)
-            this.input.pitch += (0 - this.input.pitch) * Math.min(1, dt * 8)
+            const realDt = Math.min(0.05, dt / Math.max(0.15, this.scenarios.timeScaleOverride.value))
+            const speed = Math.max(0.4, focus.turnSpeed ?? 3.0)
+            this.input.yaw += diff * Math.min(1, realDt * speed)
+            this.input.pitch += (0 - this.input.pitch) * Math.min(1, realDt * speed)
+
           }
         }
         this.fpsEuler.set(this.input.pitch, this.input.yaw, 0, 'YXZ')
@@ -981,10 +1005,10 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
         // 3. Смешиваем координаты и поворот с плавной S-кривой (smoothstep)
         const t = this.camBlend * this.camBlend * (3 - 2 * this.camBlend)
         if (t === 0) {
-          // В чистом Top-Down сохраняем мягкое слежение за игроком (или точкой кат-сцены)
-          camera.position.x += (this.topDownPos.x - camera.position.x) * 0.12
-          camera.position.y += (this.topDownPos.y - camera.position.y) * 0.12
-          camera.position.z += (this.topDownPos.z - camera.position.z) * 0.12
+          const panLerp = focus ? Math.min(0.25, Math.max(0.02, (focus.turnSpeed ?? 3.0) * 0.02)) : 0.12
+          camera.position.x += (this.topDownPos.x - camera.position.x) * panLerp
+          camera.position.y += (this.topDownPos.y - camera.position.y) * panLerp
+          camera.position.z += (this.topDownPos.z - camera.position.z) * panLerp
           camera.quaternion.copy(this.topDownQuat)
         } else if (t === 1) {
           camera.position.set(fpsX, fpsY, fpsZ)

@@ -38,8 +38,8 @@ export const CHAPTER_1_MISSION_NOIR_1: ScenarioDefinition = {
       en: 'The construction site deal is blown, the cleaners are neutralized, and the covert teleporter warped Kai into a mothballed subway station—Sector-4’s secret wiretap hub.',
     },
     continueLabel: {
-      ru: 'Спуститься на станцию →',
-      en: 'Enter the Station →',
+      ru: 'Далее',
+      en: 'Next',
     },
   },
 
@@ -1151,14 +1151,15 @@ type: 'setTimeScale',
 scale: 0.4,
 durationMs: 1900,
 },
-{
-id: 'a-club-door-cam',
-type: 'focusCamera',
-x: 0,
-z: -27.5,
-durationMs: 2200,
-heightScale: 0.78,
-},
+  {
+    id: 'a-club-door-cam',
+    type: 'focusCamera',
+    x: 0,
+    z: -27.5,
+    durationMs: 2200,
+    heightScale: 0.78,
+    turnSpeed: 2.2, // плавный кинематографичный поворот
+  },
 {
 id: 'a-open-club-gate',
 type: 'setEntityState',
