@@ -238,6 +238,7 @@ export const MISSION_0SB_9A_FINAL: ScenarioDefinition = {
           z: -5.2,
           durationMs: 3600,
           heightScale: 0.72,
+          turnSpeed: 2.2, // плавный кинематографичный поворот на Вэнса
         },
         {
           id: 'a-den-slowmo',

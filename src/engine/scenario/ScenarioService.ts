@@ -31,79 +31,207 @@ export interface ScenarioCondition {
 }
 
 export interface SlowMoFadeConfig {
-  /** Затемнить экран в начале слоумо */
+  /** Затемнить экран в начале замедления времени (`true` — плавно/сразу наложить затемнение) */
   fadeInBefore?: boolean
-  /** Убрать затемнение сразу после окончания слоумо */
+  /** Убрать затемнение экрана сразу после окончания слоумо (`true` — сбросить `screenFade` в `0`) */
   fadeOutAfter?: boolean
-  /** Целевая непрозрачность затемнения (по умолчанию 0.85) */
+  /** Целевая непрозрачность затемнения экрана от `0` до `1` (по умолчанию `0.85`) */
   opacity?: number
 }
 
+/** Декларативное действие сценарного правила, выполняемое последовательно в рамках цепочки `actions` */
 export type ScenarioAction =
-  | { id: string; type: 'setObjective'; text: LocalizedString; soundUrl?: string }
-  | { id: string; type: 'showDialog'; speaker: LocalizedString; text: LocalizedString; soundUrl?: string }
-  | { id: string; type: 'clearDialog' }
-  | { id: string; type: 'wait'; ms: number }
-  | { id: string; type: 'setEntityState'; targetId: string; state: string; soundUrl?: string }
-  | { id: string; type: 'playSound'; soundUrl: string }
-
-  | { id: string; type: 'setFlag'; key: string; value: string | number | boolean }
-  | { id: string; type: 'spawnEntity'; spec: EntitySpec }
-  | { id: string; type: 'despawnEntity'; targetId: string }
   | {
+      /** Уникальный идентификатор действия в рамках правила */
       id: string
+      /** Обновить текст текущей боевой задачи (Objective) в HUD */
+      type: 'setObjective'
+      /** Локализованный текст новой задачи */
+      text: LocalizedString
+      /** Опциональный URL звукового эффекта при обновлении задачи */
+      soundUrl?: string
+    }
+  | {
+      /** Уникальный идентификатор действия в рамках правила */
+      id: string
+      /** Показать реплику диалога или радиосообщение внизу экрана */
+      type: 'showDialog'
+      /** Имя или позывной говорящего */
+      speaker: LocalizedString
+      /** Локализованный текст реплики */
+      text: LocalizedString
+      /** Опциональный URL озвучки или звукового сигнала вызова */
+      soundUrl?: string
+    }
+  | {
+      /** Уникальный идентификатор действия в рамках правила */
+      id: string
+      /** Скрыть текущее активное окно диалога */
+      type: 'clearDialog'
+    }
+  | {
+      /** Уникальный идентификатор действия в рамках правила */
+      id: string
+      /** Приостановить выполнение цепочки действий на заданное время (для реплик автоматически адаптируется под длину текста и пропускается по клику/пробелу) */
+      type: 'wait'
+      /** Базовая длительность паузы в миллисекундах */
+      ms: number
+    }
+  | {
+      /** Уникальный идентификатор действия в рамках правила */
+      id: string
+      /** Изменить состояние сущности мира (например, открыть дверь `'open'`, активировать терминал `'hacked'` или сбросить в `'idle'`) */
+      type: 'setEntityState'
+      /** ID целевой сущности в `WorldService` */
+      targetId: string
+      /** Новое строковое состояние (`entity.state.value`) */
+      state: string
+      /** Опциональный URL звука (например, звук открытия гермошлюза, сохраняется в `meta.openSoundUrl`) */
+      soundUrl?: string
+    }
+  | {
+      /** Уникальный идентификатор действия в рамках правила */
+      id: string
+      /** Воспроизвести одиночный звуковой эффект по URL */
+      type: 'playSound'
+      /** Прямой URL аудиофайла */
+      soundUrl: string
+    }
+  | {
+      /** Уникальный идентификатор действия в рамках правила */
+      id: string
+      /** Установить или обновить глобальный флаг миссии (`world.flag(key)`) */
+      type: 'setFlag'
+      /** Имя флага (используется в условиях `source: 'flag'`) */
+      key: string
+      /** Значение флага (`boolean`, `number` или `string`) */
+      value: string | number | boolean
+    }
+  | {
+      /** Уникальный идентификатор действия в рамках правила */
+      id: string
+      /** Создать (заспавнить) новую сущность в игровом мире */
+      type: 'spawnEntity'
+      /** Полная спецификация создаваемой сущности (враг, проп, триггер, пикап и т.д.) */
+      spec: EntitySpec
+    }
+  | {
+      /** Уникальный идентификатор действия в рамках правила */
+      id: string
+      /** Удалить сущность и её 3D-модель из игрового мира */
+      type: 'despawnEntity'
+      /** ID удаляемой сущности */
+      targetId: string
+    }
+  | {
+      /** Уникальный идентификатор действия в рамках правила */
+      id: string
+      /** Завершить текущую миссию победой и показать экран итогов */
       type: 'completeMission'
+      /** Опциональное переопределение ID следующей миссии кампании */
       nextMissionId?: string
+      /** Опциональное переопределение заголовка, текста и кнопки экрана победы */
       victoryScreen?: MissionVictoryConfig
     }
   | {
+      /** Уникальный идентификатор действия в рамках правила */
       id: string
+      /** Сменить или остановить фоновую музыку уровня */
       type: 'changeMusic'
+      /** URL нового музыкального трека (пустая строка — остановить музыку) */
       musicUrl: string
+      /** Громкость воспроизведения от `0` до `1` (по умолчанию `0.35`) */
       volume?: number
+      /** Зацикливать ли воспроизведение трека (по умолчанию `true`) */
       loop?: boolean
     }
   | {
+      /** Уникальный идентификатор действия в рамках правила */
       id: string
+      /** Взорвать и удалить сущность со вспышкой света, разлётом обломков и тряской камеры */
       type: 'explodeEntity'
+      /** ID взрываемой сущности */
       targetId: string
+      /** Цвет искр и вспышки взрыва в HEX-формате (по умолчанию `0x38bdf8`) */
       color?: number
+      /** Опциональный URL кастомного звука взрыва */
       soundUrl?: string
+      /** Опциональное кинематографичное замедление времени (слоумо) в момент взрыва */
       slowMo?: {
+        /** Множитель скорости времени (`0.05..2.5`, например `0.35`) */
         scale: number
+        /** Длительность слоумо в миллисекундах */
         durationMs: number
+        /** Настройки затемнения экрана на время слоумо */
         fade?: SlowMoFadeConfig
       }
     }
   | {
+      /** Уникальный идентификатор действия в рамках правила */
       id: string
+      /** Плавно изменить туман, освещение и погодные эффекты уровня */
       type: 'setAtmosphere'
+      /** Целевой цвет неба и тумана в HEX-формате */
       fogColor?: number
+      /** Целевая плотность экспоненциального тумана (`0` — без тумана, `0.01..0.05` — густой туман) */
       fogDensity?: number
+      /** Целевой множитель общего освещения сцены */
       ambientLightIntensity?: number
+      /** Длительность плавного перехода атмосферы в секундах (по умолчанию `1.8`) */
       transitionSec?: number
+      /** Включить/выключить падающие хлопья пепла в воздухе */
       ashEffect?: boolean
+      /** Включить/выключить дождь */
       rainEffect?: boolean
     }
   | {
+      /** Уникальный идентификатор действия в рамках правила */
       id: string
+      /** Захватить и сфокусировать камеру на цели или точке на карте (включает режим кат-сцены `isCutscene`) */
       type: 'focusCamera'
+      /** ID сущности мира, за координатами которой нужно сфокусироваться (если задан, переопределяет `x` и `z`) */
       targetId?: string
+      /** Мировая координата X целевой точки фокусировки (используется, если не задан `targetId`) */
       x: number
+      /** Мировая координата Z целевой точки фокусировки (используется, если не задан `targetId`) */
       z: number
+      /** Длительность удержания фокуса камеры и режима кат-сцены (`isCutscene`) в миллисекундах (минимум 200 мс) */
       durationMs: number
+      /** Множитель высоты камеры относительно `topDownCameraHeight` в режиме вида сверху (по умолчанию `0.85`; `< 1` — приближение) */
       heightScale?: number
+      /** Скорость поворота взгляда (в FPS) и плавности перелёта (в Top-Down) к цели (по умолчанию `3.0`; меньше — плавнее) */
+      turnSpeed?: number
     }
-  | { id: string; type: 'fadeScreen'; opacity: number }
   | {
+      /** Уникальный идентификатор действия в рамках правила */
       id: string
+      /** Установить уровень затемнения экрана поверх 3D-сцены (`screenFade`) */
+      type: 'fadeScreen'
+      /** Целевая непрозрачность затемнения от `0` (полностью прозрачно) до `1` (чёрный экран) */
+      opacity: number
+    }
+  | {
+      /** Уникальный идентификатор действия в рамках правила */
+      id: string
+      /** Изменить скорость течения игрового времени (эффект слоумо / ускорения) */
       type: 'setTimeScale'
+      /** Множитель скорости времени в диапазоне `0.05..2.5` (`1` — нормальная скорость) */
       scale: number
+      /** Длительность эффекта в миллисекундах (если не задана, действует до следующего вызова `setTimeScale` или конца миссии) */
       durationMs?: number
+      /** Настройки затемнения экрана на время действия эффекта */
       fade?: SlowMoFadeConfig
     }
-  | { id: string; type: 'damageEntity'; targetId: string; amount: number }
-
+  | {
+      /** Уникальный идентификатор действия в рамках правила */
+      id: string
+      /** Нанести прямой урон указанной сущности (игроку, врагу или разрушаемому объекту) */
+      type: 'damageEntity'
+      /** ID сущности, получающей урон */
+      targetId: string
+      /** Количество единиц урона */
+      amount: number
+    }
 export interface ScenarioContext {
   world: WorldService
   signal: AbortSignal
@@ -125,7 +253,15 @@ export interface ScenarioContext {
     ashEffect?: boolean
     rainEffect?: boolean
   }) => void
-  focusCamera?: (x: number, z: number, durationMs: number, heightScale?: number) => void
+  /**
+   * Активирует режим кат-сцены и переводит фокус камеры в заданную мировую точку.
+   * @param x Мировая координата X цели
+   * @param z Мировая координата Z цели
+   * @param durationMs Длительность удержания фокуса в миллисекундах
+   * @param heightScale Множитель высоты камеры в виде сверху (по умолчанию `0.85`)
+   * @param turnSpeed Скорость поворота и перелёта камеры к цели (по умолчанию `3.0`)
+   */
+  focusCamera?: (x: number, z: number, durationMs: number, heightScale?: number, turnSpeed?: number) => void
   setTimeScale?: (scale: number, durationMs?: number, fade?: SlowMoFadeConfig) => void
   fadeScreen?: (opacity: number) => void
   getDialogTextLength?: () => number
@@ -358,7 +494,7 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         const targetEntity = action.targetId ? ctx.world.getEntity(action.targetId) : undefined
         const fx = targetEntity ? targetEntity.pos.x : action.x
         const fz = targetEntity ? targetEntity.pos.z : action.z
-        ctx.focusCamera?.(fx, fz, action.durationMs, action.heightScale)
+        ctx.focusCamera?.(fx, fz, action.durationMs, action.heightScale, action.turnSpeed)
         lastActionWasDialog = false
         break
       }
@@ -491,10 +627,16 @@ private isLocaleWatcherBound = false
 private formatTitle(raw: LocalizedString): string {
     return formatCleanMissionTitle(this.i18n.text(raw))
   }
+  /** Текущие параметры активного фокуса камеры в кат-сцене (`null`, когда камера управляется игроком) */
   public readonly cameraFocus = this.engine.signal<{
+    /** Мировая координата X точки фокусировки */
     x: number
+    /** Мировая координата Z точки фокусировки */
     z: number
+    /** Множитель высоты камеры относительно базовой высоты уровня в режиме Top-Down */
     heightScale: number
+    /** Скорость поворота взгляда в FPS и плавности перелёта в Top-Down */
+    turnSpeed: number
   } | null>(null)
   private cameraFocusTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -800,11 +942,11 @@ fadeScreen: (opacity) => {
           }
           this.world.despawn(targetId)
         },
-focusCamera: (x, z, durationMs, heightScale = 0.85) => {
+      focusCamera: (x, z, durationMs, heightScale = 0.85, turnSpeed = 3.0) => {
         if (controller.signal.aborted) return
         if (this.cameraFocusTimer) clearTimeout(this.cameraFocusTimer)
         this.isCutscene.value = true
-        this.cameraFocus.value = { x, z, heightScale }
+        this.cameraFocus.value = { x, z, heightScale, turnSpeed }
         this.cameraFocusTimer = setTimeout(() => {
           this.cameraFocus.value = null
           this.isCutscene.value = false

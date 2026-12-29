@@ -82,9 +82,16 @@ describe('MISSION_9A: Экспресс «Аврора» (Детектив в в�
     expect(denouementPoint).toBeDefined()
     expect(scenarios.currentObjective.value).toContain('разоблачите убийцу')
 
-    // 4. Игрок оглашает выводы у барной стойки -> начинается кат-сцена выхода Вэнса!
+    // 4. Игрок оглашает выводы у барной стойки -> включается слоумо выхода Вэнса без выноса камеры за стены вагона
     denouementPoint!.state.value = 'hacked'
 
+    expect(scenarios.timeScaleOverride.value).toBe(0.35)
+    expect(scenarios.cameraFocus.value).toEqual({
+      x: -0.4,
+      z: -5.2,
+      heightScale: 0.72,
+      turnSpeed: 2.2,
+    })
     expect(world.getEntity('poirot-denouement-point')).toBeUndefined()
     expect(world.getEntity('suspect-colonel-visual')).toBeUndefined()
     expect(world.getEntity('suspect-colonel-talk')).toBeUndefined()
