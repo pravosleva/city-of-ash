@@ -657,7 +657,7 @@ vi.useRealTimers()
       await vi.advanceTimersByTimeAsync(0)
 
       expect(scenarios.isCutscene.value).toBe(true)
-      expect(scenarios.cameraFocus.value).toEqual({ x: 5, z: -8, heightScale: 0.8 })
+      expect(scenarios.cameraFocus.value).toEqual({ x: 5, z: -8, heightScale: 0.8, turnSpeed: 3 })
 
       await vi.advanceTimersByTimeAsync(1500)
       expect(scenarios.isCutscene.value).toBe(false)
