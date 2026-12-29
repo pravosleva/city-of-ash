@@ -31,12 +31,13 @@ export class AnalyticsService extends BaseREServiceEnhanced {
   }
 
   public onInit(): void {
-    const metaEnv = (import.meta as { env?: Record<string, string | boolean | undefined> }).env
-    const gaId = metaEnv?.VITE_GA4_KEY as string | undefined
-    const gaApiSecret = metaEnv?.VITE_GA4_API_SECRET as string | undefined
-    const isEnabled = Boolean(metaEnv?.PROD) || metaEnv?.VITE_METRICS_ENABLED === '1'
+    const gaId = import.meta.env.VITE_GA4_KEY as string | undefined
+    const gaApiSecret = import.meta.env.VITE_GA4_API_SECRET as string | undefined
+    const isEnabled = Boolean(import.meta.env.PROD) || import.meta.env.VITE_METRICS_ENABLED === '1'
 
-    this.gameId = String(metaEnv?.VITE_LS_PREFIX || metaEnv?.VITE_GAME_TITLE_RU || 'unknown_game')
+    this.gameId = String(
+      import.meta.env.VITE_LS_PREFIX || import.meta.env.VITE_GAME_TITLE_RU || 'unknown_game'
+    )
 
     if (!isEnabled || !gaId || !gaApiSecret) return
 
