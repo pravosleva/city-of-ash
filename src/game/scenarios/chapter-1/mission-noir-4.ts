@@ -1062,7 +1062,7 @@ maxHp: 210,
 size: { x: 1.2, y: 1.3, z: 1.2 },
 color: 0xf59e0b,
 collisionMode: 'solid',
-meta: { shieldTier: 2, chaseSpeed: 4.4, aggroRange: 46, fireRate: 1.45, damage: 18, bulletDamage: 18 },
+meta: { shieldTier: 3, chaseSpeed: 4.4, aggroRange: 46, fireRate: 1.45, damage: 18, bulletDamage: 18 },
 },
 },
 // 4. Береговые миномётные расчёты прикрытия дредноута на Пирсе №3

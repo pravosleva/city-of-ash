@@ -191,28 +191,6 @@ export const CHAPTER_1_MISSION_NOIR_5: ScenarioDefinition = {
       meta: { noBulletDamage: true, bulletPassable: true },
     },
 
-    // Два торговых автомата с газировкой перед техническим входом (Z = 56.8)
-    // {
-    //   id: 'm5-vending-soda-1',
-    //   kind: 'prop',
-    //   prefab: 'vending-machine',
-    //   position: { x: -3.6, y: 6.0, z: 56.8 },
-    //   size: { x: 1.05, y: 2.05, z: 0.85 },
-    //   color: 0xdc2626,
-    //   collisionMode: 'solid',
-    //   meta: { noBulletDamage: true, rotY: 0 },
-    // },
-    // {
-    //   id: 'm5-vending-soda-2',
-    //   kind: 'prop',
-    //   prefab: 'vending-machine',
-    //   position: { x: -4.85, y: 6.0, z: 56.8 },
-    //   size: { x: 1.05, y: 2.05, z: 0.85 },
-    //   color: 0x1d4ed8,
-    //   collisionMode: 'solid',
-    //   meta: { noBulletDamage: true, rotY: 0 },
-    // },
-
     // === НЕПРИМЕТНЫЙ ФАСАД ПОГРУЗОЧНОГО БЛОКА С ПРИОТКРЫТОЙ СДВИЖНОЙ ДВЕРЬЮ (Z = +56.0, y = +6.0 м) ===
     {
       id: 'm5-loading-facade-w',

@@ -312,44 +312,6 @@ color: 0x64748b,
 collisionMode: 'solid',
 meta: { noBulletDamage: true },
 },
-// Световые габаритные стойки и наземные маркеры бокового перехода с путей на лестницу
-// {
-// id: 'm3-side-entry-post-s',
-// kind: 'prop',
-// position: { x: -2.0, y: 0, z: 53.3 },
-// size: { x: 0.24, y: 3.6, z: 0.24 },
-// color: 0xf59e0b,
-// collisionMode: 'passable',
-// meta: { noBulletDamage: true },
-// },
-// {
-// id: 'm3-side-entry-post-n',
-// kind: 'prop',
-// position: { x: -2.0, y: 0, z: 50.3 },
-// size: { x: 0.24, y: 3.6, z: 0.24 },
-// color: 0x38bdf8,
-// collisionMode: 'passable',
-// meta: { noBulletDamage: true },
-// },
-// {
-// id: 'm3-side-entry-lintel',
-// kind: 'prop',
-// position: { x: -2.0, y: 3.5, z: 51.8 },
-// size: { x: 0.26, y: 0.22, z: 3.2 },
-// color: 0x38bdf8,
-// collisionMode: 'passable',
-// meta: { noBulletDamage: true },
-// },
-// {
-// id: 'm3-side-entry-floor-guide',
-// kind: 'prop',
-// position: { x: -2.1, y: 0.02, z: 51.8 },
-// size: { x: 2.2, y: 0.03, z: 0.35 },
-// color: 0xf59e0b,
-// collisionMode: 'passable',
-// meta: { noBulletDamage: true },
-// },
-
 {
 id: 'm3-car-open',
 kind: 'prop',
@@ -479,13 +441,6 @@ color: 0xdc2626,
 collisionMode: 'solid',
 meta: { noBulletDamage: true, propStyle: 'station-pillar' },
 },
-
-
-
-
-
-
-
     {
       id: 'm3-dispatch-rack-1',
       kind: 'prop',
@@ -535,12 +490,6 @@ meta: { noBulletDamage: true, propStyle: 'station-pillar' },
         },
       },
     },
-
-
-
-
-
-
 {
 id: 'm3-chamber-medkit',
 kind: 'trigger',

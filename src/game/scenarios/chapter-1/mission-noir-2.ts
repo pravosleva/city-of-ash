@@ -122,7 +122,7 @@ export const CHAPTER_1_MISSION_NOIR_2: ScenarioDefinition = {
       { id: 'ws-22', x: -4.2, z: -25.6, width: 0.55, depth: 3.4, elevation: 4.4, color: 0x334155, hasRoof: true },
       { id: 'ws-23', x: -4.5, z: -25.6, width: 0.55, depth: 3.4, elevation: 4.6, color: 0x475569, hasRoof: true },
       { id: 'ws-24', x: -5.0, z: -25.6, width: 2.6, depth: 3.4, elevation: 4.8, color: 0x334155, hasRoof: true },
-      { id: 'ws-top-hall', x: -4.0, z: -28.8, width: 4.4, depth: 3.4, elevation: 5.0, color: 0x1e293b, hasRoof: true },
+      { id: 'ws-top-hall', x: -4.4, z: -28.8, width: 5.2, depth: 3.4, elevation: 5.0, color: 0x1e293b, hasRoof: true },
 
       // 5. Офис-аппаратная прослушки «Узел-09» ВЫШЕ СВОДОВ ТОННЕЛЕЙ (+5.0 м, X: -13..13, Z: -30..-58)
       { id: 'wiretap-hub-room', x: 0, z: -44, width: 26, depth: 28, elevation: 5.0, color: 0x131c2e, hasRoof: true },
@@ -723,7 +723,7 @@ en: 'start the "Prospekt-4" station backup power generator',
     {
       id: 'west-stairs-wall-w2',
       kind: 'prop',
-      position: { x: -4.2, y: 0, z: -23.6 },
+      position: { x: -4.2, y: 0, z: -23.1 },
       size: { x: 4.0, y: 9.2, z: 0.8 },
       color: 0x334155,
       collisionMode: 'solid',
@@ -732,7 +732,7 @@ en: 'start the "Prospekt-4" station backup power generator',
     {
       id: 'west-stairs-wall-n2',
       kind: 'prop',
-      position: { x: -6.3, y: 0, z: -26.35 },
+      position: { x: -6.8, y: 0, z: -26.35 },
       size: { x: 0.8, y: 9.2, z: 6.3 },
       color: 0x334155,
       collisionMode: 'solid',
@@ -1497,6 +1497,8 @@ en: 'Drones neutralized, and power is restored to the "INFO / SOS" pillar. Time 
             collisionMode: 'solid',
             meta: {
               isBoss: true,
+              avoidRadiusPad: -0.22,
+              zonePortalPad: 0.65,
               bossTitle: {
                 ru: 'БОЕВОЙ РОБОТ «ED-209 / ЦЕРБЕР» (ПРОТОКОЛ УНИЧТОЖЕНИЯ)',
                 en: 'ENFORCEMENT DROID "ED-209 / CERBERUS" (TERMINATION PROTOCOL)',

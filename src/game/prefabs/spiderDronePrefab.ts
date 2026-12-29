@@ -99,65 +99,162 @@ export const buildSpiderDronePrefab: PrefabBuilder = (entity, engine) => {
   const turretBaseGeo = new THREE.CylinderGeometry(0.18, 0.22, 0.14, 10)
   const turretBase = new THREE.Mesh(turretBaseGeo, gunMat)
 
-  const barrelGeo = new THREE.CylinderGeometry(0.028, 0.032, 0.48, 8)
+    const barrelGeo = new THREE.CylinderGeometry(0.028, 0.032, 0.48, 8)
   barrelGeo.rotateX(Math.PI / 2)
   const barrelL = new THREE.Mesh(barrelGeo, gunMat)
   barrelL.position.set(-0.1, 0.03, 0.26)
   const barrelR = new THREE.Mesh(barrelGeo, gunMat)
   barrelR.position.set(0.1, 0.03, 0.26)
 
-    turretGroup.add(turretBase, barrelL, barrelR)
+  const muzzleFlashMat = new THREE.MeshBasicMaterial({
+    color: 0xfef08a,
+    transparent: true,
+    opacity: 0.95,
+  })
+  const muzzleFlashGeo = new THREE.SphereGeometry(0.085, 7, 7)
+  const flashL = new THREE.Mesh(muzzleFlashGeo, muzzleFlashMat)
+  flashL.position.set(-0.1, 0.03, 0.54)
+  flashL.visible = false
+  const flashR = new THREE.Mesh(muzzleFlashGeo, muzzleFlashMat)
+  flashR.position.set(0.1, 0.03, 0.54)
+  flashR.visible = false
+
+  turretGroup.add(barrelL, barrelR, flashL, flashR)
   bodyGroup.add(core, carapace, visor)
-  disposables.push(coreGeo, carapaceGeo, visorGeo, turretBaseGeo, barrelGeo)
+  disposables.push(coreGeo, carapaceGeo, visorGeo, turretBaseGeo, barrelGeo, muzzleFlashMat, muzzleFlashGeo)
 
-  // Усиленный устрашающий обвес для больших штурмовых пауков (tier >= 2)
+    let radarScanner: THREE.Group | null = null
+
+  // Высокотехнологичный роботизированный обвес для продвинутых моделей (tier >= 2)
   if (tier >= 2) {
-    const heavyBustleGeo = new THREE.SphereGeometry(0.36, 12, 10)
-    heavyBustleGeo.scale(1.05, 0.78, 1.38)
-    const heavyBustle = new THREE.Mesh(heavyBustleGeo, armorMat)
-    heavyBustle.position.set(0, 0.14, -0.46)
+    // 1. Задний гранёный реакторный модуль с рёбрами охлаждения и энергетическим ядром
+    const reactorHousingGeo = new THREE.BoxGeometry(0.48, 0.24, 0.42)
+    const reactorHousing = new THREE.Mesh(reactorHousingGeo, armorMat)
+    reactorHousing.position.set(0, 0.13, -0.44)
 
-    const ribBandGeo = new THREE.TorusGeometry(0.32, 0.04, 6, 12, Math.PI * 1.2)
-    for (let r = 0; 3 > r; r++) {
-      const rib = new THREE.Mesh(ribBandGeo, chassisMat)
-      rib.position.set(0, 0.16, -0.32 - r * 0.18)
-      rib.rotation.z = -Math.PI * 0.1
-      rib.scale.setScalar(1.02 - r * 0.08)
-      bodyGroup.add(rib)
+    const reactorCoreGeo = new THREE.BoxGeometry(0.32, 0.1, 0.34)
+    const reactorCore = new THREE.Mesh(reactorCoreGeo, eyeMat)
+    reactorCore.position.set(0, 0.15, -0.45)
+
+    const finGeo = new THREE.BoxGeometry(0.54, 0.028, 0.04)
+    for (let f = 0; 3 > f; f++) {
+      const fin = new THREE.Mesh(finGeo, pistonMat)
+      fin.position.set(0, 0.26, -0.32 - f * 0.11)
+      bodyGroup.add(fin)
     }
 
-    // Хищные боковые оптические глаза-линзы и передние вибро-жвалы
-    const sideEyeGeo = new THREE.SphereGeometry(0.045, 7, 7)
-    for (const [ex, ey, ez] of [
-      [-0.22, 0.08, 0.34],
-      [0.22, 0.08, 0.34],
-      [-0.27, 0.03, 0.28],
-      [0.27, 0.03, 0.28],
-    ] as const) {
-      const sEye = new THREE.Mesh(sideEyeGeo, eyeMat)
-      sEye.position.set(ex, ey, ez)
-      bodyGroup.add(sEye)
+    // 2. Наклонные стелс-бронепластины по бортам и передний лазерный дальномер-лидар
+    const sideArmorGeo = new THREE.BoxGeometry(0.12, 0.16, 0.76)
+    const sideArmorL = new THREE.Mesh(sideArmorGeo, chassisMat)
+    sideArmorL.position.set(-0.32, 0.1, -0.06)
+    sideArmorL.rotation.z = 0.28
+
+    const sideArmorR = new THREE.Mesh(sideArmorGeo, chassisMat)
+    sideArmorR.position.set(0.32, 0.1, -0.06)
+    sideArmorR.rotation.z = -0.28
+
+    const lidarBarGeo = new THREE.BoxGeometry(0.44, 0.055, 0.1)
+    const lidarBar = new THREE.Mesh(lidarBarGeo, pistonMat)
+    lidarBar.position.set(0, 0.13, 0.34)
+
+    const sensorLensGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.04, 8)
+    sensorLensGeo.rotateX(Math.PI / 2)
+    for (const sx of [-0.15, 0, 0.15]) {
+      const lens = new THREE.Mesh(sensorLensGeo, eyeMat)
+      lens.position.set(sx, 0.13, 0.39)
+      bodyGroup.add(lens)
     }
 
-    const mechMandibleGeo = new THREE.ConeGeometry(0.045, 0.36, 5)
-    mechMandibleGeo.rotateX(Math.PI * 0.52)
-    const mandL = new THREE.Mesh(mechMandibleGeo, pistonMat)
-    mandL.position.set(-0.18, -0.04, 0.48)
-    mandL.rotation.y = 0.24
-    const mandR = new THREE.Mesh(mechMandibleGeo, pistonMat)
-    mandR.position.set(0.18, -0.04, 0.48)
-    mandR.rotation.y = -0.24
+    // 3. Усиленная боевая турель: кожухи охлаждения стволов, многозарядные ракетные кассеты и радар
+    const shroudGeo = new THREE.BoxGeometry(0.065, 0.075, 0.34)
+    const shroudL = new THREE.Mesh(shroudGeo, armorMat)
+    shroudL.position.set(-0.1, 0.03, 0.2)
+    const shroudR = new THREE.Mesh(shroudGeo, armorMat)
+    shroudR.position.set(0.1, 0.03, 0.2)
 
-    // Боковые ракетные блоки на башне
-    const podGeo = new THREE.BoxGeometry(0.14, 0.14, 0.28)
+    const podGeo = new THREE.BoxGeometry(0.15, 0.15, 0.3)
     const podL = new THREE.Mesh(podGeo, chassisMat)
-    podL.position.set(-0.24, 0.04, 0.02)
+    podL.position.set(-0.25, 0.04, 0)
     const podR = new THREE.Mesh(podGeo, chassisMat)
-    podR.position.set(0.24, 0.04, 0.02)
+    podR.position.set(0.25, 0.04, 0)
 
-    turretGroup.add(podL, podR)
-    bodyGroup.add(heavyBustle, mandL, mandR)
-    disposables.push(heavyBustleGeo, ribBandGeo, sideEyeGeo, mechMandibleGeo, podGeo)
+    const cellGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.03, 6)
+    cellGeo.rotateX(Math.PI / 2)
+    for (const sideX of [-0.25, 0.25]) {
+      for (const ox of [-0.035, 0.035]) {
+        for (const oy of [0.005, 0.075]) {
+          const cell = new THREE.Mesh(cellGeo, eyeMat)
+          cell.position.set(sideX + ox, oy, 0.155)
+          turretGroup.add(cell)
+        }
+      }
+    }
+
+    // Вращающийся тактический радарный сканер сверху башни
+    radarScanner = new THREE.Group()
+    radarScanner.position.set(0, 0.11, -0.06)
+    const radarMastGeo = new THREE.CylinderGeometry(0.025, 0.035, 0.08, 8)
+    const radarDishGeo = new THREE.BoxGeometry(0.24, 0.045, 0.05)
+    const radarTipGeo = new THREE.BoxGeometry(0.03, 0.055, 0.06)
+    const radarMast = new THREE.Mesh(radarMastGeo, pistonMat)
+    const radarDish = new THREE.Mesh(radarDishGeo, armorMat)
+    radarDish.position.y = 0.05
+    const radarTipL = new THREE.Mesh(radarTipGeo, eyeMat)
+    radarTipL.position.set(-0.12, 0.05, 0)
+    const radarTipR = new THREE.Mesh(radarTipGeo, eyeMat)
+    radarTipR.position.set(0.12, 0.05, 0)
+    radarScanner.add(radarMast, radarDish, radarTipL, radarTipR)
+
+    turretGroup.add(shroudL, shroudR, podL, podR, radarScanner)
+    bodyGroup.add(reactorHousing, reactorCore, sideArmorL, sideArmorR, lidarBar)
+    disposables.push(
+      reactorHousingGeo,
+      reactorCoreGeo,
+      finGeo,
+      sideArmorGeo,
+      lidarBarGeo,
+      sensorLensGeo,
+      shroudGeo,
+      podGeo,
+      cellGeo,
+      radarMastGeo,
+      radarDishGeo,
+      radarTipGeo
+    )
+  }
+  
+  let laserSightGroup: THREE.Group | null = null
+  let laserBeamMesh: THREE.Mesh | null = null
+  let laserDotMesh: THREE.Mesh | null = null
+  let laserBeamMat: THREE.MeshBasicMaterial | null = null
+
+  if (tier === 3) {
+    laserSightGroup = new THREE.Group()
+    laserSightGroup.position.set(0, 0.08, 0.24)
+    turretGroup.add(laserSightGroup)
+
+    const emitterGeo = new THREE.BoxGeometry(0.06, 0.05, 0.14)
+    const emitter = new THREE.Mesh(emitterGeo, armorMat)
+    laserSightGroup.add(emitter)
+
+    laserBeamMat = new THREE.MeshBasicMaterial({
+      color: 0xf43f5e,
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false,
+    })
+    const beamGeo = new THREE.CylinderGeometry(0.012, 0.012, 1.0, 6)
+    beamGeo.rotateX(Math.PI / 2)
+    beamGeo.translate(0, 0, 0.5) // опорная точка в начале луча (z = 0..1)
+
+    laserBeamMesh = new THREE.Mesh(beamGeo, laserBeamMat)
+    laserSightGroup.add(laserBeamMesh)
+
+    const dotGeo = new THREE.SphereGeometry(0.055, 8, 8)
+    laserDotMesh = new THREE.Mesh(dotGeo, laserBeamMat)
+    laserSightGroup.add(laserDotMesh)
+
+    disposables.push(emitterGeo, laserBeamMat, beamGeo, dotGeo)
   }
 
   // 2. Детализированные 3-суставные паучьи лапы (бедро + гидроцилиндр + колено + голень + коготь)
@@ -383,22 +480,22 @@ let stridePhase = 0
 let gaitBlend = 0
 const disposeBindings = [
 engine.effect(() => {
-const hp = entity.hp.value
-const dmg = prevHp - hp
-if (dmg > 0 && entity.isActive.value) {
-hitFlashTimer = 0.09
-const isFatal = 0 >= hp
-const isCriticalHit = dmg >= 26 || (prevHp / Math.max(1, entity.maxHp) > 0.45 && 0.45 >= hp / Math.max(1, entity.maxHp))
-if (isFatal) {
-spawnSparkBurst(26, 6.2, 2.6)
-} else if (isCriticalHit) {
-spawnSparkBurst(14, 4.8, 2.0)
-spawnSmokePuff()
-} else {
-spawnSparkBurst(7, 3.6, 1.5)
-}
-}
-prevHp = hp
+  const hp = entity.hp.value
+  const dmg = prevHp - hp
+  if (dmg > 0 && entity.isActive.value) {
+  hitFlashTimer = 0.09
+  const isFatal = 0 >= hp
+  const isCriticalHit = dmg >= 26 || (prevHp / Math.max(1, entity.maxHp) > 0.45 && 0.45 >= hp / Math.max(1, entity.maxHp))
+  if (isFatal) {
+  spawnSparkBurst(26, 6.2, 2.6)
+  } else if (isCriticalHit) {
+  spawnSparkBurst(14, 4.8, 2.0)
+  spawnSmokePuff()
+  } else {
+  spawnSparkBurst(7, 3.6, 1.5)
+  }
+  }
+  prevHp = hp
 }),
 engine.effect(() => {
 const alive = entity.isAlive.value
@@ -422,6 +519,15 @@ rig.visible = alive
 shieldGroup.visible = alive && hpRatio > 0.45
 const hasActiveFx = sparks.some((s) => s.active) || smokePuffs.some((p) => p.active)
 root.visible = active && (alive || hasActiveFx)
+
+if (!alive) {
+        flashL.visible = false
+        flashR.visible = false
+      }
+
+    if (laserSightGroup) {
+        laserSightGroup.visible = alive
+      }
 }),
 () => {
 for (const s of sparks) {
@@ -485,14 +591,33 @@ sm.mat.opacity = Math.max(0, 0.62 * (1 - k))
 if (!entity.isAlive.value) return
 // 2. Вспышка корпуса при попадании и постоянный дым с микроискрами при критическом HP (<= 42%)
 if (hitFlashTimer > 0) {
-hitFlashTimer = Math.max(0, hitFlashTimer - dt)
-const f = hitFlashTimer / 0.09
-chassisMat.emissiveIntensity = f * 0.85
-armorMat.emissiveIntensity = f * 0.75
+  hitFlashTimer = Math.max(0, hitFlashTimer - dt)
+  const f = hitFlashTimer / 0.09
+  chassisMat.emissiveIntensity = f * 0.85
+  armorMat.emissiveIntensity = f * 0.75
 } else {
 chassisMat.emissiveIntensity = 0
 armorMat.emissiveIntensity = 0
 }
+
+const lastShotAt = Number(entity.meta.lastShotAt ?? 0)
+      const shotAgeMs = lastShotAt > 0 ? performance.now() - lastShotAt : Infinity
+      if (shotAgeMs >= 0 && 120 > shotAgeMs) {
+        const k = 1 - shotAgeMs / 120
+        const recoilZ = 0.26 - k * 0.1
+        barrelL.position.z = recoilZ
+        barrelR.position.z = recoilZ
+        flashL.visible = true
+        flashR.visible = true
+        flashL.scale.setScalar(0.7 + k * 0.75)
+        flashR.scale.setScalar(0.7 + k * 0.75)
+      } else {
+        barrelL.position.z = 0.26
+        barrelR.position.z = 0.26
+        flashL.visible = false
+        flashR.visible = false
+      }
+
 const hpRatio = entity.hp.value / Math.max(1, entity.maxHp)
 if (0.42 >= hpRatio && entity.isActive.value) {
 smokeEmitTimer -= dt
@@ -515,6 +640,25 @@ let diff = targetYaw - rig.rotation.y
 while (diff > Math.PI) diff -= Math.PI * 2
 while (-Math.PI > diff) diff += Math.PI * 2
 rig.rotation.y += diff * Math.min(1, dt * 8)
+
+if (laserSightGroup && laserBeamMesh && laserDotMesh && laserBeamMat) {
+        const p = world.getEntity('player')
+        const distToP = p && p.isAlive.value ? Math.hypot(p.pos.x - entity.pos.x, p.pos.z - entity.pos.z) : Infinity
+        if (22 >= distToP && distToP > 0.4) {
+          laserSightGroup.visible = true
+          const beamLen = Math.max(0.4, distToP - 0.45)
+          laserBeamMesh.scale.set(1, 1, beamLen)
+          laserDotMesh.position.set(0, 0, beamLen)
+
+          // При недавнем выстреле или прицеливании в упор луч вспыхивает ярче
+          const shotAge = Number(entity.meta.lastShotAt ?? 0) > 0 ? performance.now() - Number(entity.meta.lastShotAt) : Infinity
+          const lockPulse = 250 > shotAge ? 0.92 : 0.36 + Math.sin(elapsed * 16) * 0.14
+          laserBeamMat.opacity = lockPulse
+          laserDotMesh.scale.setScalar(0.85 + Math.sin(elapsed * 20) * 0.25)
+        } else {
+          laserSightGroup.visible = false
+        }
+      }
 }
 }
 // 4. Трёхсуставная шагающая походка лапками
@@ -545,6 +689,11 @@ const idleHover = Math.sin(elapsed * 3.5) * 0.015 * (1 - gaitBlend)
 bodyGroup.position.y = 0.56 + bodyBob + idleHover
 bodyGroup.rotation.z = Math.sin(stridePhase) * 0.045 * gaitBlend
 bodyGroup.rotation.x = 0.05 * gaitBlend
+
+if (radarScanner) {
+        radarScanner.rotation.y = elapsed * 3.6
+      }
+
 // 5. Вращение сегментов энергощита
 shieldGroup.rotation.y = elapsed * (1.4 + tier * 0.5)
 for (let i = 0; shieldPlates.length > i; i++) {
