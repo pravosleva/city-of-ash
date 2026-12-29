@@ -28,6 +28,13 @@ import { MainMenuOverlay } from './engine/ui/MainMenuOverlay'
 
 const engine = new ReactiveEngine()
 
+let lastTrackedPath = ''
+const trackRouteVisit = (path: string) => {
+  if (lastTrackedPath === path) return
+  lastTrackedPath = path
+  analytics.trackPageView(path)
+}
+
 // <RouterView /> создаёт изолированный реактивный ScopeOwner при входе на /about и при возврате на / полностью удаляет DOM-узлы и отписывается от всех эффектов.
 const router = createRouter({
   engine,
@@ -40,6 +47,7 @@ const router = createRouter({
           screenMode: menu.screenMode.value,
           paused: loop.isPaused.value,
         })
+        trackRouteVisit(ctx.path)
         input.exitPointerLock()
         loop.isPaused.value = true
         menu.screenMode.value = 'menu'
@@ -49,7 +57,8 @@ const router = createRouter({
     },
     {
       path: '/play',
-      beforeEnter: () => {
+      beforeEnter: (ctx) => {
+        trackRouteVisit(ctx.path)
         return true
       },
       component: MainMenuOverlay,
@@ -61,6 +70,7 @@ const router = createRouter({
           screenMode: menu.screenMode.value,
           paused: loop.isPaused.value,
         })
+        trackRouteVisit(ctx.path)
         input.exitPointerLock()
         loop.isPaused.value = true
         menu.screenMode.value = 'menu'
@@ -180,6 +190,67 @@ window.addEventListener('touchstart', unlockMobileAudio, { passive: true })
 window.addEventListener('pointerdown', unlockMobileAudio, { passive: true })
 
 const combat = engine.inject(CombatService)
+
+// - Analytics
+// Отправка ключевых событий прохождения миссий (mission_start, mission_victory, mission_defeat)
+let lastTrackedStartRunId = 0
+let lastTrackedOutcomeRunId = 0
+
+engine.effect(() => {
+  const screenMode = menu.screenMode.value
+  const runId = scenarios.scenarioRunId.value
+  const def = scenarios.activeScenario.value
+
+  if (screenMode === 'playing' && def && runId > 0 && lastTrackedStartRunId !== runId) {
+    lastTrackedStartRunId = runId
+    engine.untrack(() => {
+      analytics.trackEvent('mission_start', {
+        mission_id: def.id,
+        run_id: runId,
+      })
+    })
+  }
+})
+
+engine.effect(() => {
+  const completed = scenarios.isMissionCompleted.value
+  const runId = scenarios.scenarioRunId.value
+  const def = scenarios.activeScenario.value
+
+  if (completed && def && runId > 0 && lastTrackedOutcomeRunId !== runId) {
+    lastTrackedOutcomeRunId = runId
+    engine.untrack(() => {
+      analytics.trackEvent('mission_victory', {
+        mission_id: def.id,
+        run_id: runId,
+        elapsed_sec: Math.round(scenarios.missionElapsedSec.value),
+        shots_fired: combat.shotsFired.value,
+        shots_hit: combat.shotsHit.value,
+        enemies_defeated: combat.enemiesDefeated.value,
+      })
+    })
+  }
+})
+
+engine.effect(() => {
+  const dead = menu.isPlayerDead.value
+  const expired = scenarios.isTimeExpired.value
+  const runId = scenarios.scenarioRunId.value
+  const def = scenarios.activeScenario.value
+
+  if ((dead || expired) && def && runId > 0 && lastTrackedOutcomeRunId !== runId) {
+    lastTrackedOutcomeRunId = runId
+    engine.untrack(() => {
+      analytics.trackEvent('mission_defeat', {
+        mission_id: def.id,
+        run_id: runId,
+        reason: dead ? 'player_dead' : 'time_expired',
+        elapsed_sec: Math.round(scenarios.missionElapsedSec.value),
+      })
+    })
+  }
+})
+// -
 
 engine.effect(() => {
   const key = input.lastActionKey.value
