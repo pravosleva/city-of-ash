@@ -1238,4 +1238,125 @@ describe('CombatService', () => {
     expect(player.hp.value).toBe(70)
   })
 
+  it('должен выводить зомби из Г-образного кармана за препятствием (как у east-relay-terminal в mission-8) без зацикливания', () => {
+    world.bounds.value = {
+      width: 68,
+      depth: 68,
+      showBorder: false,
+      borderColor: 0x38bdf8,
+      walkableZones: [
+        { id: 'central-cross-street', x: 0, z: 0, width: 60, depth: 10 },
+        { id: 'east-side-avenue', x: 24, z: 6, width: 8, depth: 24 },
+      ],
+    }
+
+    // Терминал у восточного края проспекта (x: 28, z: 0), создающий узкий карман X: 28..30, Z: 1..5
+    world.spawn({
+      id: 'east-relay-terminal',
+      kind: 'door',
+      prefab: 'terminal',
+      position: { x: 28, y: 0, z: 0 },
+      size: { x: 1.4, y: 1.6, z: 1.4 },
+      collisionMode: 'solid',
+    })
+
+    // Игрок стоит южнее терминала на открытом проспекте
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 25.5, y: 0, z: -1.5 },
+      hp: 100,
+    })
+
+    // Зомби зажат в кармане за терминалом и углом зоны (x: 28.8, z: 3.8)
+    const zombie = world.spawn({
+      id: 'horde-z-corner',
+      kind: 'enemy',
+      prefab: 'zombie',
+      position: { x: 28.8, y: 0, z: 3.8 },
+      size: { x: 0.9, y: 1.7, z: 0.9 },
+      hp: 80,
+      meta: {
+        noShoot: true,
+        chaseSpeed: 5.5,
+        aggroRange: 48,
+      },
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+
+    loop.start()
+
+    // Прокручиваем 5 секунд преследования (100 кадров по 50 мс)
+    for (let i = 0; 100 > i; i++) {
+      now += 50
+      stepFrame(now)
+    }
+
+    // Зомби успешно вышел из кармана, обошёл терминал слева (x < 27.2) и сблизился с игроком
+    const distToPlayer = Math.hypot(zombie.pos.x - player.pos.x, zombie.pos.z - player.pos.z)
+    expect(zombie.pos.x).toBeLessThan(27.2)
+    expect(distToPlayer).toBeLessThan(1.5)
+  })
+
+  it('должен выбирать ближайший переулок (east-side-avenue) при перекрывающихся зонах в mission-8 вместо обхода через центр (x = 0)', () => {
+    world.bounds.value = {
+      width: 68,
+      depth: 68,
+      showBorder: false,
+      borderColor: 0x38bdf8,
+      walkableZones: [
+        { id: 'south-avenue', x: 0, z: 26, width: 14, depth: 12 },
+        { id: 'south-cross-street', x: 0, z: 16, width: 56, depth: 8 },
+        { id: 'central-boulevard', x: 0, z: 0, width: 12, depth: 40 },
+        { id: 'central-cross-street', x: 0, z: 0, width: 60, depth: 10 },
+        { id: 'west-side-avenue', x: -24, z: 6, width: 8, depth: 24 },
+        { id: 'east-side-avenue', x: 24, z: 6, width: 8, depth: 24 },
+      ],
+    }
+
+    // Точные координаты из лога [+181.296s]: игрок на юго-востоке (x = 20.7, z = 18.21)
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 20.7, y: 0, z: 18.21 },
+      hp: 100,
+    })
+
+    // Зомби на востоке центральной улицы (x = 17.19, z = 2.96)
+    const zombie = world.spawn({
+      id: 'horde-z-3',
+      kind: 'enemy',
+      prefab: 'zombie',
+      position: { x: 17.19, y: 0, z: 2.96 },
+      size: { x: 0.9, y: 1.7, z: 0.9 },
+      hp: 80,
+      meta: {
+        noShoot: true,
+        chaseSpeed: 5.6,
+        aggroRange: 48,
+      },
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+
+    loop.start()
+
+    // Прокручиваем 3.5 секунды (70 кадров по 50 мс)
+    for (let i = 0; 70 > i; i++) {
+      now += 50
+      stepFrame(now)
+    }
+
+    // Зомби пошёл направо через east-side-avenue (x > 19), а не налево к центральному бульвару (x = 0)
+    expect(zombie.pos.x).toBeGreaterThan(19.0)
+    expect(Math.hypot(zombie.pos.x - player.pos.x, zombie.pos.z - player.pos.z)).toBeLessThan(1.5)
+  })
+
 })

@@ -1,11 +1,12 @@
 let currentGaId: string | null = null
 let gaApiSecret: string | null = null
+let currentGameId = 'unknown_game'
 let isDebugMode = false
 
 export type GoogleWorkerMessage =
-  | { type: 'init'; payload: { gaId: string; gaApiSecret: string; isDebug?: boolean } }
+  | { type: 'init'; payload: { gaId: string; gaApiSecret: string; gameId?: string; isDebug?: boolean } }
   | { type: 'update_debug'; payload: { isDebug: boolean } }
-  | { type: 'track_pageview'; payload: { url: string; title: string; clientId: string } }
+  | { type: 'track_pageview'; payload: { url: string; title: string; clientId: string; gameId?: string } }
   | {
       type: 'track_event'
       payload: { action: string; params?: Record<string, string | number | boolean>; clientId: string }
@@ -20,6 +21,9 @@ self.onmessage = (event: MessageEvent<GoogleWorkerMessage>) => {
       if (msg.payload?.gaId) {
         currentGaId = msg.payload.gaId
         gaApiSecret = msg.payload.gaApiSecret
+        if (msg.payload.gameId) {
+          currentGameId = msg.payload.gameId
+        }
         isDebugMode = Boolean(msg.payload.isDebug)
       }
       break
@@ -32,9 +36,11 @@ self.onmessage = (event: MessageEvent<GoogleWorkerMessage>) => {
 
     case 'track_pageview': {
       if (!currentGaId) return
+      const gameId = msg.payload.gameId || currentGameId
       const pageViewParams: Record<string, string | number> = {
         page_location: msg.payload.url,
         page_title: msg.payload.title,
+        game_id: gameId,
         engagement_time_msec: '100',
       }
       if (isDebugMode) pageViewParams.debug_mode = 1
@@ -50,6 +56,7 @@ self.onmessage = (event: MessageEvent<GoogleWorkerMessage>) => {
       if (!currentGaId) return
       const { action, params, clientId } = msg.payload
       const customEventParams: Record<string, string | number | boolean> = {
+        game_id: currentGameId,
         ...params,
         traffic_type: 'Reactive 3D Engine',
       }

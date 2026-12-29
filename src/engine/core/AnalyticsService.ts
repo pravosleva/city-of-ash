@@ -11,19 +11,32 @@ export interface BrowserMetricsPayload {
   screenResolution: string
   userLanguage: string
   clientId: string
+  gameId: string
 }
-
 export class AnalyticsService extends BaseREServiceEnhanced {
   private gaWorker: Worker | null = null
   // Задел под будущий выделенный воркер Яндекс.Метрики (по аналогии с _app.tsx)
   private yandexWorker: Worker | null = null
   private clientId = ''
 
+  private gameId = ''
+
+  private resolveCurrentRoutePath(): string {
+    if (typeof window === 'undefined') return '/'
+    const hash = window.location.hash || ''
+    if (hash.startsWith('#/')) {
+      return hash.slice(1)
+    }
+    return window.location.pathname || '/'
+  }
+
   public onInit(): void {
     const metaEnv = (import.meta as { env?: Record<string, string | boolean | undefined> }).env
     const gaId = metaEnv?.VITE_GA4_KEY as string | undefined
     const gaApiSecret = metaEnv?.VITE_GA4_API_SECRET as string | undefined
     const isEnabled = Boolean(metaEnv?.PROD) || metaEnv?.VITE_METRICS_ENABLED === '1'
+
+    this.gameId = String(metaEnv?.VITE_LS_PREFIX || metaEnv?.VITE_GAME_TITLE_RU || 'unknown_game')
 
     if (!isEnabled || !gaId || !gaApiSecret) return
 
@@ -39,12 +52,13 @@ export class AnalyticsService extends BaseREServiceEnhanced {
         payload: {
           gaId,
           gaApiSecret,
+          gameId: this.gameId,
           isDebug: IS_DEBUG_MODE,
         },
       })
 
-      // Первичный page_view при холодном старте
-      this.trackPageView(window.location.pathname)
+      // Первичный page_view при холодном старте с учётом hash-маршрута (#/, #/play, #/about)
+      this.trackPageView(this.resolveCurrentRoutePath())
     } catch {
       this.gaWorker = null
     }
@@ -63,15 +77,17 @@ export class AnalyticsService extends BaseREServiceEnhanced {
   }
 
   private getBrowserPayload(path: string): BrowserMetricsPayload {
+    const normalizedPath = path.startsWith('/') ? path : `/${path}`
     const screenResolution = `${window.screen.width}x${window.screen.height}x${window.screen.colorDepth}`
     const userLanguage = (window.navigator.language || 'ru').toLowerCase().split('-')[0] || 'ru'
     return {
-      url: window.location.origin + path,
-      title: document.title,
+      url: `${window.location.origin}/#${normalizedPath}`,
+      title: `${this.gameId} | ${document.title}`,
       referrer: document.referrer,
       screenResolution,
       userLanguage,
       clientId: this.clientId,
+      gameId: this.gameId,
     }
   }
 
@@ -79,7 +95,7 @@ export class AnalyticsService extends BaseREServiceEnhanced {
     this.gaWorker?.postMessage(message)
   }
 
-  public trackPageView(path = typeof window !== 'undefined' ? window.location.pathname : '/'): void {
+  public trackPageView(path = this.resolveCurrentRoutePath()): void {
     if (!this.gaWorker || !this.clientId) return
     const payload = this.getBrowserPayload(path)
     this.sendToGoogleWorker({ type: 'track_pageview', payload })
@@ -95,7 +111,10 @@ export class AnalyticsService extends BaseREServiceEnhanced {
       type: 'track_event',
       payload: {
         action,
-        params,
+        params: {
+          game_id: this.gameId,
+          ...params,
+        },
         clientId: this.clientId,
       },
     })
