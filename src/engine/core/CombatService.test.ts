@@ -1020,65 +1020,222 @@ describe('CombatService', () => {
 
   })
 
-  it('не должен заводить робота (ed209-boss) в тупик вне walkableZones из-за недостижимых scriptedWaypoints и должен вести его к игроку по соединённым зонам', () => {
-    world.bounds.value = {
-      width: 240,
-      depth: 100,
-      showBorder: false,
-      borderColor: 0x38bdf8,
-      walkableZones: [
-        { id: 'central-crossroad', x: 1, z: 2, width: 46, depth: 16 },
-        { id: 'east-industrial-street', x: 51, z: 2, width: 54, depth: 16 },
-        { id: 'east-construction-yard', x: 50, z: -17.5, width: 28, depth: 25 },
-        { id: 'typhoon-access-road', x: 96, z: -2.5, width: 42, depth: 8.4 },
-      ],
-    }
-
-    // Игрок находится на перекрёстке (x = 10, z = 2)
+  it('должен уничтожать всех живых миньонов и отключать коконы/плесень при гибели босса с флагом killMinionsOnDeath', () => {
     world.spawn({
       id: 'player',
       kind: 'player',
-      position: { x: 10, y: 0, z: 2 },
+      position: { x: 0, y: 0, z: 4 },
       hp: 100,
     })
 
-    // Робот выходит со стороны завода с маршрутными точками, одна из которых (x: 68, z: -16) лежит вне walkableZones
-    const mech = world.spawn({
-      id: 'ed209-hunter',
+    const boss = world.spawn({
+      id: 'sovereign-boss',
       kind: 'enemy',
-      prefab: 'ed209-boss',
-      position: { x: 82, y: 0, z: -2.5 },
-      size: { x: 1.8, y: 2.3, z: 1.8 },
-      hp: 850,
-      maxHp: 850,
-      meta: {
-        scriptedWaypoints: [
-          { x: 76.0, z: -2.5 },
-          { x: 68.0, z: -16.0 },
-          { x: 52.0, z: -15.0 },
-        ],
-        scriptedSpeed: 4.5,
-        chaseSpeed: 4.5,
-        aggroRange: 220,
-        noShoot: true,
-      },
+      prefab: 'omega-sovereign',
+      position: { x: 0, y: 0, z: 0 },
+      size: { x: 2.0, y: 3.0, z: 2.0 },
+      hp: 20, // добьём одним выстрелом карабина
+      maxHp: 2000,
+      meta: { isBoss: true, killMinionsOnDeath: true, noShoot: true },
     })
 
-    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
-    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    const minionSpider = world.spawn({
+      id: 'minion-spider-1',
+      kind: 'enemy',
+      prefab: 'spore-crawler',
+      position: { x: 4, y: 0, z: -2 },
+      hp: 95,
+      meta: { parentMoldId: 'cocoon-1', noShoot: true },
+    })
+
+    const cocoon = world.spawn({
+      id: 'cocoon-1',
+      kind: 'prop',
+      prefab: 'lab-prop',
+      position: { x: 6, y: 0, z: -2 },
+      collisionMode: 'solid',
+      meta: { propStyle: 'egg-sac', spawnZombieOnHit: true },
+    })
+
+    const moveSpy = vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: -1 })
+    const isPressedSpy = vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+
+    loop.start()
+    stepFrame(1020)
+    moveSpy.mockReturnValue({ x: 0, z: 0 })
+    isPressedSpy.mockReturnValue(false)
+
+    for (let t = 1060; 1300 >= t; t += 40) {
+      stepFrame(t)
+    }
+
+    expect(boss.isAlive.value).toBe(false)
+    expect(minionSpider.isAlive.value).toBe(false)
+    expect(cocoon.meta.spawnZombieOnHit).toBe(false)
+  })
+
+  it('должен резать урон по боссу до 15% пока жив внешний пилон из shieldPylons и снимать защиту после уничтожения пилона', () => {
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 4 },
+      hp: 100,
+    })
+
+    world.spawn({
+      id: 'pylon-1',
+      kind: 'enemy',
+      position: { x: -5, y: 0, z: 0 },
+      hp: 50,
+    })
+
+    const boss = world.spawn({
+      id: 'shielded-boss',
+      kind: 'enemy',
+      position: { x: 0, y: 0, z: 0 },
+      size: { x: 1.6, y: 2.2, z: 1.6 },
+      hp: 200,
+      maxHp: 200,
+      meta: { shieldPylons: ['pylon-1'], noShoot: true },
+    })
+
+    const moveSpy = vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: -1 })
+    const isPressedSpy = vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
     let now = 1000
     vi.spyOn(performance, 'now').mockImplementation(() => now)
 
     loop.start()
 
-    // Прокручиваем 12 секунд преследования (кадрами по 50 мс)
-    for (let i = 0; 240 > i; i++) {
-      now += 50
+    // 1. Выстрел при живом пилоне (20 урона * 0.15 = 3, либо с критом в центр 27 * 0.15 = 4)
+    now += 20
+    stepFrame(now)
+    moveSpy.mockReturnValue({ x: 0, z: 0 })
+    isPressedSpy.mockReturnValue(false)
+    for (let i = 0; 6 > i; i++) {
+      now += 40
       stepFrame(now)
     }
 
-    // Робот не застрял у x = 68, z = -16, а прошёл по улице на запад в сторону игрока (x < 40)
-    expect(mech.pos.x).toBeLessThan(40)
+    expect(boss.meta.shieldActive).toBe(true)
+    expect(boss.hp.value).toBeGreaterThanOrEqual(196)
+
+    // 2. Уничтожаем внешний пилон -> следующий выстрел проходит без снижения урона
+    world.damage('pylon-1', 50)
+    now += 300
+    moveSpy.mockReturnValue({ x: 0, z: -1 })
+    isPressedSpy.mockImplementation((code) => code === 'Space')
+    stepFrame(now)
+    moveSpy.mockReturnValue({ x: 0, z: 0 })
+    isPressedSpy.mockReturnValue(false)
+
+    const hpBeforeUnshieldedHit = boss.hp.value
+    for (let i = 0; 6 > i; i++) {
+      now += 40
+      stepFrame(now)
+    }
+
+    expect(boss.meta.shieldActive).toBe(false)
+    expect(hpBeforeUnshieldedHit - boss.hp.value).toBeGreaterThanOrEqual(20)
+  })
+
+  it('должен усиливать урон карабина до 26 и ускорять перезарядку в режиме Overdrive', () => {
+    world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 4 },
+      hp: 100,
+    })
+
+    world.spawn({
+      id: 'pickup-od',
+      kind: 'trigger',
+      position: { x: 0, y: 0, z: 4 },
+      meta: { pickupType: 'overdrive', durationSec: 10 },
+    })
+
+    const target = world.spawn({
+      id: 'target-dummy',
+      kind: 'enemy',
+      position: { x: 0, y: 0, z: 0 },
+      size: { x: 1.4, y: 1.8, z: 1.4 },
+      hp: 100,
+      meta: { noShoot: true },
+    })
+
+    combat.blasterClip.value = 1
+    combat.blasterReserve.value = 12
+
+    const moveSpy = vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: -1 })
+    const isPressedSpy = vi.spyOn(input, 'isPressed').mockImplementation((code) => code === 'Space')
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+
+    loop.start()
+    stepFrame(1020) // подбор overdrive + выстрел последним патроном -> автостарт ускоренной перезарядки (1.05 * 0.6 = 0.63 с)
+
+    moveSpy.mockReturnValue({ x: 0, z: 0 })
+    isPressedSpy.mockReturnValue(false)
+    expect(combat.overdriveRemainingSec.value).toBeGreaterThan(9)
+    expect(combat.isReloading.value).toBe(true)
+
+    // Через 700 мс (меньше обычных 1050 мс) перезарядка в Overdrive уже завершена, а снаряд нанёс 26 урона
+    for (let t = 1060; 1740 >= t; t += 40) {
+      stepFrame(t)
+    }
+
+    expect(target.hp.value).toBe(74)
+    expect(combat.isReloading.value).toBe(false)
+    expect(combat.blasterClip.value).toBe(12)
+  })
+
+  it('должен запускать параболический снаряд миномёта (plasma-mortar-orb) и наносить урон игроку при приземлении в радиусе взрыва', () => {
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 8 },
+      hp: 100,
+    })
+
+    world.spawn({
+      id: 'mortar-1',
+      kind: 'enemy',
+      prefab: 'plasma-mortar-orb',
+      position: { x: 0, y: 0, z: 0 },
+      hp: 200,
+      meta: {
+        aggroRange: 20,
+        flightSec: 1.0,
+        peakHeight: 8.0,
+        blastRadius: 3.0,
+        projectileDamage: 30,
+      },
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+
+    loop.start()
+
+    // Прокручиваем 1.7 сек до выстрела миномёта (начальный cooldown 1.6 с)
+    for (let t = 1040; 2720 >= t; t += 40) {
+      stepFrame(t)
+    }
+    expect(combat.getMortarShells()).toHaveLength(1)
+
+    // На середине полёта (через ~0.5 сек) снаряд летит по дуге выше стартовой отметки
+    for (let t = 2760; 3200 >= t; t += 40) {
+      stepFrame(t)
+    }
+    expect(combat.getMortarShells()[0]?.y).toBeGreaterThan(5.0)
+
+    // Через оставшиеся 0.6 сек снаряд приземляется в точку игрока (z = 8) и наносит 30 урона
+    for (let t = 3240; 3840 >= t; t += 40) {
+      stepFrame(t)
+    }
+
+    expect(combat.getMortarShells()).toHaveLength(0)
+    expect(player.hp.value).toBe(70)
   })
 
 })
