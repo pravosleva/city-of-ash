@@ -395,7 +395,7 @@ describe('SoundService', () => {
     sound.isMuted.value = true
     await flush()
 
-    const savedRaw = store.get(getStorageKey('reactive-3d-engine:audio_v1'))
+    const savedRaw = store.get(getStorageKey('city-of-ash:audio_v1'))
     expect(savedRaw).toBeTruthy()
     expect(JSON.parse(savedRaw!)).toEqual({
       musicVolume: 0.45,

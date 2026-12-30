@@ -2,12 +2,29 @@ import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
 import { DebugLogService } from './DebugLogService'
 import { AUDIO_PREVIEW_AMBIENT_URL, AUDIO_PREVIEW_SFX_URL, getStorageKey } from './storageVersion'
 
-const STORAGE_AUDIO_KEY = getStorageKey('reactive-3d-engine:audio_v1')
+const STORAGE_AUDIO_KEY = getStorageKey('city-of-ash:audio_v1')
 
 interface AudioPrefs {
   musicVolume: number
   sfxVolume: number
   isMuted: boolean
+}
+
+export interface ProximityAudioConfig {
+  /** URL зацикленного аудиофайла (гул сервоприводов, шаги меха, работа двигателя) */
+  url: string
+  /** Дистанция (в метрах), ближе которой громкость максимальна (`maxVolume`) */
+  minRadius: number
+  /** Дистанция (в метрах), дальше которой громкость падает до `minVolume` (или 0, если `stopOutOfRange: true`) */
+  maxRadius: number
+  /** Минимальная громкость (от 0 до 1) на границе `maxRadius` */
+  minVolume: number
+  /** Максимальная громкость (от 0 до 1) внутри `minRadius` */
+  maxVolume: number
+  /** Если true — полностью останавливает воспроизведение за пределами `maxRadius` для экономии ресурсов */
+  stopOutOfRange?: boolean
+  /** Если true — трек звучит только в момент ведения огня (`lastShotAt`), заменяя одиночные синтезированные выстрелы */
+  onlyWhenFiring?: boolean
 }
 
 const loadAudioPrefs = (): AudioPrefs => {
@@ -49,6 +66,11 @@ export class SoundService extends BaseREServiceEnhanced {
 
   private previewMusic: HTMLAudioElement | null = null
   private pausedMainMusicForPreview = false
+
+  private readonly proximityTracks = new Map<
+    string,
+    { audio: HTMLAudioElement; url: string; playPromise: Promise<void> | null }
+  >()
 
   private startPreviewAmbient(): void {
     if (this.isMuted.value || !AUDIO_PREVIEW_AMBIENT_URL || typeof Audio === 'undefined') return
@@ -188,6 +210,9 @@ export class SoundService extends BaseREServiceEnhanced {
 
     if (nextMuted) {
       this.activeMusic?.pause()
+      for (const entry of this.proximityTracks.values()) {
+        entry.audio.pause()
+      }
     } else if (this.activeMusic && this.isAmbientLoop && !this.isMusicPaused) {
       this.activeMusic.play().catch(() => {})
     }
@@ -403,6 +428,7 @@ export class SoundService extends BaseREServiceEnhanced {
   }
 
   public destroy(): void {
+    this.stopAllProximityLoops()
     this.stopMusic()
     this.sfxGain?.disconnect?.()
     this.sfxGain = null
@@ -766,25 +792,137 @@ osc.stop(start + 0.48)
 }
 /** Останавливает текущую фоновую музыку или трек конца миссии */
 public stopMusic(): void {
-if (this.activeDefeatOsc) {
-try {
-this.activeDefeatOsc.stop()
-this.activeDefeatOsc.disconnect()
-} catch {}
-this.activeDefeatOsc = null
+  if (this.activeDefeatOsc) {
+  try {
+  this.activeDefeatOsc.stop()
+  this.activeDefeatOsc.disconnect()
+  } catch {}
+  this.activeDefeatOsc = null
+  }
+  this.clearFadeTimer()
+  if (!this.activeMusic) {
+  this.activeMusicUrl = null
+  this.isAmbientLoop = false
+  return
+  }
+  this.activeMusic.pause()
+  this.activeMusic.currentTime = 0
+  this.activeMusic = null
+  this.activeMusicUrl = null
+  this.isAmbientLoop = false
 }
-this.clearFadeTimer()
-if (!this.activeMusic) {
-this.activeMusicUrl = null
-this.isAmbientLoop = false
-return
-}
-this.activeMusic.pause()
-this.activeMusic.currentTime = 0
-this.activeMusic = null
-this.activeMusicUrl = null
-this.isAmbientLoop = false
-}
+
+  /**
+   * Синхронизирует позиционные зацикленные треки живых сущностей (например, гул механизмов ED-209)
+   * с учётом расстояния от игрока, глобальной громкости SFX, Muted и паузы игры.
+   */
+  public syncProximityLoops(
+    sources: ReadonlyArray<{
+      id: string
+      distance: number
+      config: ProximityAudioConfig
+    }>,
+    isGamePaused = false
+  ): void {
+    if (typeof Audio === 'undefined') return
+
+    const activeIds = new Set<string>()
+    const shouldSilence = this.isMuted.value || isGamePaused || this.sfxVolume.value <= 0
+
+    for (const src of sources) {
+      const { id, distance, config } = src
+      if (!config.url) continue
+      activeIds.add(id)
+
+      const minR = Math.max(0, Number(config.minRadius ?? 2))
+      const maxR = Math.max(minR + 0.1, Number(config.maxRadius ?? 25))
+      const minV = Math.max(0, Math.min(1, Number(config.minVolume ?? 0)))
+      const maxV = Math.max(minV, Math.min(1, Number(config.maxVolume ?? 0.5)))
+
+      const outOfRange = Boolean(config.stopOutOfRange) && distance > maxR
+
+      // Линейная интерполяция громкости: 1 в пределах minRadius -> 0 на границе maxRadius
+      const t = Math.max(0, Math.min(1, (distance - minR) / (maxR - minR)))
+      const rawVol = outOfRange ? 0 : maxV + (minV - maxV) * t
+      const finalVol = shouldSilence ? 0 : Math.max(0, Math.min(1, rawVol * this.sfxVolume.value))
+
+      let entry = this.proximityTracks.get(id)
+
+      // Если у сущности сменился URL трека — пересоздаём канал
+      if (entry && entry.url !== config.url) {
+        entry.audio.pause()
+        entry.audio.currentTime = 0
+        this.proximityTracks.delete(id)
+        entry = undefined
+      }
+
+      if (!entry) {
+        if (shouldSilence || outOfRange || finalVol <= 0.001) continue
+        const audio = new Audio(config.url)
+        audio.loop = true
+        audio.preload = 'auto'
+        audio.volume = finalVol
+        entry = { audio, url: config.url, playPromise: null }
+        this.proximityTracks.set(id, entry)
+
+        const p = audio.play()
+        entry.playPromise = p
+        p.then(() => {
+          if (entry && entry.playPromise === p) entry.playPromise = null
+        }).catch(() => {
+          if (entry && entry.playPromise === p) entry.playPromise = null
+        })
+        continue
+      }
+
+      entry.audio.volume = finalVol
+
+      if (shouldSilence || outOfRange || finalVol <= 0.001) {
+        if (!entry.audio.paused) {
+          if (entry.playPromise) {
+            const target = entry
+            entry.playPromise
+              .then(() => {
+                if (target.audio.volume <= 0.001 && !target.audio.paused) {
+                  target.audio.pause()
+                }
+              })
+              .catch(() => {})
+          } else {
+            entry.audio.pause()
+          }
+        }
+      } else if (entry.audio.paused) {
+        const target = entry
+        const p = entry.audio.play()
+        entry.playPromise = p
+        p.then(() => {
+          if (target.playPromise === p) target.playPromise = null
+        }).catch(() => {
+          if (target.playPromise === p) target.playPromise = null
+        })
+      }
+    }
+
+    // Останавливаем и удаляем каналы тех сущностей, которые погибли, исчезли или деактивированы
+    for (const [id, entry] of this.proximityTracks.entries()) {
+      if (!activeIds.has(id)) {
+        entry.audio.pause()
+        entry.audio.currentTime = 0
+        this.proximityTracks.delete(id)
+      }
+    }
+  }
+
+  /** Принудительно останавливает все позиционные лупы (при выходе в меню или смене миссии) */
+  public stopAllProximityLoops(): void {
+    for (const entry of this.proximityTracks.values()) {
+      entry.audio.pause()
+      entry.audio.currentTime = 0
+    }
+    this.proximityTracks.clear()
+  }
+
 /** Ставит фоновый трек миссии на паузу или возобновляет его безопасно без AbortError */
 public setMusicPaused(paused: boolean): void {
 this.isMusicPaused = paused

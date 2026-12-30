@@ -5,6 +5,7 @@ import { InputService } from './InputService'
 import { LoopService } from './LoopService'
 import { WorldService } from './WorldService'
 import { ScenarioService } from '../scenario/ScenarioService'
+import { SoundService } from './SoundService'
 
 describe('CombatService', () => {
   let engine: ReactiveEngine
@@ -14,6 +15,7 @@ describe('CombatService', () => {
   let rafCallback: FrameRequestCallback | null = null
   let combat: CombatService
   let scenario: ScenarioService
+  let sound: SoundService
 
   beforeEach(async () => {
     vi.useFakeTimers()
@@ -31,6 +33,7 @@ describe('CombatService', () => {
     loop = engine.inject(LoopService)
     combat = engine.inject(CombatService)
     scenario = engine.inject(ScenarioService)
+    sound = engine.inject(SoundService)
 
     await vi.advanceTimersByTimeAsync(0)
   })
@@ -1357,6 +1360,206 @@ describe('CombatService', () => {
     // Зомби пошёл направо через east-side-avenue (x > 19), а не налево к центральному бульвару (x = 0)
     expect(zombie.pos.x).toBeGreaterThan(19.0)
     expect(Math.hypot(zombie.pos.x - player.pos.x, zombie.pos.z - player.pos.z)).toBeLessThan(1.5)
+  })
+
+  it('должен плавно изменять громкость позиционного трека (proximityAudio) при приближении к роботу ED-209 и останавливать трек при его гибели', () => {
+    const createdAudios: Array<{
+      src: string
+      loop: boolean
+      volume: number
+      paused: boolean
+      currentTime: number
+      play: ReturnType<typeof vi.fn>
+      pause: ReturnType<typeof vi.fn>
+    }> = []
+
+    class MockAudio {
+      public src: string
+      public loop = false
+      public preload = ''
+      public volume = 1
+      public paused = true
+      public currentTime = 0
+      public play = vi.fn().mockImplementation(async () => {
+        this.paused = false
+      })
+      public pause = vi.fn().mockImplementation(() => {
+        this.paused = true
+      })
+
+      constructor(url = '') {
+        this.src = url
+        createdAudios.push(this)
+      }
+    }
+
+    vi.stubGlobal('Audio', MockAudio)
+    sound.isMuted.value = false
+    sound.sfxVolume.value = 1.0
+    world.setBounds({ width: 60, depth: 60 })
+
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 24 },
+      hp: 100,
+    })
+
+    const mech = world.spawn({
+      id: 'ed209-audio-test',
+      kind: 'enemy',
+      prefab: 'ed209-boss',
+      position: { x: 0, y: 0, z: 0 },
+      hp: 800,
+      maxHp: 800,
+      meta: {
+        noShoot: true,
+        proximityAudio: {
+          url: 'https://example.com',
+          minRadius: 4,
+          maxRadius: 24,
+          minVolume: 0.1,
+          maxVolume: 0.6,
+        },
+      },
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+
+    loop.start()
+
+    // 1. На дистанции >= maxRadius (24 м) трек запущен с минимальной громкостью (0.1)
+    now += 20
+    stepFrame(now)
+    expect(createdAudios).toHaveLength(1)
+    const mechAudio = createdAudios[0]
+    expect(mechAudio.loop).toBe(true)
+    expect(mechAudio.play).toHaveBeenCalledTimes(1)
+    expect(mechAudio.volume).toBeCloseTo(0.1, 3)
+
+    // 2. Игрок подходит на середину диапазона (дистанция = 14 м -> t = 0.5 -> громкость = 0.35)
+    player.pos.z = 14
+    now += 40
+    stepFrame(now)
+    expect(mechAudio.volume).toBeCloseTo(0.35, 3)
+
+    // 3. Игрок вплотную внутри minRadius (дистанция = 2 м <= 4 м -> максимальная громкость = 0.6)
+    player.pos.z = 2
+    now += 40
+    stepFrame(now)
+    expect(mechAudio.volume).toBeCloseTo(0.6, 3)
+
+    // 4. Уничтожаем робота -> трек механизмов мгновенно ставится на паузу и сбрасывается
+    world.damage(mech.id, 9999)
+    now += 40
+    stepFrame(now)
+    expect(mechAudio.pause).toHaveBeenCalled()
+    expect(mechAudio.paused).toBe(true)
+  })
+
+  it('должен включать трек очереди (onlyWhenFiring: true) только во время стрельбы шестиствольной турели без вызова playShoot и ставить на паузу после прекращения огня', () => {
+    const createdAudios: Array<{
+      src: string
+      loop: boolean
+      volume: number
+      paused: boolean
+      currentTime: number
+      play: ReturnType<typeof vi.fn>
+      pause: ReturnType<typeof vi.fn>
+    }> = []
+
+    class MockAudio {
+      public src: string
+      public loop = false
+      public preload = ''
+      public volume = 1
+      public paused = true
+      public currentTime = 0
+      public play = vi.fn().mockImplementation(async () => {
+        this.paused = false
+      })
+      public pause = vi.fn().mockImplementation(() => {
+        this.paused = true
+      })
+
+      constructor(url = '') {
+        this.src = url
+        createdAudios.push(this)
+      }
+    }
+
+    vi.stubGlobal('Audio', MockAudio)
+    const playShootSpy = vi.spyOn(sound, 'playShoot')
+    sound.isMuted.value = false
+    sound.sfxVolume.value = 1.0
+    world.setBounds({ width: 80, depth: 80 })
+
+    const player = world.spawn({
+      id: 'player',
+      kind: 'player',
+      position: { x: 0, y: 0, z: 10 }, // дистанция = 10 м <= maxRange турели (11 м)
+      hp: 100,
+    })
+
+    world.spawn({
+      id: 'minigun-turret-test',
+      kind: 'enemy',
+      prefab: 'security-turret',
+      position: { x: 0, y: 0, z: 0 },
+      hp: 200,
+      meta: {
+        minigunTurret: true,
+        fireCooldown: 0.16,
+        aggroRange: 20,
+        proximityAudio: {
+          url: 'https://example.com',
+          minRadius: 4,
+          maxRadius: 20,
+          minVolume: 0.1,
+          maxVolume: 0.5,
+          stopOutOfRange: true,
+          onlyWhenFiring: true,
+        },
+      },
+    })
+
+    vi.spyOn(input, 'getMoveAxis').mockReturnValue({ x: 0, z: 0 })
+    vi.spyOn(input, 'isPressed').mockReturnValue(false)
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+
+    loop.start()
+
+    // 1. Пока начальный кулдаун турели (0.65 с) ещё не прошёл и выстрелов не было — трек не запускается
+    now += 40
+    stepFrame(now)
+    expect(createdAudios).toHaveLength(0)
+
+    // 2. Проматываем 700 мс -> турель делает выстрел, запускается трек очереди (t = (12 - 4)/(20 - 4) = 0.5 -> vol = 0.3), playShoot не вызывается
+    for (let i = 0; 14 > i; i++) {
+      now += 50
+      stepFrame(now)
+    }
+
+    expect(playShootSpy).not.toHaveBeenCalled()
+    expect(createdAudios).toHaveLength(1)
+    const burstAudio = createdAudios[0]
+    expect(burstAudio.loop).toBe(true)
+    expect(burstAudio.paused).toBe(false)
+    expect(burstAudio.volume).toBeCloseTo(0.35, 3)
+
+    // 3. Игрок отходит за пределы aggroRange (35 > 20 м), турель прекращает стрелять -> после окна 270 мс трек ставится на паузу
+    player.pos.z = 35
+    for (let i = 0; 8 > i; i++) {
+      now += 50
+      stepFrame(now)
+    }
+
+    expect(burstAudio.pause).toHaveBeenCalled()
+    expect(burstAudio.paused).toBe(true)
   })
 
 })
