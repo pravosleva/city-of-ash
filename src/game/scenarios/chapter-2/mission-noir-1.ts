@@ -35,7 +35,7 @@ export const CHAPTER_2_MISSION_NOIR_1: ScenarioDefinition = {
   ashEffect: false,
   unlockPlasma: true,
   unlockMinigun: true,
-  ambientMusicUrl: 'https://pravosleva.pro',
+  ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/bg.c2-m1-abstractambiences5.mp3',
   ambientMusicVolume: 0.25,
   ambientMusicLoop: true,
 

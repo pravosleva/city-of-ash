@@ -24,7 +24,7 @@ export const CHAPTER_1_MISSION_NOIR_1: ScenarioDefinition = {
   fogDensity: 0.018,
   ambientLightIntensity: 0.78,
   rainEffect: true,
-  ambientMusicUrl: 'https://pravosleva.pro',
+  ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/bg.rain-0.mp3',
   ambientMusicVolume: 0.25,
   ambientMusicLoop: true,
 

@@ -2,7 +2,7 @@ import { BaseREServiceEnhanced } from '@pravosleva/reactive-engine'
 import { InputService } from './InputService'
 import { LoopService } from './LoopService'
 import { WorldService } from './WorldService'
-import { SoundService } from './SoundService'
+import { SoundService, type ProximityAudioConfig } from './SoundService'
 import { ScenarioService } from '../scenario/ScenarioService'
 import { DebugLogService } from './DebugLogService'
 
@@ -89,6 +89,31 @@ export class CombatService extends BaseREServiceEnhanced {
 
   private readonly mortarShells: MortarShell[] = []
   private mortarSeq = 0
+
+  private updateProximityAudio(): void {
+    const player = this.world.getEntity('player')
+    const sources: Array<{ id: string; distance: number; config: ProximityAudioConfig }> = []
+
+    if (player && player.isAlive.value) {
+      const nowMs = performance.now()
+      for (const ent of this.world.getAllEntities()) {
+        if (!ent.isAlive.value || !ent.isActive.value) continue
+        const cfg = ent.meta.proximityAudio as ProximityAudioConfig | undefined
+        if (!cfg || !cfg.url) continue
+
+        if (cfg.onlyWhenFiring) {
+          const lastShotAt = Number(ent.meta.lastShotAt ?? 0)
+          const fireWindowMs = Math.max(260, Number(ent.meta.fireCooldown ?? 0.16) * 1000 + 110)
+          if (0 >= lastShotAt || nowMs - lastShotAt > fireWindowMs) continue
+        }
+
+        const dist = Math.hypot(ent.pos.x - player.pos.x, ent.pos.z - player.pos.z)
+        sources.push({ id: ent.id, distance: dist, config: cfg })
+      }
+    }
+
+    this.sound.syncProximityLoops(sources, this.loop.isPaused.value)
+  }
 
   public getMortarShells(): readonly MortarShell[] {
     return this.mortarShells
@@ -806,10 +831,12 @@ export class CombatService extends BaseREServiceEnhanced {
         this.hasMinigunWeapon.value = Boolean(this.scenarios.activeScenario.value?.unlockMinigun)
         this.minigunClip.value = 60
         this.minigunReserve.value = 120
+        this.sound.stopAllProximityLoops()
       }
     })
 
     this.loop.onFrame((dt) => {
+      this.updateProximityAudio()
       if (this.scenarios.isCutscene.value) {
         this.updateScriptedMovement(dt)
         this.updateProjectiles(dt)
@@ -1010,7 +1037,7 @@ export class CombatService extends BaseREServiceEnhanced {
     }
   }
 
-    private updateEnemyAi(dt: number): void {
+  private updateEnemyAi(dt: number): void {
     const player = this.world.getEntity('player')
     if (!player || !player.isAlive.value) return
 
@@ -1167,11 +1194,15 @@ export class CombatService extends BaseREServiceEnhanced {
               this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, Math.cos(a), Math.sin(a), 10, 0xa3e635, 1.4)
             }
           } else if (isMinigunTurret) {
-            this.sound.playShoot()
+            const proxCfg = entity.meta.proximityAudio as ProximityAudioConfig | undefined
+            if (!proxCfg?.onlyWhenFiring || !proxCfg.url) {
+              this.sound.playShoot()
+            }
             const spread = (Math.random() - 0.5) * 0.16
             const a = Math.atan2(dz, dx) + spread
             const dmg = Number(entity.meta.bulletDamage ?? 5)
             this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, Math.cos(a), Math.sin(a), dmg, 0xf59e0b, 1.35)
+
           } else {
             this.sound.playEnemyShoot()
             this.spawnBullet(entity.id, entity.pos.x, entity.pos.z, dx / dist, dz / dist, 10, 0xf43f5e)

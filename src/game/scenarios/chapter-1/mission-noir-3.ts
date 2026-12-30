@@ -26,7 +26,7 @@ export const CHAPTER_1_MISSION_NOIR_3: ScenarioDefinition = {
   fogDensity: 0.022,
   ambientLightIntensity: 0.76,
   ashEffect: false,
-  ambientMusicUrl: 'https://pravosleva.pro',
+  ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/bg.metro-caverndry_final.mp3',
   ambientMusicVolume: 0.25,
   ambientMusicLoop: true,
 

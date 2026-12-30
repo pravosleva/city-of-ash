@@ -31,7 +31,7 @@ export const CHAPTER_1_MISSION_NOIR_2: ScenarioDefinition = {
   fogDensity: 0.021,
   ambientLightIntensity: 0.72,
   ashEffect: false,
-  ambientMusicUrl: 'https://pravosleva.pro',
+  ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/bg.c1-m2-abstractambiences7.mp3',
   ambientMusicVolume: 0.25,
   ambientMusicLoop: true,
 
@@ -1510,69 +1510,121 @@ en: 'Drones neutralized, and power is restored to the "INFO / SOS" pillar. Time 
               fireRate: 2.2,
               damage: 28,
               bulletDamage: 28,
+              proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.transformer-sound-version-3.mp3', // замени на свой URL звука механизмов
+                minRadius: 3.5,   // ближе 3.5 м — максимальная громкость (0.55)
+                maxRadius: 26.0,  // дальше 26 м — минимальная громкость (0.04)
+                minVolume: 0.04,  // тихий фоновый гул на дальней дистанции
+                maxVolume: 0.7,  // мощный лязг сервоприводов вблизи
+              },
             },
           },
         },
   // 2. 4 стационарные скорострельные напольные турели по периметру зала
   {
-  id: 'a2-spawn-turret-n',
-  type: 'spawnEntity',
-  spec: {
-  id: 'hub-turret-north',
-  kind: 'enemy',
-  prefab: 'security-turret',
-  position: { x: -3.5, y: 5.0, z: -54.5 },
-  hp: 155,
-  size: { x: 1.1, y: 1.5, z: 1.1 },
-  color: 0xdc2626,
-  collisionMode: 'solid',
-  meta: { turretMount: 'floor', stationary: true, aggroRange: 28, fireRate: 1.35 },
-  },
-  },
-  {
-  id: 'a2-spawn-turret-s',
-  type: 'spawnEntity',
-  spec: {
-  id: 'hub-turret-south',
-  kind: 'enemy',
-  prefab: 'security-turret',
-  position: { x: 8.5, y: 5.0, z: -54.5 },
-  hp: 155,
-  size: { x: 1.1, y: 1.5, z: 1.1 },
-  color: 0xdc2626,
-  collisionMode: 'solid',
-  meta: { turretMount: 'floor', stationary: true, aggroRange: 28, fireRate: 1.35 },
-  },
+    id: 'a2-spawn-turret-n',
+    type: 'spawnEntity',
+    spec: {
+      id: 'hub-turret-north',
+      kind: 'enemy',
+      prefab: 'security-turret',
+      position: { x: -3.5, y: 5.0, z: -54.5 },
+      hp: 155,
+      size: { x: 1.1, y: 1.5, z: 1.1 },
+      color: 0xdc2626,
+      collisionMode: 'solid',
+      meta: {
+        turretMount: 'floor', stationary: true, aggroRange: 28, fireRate: 1.35,
+        // Параллельный звук работы приводов / раскрутки стволов пулемёта
+        proximityAudio: {
+          url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.turrel-0-the-sound-of-an-old-machine-gun.mp3',
+          minRadius: 1.0,
+          maxRadius: 10.0,
+          minVolume: 0.0,
+          maxVolume: 0.6,
+          stopOutOfRange: true, // не тратит ресурсы, пока игрок далеко
+          onlyWhenFiring: true,
+        },
+      },
+    },
   },
   {
-  id: 'a2-spawn-spec-1',
-  type: 'spawnEntity',
-  spec: {
-  id: 'hub-spec-1',
-  kind: 'enemy',
-  prefab: 'security-turret',
-  position: { x: -3.5, y: 5.0, z: -33.5 },
-  hp: 145,
-  size: { x: 1.1, y: 1.5, z: 1.1 },
-  color: 0xf43f5e,
-  collisionMode: 'solid',
-  meta: { turretMount: 'floor', stationary: true, aggroRange: 28, fireRate: 1.3 },
-  },
+    id: 'a2-spawn-turret-s',
+    type: 'spawnEntity',
+    spec: {
+    id: 'hub-turret-south',
+    kind: 'enemy',
+    prefab: 'security-turret',
+    position: { x: 8.5, y: 5.0, z: -54.5 },
+    hp: 155,
+    size: { x: 1.1, y: 1.5, z: 1.1 },
+    color: 0xdc2626,
+    collisionMode: 'solid',
+    meta: {
+      turretMount: 'floor', stationary: true, aggroRange: 28, fireRate: 1.35,
+      proximityAudio: {
+          url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.turrel-0-the-sound-of-an-old-machine-gun.mp3',
+          minRadius: 1.0,
+          maxRadius: 10.0,
+          minVolume: 0.0,
+          maxVolume: 0.6,
+          stopOutOfRange: true, // не тратит ресурсы, пока игрок далеко
+          onlyWhenFiring: true,
+        },
+    },
+    },
   },
   {
-  id: 'a2-spawn-spec-2',
-  type: 'spawnEntity',
-  spec: {
-  id: 'hub-spec-2',
-  kind: 'enemy',
-  prefab: 'security-turret',
-  position: { x: 7.5, y: 5.0, z: -33.5 },
-  hp: 145,
-  size: { x: 1.1, y: 1.5, z: 1.1 },
-  color: 0xf43f5e,
-  collisionMode: 'solid',
-  meta: { turretMount: 'floor', stationary: true, aggroRange: 28, fireRate: 1.3 },
+    id: 'a2-spawn-spec-1',
+    type: 'spawnEntity',
+    spec: {
+    id: 'hub-spec-1',
+    kind: 'enemy',
+    prefab: 'security-turret',
+    position: { x: -3.5, y: 5.0, z: -33.5 },
+    hp: 145,
+    size: { x: 1.1, y: 1.5, z: 1.1 },
+    color: 0xf43f5e,
+    collisionMode: 'solid',
+    meta: {
+      turretMount: 'floor', stationary: true, aggroRange: 28, fireRate: 1.3,
+      proximityAudio: {
+          url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.turrel-0-the-sound-of-an-old-machine-gun.mp3',
+          minRadius: 1.0,
+          maxRadius: 10.0,
+          minVolume: 0.0,
+          maxVolume: 0.6,
+          stopOutOfRange: true, // не тратит ресурсы, пока игрок далеко
+          onlyWhenFiring: true,
+        },
+    },
+    },
   },
+  {
+    id: 'a2-spawn-spec-2',
+    type: 'spawnEntity',
+    spec: {
+      id: 'hub-spec-2',
+      kind: 'enemy',
+      prefab: 'security-turret',
+      position: { x: 7.5, y: 5.0, z: -33.5 },
+      hp: 145,
+      size: { x: 1.1, y: 1.5, z: 1.1 },
+      color: 0xf43f5e,
+      collisionMode: 'solid',
+      meta: {
+        turretMount: 'floor', stationary: true, aggroRange: 28, fireRate: 1.3,
+        proximityAudio: {
+          url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.turrel-0-the-sound-of-an-old-machine-gun.mp3',
+          minRadius: 1.0,
+          maxRadius: 10.0,
+          minVolume: 0.0,
+          maxVolume: 0.6,
+          stopOutOfRange: true, // не тратит ресурсы, пока игрок далеко
+          onlyWhenFiring: true,
+        },
+      },
+    },
   },
 
   // Боеприпасы и аптечка для затяжного боя

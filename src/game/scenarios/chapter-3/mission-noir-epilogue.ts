@@ -33,7 +33,7 @@ export const CHAPTER_3_MISSION_NOIR_EPILOGUE: ScenarioDefinition = {
   ashEffect: true,
   unlockPlasma: true,
   unlockMinigun: true,
-  ambientMusicUrl: 'https://pravosleva.pro',
+  ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/bg.horror-lite-1-49672c4d4fc234d.mp3',
   ambientMusicVolume: 0.25,
   ambientMusicLoop: true,
 
@@ -1197,20 +1197,27 @@ size: { x: 1.9, y: 2.5, z: 1.9 },
 color: 0xef4444,
 collisionMode: 'solid',
 meta: {
-isBoss: true,
-bossTitle: {
-ru: 'ПОЖИРАТЕЛЬ ПЕПЛА «ОМЕГА-III» И ОХОТНИКИ ED-209',
-en: 'ASH DEVOURER "OMEGA-III" & ED-209 HUNTERS',
-},
-chaseSpeed: 2.75,
-aggroRange: 64,
-fireRate: 2.1,
-damage: 18,
-bulletDamage: 18,
-auraRadius: 3.8,
-auraDamage: 20,
-auraInterval: 0.65,
-knockbackResist: 0.94,
+  isBoss: true,
+  bossTitle: {
+  ru: 'ПОЖИРАТЕЛЬ ПЕПЛА «ОМЕГА-III» И ОХОТНИКИ ED-209',
+  en: 'ASH DEVOURER "OMEGA-III" & ED-209 HUNTERS',
+  },
+  chaseSpeed: 2.75,
+  aggroRange: 64,
+  fireRate: 2.1,
+  damage: 18,
+  bulletDamage: 18,
+  auraRadius: 3.8,
+  auraDamage: 20,
+  auraInterval: 0.65,
+  knockbackResist: 0.94,
+  proximityAudio: {
+    url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/bg.horror-ghost-0-47d550322b2d953.mp3', // замени на свой URL звука механизмов
+    minRadius: 3.5,   // ближе 3.5 м — максимальная громкость (0.55)
+    maxRadius: 26.0,  // дальше 26 м — минимальная громкость (0.04)
+    minVolume: 0.04,  // тихий фоновый гул на дальней дистанции
+    maxVolume: 0.7,  // мощный лязг сервоприводов вблизи
+  },
 },
 },
 },
@@ -1228,18 +1235,25 @@ size: { x: 1.8, y: 2.3, z: 1.8 },
 color: 0xdc2626,
 collisionMode: 'solid',
 meta: {
-scriptedWaypoints: [
-                { x: 76.0, z: -2.5 },
-                { x: 60.0, z: -2.5 },
-                { x: 56.0, z: -8.5 },
-              ],
-scriptedSpeed: 3.6,
-chaseSpeed: 3.1,
-aggroRange: 220,
-fireRate: 1.85,
-damage: 18,
-bulletDamage: 18,
-knockbackResist: 0.92,
+  scriptedWaypoints: [
+                  { x: 76.0, z: -2.5 },
+                  { x: 60.0, z: -2.5 },
+                  { x: 56.0, z: -8.5 },
+                ],
+  scriptedSpeed: 3.6,
+  chaseSpeed: 3.1,
+  aggroRange: 220,
+  fireRate: 1.85,
+  damage: 18,
+  bulletDamage: 18,
+  knockbackResist: 0.92,
+  proximityAudio: {
+    url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.transformer-sound-version-3.mp3', // замени на свой URL звука механизмов
+    minRadius: 3.5,   // ближе 3.5 м — максимальная громкость (0.55)
+    maxRadius: 26.0,  // дальше 26 м — минимальная громкость (0.04)
+    minVolume: 0.04,  // тихий фоновый гул на дальней дистанции
+    maxVolume: 0.7,  // мощный лязг сервоприводов вблизи
+  },
 },
 },
 },
@@ -1302,6 +1316,13 @@ en: 'Destroy the "Ash Devourer" and the ED-209 hunter droids (grab the minigun a
               damage: 18,
               bulletDamage: 18,
               knockbackResist: 0.92,
+              proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.transformer-sound-version-3.mp3', // замени на свой URL звука механизмов
+                minRadius: 3.5,   // ближе 3.5 м — максимальная громкость (0.55)
+                maxRadius: 26.0,  // дальше 26 м — минимальная громкость (0.04)
+                minVolume: 0.04,  // тихий фоновый гул на дальней дистанции
+                maxVolume: 0.7,  // мощный лязг сервоприводов вблизи
+              },
             },
           },
         },
@@ -1403,6 +1424,15 @@ en: 'Walk around "Red Velvet" via the side alley and shut down the backdoor elec
               bulletDamage: 5,
               stationary: true,
               aggroRange: 24,
+              proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.turrel-0-the-sound-of-an-old-machine-gun.mp3',
+                minRadius: 3.5,
+                maxRadius: 24.0,
+                minVolume: 0.05,
+                maxVolume: 0.55,
+                stopOutOfRange: true,
+                onlyWhenFiring: true,
+              },
             },
           },
         },
