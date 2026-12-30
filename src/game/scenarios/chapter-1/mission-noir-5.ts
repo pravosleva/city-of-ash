@@ -39,6 +39,7 @@ export const CHAPTER_1_MISSION_NOIR_5: ScenarioDefinition = {
   ambientMusicLoop: true,
 
   victoryScreen: {
+    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
     title: {
       ru: 'ЦИТАДЕЛЬ ПАЛА — «ШТАММ-ОМЕГА» УНИЧТОЖЕН',
       en: 'THE CITADEL HAS FALLEN — "OMEGA STRAIN" DESTROYED',
@@ -54,6 +55,7 @@ export const CHAPTER_1_MISSION_NOIR_5: ScenarioDefinition = {
   },
 
   defeatScreen: {
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
     title: {
       ru: '⚠️ СПОРОВОЕ ЗАРАЖЕНИЕ ЦИТАДЕЛИ',
       en: '⚠️ CITADEL SPORE CONTAMINATION',
@@ -1161,6 +1163,13 @@ meta: { zoneName: 'mission-exit-zone' },
               damage: 24,
               bulletDamage: 24,
               knockbackResist: 0.9,
+              proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.9015f078cf7091e.mp3',
+                minRadius: 3.5,   // ближе 3.5 м — максимальная громкость (0.55)
+                maxRadius: 26.0,  // дальше 26 м — минимальная громкость (0.04)
+                minVolume: 0.05,  // тихий фоновый гул на дальней дистанции
+                maxVolume: 0.3,  // мощный лязг сервоприводов вблизи
+              },
             },
           },
         },
@@ -1234,7 +1243,7 @@ id: 'a5-open-sg',
 type: 'setEntityState',
 targetId: 'vance-sanctum-gate',
 state: 'open',
-soundUrl: 'https://pravosleva.pro',
+soundUrl: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.big-robot.mp3',
 },
 { id: 'a5-wait-sg', type: 'wait', ms: 750 },
 { id: 'a5-despawn-sg', type: 'despawnEntity', targetId: 'vance-sanctum-gate' },
@@ -1282,20 +1291,27 @@ size: { x: 2.05, y: 2.65, z: 1.95 },
 color: 0xdc2626,
 collisionMode: 'solid',
 meta: {
-isBoss: true,
-shieldActive: true,
-shieldPylons: ['citadel-capacitor-w', 'citadel-capacitor-e'],
-turnSpeed: 2.2,
-bossTitle: {
-ru: 'ДИРЕКТОР ВЭНС — ШАГОХОД «АРХОНТ-01» (ФАЗА 1: ЩИТ КОНДЕНСАТОРОВ)',
-en: 'DIRECTOR VANCE — "ARCHON-01" WALKER (PHASE 1: CAPACITOR SHIELD)',
-},
-chaseSpeed: 3.0,
-aggroRange: 58,
-fireRate: 2.5,
-damage: 28,
-bulletDamage: 28,
-knockbackResist: 0.94,
+  isBoss: true,
+  shieldActive: true,
+  shieldPylons: ['citadel-capacitor-w', 'citadel-capacitor-e'],
+  turnSpeed: 2.2,
+  bossTitle: {
+  ru: 'ДИРЕКТОР ВЭНС — ШАГОХОД «АРХОНТ-01» (ФАЗА 1: ЩИТ КОНДЕНСАТОРОВ)',
+  en: 'DIRECTOR VANCE — "ARCHON-01" WALKER (PHASE 1: CAPACITOR SHIELD)',
+  },
+  chaseSpeed: 3.0,
+  aggroRange: 58,
+  fireRate: 2.5,
+  damage: 28,
+  bulletDamage: 28,
+  knockbackResist: 0.94,
+  proximityAudio: {
+    url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.transformer-sound-version-3.mp3', // замени на свой URL звука механизмов
+    minRadius: 3.5,   // ближе 3.5 м — максимальная громкость (0.55)
+    maxRadius: 26.0,  // дальше 26 м — минимальная громкость (0.04)
+    minVolume: 0.3,  // тихий фоновый гул на дальней дистанции
+    maxVolume: 0.8,  // мощный лязг сервоприводов вблизи
+  },
 },
 },
 },
@@ -1521,6 +1537,14 @@ meta: {
   auraDamage: 24,
   auraInterval: 0.6,
   knockbackResist: 0.95,
+  proximityAudio: {
+    url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/bg.horror-ghost-0-47d550322b2d953.mp3',
+    // bg.horror-ghost-1-b4a6bfa55478899.mp3
+    minRadius: 3.5,   // ближе 3.5 м — максимальная громкость (0.55)
+    maxRadius: 26.0,  // дальше 26 м — минимальная громкость (0.04)
+    minVolume: 0.2,  // тихий фоновый гул на дальней дистанции
+    maxVolume: 0.8,  // мощный лязг сервоприводов вблизи
+  },
   },
 },
 },

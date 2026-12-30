@@ -36,6 +36,7 @@ export const CHAPTER_1_MISSION_NOIR_2: ScenarioDefinition = {
   ambientMusicLoop: true,
 
   victoryScreen: {
+    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
     title: {
       ru: '«ЧЁРНЫЙ РЕЕСТР» ВЭНСА ПЕРЕХВАЧЕН',
       en: 'VANCE’S "BLACK LEDGER" INTERCEPTED',
@@ -51,6 +52,7 @@ export const CHAPTER_1_MISSION_NOIR_2: ScenarioDefinition = {
   },
 
   defeatScreen: {
+     defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
     title: {
       ru: '⚠️ ТЬМА ПОДЗЕМКИ',
       en: '⚠️ SUBWAY DARKNESS',
@@ -1284,7 +1286,18 @@ transitionSec: 0.9,
             size: { x: 1.0, y: 1.1, z: 1.0 },
             color: 0xdc2626,
             collisionMode: 'solid',
-            meta: { shieldTier: 1, chaseSpeed: 4.5, aggroRange: 38, fireRate: 1.25 },
+            meta: {
+              shieldTier: 1, chaseSpeed: 4.5, aggroRange: 38, fireRate: 1.25,
+              proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.spider-run-stop-2.mp3',
+                minRadius: 3.5,
+                maxRadius: 24.0,
+                minVolume: 0.05,
+                maxVolume: 0.55,
+                stopOutOfRange: true,
+                // onlyWhenFiring: true,
+              },
+            },
           },
         },
         {
@@ -1300,7 +1313,18 @@ transitionSec: 0.9,
             size: { x: 1.0, y: 1.1, z: 1.0 },
             color: 0xf43f5e,
             collisionMode: 'solid',
-            meta: { shieldTier: 1, chaseSpeed: 4.7, aggroRange: 38, fireRate: 1.25 },
+            meta: {
+              shieldTier: 1, chaseSpeed: 4.7, aggroRange: 38, fireRate: 1.25,
+              proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.spider-run-stop-2.mp3',
+                minRadius: 3.5,
+                maxRadius: 24.0,
+                minVolume: 0.05,
+                maxVolume: 0.55,
+                stopOutOfRange: true,
+                // onlyWhenFiring: true,
+              },
+            },
           },
         },
 {

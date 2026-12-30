@@ -31,6 +31,7 @@ export const CHAPTER_1_MISSION_NOIR_3: ScenarioDefinition = {
   ambientMusicLoop: true,
 
   victoryScreen: {
+    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
     title: {
       ru: 'ПРОРЫВ К СТАРЫМ ПРИЧАЛАМ',
       en: 'BREAKTHROUGH TO THE OLD DOCKS',
@@ -46,6 +47,7 @@ export const CHAPTER_1_MISSION_NOIR_3: ScenarioDefinition = {
   },
 
   defeatScreen: {
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
     title: {
       ru: '⚠️ ОБВАЛ НА ПЕРЕГОНЕ',
       en: '⚠️ TUNNEL COLLAPSE',
@@ -913,7 +915,18 @@ maxHp: 105,
 size: { x: 1.0, y: 1.1, z: 1.0 },
 color: 0xdc2626,
 collisionMode: 'solid',
-meta: { shieldTier: 1, chaseSpeed: 4.5, aggroRange: 34, fireRate: 1.3 },
+meta: {
+  shieldTier: 1, chaseSpeed: 4.5, aggroRange: 34, fireRate: 1.3,
+  proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.spider-run-stop-2.mp3',
+                minRadius: 3.5,
+                maxRadius: 24.0,
+                minVolume: 0.05,
+                maxVolume: 0.55,
+                stopOutOfRange: true,
+                // onlyWhenFiring: true,
+              },
+},
 },
 },
 {
@@ -929,7 +942,18 @@ maxHp: 105,
 size: { x: 1.0, y: 1.1, z: 1.0 },
 color: 0xf43f5e,
 collisionMode: 'solid',
-meta: { shieldTier: 1, chaseSpeed: 4.7, aggroRange: 34, fireRate: 1.3 },
+meta: {
+  shieldTier: 1, chaseSpeed: 4.7, aggroRange: 34, fireRate: 1.3,
+  proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.spider-run-stop-2.mp3',
+                minRadius: 3.5,
+                maxRadius: 24.0,
+                minVolume: 0.05,
+                maxVolume: 0.55,
+                stopOutOfRange: true,
+                // onlyWhenFiring: true,
+              },
+},
 },
 },
 {
@@ -1034,6 +1058,15 @@ en: 'Clear the ambush at the "Adit-07" entrance and hack the dispatch console ([
               fireRate: 1.6,
               damage: 20,
               bulletDamage: 20,
+              proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.spider-run-stop-2.mp3',
+                minRadius: 3.5,
+                maxRadius: 24.0,
+                minVolume: 0.05,
+                maxVolume: 0.55,
+                stopOutOfRange: true,
+                // onlyWhenFiring: true,
+              },
             },
           },
         },
@@ -1097,7 +1130,18 @@ en: 'Clear the ambush at the "Adit-07" entrance and hack the dispatch console ([
             size: { x: 1.1, y: 1.5, z: 1.1 },
             color: 0xdc2626,
             collisionMode: 'solid',
-            meta: { turretMount: 'floor', stationary: true, aggroRange: 30, fireRate: 1.3 },
+            meta: {
+              turretMount: 'floor', stationary: true, aggroRange: 30, fireRate: 1.3,
+              proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.turrel-0-the-sound-of-an-old-machine-gun.mp3',
+                minRadius: 1.0,
+                maxRadius: 10.0,
+                minVolume: 0.0,
+                maxVolume: 0.6,
+                stopOutOfRange: true, // не тратит ресурсы, пока игрок далеко
+                onlyWhenFiring: true,
+              },
+            },
           },
         },
         {
@@ -1295,35 +1339,53 @@ size: { x: 1.65, y: 2.6, z: 1.65 },
 color: 0xdc2626,
 collisionMode: 'solid',
 meta: {
-isBoss: true,
-bossTitle: {
-ru: 'ШТУРМОВОЙ КОМПЛЕКС «КЕНТАВР-Х7 / ЖНЕЦ» (ЩИТ TIER 3)',
-en: 'ASSAULT MECH "CENTAUR-X7 / REAPER" (SHIELD TIER 3)',
-},
-chaseSpeed: 2.65,
-aggroRange: 46,
-fireRate: 2.35,
-damage: 26,
-bulletDamage: 26,
-knockbackResist: 0.92,
+  isBoss: true,
+  bossTitle: {
+  ru: 'ШТУРМОВОЙ КОМПЛЕКС «КЕНТАВР-Х7 / ЖНЕЦ» (ЩИТ TIER 3)',
+  en: 'ASSAULT MECH "CENTAUR-X7 / REAPER" (SHIELD TIER 3)',
+  },
+  chaseSpeed: 2.65,
+  aggroRange: 46,
+  fireRate: 2.35,
+  damage: 26,
+  bulletDamage: 26,
+  knockbackResist: 0.92,
+  proximityAudio: {
+    url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.9015f078cf7091e.mp3',
+    minRadius: 3.5,   // ближе 3.5 м — максимальная громкость (0.55)
+    maxRadius: 26.0,  // дальше 26 м — минимальная громкость (0.04)
+    minVolume: 0.05,  // тихий фоновый гул на дальней дистанции
+    maxVolume: 0.3,  // мощный лязг сервоприводов вблизи
+  },
 },
 },
 },
 {
-id: 'a3-spawn-escort-sp1',
-type: 'spawnEntity',
-spec: {
-id: 'm3-depot-spider-1',
-kind: 'enemy',
-prefab: 'spider-drone',
-position: { x: -11.5, y: 5.0, z: -91.0 },
-hp: 210,
-maxHp: 210,
-size: { x: 1.2, y: 1.3, z: 1.2 },
-color: 0xf59e0b,
-collisionMode: 'solid',
-meta: { shieldTier: 2, chaseSpeed: 4.4, aggroRange: 42, fireRate: 1.45, damage: 18, bulletDamage: 18 },
-},
+  id: 'a3-spawn-escort-sp1',
+  type: 'spawnEntity',
+  spec: {
+  id: 'm3-depot-spider-1',
+  kind: 'enemy',
+  prefab: 'spider-drone',
+  position: { x: -11.5, y: 5.0, z: -91.0 },
+  hp: 210,
+  maxHp: 210,
+  size: { x: 1.2, y: 1.3, z: 1.2 },
+  color: 0xf59e0b,
+  collisionMode: 'solid',
+  meta: {
+    shieldTier: 2, chaseSpeed: 4.4, aggroRange: 42, fireRate: 1.45, damage: 18, bulletDamage: 18,
+    proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.spider-run-stop-2.mp3',
+                minRadius: 3.5,
+                maxRadius: 24.0,
+                minVolume: 0.05,
+                maxVolume: 0.55,
+                stopOutOfRange: true,
+                // onlyWhenFiring: true,
+              },
+  },
+  },
 },
 {
 id: 'a3-spawn-escort-sp2',
@@ -1338,7 +1400,18 @@ maxHp: 210,
 size: { x: 1.2, y: 1.3, z: 1.2 },
 color: 0xf59e0b,
 collisionMode: 'solid',
-meta: { shieldTier: 2, chaseSpeed: 4.4, aggroRange: 42, fireRate: 1.45, damage: 18, bulletDamage: 18 },
+meta: {
+  shieldTier: 2, chaseSpeed: 4.4, aggroRange: 42, fireRate: 1.45, damage: 18, bulletDamage: 18,
+  proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.spider-run-stop-2.mp3',
+                minRadius: 3.5,
+                maxRadius: 24.0,
+                minVolume: 0.05,
+                maxVolume: 0.55,
+                stopOutOfRange: true,
+                // onlyWhenFiring: true,
+              },
+},
 },
 },
 {

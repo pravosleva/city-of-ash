@@ -29,6 +29,7 @@ export const CHAPTER_1_MISSION_NOIR_1: ScenarioDefinition = {
   ambientMusicLoop: true,
 
   victoryScreen: {
+    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
     title: {
       ru: 'ПОРТАЛ В ПОДЗЕМКУ АКТИВИРОВАН',
       en: 'SUBWAY PORTAL ACTIVATED',
@@ -44,6 +45,7 @@ export const CHAPTER_1_MISSION_NOIR_1: ScenarioDefinition = {
   },
 
   defeatScreen: {
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
     title: {
       ru: '⚠️ ПЕПЕЛ И ДОЖДЬ',
       en: '⚠️ ASH AND RAIN',

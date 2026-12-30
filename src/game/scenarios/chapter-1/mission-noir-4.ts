@@ -27,11 +27,12 @@ export const CHAPTER_1_MISSION_NOIR_4: ScenarioDefinition = {
   fogDensity: 0.019,
   ambientLightIntensity: 0.82,
   ashEffect: false,
-  ambientMusicUrl: 'https://pravosleva.pro',
+  ambientMusicUrl: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/bg.liner-46a9c286493a675.mp3',
   ambientMusicVolume: 0.25,
   ambientMusicLoop: true,
 
   victoryScreen: {
+    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
   title: {
     ru: 'КУРС НА ЦИТАДЕЛЬ ВЭНСА',
     en: 'COURSE SET FOR VANCE’S CITADEL',
@@ -47,6 +48,7 @@ export const CHAPTER_1_MISSION_NOIR_4: ScenarioDefinition = {
 },
 
   defeatScreen: {
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
     title: {
       ru: '⚠️ ПОРТОВЫЙ ПЕРИМЕТР ЗАКРЫТ',
       en: '⚠️ HARBOR PERIMETER SEALED',
@@ -713,7 +715,21 @@ meta: { pickupType: 'medkit', healAmount: 90 },
             size: { x: 1.15, y: 1.25, z: 1.15 },
             color: 0xf59e0b,
             collisionMode: 'solid',
-            meta: { shieldTier: 2, chaseSpeed: 4.5, aggroRange: 38, fireRate: 1.45, damage: 18, bulletDamage: 18 },
+            meta: {
+              shieldTier: 2, chaseSpeed: 4.5, aggroRange: 38, fireRate: 1.45, damage: 18, bulletDamage: 18,
+              meta: {
+              turretMount: 'floor', stationary: true, aggroRange: 30, fireRate: 1.35,
+              proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.spider-run-stop-2.mp3',
+                minRadius: 3.5,
+                maxRadius: 24.0,
+                minVolume: 0.05,
+                maxVolume: 0.55,
+                stopOutOfRange: true,
+                // onlyWhenFiring: true,
+              },
+            },
+            },
           },
         },
         {
@@ -729,7 +745,18 @@ meta: { pickupType: 'medkit', healAmount: 90 },
             size: { x: 1.15, y: 1.25, z: 1.15 },
             color: 0xf59e0b,
             collisionMode: 'solid',
-            meta: { shieldTier: 2, chaseSpeed: 4.5, aggroRange: 38, fireRate: 1.45, damage: 18, bulletDamage: 18 },
+            meta: {
+              shieldTier: 2, chaseSpeed: 4.5, aggroRange: 38, fireRate: 1.45, damage: 18, bulletDamage: 18,
+              proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.spider-run-stop-2.mp3',
+                minRadius: 3.5,
+                maxRadius: 24.0,
+                minVolume: 0.05,
+                maxVolume: 0.55,
+                stopOutOfRange: true,
+                // onlyWhenFiring: true,
+              },
+            },
           },
         },
         {
@@ -813,7 +840,18 @@ meta: { pickupType: 'medkit', healAmount: 90 },
             size: { x: 1.1, y: 1.5, z: 1.1 },
             color: 0xdc2626,
             collisionMode: 'solid',
-            meta: { turretMount: 'floor', stationary: true, aggroRange: 30, fireRate: 1.35 },
+            meta: {
+              turretMount: 'floor', stationary: true, aggroRange: 30, fireRate: 1.35,
+              proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.turrel-0-the-sound-of-an-old-machine-gun.mp3',
+                minRadius: 1.0,
+                maxRadius: 10.0,
+                minVolume: 0.0,
+                maxVolume: 0.6,
+                stopOutOfRange: true, // не тратит ресурсы, пока игрок далеко
+                onlyWhenFiring: true,
+              },
+            },
           },
         },
         {
@@ -859,7 +897,18 @@ meta: { pickupType: 'medkit', healAmount: 90 },
             size: { x: 1.1, y: 1.5, z: 1.1 },
             color: 0xdc2626,
             collisionMode: 'solid',
-            meta: { turretMount: 'floor', stationary: true, aggroRange: 30, fireRate: 1.35 },
+            meta: {
+              turretMount: 'floor', stationary: true, aggroRange: 30, fireRate: 1.35,
+              proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.turrel-0-the-sound-of-an-old-machine-gun.mp3',
+                minRadius: 1.0,
+                maxRadius: 10.0,
+                minVolume: 0.0,
+                maxVolume: 0.6,
+                stopOutOfRange: true, // не тратит ресурсы, пока игрок далеко
+                onlyWhenFiring: true,
+              },
+            },
           },
         },
         {
@@ -901,7 +950,7 @@ meta: { pickupType: 'medkit', healAmount: 90 },
           type: 'setEntityState',
           targetId: 'm4-drawbridge-south-leaf',
           state: 'open',
-          soundUrl: 'https://pravosleva.pro',
+          soundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/mechanisms/audio/mech-8.mp3',
         },
         {
           id: 'a4-leaf-n-open',
@@ -986,6 +1035,13 @@ transitionSec: 0.8,
               damage: 28,
               bulletDamage: 28,
               knockbackResist: 0.96,
+              proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.tank-boss-panning-robotic-movements_gjk2wr4_.mp3',
+                minRadius: 3.5,   // ближе 3.5 м — максимальная громкость (0.55)
+                maxRadius: 26.0,  // дальше 26 м — минимальная громкость (0.04)
+                minVolume: 0.2,  // тихий фоновый гул на дальней дистанции
+                maxVolume: 0.5,  // мощный лязг сервоприводов вблизи
+              },
             },
     },
   },
@@ -1046,7 +1102,18 @@ maxHp: 210,
 size: { x: 1.2, y: 1.3, z: 1.2 },
 color: 0xf59e0b,
 collisionMode: 'solid',
-meta: { shieldTier: 2, chaseSpeed: 4.4, aggroRange: 46, fireRate: 1.45, damage: 18, bulletDamage: 18 },
+meta: {
+  shieldTier: 2, chaseSpeed: 4.4, aggroRange: 46, fireRate: 1.45, damage: 18, bulletDamage: 18,
+  proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.spider-run-stop-2.mp3',
+                minRadius: 3.5,
+                maxRadius: 24.0,
+                minVolume: 0.05,
+                maxVolume: 0.55,
+                stopOutOfRange: true,
+                // onlyWhenFiring: true,
+              },
+},
 },
 },
 {
@@ -1062,7 +1129,18 @@ maxHp: 210,
 size: { x: 1.2, y: 1.3, z: 1.2 },
 color: 0xf59e0b,
 collisionMode: 'solid',
-meta: { shieldTier: 3, chaseSpeed: 4.4, aggroRange: 46, fireRate: 1.45, damage: 18, bulletDamage: 18 },
+meta: {
+  shieldTier: 3, chaseSpeed: 4.4, aggroRange: 46, fireRate: 1.45, damage: 18, bulletDamage: 18,
+  proximityAudio: {
+                url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.spider-run-stop-2.mp3',
+                minRadius: 3.5,
+                maxRadius: 24.0,
+                minVolume: 0.05,
+                maxVolume: 0.55,
+                stopOutOfRange: true,
+                // onlyWhenFiring: true,
+              },
+},
 },
 },
 // 4. Береговые миномётные расчёты прикрытия дредноута на Пирсе №3

@@ -38,6 +38,9 @@ export const CHAPTER_3_MISSION_NOIR_EPILOGUE: ScenarioDefinition = {
   ambientMusicLoop: true,
 
   victoryScreen: {
+    // victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
+    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
+    // defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
     title: {
       ru: 'ПЕПЕЛЬНЫЙ РАССВЕТ — ФИНАЛ ИСТОРИИ',
       en: 'ASHEN DAWN — END OF THE STORY',
@@ -53,6 +56,7 @@ export const CHAPTER_3_MISSION_NOIR_EPILOGUE: ScenarioDefinition = {
   },
 
   defeatScreen: {
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
     title: {
       ru: '⚠️ ПЕПЕЛ И ТЬМА СЕКТОРА-4',
       en: '⚠️ ASH AND DARKNESS OF SECTOR-4',
@@ -1212,7 +1216,7 @@ meta: {
   auraInterval: 0.65,
   knockbackResist: 0.94,
   proximityAudio: {
-    url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/bg.horror-ghost-0-47d550322b2d953.mp3', // замени на свой URL звука механизмов
+    url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/bg.horror-ghost-0-47d550322b2d953.mp3',
     minRadius: 3.5,   // ближе 3.5 м — максимальная громкость (0.55)
     maxRadius: 26.0,  // дальше 26 м — минимальная громкость (0.04)
     minVolume: 0.04,  // тихий фоновый гул на дальней дистанции
