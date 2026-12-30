@@ -37,9 +37,10 @@ export const CHAPTER_3_MISSION_NOIR_EPILOGUE: ScenarioDefinition = {
   ambientMusicVolume: 0.25,
   ambientMusicLoop: true,
 
+  keepAmbientOnVictory: true,
   victoryScreen: {
     // victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/games/audio/gta-san-andreas.mp3',
-    victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
+    // victorySoundUrl: 'https://pravosleva.ru/docs/_exp/music/SH3TLVIZ_psycho_playa_losing_my_heart.mp3',
     // defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
     title: {
       ru: 'ПЕПЕЛЬНЫЙ РАССВЕТ — ФИНАЛ ИСТОРИИ',
@@ -1255,7 +1256,7 @@ meta: {
     url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.transformer-sound-version-3.mp3', // замени на свой URL звука механизмов
     minRadius: 3.5,   // ближе 3.5 м — максимальная громкость (0.55)
     maxRadius: 26.0,  // дальше 26 м — минимальная громкость (0.04)
-    minVolume: 0.04,  // тихий фоновый гул на дальней дистанции
+    minVolume: 0.2,  // тихий фоновый гул на дальней дистанции
     maxVolume: 0.7,  // мощный лязг сервоприводов вблизи
   },
 },
@@ -1292,7 +1293,7 @@ en: 'Destroy the "Ash Devourer" and the ED-209 hunter droids (grab the minigun a
         { id: 'cep-b1-started', source: 'flag', targetId: 'siteBossesSpawned', operator: 'eq', value: true },
       ],
       actions: [
-        { id: 'cep-wait-ed2', type: 'wait', ms: 28000 },
+        { id: 'cep-wait-ed2', type: 'wait', ms: 38000 },
         {
           id: 'cep-spawn-ed-e',
           type: 'spawnEntity',
@@ -1324,7 +1325,7 @@ en: 'Destroy the "Ash Devourer" and the ED-209 hunter droids (grab the minigun a
                 url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.transformer-sound-version-3.mp3', // замени на свой URL звука механизмов
                 minRadius: 3.5,   // ближе 3.5 м — максимальная громкость (0.55)
                 maxRadius: 26.0,  // дальше 26 м — минимальная громкость (0.04)
-                minVolume: 0.04,  // тихий фоновый гул на дальней дистанции
+                minVolume: 0.2,  // тихий фоновый гул на дальней дистанции
                 maxVolume: 0.7,  // мощный лязг сервоприводов вблизи
               },
             },
@@ -1359,6 +1360,12 @@ conditions: [
 actions: [
 { id: 'cep-flag-site-clear', type: 'setFlag', key: 'siteBossesDefeated', value: true },
 { id: 'cep-unlock-breaker', type: 'setEntityState', targetId: 'club-backdoor-breaker', state: 'idle' },
+{
+          id: 'a-hydra-music',
+          type: 'changeMusic',
+          musicUrl: 'https://pravosleva.ru/docs/_exp/music/SH3TLVIZ_psycho_playa_losing_my_heart.mp3',
+          volume: 0.3,
+        },
 {
 id: 'cep-sc-dlg',
 type: 'showDialog',
