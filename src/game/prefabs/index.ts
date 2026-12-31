@@ -62,8 +62,10 @@ import { buildBartenderEnemyPrefab } from './bartenderEnemyPrefab'
 import { buildBartenderHeadPrefab } from './bartenderHeadPrefab'
 import { buildBartenderSeatedPrefab } from './bartenderSeatedPrefab'
 import { buildSecretLabExperimentPrefab } from './secretLabExperimentPrefab'
+import { buildGltfModelPrefab } from '~/engine/render/prefabs/gltfModelPrefab'
 
 export const GAME_PREFABS: Record<string, PrefabBuilder> = {
+  'gltf-model': buildGltfModelPrefab,
   juggernaut: buildJuggernautPrefab,
   streetlight: buildStreetlightPrefab,
   hovercar: buildHovercarPrefab,
