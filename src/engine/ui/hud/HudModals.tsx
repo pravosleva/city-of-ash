@@ -669,7 +669,7 @@ export const HudModals = (props: { isObjectiveModalOpen: { value: boolean } }) =
             <button
               type="button"
               class="menu-item-btn selected"
-              style={{ marginTop: '4px' }}
+              // style={{ marginTop: '4px' }}
               onClick={() => {
                 props.isObjectiveModalOpen.value = false
                 loop.isPaused.value = false
