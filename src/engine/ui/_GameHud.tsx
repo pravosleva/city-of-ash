@@ -1675,7 +1675,7 @@ export const GameHud = () => {
               }
             </p>
 
-            <div style={{ display: 'grid', gap: '8px', marginTop: '4px' }}>
+            <div style={{ display: 'grid', gap: '8px' }}>
               <button
                 type="button"
                 class="menu-item-btn selected"
@@ -1815,7 +1815,6 @@ export const GameHud = () => {
             <button
               type="button"
               class="menu-item-btn selected"
-              style={{ marginTop: '4px' }}
               onClick={() => {
                 isObjectiveModalOpen.value = false
                 loop.isPaused.value = false
