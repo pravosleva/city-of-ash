@@ -169,4 +169,41 @@ describe('ModelCacheService', () => {
     vi.unstubAllEnvs()
   })
 
+  it('должен кэшировать исходный Box3 по URL и не вызывать setFromObject повторно при спавне клонов с разными размерами', async () => {
+    const mockGltf = createMockGltf(false)
+    loadSpy.mockImplementation((_url, onLoad) => {
+      onLoad(mockGltf)
+    })
+
+    const setFromObjectSpy = vi.spyOn(THREE.Box3.prototype, 'setFromObject')
+
+    // 1. Первый экземпляр: вычисляет Box3 один раз и сохраняет в rawBoundsCache
+    const inst1 = await modelCache.instantiate('./models/cached_building.glb', {
+      targetSize: { x: 4, y: 8, z: 4 },
+      alignBottomToZero: true,
+    })
+    expect(setFromObjectSpy).toHaveBeenCalledTimes(1)
+
+    // 2. Второй экземпляр с другими целевыми габаритами и другим форматом пути: пересчёт без setFromObject
+    const inst2 = await modelCache.instantiate('models/cached_building.glb', {
+      targetSize: { x: 1, y: 2, z: 1 },
+      alignBottomToZero: true,
+    })
+    expect(setFromObjectSpy).toHaveBeenCalledTimes(1)
+
+    // Проверяем корректность аналитического выравнивания второго клона (размер 1 x 2 x 1, низ на y = 0)
+    setFromObjectSpy.mockRestore()
+    const box2 = new THREE.Box3().setFromObject(inst2.scene)
+    const size2 = new THREE.Vector3()
+    box2.getSize(size2)
+
+    expect(size2.x).toBeCloseTo(1, 3)
+    expect(size2.y).toBeCloseTo(2, 3)
+    expect(size2.z).toBeCloseTo(1, 3)
+    expect(box2.min.y).toBeCloseTo(0, 3)
+
+    inst1.dispose()
+    inst2.dispose()
+  })
+
 })

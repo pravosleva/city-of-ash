@@ -40,6 +40,8 @@ export const buildGltfModelPrefab: PrefabBuilder = (entity, engine) => {
         alignBottomToZero: entity.meta.alignBottomToZero !== false,
         scaleMultiplier: Number(entity.meta.scaleMultiplier ?? 1),
         stretchToFit: Boolean(entity.meta.stretchToFit),
+        enableShadows: entity.meta.enableShadows !== false,
+        maxMetalness: Number(entity.meta.maxMetalness ?? 0.45),
         initialClip: (entity.meta.animClip as string | number | undefined) ?? 0,
       })
       .then((loaded) => {
@@ -57,7 +59,9 @@ export const buildGltfModelPrefab: PrefabBuilder = (entity, engine) => {
         placeholderMat.dispose()
         rig.add(loaded.scene)
       })
-      .catch(() => {})
+      .catch((err) => {
+        console.error(`[gltf-model] Не удалось загрузить "${modelUrl}":`, err)
+      })
   }
 
   const disposeBindings = [
