@@ -642,4 +642,42 @@ border: 2px solid var(--flt-asphalt);
 @media (max-height: 540px) {
 .hud-objective-chip.updated { transform: scale(1.06); }
 }
+
+  .sector-loading-overlay {
+    background: rgba(24, 35, 46, 0.88);
+    backdrop-filter: none;
+  }
+
+  .sector-loading-card {
+    background: var(--flt-midnight);
+    border: 2px solid var(--flt-asphalt);
+    border-radius: 6px;
+    box-shadow: none;
+  }
+
+  .sector-loading-badge {
+    justify-self: center;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: var(--flt-turquoise);
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .sector-loading-title {
+    color: var(--flt-clouds);
+    font-weight: 700;
+  }
+
+  .sector-loading-bar {
+    height: 6px;
+    background: var(--flt-asphalt);
+    border-radius: 3px;
+  }
+
+  .sector-loading-bar-fill {
+    background: var(--flt-turquoise);
+  }
+
 }

@@ -661,4 +661,47 @@ border: 1px solid var(--fl-stroke);
 @media (max-height: 540px) {
 .hud-objective-chip.updated { transform: scale(1.06); }
 }
+
+  .sector-loading-overlay {
+    background: rgba(16, 16, 16, 0.72);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+  }
+
+  .sector-loading-card {
+    background: var(--fl-mica);
+    backdrop-filter: blur(32px) saturate(160%);
+    -webkit-backdrop-filter: blur(32px) saturate(160%);
+    border: 1px solid var(--fl-stroke);
+    border-top-color: var(--fl-stroke-top);
+    border-radius: 8px;
+    box-shadow:
+      0 24px 54px rgba(0, 0, 0, 0.62),
+      0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .sector-loading-badge {
+    justify-self: center;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: rgba(96, 205, 255, 0.14);
+    border: 1px solid rgba(96, 205, 255, 0.32);
+    color: var(--fl-accent);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .sector-loading-title {
+    color: var(--fl-text);
+    font-weight: 600;
+  }
+
+  .sector-loading-bar {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .sector-loading-bar-fill {
+    background: linear-gradient(90deg, transparent, var(--fl-accent), #7ce0ff, transparent);
+  }
+
 }

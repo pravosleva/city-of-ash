@@ -206,4 +206,39 @@ describe('ModelCacheService', () => {
     inst2.dispose()
   })
 
+  it('должен корректно увеличивать и сбрасывать счётчик pendingCount при параллельной загрузке и ошибках', async () => {
+    const callbacks = new Map<
+      string,
+      { onLoad: (gltf: unknown) => void; onError: (err: Error) => void }
+    >()
+
+    loadSpy.mockImplementation((url: string, onLoad, _onProgress, onError) => {
+      callbacks.set(url, { onLoad, onError })
+    })
+
+    expect(modelCache.pendingCount.value).toBe(0)
+
+    // Запускаем две уникальные модели + один дубликат
+    const p1 = modelCache.loadRaw('./models/bot_a.glb')
+    const p1Dup = modelCache.loadRaw('models/bot_a.glb')
+    const p2 = modelCache.loadRaw('./models/bot_b.glb')
+
+    // Уникальных сетевых загрузок — 2
+    expect(modelCache.pendingCount.value).toBe(2)
+
+    // Завершаем первую модель -> остаётся 1 активная загрузка
+    const resolvedA = Array.from(callbacks.keys()).find((k) => k.endsWith('bot_a.glb'))!
+    callbacks.get(resolvedA)!.onLoad(createMockGltf(false))
+    await Promise.all([p1, p1Dup])
+
+    expect(modelCache.pendingCount.value).toBe(1)
+
+    // Вторая модель падает с ошибкой -> счётчик всё равно сбрасывается в 0
+    const resolvedB = Array.from(callbacks.keys()).find((k) => k.endsWith('bot_b.glb'))!
+    callbacks.get(resolvedB)!.onError(new Error('Failed to load bot_b'))
+    await expect(p2).rejects.toThrow('Failed to load bot_b')
+
+    expect(modelCache.pendingCount.value).toBe(0)
+  })
+
 })

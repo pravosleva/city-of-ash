@@ -657,4 +657,43 @@ border: 1px solid var(--mui-divider);
   backdrop-filter: blur(14px);
 }
 
+  .sector-loading-overlay {
+    background: rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(6px);
+  }
+
+  .sector-loading-card {
+    background: var(--mui-paper-1);
+    border: 1px solid var(--mui-divider);
+    border-radius: 8px;
+    box-shadow: var(--mui-elev-16);
+  }
+
+  .sector-loading-badge {
+    justify-self: center;
+    padding: 3px 10px;
+    border-radius: 16px;
+    background: rgba(144, 202, 249, 0.16);
+    border: 1px solid rgba(144, 202, 249, 0.35);
+    color: var(--mui-primary);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .sector-loading-title {
+    color: var(--mui-text);
+    font-weight: 500;
+  }
+
+  .sector-loading-bar {
+    height: 4px;
+    background: rgba(144, 202, 249, 0.2);
+    border-radius: 2px;
+  }
+
+  .sector-loading-bar-fill {
+    background: var(--mui-primary);
+    border-radius: 2px;
+  }
+
 }

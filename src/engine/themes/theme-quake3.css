@@ -624,5 +624,49 @@ border: 1px solid var(--q3-border);
   background: rgba(24, 18, 18, 0.9);
 }
 
+  .sector-loading-overlay {
+    background: radial-gradient(circle at center, rgba(45, 10, 10, 0.78) 0%, rgba(10, 8, 8, 0.92) 100%);
+    backdrop-filter: blur(8px);
+  }
+
+  .sector-loading-card {
+    background: linear-gradient(180deg, #1d1717 0%, #120f0f 100%);
+    border: 1px solid var(--q3-border);
+    border-top: 3px solid var(--q3-crimson);
+    border-radius: 3px;
+    box-shadow:
+      0 20px 50px rgba(0, 0, 0, 0.8),
+      0 0 24px rgba(220, 38, 38, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .sector-loading-badge {
+    justify-self: center;
+    padding: 3px 10px;
+    border-radius: 2px;
+    background: rgba(220, 38, 38, 0.2);
+    border: 1px solid var(--q3-crimson);
+    color: var(--q3-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  }
+
+  .sector-loading-title {
+    color: var(--q3-text);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .sector-loading-bar {
+    height: 6px;
+    background: #0c0a0a;
+    border: 1px solid var(--q3-border-metal);
+    border-radius: 1px;
+  }
+
+  .sector-loading-bar-fill {
+    background: linear-gradient(90deg, #991b1b 0%, #dc2626 55%, #f97316 100%);
+  }
 
 }
