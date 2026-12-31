@@ -41,7 +41,7 @@ self.onmessage = (event: MessageEvent<GoogleWorkerMessage>) => {
         page_location: msg.payload.url,
         page_title: msg.payload.title,
         game_id: gameId,
-        engagement_time_msec: '100',
+        engagement_time_msec: 100,
       }
       if (isDebugMode) pageViewParams.debug_mode = 1
 
@@ -57,6 +57,7 @@ self.onmessage = (event: MessageEvent<GoogleWorkerMessage>) => {
       const { action, params, clientId } = msg.payload
       const customEventParams: Record<string, string | number | boolean> = {
         game_id: currentGameId,
+        engagement_time_msec: 100,
         ...params,
         traffic_type: 'Reactive 3D Engine',
       }
@@ -68,6 +69,7 @@ self.onmessage = (event: MessageEvent<GoogleWorkerMessage>) => {
       })
       break
     }
+
   }
 }
 
