@@ -68,12 +68,13 @@ export class AnalyticsService extends BaseREServiceEnhanced {
   private getOrCreateClientId(): string {
     try {
       const existing = localStorage.getItem(GA_CLIENT_ID_KEY)
-      if (existing) return existing
-      const created = Math.random().toString(36).substring(2) + Date.now().toString(36)
+      // Проверяем, что client_id соответствует формату GA4 (<digits>.<digits>)
+      if (existing && /^\d+\.\d+$/.test(existing)) return existing
+      const created = `${Math.floor(100000000 + Math.random() * 900000000)}.${Math.floor(Date.now() / 1000)}`
       localStorage.setItem(GA_CLIENT_ID_KEY, created)
       return created
     } catch {
-      return Math.random().toString(36).substring(2) + Date.now().toString(36)
+      return `${Math.floor(100000000 + Math.random() * 900000000)}.${Math.floor(Date.now() / 1000)}`
     }
   }
 

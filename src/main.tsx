@@ -91,6 +91,7 @@ const menu = engine.inject(MenuService)
 const progress = engine.inject(ProgressService)
 const sound = engine.inject(SoundService)
 const analytics = engine.inject(AnalyticsService)
+analytics.onInit()
 const debugLog = engine.inject(DebugLogService)
 const i18n = engine.inject(I18nService)
 
