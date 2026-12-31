@@ -88,7 +88,9 @@ const disposeObject3DResources = (root: THREE.Object3D): void => {
 export class ModelCacheService extends BaseREServiceEnhanced {
   private readonly cache = new Map<string, Promise<GLTF>>()
   private readonly loadedScenes = new Set<THREE.Object3D>()
-    private readonly dracoLoader = (() => {
+  private readonly rawBoundsCache = new Map<string, THREE.Box3>()
+
+  private readonly dracoLoader = (() => {
     const draco = new DRACOLoader()
     draco.setDecoderPath(`${getBaseUrl()}draco/`)
     return draco
@@ -117,6 +119,7 @@ export class ModelCacheService extends BaseREServiceEnhanced {
           undefined,
           (err) => {
             this.cache.delete(resolvedUrl)
+            this.rawBoundsCache.delete(resolvedUrl)
             reject(err)
           }
         )
@@ -213,14 +216,21 @@ export class ModelCacheService extends BaseREServiceEnhanced {
       mixer.update(0)
     }
 
-    // Принудительно обновляем матрицы иерархии (критично для FBX2glTF моделей со scale: 100)
-    wrapper.updateMatrixWorld(true)
+        const resolvedUrl = resolveModelUrl(url)
+    let baseBox = this.rawBoundsCache.get(resolvedUrl)
 
-    // Автоматическая подгонка размера модели под entity.size
+    if (!baseBox) {
+      wrapper.updateMatrixWorld(true)
+      baseBox = new THREE.Box3().setFromObject(wrapper)
+      this.rawBoundsCache.set(resolvedUrl, baseBox)
+    }
+
+    const initialScale = clonedModel.scale.clone()
+
+    // Автоматическая подгонка размера модели под entity.size по закэшированному Box3 (O(1))
     if (options.targetSize) {
-      const box = new THREE.Box3().setFromObject(wrapper)
       const size = new THREE.Vector3()
-      box.getSize(size)
+      baseBox.getSize(size)
 
       const sy = size.y > 0.0001 ? options.targetSize.y / size.y : 1
       const sx = size.x > 0.0001 ? options.targetSize.x / size.x : sy
@@ -229,9 +239,9 @@ export class ModelCacheService extends BaseREServiceEnhanced {
 
       if (options.stretchToFit) {
         clonedModel.scale.set(
-          clonedModel.scale.x * sx * mult,
-          clonedModel.scale.y * sy * mult,
-          clonedModel.scale.z * sz * mult
+          initialScale.x * sx * mult,
+          initialScale.y * sy * mult,
+          initialScale.z * sz * mult
         )
       } else {
         const uniformScale = Math.min(sy, Math.max(sx, sz)) * mult
@@ -241,15 +251,21 @@ export class ModelCacheService extends BaseREServiceEnhanced {
       clonedModel.scale.multiplyScalar(options.scaleMultiplier)
     }
 
-    // Обновляем матрицы после масштабирования, центрируем по X/Z и ставим основание ровно на y = 0
-    wrapper.updateMatrixWorld(true)
-    const alignedBox = new THREE.Box3().setFromObject(wrapper)
-    const center = new THREE.Vector3()
-    alignedBox.getCenter(center)
-    clonedModel.position.x -= center.x
-    clonedModel.position.z -= center.z
+    // Аналитически пересчитываем границы после масштабирования без повторного обхода вершин
+    const ratioX = initialScale.x !== 0 ? clonedModel.scale.x / initialScale.x : 1
+    const ratioY = initialScale.y !== 0 ? clonedModel.scale.y / initialScale.y : 1
+    const ratioZ = initialScale.z !== 0 ? clonedModel.scale.z / initialScale.z : 1
+
+    const minX = baseBox.min.x * ratioX
+    const maxX = baseBox.max.x * ratioX
+    const minY = baseBox.min.y * ratioY
+    const minZ = baseBox.min.z * ratioZ
+    const maxZ = baseBox.max.z * ratioZ
+
+    clonedModel.position.x -= (minX + maxX) * 0.5
+    clonedModel.position.z -= (minZ + maxZ) * 0.5
     if (options.alignBottomToZero !== false) {
-      clonedModel.position.y -= alignedBox.min.y
+      clonedModel.position.y -= minY
     }
     wrapper.updateMatrixWorld(true)
 
@@ -272,7 +288,7 @@ export class ModelCacheService extends BaseREServiceEnhanced {
   }
 
   public destroy(): void {
-    this.dracoLoader.dispose()
+    this.rawBoundsCache.clear()
     for (const scene of this.loadedScenes) {
       disposeObject3DResources(scene)
     }
