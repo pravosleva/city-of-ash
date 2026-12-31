@@ -12,6 +12,7 @@ import { HudStatusCard } from './HudStatusCard'
 import { TouchControls } from './TouchControls'
 import { HudModals } from './HudModals'
 import { useRouter, RouterView } from '@pravosleva/reactive-engine/router'
+import { ModelCacheService } from '~/engine/render/ModelCacheService'
 
 export const GameHud = () => {
   const engine = useEngine()
@@ -25,6 +26,11 @@ export const GameHud = () => {
   const i18n = inject(I18nService)
   const isEn = () => i18n.isEnabled && i18n.locale.value === 'en'
   const router = useRouter()
+
+  const modelCache = inject(ModelCacheService)
+  const isAssetLoading = () =>
+    menu.screenMode.value === 'playing' &&
+    (modelCache.pendingCount.value > 0 || render.isCompilingScene.value)
 
   const targetId = () => world.interactTargetId.value
   const isObjectiveModalOpen = engine.signal(false)
@@ -565,6 +571,31 @@ export const GameHud = () => {
               JS Heap: <strong style={{ color: '#a5d6ff' }}>{() => perfSnapshot.value.heapMb}</strong>
             </div>
           </Show>
+        </div>
+      </Show>
+      
+      {/* Тактический оверлей загрузки 3D-ассетов и прогрева шейдеров */}
+      <Show when={isAssetLoading}>
+        <div class="sector-loading-overlay">
+          <div class="sector-loading-card">
+            <div class="sector-loading-badge">
+              {() => (isEn() ? 'SECTOR INITIALIZATION' : 'ИНИЦИАЛИЗАЦИЯ СЕКТОРА')}
+            </div>
+            <div class="sector-loading-title">
+              {() =>
+                modelCache.pendingCount.value > 0
+                  ? isEn()
+                    ? `Synchronizing 3D assets (${modelCache.pendingCount.value})...`
+                    : `Синхронизация 3D-моделей (${modelCache.pendingCount.value})...`
+                  : isEn()
+                    ? 'Compiling WebGL shaders...'
+                    : 'Прогрев шейдеров и геометрии...'
+              }
+            </div>
+            <div class="sector-loading-bar">
+              <div class="sector-loading-bar-fill" />
+            </div>
+          </div>
         </div>
       </Show>
 

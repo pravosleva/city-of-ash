@@ -643,4 +643,43 @@ border: 1px solid var(--oui-stroke);
 .hud-boss-bar, .hud-dialog, .hud-status-card { border-radius: 18px; }
 .hud-objective-chip.updated { transform: scale(1.06); }
 }
+
+  .sector-loading-overlay {
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(18px);
+  }
+
+  .sector-loading-card {
+    background: rgba(23, 23, 26, 0.96);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--oui-stroke);
+    border-radius: 26px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+  }
+
+  .sector-loading-badge {
+    justify-self: center;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    background: rgba(62, 145, 255, 0.16);
+    border: 1px solid rgba(62, 145, 255, 0.35);
+    color: var(--oui-blue);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .sector-loading-title {
+    color: var(--oui-text);
+    font-weight: 700;
+  }
+
+  .sector-loading-bar {
+    height: 5px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .sector-loading-bar-fill {
+    background: linear-gradient(90deg, transparent, var(--oui-blue-solid), var(--oui-blue), transparent);
+  }
+
 }

@@ -663,4 +663,43 @@ border: 1px solid var(--bee-stroke);
 .hud-boss-bar, .hud-dialog, .hud-status-card { border-radius: 14px; }
 .hud-objective-chip.updated { transform: scale(1.06); }
 }
+
+  .sector-loading-overlay {
+    background: rgba(11, 11, 12, 0.85);
+    backdrop-filter: blur(16px);
+  }
+
+  .sector-loading-card {
+    background: rgba(22, 22, 24, 0.96);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--bee-stroke);
+    border-top: 4px solid var(--bee-yellow);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  }
+
+  .sector-loading-badge {
+    justify-self: center;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    background: var(--bee-yellow);
+    color: var(--bee-ink);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .sector-loading-title {
+    color: var(--bee-text);
+    font-weight: 700;
+  }
+
+  .sector-loading-bar {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .sector-loading-bar-fill {
+    background: var(--bee-stripes);
+  }
+
 }

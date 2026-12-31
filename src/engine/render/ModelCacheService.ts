@@ -89,6 +89,8 @@ export class ModelCacheService extends BaseREServiceEnhanced {
   private readonly cache = new Map<string, Promise<GLTF>>()
   private readonly loadedScenes = new Set<THREE.Object3D>()
   private readonly rawBoundsCache = new Map<string, THREE.Box3>()
+  /** Количество 3D-моделей, находящихся в процессе загрузки и распаковки */
+  public readonly pendingCount = this.engine.signal<number>(0)
 
   private readonly dracoLoader = (() => {
     const draco = new DRACOLoader()
@@ -107,13 +109,12 @@ export class ModelCacheService extends BaseREServiceEnhanced {
     const resolvedUrl = resolveModelUrl(url)
     let pending = this.cache.get(resolvedUrl)
     if (!pending) {
+      this.pendingCount.value += 1
       pending = new Promise<GLTF>((resolve, reject) => {
         this.loader.load(
           resolvedUrl,
           (gltf) => {
-            if (gltf?.scene) {
-              this.loadedScenes.add(gltf.scene)
-            }
+            if (gltf?.scene) this.loadedScenes.add(gltf.scene)
             resolve(gltf)
           },
           undefined,
@@ -123,6 +124,8 @@ export class ModelCacheService extends BaseREServiceEnhanced {
             reject(err)
           }
         )
+      }).finally(() => {
+        this.pendingCount.value = Math.max(0, this.pendingCount.value - 1)
       })
       this.cache.set(resolvedUrl, pending)
     }
@@ -244,7 +247,7 @@ export class ModelCacheService extends BaseREServiceEnhanced {
           initialScale.z * sz * mult
         )
       } else {
-        const uniformScale = Math.min(sy, Math.max(sx, sz)) * mult
+        const uniformScale = Math.min(sx, sy, sz) * mult
         clonedModel.scale.multiplyScalar(uniformScale)
       }
     } else if (options.scaleMultiplier && options.scaleMultiplier !== 1) {
@@ -288,6 +291,7 @@ export class ModelCacheService extends BaseREServiceEnhanced {
   }
 
   public destroy(): void {
+    this.dracoLoader.dispose()
     this.rawBoundsCache.clear()
     for (const scene of this.loadedScenes) {
       disposeObject3DResources(scene)

@@ -682,4 +682,46 @@ border: 0.5px solid var(--hig-separator-subtle);
 .hud-boss-bar, .hud-dialog, .hud-status-card { border-radius: 14px; }
 .hud-objective-chip.updated { transform: scale(1.06); }
 }
+
+  .sector-loading-overlay {
+    background: rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+  }
+
+  .sector-loading-card {
+    background: var(--hig-material-thick);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 0.5px solid var(--hig-separator);
+    border-radius: 18px;
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.65),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+  }
+
+  .sector-loading-badge {
+    justify-self: center;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: rgba(10, 132, 255, 0.18);
+    border: 0.5px solid rgba(10, 132, 255, 0.42);
+    color: #64d2ff;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .sector-loading-title {
+    color: var(--hig-label);
+    font-weight: 600;
+  }
+
+  .sector-loading-bar {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .sector-loading-bar-fill {
+    background: linear-gradient(90deg, transparent, var(--hig-blue), #64d2ff, transparent);
+  }
+
 }

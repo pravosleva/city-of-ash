@@ -762,4 +762,48 @@ box-shadow: 2px 2px 0 #000000;
 transform: scale(1.06);
 }
 }
+
+  .sector-loading-overlay {
+    background: rgba(0, 0, 0, 0.84);
+    backdrop-filter: none;
+  }
+
+  .sector-loading-card {
+    background: var(--sa-surface);
+    border: 2.5px solid var(--sa-border);
+    border-radius: 0;
+    box-shadow: var(--sa-shadow-card);
+  }
+
+  .sector-loading-badge {
+    justify-self: center;
+    padding: 3px 10px;
+    border-radius: 0;
+    background: var(--sa-grove);
+    border: 1.5px solid var(--sa-border);
+    color: #ffffff;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    box-shadow: var(--sa-shadow-ctrl);
+  }
+
+  .sector-loading-title {
+    color: #ffffff;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .sector-loading-bar {
+    height: 8px;
+    background: #000000;
+    border: 2px solid var(--sa-border);
+    border-radius: 0;
+  }
+
+  .sector-loading-bar-fill {
+    background: var(--sa-gold-bright);
+  }
+  
 }

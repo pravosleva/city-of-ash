@@ -27,6 +27,7 @@ import { buildMortarPrefab } from './prefabs/mortarPrefab'
 import { buildPanelHousePrefab } from './prefabs/panelHousePrefab'
 import { buildSkyscraperPrefab } from './prefabs/skyscraperPrefab'
 import { buildRibbedContainerPrefab, buildSmoothContainerPrefab } from './prefabs/testWallPropsPrefab'
+import { ModelCacheService } from './ModelCacheService'
 
 export class ThreeRenderService extends BaseREServiceEnhanced {
   private readonly world = this.engine.inject(WorldService)
@@ -116,6 +117,10 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
 
   private readonly debugLog = this.engine.inject(DebugLogService)
   private hasLoggedRenderError = false
+
+  private readonly modelCache = this.engine.inject(ModelCacheService)
+  public readonly isCompilingScene = this.engine.signal<boolean>(false)
+  private disposeWarmupEffect: CleanupFn | null = null
 
   public onInit(): void {
     // 1. Базовые префабы ядра движка
@@ -811,6 +816,38 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
       this.renderer?.render(scene, camera)
     })
 
+    this.disposeWarmupEffect = this.engine.effect(() => {
+      const pending = this.modelCache.pendingCount.value
+      const scenario = this.scenarios.activeScenario.value
+      if (!scenario || pending > 0 || !this.renderer || !this.scene || !this.camera) return
+
+      this.engine.untrack(() => {
+        const renderer = this.renderer!
+        const activeScene = this.scene!
+        const activeCamera = this.camera!
+        this.isCompilingScene.value = true
+
+        // Даём 1 микрозадачу, чтобы gltfModelPrefab добавил загруженные сцены в root
+        queueMicrotask(() => {
+          const warmup = async () => {
+            try {
+              if ('compileAsync' in renderer && typeof renderer.compileAsync === 'function') {
+                await renderer.compileAsync(activeScene, activeCamera)
+              } else {
+                renderer.compile(activeScene, activeCamera)
+              }
+              renderer.render(activeScene, activeCamera)
+            } finally {
+              setTimeout(() => {
+                this.isCompilingScene.value = false
+              }, 140)
+            }
+          }
+          void warmup()
+        })
+      })
+    })
+
     // 3. Покадровое обновление координат, анимаций и камеры (60–120 FPS)
     this.unhookFrame = this.loop.onFrame((dt, elapsed) => {
       for (const [id, visual] of this.visuals.entries()) {
@@ -1238,6 +1275,7 @@ export class ThreeRenderService extends BaseREServiceEnhanced {
 
   public destroy(): void {
     window.removeEventListener('resize', this.onResize)
+    this.disposeWarmupEffect?.()
     this.disposeAtmosphereEffect?.()
     this.disposeExplosionEffect?.()
     for (const d of this.activeDebris) {

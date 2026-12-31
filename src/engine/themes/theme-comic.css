@@ -825,4 +825,55 @@ box-shadow: 2px 2px 0 #111111;
 transform: scale(1.06);
 }
 }
+
+  .sector-loading-overlay {
+    background-color: rgba(15, 23, 42, 0.84);
+    background-image: radial-gradient(rgba(250, 204, 21, 0.12) 1.5px, transparent 1.5px);
+    background-size: 10px 10px;
+    backdrop-filter: none;
+  }
+
+  .sector-loading-card {
+    background-color: var(--cmc-paper);
+    background-image: var(--cmc-halftone-paper);
+    background-size: 8px 8px;
+    border: var(--cmc-border-thick);
+    border-radius: 4px;
+    box-shadow: var(--cmc-shadow-card);
+  }
+
+  .sector-loading-badge {
+    justify-self: center;
+    padding: 3px 11px;
+    border-radius: 2px;
+    background-color: var(--cmc-yellow);
+    background-image: var(--cmc-halftone-yellow);
+    background-size: 6px 6px;
+    border: 2.5px solid var(--cmc-ink);
+    color: var(--cmc-ink);
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    box-shadow: var(--cmc-shadow-ctrl);
+  }
+
+  .sector-loading-title {
+    color: var(--cmc-ink);
+    font-weight: 900;
+  }
+
+  .sector-loading-bar {
+    height: 8px;
+    background: var(--cmc-white);
+    border: 2px solid var(--cmc-ink);
+    border-radius: 2px;
+  }
+
+  .sector-loading-bar-fill {
+    background-color: var(--cmc-red);
+    background-image: var(--cmc-halftone-blue);
+    background-size: 6px 6px;
+  }
+
 }

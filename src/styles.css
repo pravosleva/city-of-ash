@@ -1639,3 +1639,64 @@ html[data-canvas-filter='off'] #canvas-root,
 html[data-canvas-filter='off'] #canvas-root canvas {
   filter: none !important;
 }
+
+/* ==========================================================================
+   SECTOR ASSET LOADING & SHADER WARMUP OVERLAY
+   ========================================================================== */
+
+@keyframes sectorBarSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+.sector-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 32;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 12, 20, 0.78);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.25s ease-out;
+}
+
+.sector-loading-card {
+  width: min(380px, 88vw);
+  padding: 18px 22px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+
+.sector-loading-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #38bdf8;
+}
+
+.sector-loading-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.sector-loading-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(56, 189, 248, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sector-loading-bar-fill {
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #38bdf8, #34d399, transparent);
+  animation: sectorBarSweep 1.1s infinite ease-in-out;
+}

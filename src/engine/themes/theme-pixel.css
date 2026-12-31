@@ -704,4 +704,44 @@ border: 1px solid rgba(214, 195, 182, 0.18);
 .hud-boss-bar, .hud-dialog, .hud-status-card { border-radius: 16px; }
 .hud-objective-chip.updated { transform: scale(1.06); }
 }
+
+  .sector-loading-overlay {
+    background: rgba(23, 19, 16, 0.84);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  .sector-loading-card {
+    background: rgba(37, 30, 25, 0.95);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid rgba(255, 183, 131, 0.18);
+    border-radius: 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  .sector-loading-badge {
+    justify-self: center;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .sector-loading-title {
+    color: var(--md-sys-color-on-surface);
+    font-weight: 700;
+  }
+
+  .sector-loading-bar {
+    height: 5px;
+    background: var(--md-sys-color-surface-container-highest);
+  }
+
+  .sector-loading-bar-fill {
+    background: var(--md-sys-color-primary);
+  }
+
 }
