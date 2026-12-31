@@ -7,7 +7,7 @@ import type { ScenarioDefinition } from '../../engine/scenario/ScenarioService'
  */
 export const MISSION_0K_ELEVATION_DEMO: ScenarioDefinition = {
   id: 'elevation-demo',
-  nextMissionId: 'demo-zenith-finale-sandbox',
+  nextMissionId: 'demo-gltf-model-showcase',
   previewBannerUrl: 'https://pravosleva.pro',
   isForDebugMode: true,
   title: {

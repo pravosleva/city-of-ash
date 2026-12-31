@@ -30,8 +30,10 @@ import { buildSheriffBossPrefab } from './sheriffBossPrefab'
 import { buildBloodSplatterPrefab } from './bloodSplatterPrefab'
 import { buildSupermarketPrefab } from './supermarketPrefab'
 import { buildBartenderHeadPrefab } from './bartenderHeadPrefab'
+import { buildGltfModelPrefab } from '~/engine/render/prefabs/gltfModelPrefab'
 
 export const GAME_PREFABS: Record<string, PrefabBuilder> = {
+  'gltf-model': buildGltfModelPrefab,
   juggernaut: buildJuggernautPrefab,
   streetlight: buildStreetlightPrefab,
   hovercar: buildHovercarPrefab,

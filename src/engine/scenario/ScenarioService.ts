@@ -5,6 +5,7 @@ import { I18nService, type LocalizedString } from '../core/I18nService'
 import { ALL_BUILT_IN_MISSIONS } from './ScenarioEditorService'
 import { formatCleanMissionTitle } from './missionTitle'
 import { UiThemeId } from '../core/storageVersion'
+import { ModelCacheService } from '../render/ModelCacheService'
 
 export type ConditionOperator = 'eq' | 'neq' | 'gt' | 'lt' | 'gte' | 'lte'
 
@@ -591,6 +592,7 @@ private readonly world = this.engine.inject(WorldService)
 public readonly timeScaleOverride = this.engine.signal<number>(1)
 private timeScaleTimer: ReturnType<typeof setTimeout> | null = null
 private readonly sound = this.engine.inject(SoundService)
+private readonly modelCache = this.engine.inject(ModelCacheService)
 private readonly i18n = this.engine.inject(I18nService)
 public readonly activeScenario = this.engine.signal<ScenarioDefinition | null>(null)
 public readonly activeScenarioTitle = this.engine.signal('')
@@ -624,6 +626,7 @@ private rawDialog: { speaker: LocalizedString; text: LocalizedString } | null = 
 private rawVictoryScreen: MissionVictoryConfig | null = null
 private rawDefeatScreen: MissionDefeatConfig | null = null
 private isLocaleWatcherBound = false
+
 private formatTitle(raw: LocalizedString): string {
     return formatCleanMissionTitle(this.i18n.text(raw))
   }
@@ -744,6 +747,29 @@ soundUrls.add(nextMission.ambientMusicUrl)
 if (soundUrls.size > 0) {
 this.sound.preloadAudio(Array.from(soundUrls))
 }
+
+    // -- 3D Models (.glb/.gltf) preloading
+    const modelUrls = new Set<string>()
+    for (const spec of def.entities) {
+      if (typeof spec.meta?.modelUrl === 'string' && spec.meta.modelUrl) {
+        modelUrls.add(spec.meta.modelUrl)
+      }
+    }
+    for (const rule of def.rules) {
+      for (const action of rule.actions ?? []) {
+        if (
+          action.type === 'spawnEntity' &&
+          typeof action.spec.meta?.modelUrl === 'string' &&
+          action.spec.meta.modelUrl
+        ) {
+          modelUrls.add(action.spec.meta.modelUrl)
+        }
+      }
+    }
+    if (modelUrls.size > 0) {
+      void this.modelCache.preload(Array.from(modelUrls))
+    }
+
 if (def.ambientMusicUrl) {
 this.sound.playAmbientMusic(
 def.ambientMusicUrl,
