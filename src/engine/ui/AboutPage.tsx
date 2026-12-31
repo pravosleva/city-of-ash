@@ -312,7 +312,7 @@ export const AboutPage = () => {
           </Show>
         </div>
 
-        <div class="menu-primary-row" style={{ marginTop: '4px' }}>
+        <div class="menu-primary-row">
           <Link
             to="/"
             class="menu-item-btn"
