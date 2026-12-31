@@ -4,6 +4,7 @@ import { WorldService } from '../core/WorldService'
 import { SoundService } from '../core/SoundService'
 import { LoopService } from '../core/LoopService'
 import { ScenarioService, type ScenarioDefinition } from './ScenarioService'
+import { ModelCacheService } from '../render/ModelCacheService'
 
 describe('ScenarioService', () => {
   let engine: ReactiveEngine
@@ -951,6 +952,79 @@ vi.useRealTimers()
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('должен предзагружать уникальные 3D-модели (meta.modelUrl) из entities и правил spawnEntity при загрузке сценария', () => {
+    const modelCache = engine.inject(ModelCacheService)
+    const preloadSpy = vi.spyOn(modelCache, 'preload').mockResolvedValue(undefined)
+
+    scenarios.loadScenario({
+      id: 'model-preload-test',
+      previewBannerUrl: 'https://pravosleva.pro',
+      title: 'Тест предзагрузки моделей',
+      initialObjective: 'Старт',
+      entities: [
+        { id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 },
+        {
+          id: 'static-android',
+          kind: 'prop',
+          prefab: 'gltf-model',
+          position: { x: 0, y: 0, z: -4 },
+          meta: { modelUrl: 'https://example.com/1' },
+        },
+        {
+          id: 'duplicate-android',
+          kind: 'prop',
+          prefab: 'gltf-model',
+          position: { x: 2, y: 0, z: -4 },
+          meta: { modelUrl: 'https://example.com/1' },
+        },
+      ],
+      rules: [
+        {
+          id: 'spawn-boss-rule',
+          once: true,
+          logic: 'AND',
+          conditions: [{ id: 'c1', source: 'elapsedSec', operator: 'gte', value: 10 }],
+          actions: [
+            {
+              id: 'a-spawn',
+              type: 'spawnEntity',
+              spec: {
+                id: 'spawned-mech',
+                kind: 'enemy',
+                prefab: 'gltf-model',
+                position: { x: 4, y: 0, z: -4 },
+                hp: 300,
+                meta: { modelUrl: 'https://example.com/0' },
+              },
+            },
+          ],
+        },
+      ],
+    })
+
+    expect(preloadSpy).toHaveBeenCalledTimes(1)
+    expect(preloadSpy).toHaveBeenCalledWith([
+      'https://example.com/1',
+      'https://example.com/0',
+    ])
+  })
+
+  it('не должен вызывать modelCache.preload, если в сценарии нет сущностей с meta.modelUrl', () => {
+    const modelCache = engine.inject(ModelCacheService)
+    const preloadSpy = vi.spyOn(modelCache, 'preload').mockResolvedValue(undefined)
+
+    scenarios.loadScenario({
+      id: 'no-models-test',
+      previewBannerUrl: 'https://pravosleva.pro',
+      title: 'Обычная миссия без glb',
+      initialObjective: 'Старт',
+      entities: [{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 }],
+      rules: [],
+    })
+
+    expect(preloadSpy).not.toHaveBeenCalled()
   })
 
 })

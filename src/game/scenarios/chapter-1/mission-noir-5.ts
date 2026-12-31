@@ -49,8 +49,8 @@ export const CHAPTER_1_MISSION_NOIR_5: ScenarioDefinition = {
       en: 'Director Vance, his walker assembly plant, and the "Primeval Strain" are destroyed, and the "Black Ledger" broadcasts across every screen in the City of Ash. Part I of Kai and Mira’s story is complete.',
     },
     continueLabel: {
-      ru: 'Завершить первую часть →',
-      en: 'Complete Part I →',
+      ru: 'Далее →',
+      en: 'Next →',
     },
   },
 
@@ -1309,7 +1309,7 @@ meta: {
     url: 'https://pravosleva.ru/docs/_exp/music/city-of-ash/sound.transformer-sound-version-3.mp3', // замени на свой URL звука механизмов
     minRadius: 3.5,   // ближе 3.5 м — максимальная громкость (0.55)
     maxRadius: 26.0,  // дальше 26 м — минимальная громкость (0.04)
-    minVolume: 0.3,  // тихий фоновый гул на дальней дистанции
+    minVolume: 0.5,  // тихий фоновый гул на дальней дистанции
     maxVolume: 0.8,  // мощный лязг сервоприводов вблизи
   },
 },
@@ -1542,7 +1542,7 @@ meta: {
     // bg.horror-ghost-1-b4a6bfa55478899.mp3
     minRadius: 3.5,   // ближе 3.5 м — максимальная громкость (0.55)
     maxRadius: 26.0,  // дальше 26 м — минимальная громкость (0.04)
-    minVolume: 0.2,  // тихий фоновый гул на дальней дистанции
+    minVolume: 0.3,  // тихий фоновый гул на дальней дистанции
     maxVolume: 0.8,  // мощный лязг сервоприводов вблизи
   },
   },

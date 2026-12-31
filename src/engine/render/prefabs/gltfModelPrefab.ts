@@ -1,12 +1,15 @@
 import * as THREE from 'three'
 import type { PrefabBuilder } from './types'
+import { WorldService } from '../../core/WorldService'
 import { ModelCacheService, type SpawnedGltfInstance } from '../ModelCacheService'
 
 export const buildGltfModelPrefab: PrefabBuilder = (entity, engine) => {
+  const world = engine.inject(WorldService)
   const modelCache = engine.inject(ModelCacheService)
   const root = new THREE.Group()
   const rig = new THREE.Group()
-  rig.rotation.y = Number(entity.meta.rotY ?? 0)
+  const baseRotY = Number(entity.meta.rotY ?? 0)
+  rig.rotation.y = baseRotY
   root.add(rig)
 
   const modelUrl = String(entity.meta.modelUrl ?? '')
@@ -36,6 +39,7 @@ export const buildGltfModelPrefab: PrefabBuilder = (entity, engine) => {
         targetSize: { x: sx, y: sy, z: sz },
         alignBottomToZero: entity.meta.alignBottomToZero !== false,
         scaleMultiplier: Number(entity.meta.scaleMultiplier ?? 1),
+        stretchToFit: Boolean(entity.meta.stretchToFit),
         initialClip: (entity.meta.animClip as string | number | undefined) ?? 0,
       })
       .then((loaded) => {
@@ -44,14 +48,16 @@ export const buildGltfModelPrefab: PrefabBuilder = (entity, engine) => {
           return
         }
         instance = loaded
+        // Поправка на исходную ось "вперёд" у сторонней модели (например, Math.PI, если модель смотрит назад)
+        if (entity.meta.modelYawOffset !== undefined) {
+          loaded.scene.rotation.y = Number(entity.meta.modelYawOffset)
+        }
         rig.remove(placeholder)
         placeholderGeo.dispose()
         placeholderMat.dispose()
         rig.add(loaded.scene)
       })
-      .catch(() => {
-        // При ошибке сети оставляем каркас, чтобы сущность оставалась видимой в мире
-      })
+      .catch(() => {})
   }
 
   const disposeBindings = [
@@ -75,6 +81,9 @@ export const buildGltfModelPrefab: PrefabBuilder = (entity, engine) => {
     },
   ]
 
+  const shouldFacePlayer =
+    entity.kind === 'enemy' && !entity.meta.stationary && entity.meta.facePlayer !== false
+
   return {
     root,
     disposeBindings,
@@ -82,6 +91,22 @@ export const buildGltfModelPrefab: PrefabBuilder = (entity, engine) => {
       if (instance?.mixer) {
         const animSpeed = Number(entity.meta.animSpeed ?? 1)
         instance.mixer.update(dt * animSpeed)
+      }
+
+      // Плавный поворот подвижного врага лицом к игроку (здания и декорации не поворачиваются)
+      if (shouldFacePlayer && entity.isAlive.value) {
+        const player = world.getEntity('player')
+        if (player && player.isAlive.value) {
+          const dx = player.pos.x - entity.pos.x
+          const dz = player.pos.z - entity.pos.z
+          if (dx * dx + dz * dz > 0.01) {
+            const targetYaw = Math.atan2(dx, dz) + baseRotY
+            let diff = targetYaw - rig.rotation.y
+            while (diff > Math.PI) diff -= Math.PI * 2
+            while (-Math.PI > diff) diff += Math.PI * 2
+            rig.rotation.y += diff * Math.min(1, dt * 8.5)
+          }
+        }
       }
     },
   }
