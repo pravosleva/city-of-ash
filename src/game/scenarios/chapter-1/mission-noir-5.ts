@@ -52,6 +52,8 @@ export const CHAPTER_1_MISSION_NOIR_5: ScenarioDefinition = {
       ru: 'Далее →',
       en: 'Next →',
     },
+    bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
+    bannerLinkUrl: 'https://habr.com/ru/articles/1114134/',
   },
 
   defeatScreen: {

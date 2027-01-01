@@ -49,10 +49,12 @@ export const CHAPTER_1_MISSION_NOIR_2: ScenarioDefinition = {
       ru: 'Завершить главу →',
       en: 'Finish Chapter →',
     },
+    bannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
+    bannerLinkUrl: 'https://pravosleva.pro/reactive-engine/',
   },
 
   defeatScreen: {
-     defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
+    defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
     title: {
       ru: '⚠️ ТЬМА ПОДЗЕМКИ',
       en: '⚠️ SUBWAY DARKNESS',

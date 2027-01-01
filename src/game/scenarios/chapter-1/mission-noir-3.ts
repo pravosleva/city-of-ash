@@ -44,6 +44,8 @@ export const CHAPTER_1_MISSION_NOIR_3: ScenarioDefinition = {
       ru: 'Завершить главу →',
       en: 'Finish Chapter →',
     },
+    bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
+    bannerLinkUrl: 'https://habr.com/ru/articles/1114418/',
   },
 
   defeatScreen: {

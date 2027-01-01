@@ -53,6 +53,8 @@ export const CHAPTER_2_MISSION_NOIR_1: ScenarioDefinition = {
       ru: 'К финалу →',
       en: 'To Finale →',
     },
+    bannerLinkUrl: 'https://www.npmjs.com/package/@pravosleva/reactive-engine',
+    bannerUrl: 'https://pravosleva.pro/static/img/blog/npm.png',
   },
 
   defeatScreen: {

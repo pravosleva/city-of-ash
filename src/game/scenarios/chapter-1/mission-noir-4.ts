@@ -33,19 +33,21 @@ export const CHAPTER_1_MISSION_NOIR_4: ScenarioDefinition = {
 
   victoryScreen: {
     victorySoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
-  title: {
-    ru: 'КУРС НА ЦИТАДЕЛЬ ВЭНСА',
-    en: 'COURSE SET FOR VANCE’S CITADEL',
+    title: {
+      ru: 'КУРС НА ЦИТАДЕЛЬ ВЭНСА',
+      en: 'COURSE SET FOR VANCE’S CITADEL',
+    },
+    message: {
+      ru: 'Осадный дредноут «Левиафан» остался догорать на Пирсе №3. Вертолёт со связной Мирой и «Чёрным реестром» на борту уходит сквозь ночной дым прямо к небоскрёбу корпорации «Эгида» — время финального расчёта настало.',
+      en: 'The siege dreadnought "Leviathan" burns behind you on Pier 3. With courier Mira and the "Black Ledger" aboard, your helicopter lifts through the night smoke straight toward the "Aegis" Citadel—the final reckoning has begun.',
+    },
+    continueLabel: {
+      ru: 'Завершить миссию →',
+      en: 'Complete Mission →',
+    },
+    bannerUrl: 'https://habrastorage.org/r/w1560/webt/f1/lq/ka/f1lqkaveikdfqkb_rip_4vq4s_8.png',
+    bannerLinkUrl: 'https://habr.com/ru/articles/1111820/',
   },
-  message: {
-    ru: 'Осадный дредноут «Левиафан» остался догорать на Пирсе №3. Вертолёт со связной Мирой и «Чёрным реестром» на борту уходит сквозь ночной дым прямо к небоскрёбу корпорации «Эгида» — время финального расчёта настало.',
-    en: 'The siege dreadnought "Leviathan" burns behind you on Pier 3. With courier Mira and the "Black Ledger" aboard, your helicopter lifts through the night smoke straight toward the "Aegis" Citadel—the final reckoning has begun.',
-  },
-  continueLabel: {
-    ru: 'Завершить миссию →',
-    en: 'Complete Mission →',
-  },
-},
 
   defeatScreen: {
     defeatSoundUrl: 'https://pravosleva.pro/d/sounds-in-access-2025/static/projects/triller/audio/triller-12.mp3',
