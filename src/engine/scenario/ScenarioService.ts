@@ -462,7 +462,7 @@ export function evaluateConditions(
 }
 
 async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): Promise<void> {
-  let lastActionWasDialog = false
+  let hasOpenDialog = false
   let activeDialogToken = -1
 
   for (let i = 0; actions.length > i; i++) {
@@ -472,7 +472,6 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
     switch (action.type) {
       case 'setObjective':
         ctx.setObjective(action.text)
-        lastActionWasDialog = false
         break
       case 'showDialog':
         if (ctx.showScopedDialog) {
@@ -480,7 +479,7 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         } else {
           ctx.showDialog(action.speaker, action.text)
         }
-        lastActionWasDialog = true
+        hasOpenDialog = true
         break
       case 'clearDialog':
         if (ctx.clearScopedDialog && activeDialogToken !== -1) {
@@ -489,37 +488,33 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
           ctx.clearDialog()
         }
         activeDialogToken = -1
-        lastActionWasDialog = false
+        hasOpenDialog = false
         break
       case 'focusCamera': {
         const targetEntity = action.targetId ? ctx.world.getEntity(action.targetId) : undefined
         const fx = targetEntity ? targetEntity.pos.x : action.x
         const fz = targetEntity ? targetEntity.pos.z : action.z
         ctx.focusCamera?.(fx, fz, action.durationMs, action.heightScale, action.turnSpeed)
-        lastActionWasDialog = false
         break
       }
 
       case 'setTimeScale':
         ctx.setTimeScale?.(action.scale, action.durationMs, action.fade)
-        lastActionWasDialog = false
         break
       case 'damageEntity':
         ctx.world.damage(action.targetId, action.amount)
-        lastActionWasDialog = false
         break
       case 'wait': {
         const nextAction = actions[i + 1]
         const isDialogReadPause =
-          lastActionWasDialog &&
+          hasOpenDialog &&
           (nextAction?.type === 'clearDialog' || nextAction?.type === 'showDialog')
 
         const dialogLen = isDialogReadPause ? (ctx.getDialogTextLength?.() ?? 0) : 0
         const effectiveMs = isDialogReadPause
-          ? computeReadDurationMs(dialogLen, 4200, Math.round(action.ms * 1.5))
+          ? computeReadDurationMs(dialogLen, 4500, Math.round(action.ms * 1.5))
           : action.ms
         await ctx.wait(effectiveMs, isDialogReadPause)
-        lastActionWasDialog = false
         break
       }
 
@@ -531,45 +526,36 @@ entity.meta.openSoundUrl = action.soundUrl
 }
 entity.state.value = action.state
 }
-lastActionWasDialog = false
 break
 }
 case 'playSound': {
 ctx.playSound?.(action.soundUrl)
-lastActionWasDialog = false
 break
 }
 case 'changeMusic': {
 ctx.changeMusic?.(action.musicUrl, action.volume, action.loop)
-lastActionWasDialog = false
 break
 }
 case 'setFlag':
 ctx.world.flag(action.key, action.value).value = action.value
-lastActionWasDialog = false
 break
 case 'spawnEntity':
 ctx.world.spawn(action.spec)
-lastActionWasDialog = false
 break
 case 'fadeScreen':
         ctx.fadeScreen?.(action.opacity)
-        lastActionWasDialog = false
         break
 case 'despawnEntity':
 ctx.world.despawn(action.targetId)
-lastActionWasDialog = false
 break
  case 'explodeEntity':
         if (action.slowMo) {
           ctx.setTimeScale?.(action.slowMo.scale, action.slowMo.durationMs, action.slowMo.fade)
         }
         ctx.explodeEntity?.(action.targetId, action.color, action.soundUrl)
-        lastActionWasDialog = false
         break
 case 'completeMission':
 ctx.completeMission(action.nextMissionId, action.victoryScreen)
-lastActionWasDialog = false
 break
 case 'setAtmosphere': {
         ctx.setAtmosphere?.({
@@ -580,7 +566,6 @@ case 'setAtmosphere': {
           ashEffect: action.ashEffect,
           rainEffect: action.rainEffect,
         })
-        lastActionWasDialog = false
         break
       }
 }
@@ -1068,11 +1053,10 @@ public readonly atmosphereOverride = this.engine.signal<{
   public skipActiveDialog(): void {
     if (!this.dialog.value) return
     this.dialogSkipTick.value += 1
-    // Если диалог был показан напрямую (например, отказ доступа у запертого шлюза без правила wait), закрываем его сразу
-    if (this.rawDialog === null) {
-      this.clearTransientDialogTimer()
-      this.dialog.value = null
-    }
+    this.clearTransientDialogTimer()
+    this.dialogToken += 1
+    this.rawDialog = null
+    this.dialog.value = null
   }
 
   private transientDialogTimer: ReturnType<typeof setTimeout> | null = null
