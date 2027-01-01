@@ -66,12 +66,12 @@ describe('AnalyticsService', () => {
 
     expect(postMessageSpy).toHaveBeenCalledTimes(2)
 
-    expect(postMessageSpy).toHaveBeenNthCalledWith(1, {
-      type: 'init',
+    expect(postMessageSpy).toHaveBeenNthCalledWith(2, {
+      type: 'track_pageview',
       payload: expect.objectContaining({
-        gaId: 'G-TEST12345',
-        gaApiSecret: 'secret_key_xyz',
+        url: `${mockLocation.origin}/#/play`,
         gameId: 'city_of_ash',
+        clientId: expect.stringMatching(/^\d+\.\d+$/),
       }),
     })
 
@@ -139,7 +139,7 @@ describe('AnalyticsService', () => {
           mission_id: 'chapter-3-mission-noir-epilogue',
           elapsed_sec: 145,
         },
-        clientId: expect.any(String),
+        clientId: expect.stringMatching(/^\d+\.\d+$/),
       },
     })
   })
@@ -153,5 +153,19 @@ describe('AnalyticsService', () => {
     analytics.onInit()
 
     expect(postMessageSpy).not.toHaveBeenCalled()
+  })
+
+  it('должен заменять устаревший нечисловой clientId в localStorage на валидный формат GA4 (<digits>.<digits>)', () => {
+    localStorage.setItem('re_3d_ga_client_id', 'legacy_base36_id_abc123')
+
+    const engine = new ReactiveEngine()
+    const analytics = engine.inject(AnalyticsService)
+    analytics.onInit()
+
+    const pageViewCall = postMessageSpy.mock.calls[1]?.[0] as {
+      payload: { clientId: string }
+    }
+    expect(pageViewCall.payload.clientId).toMatch(/^\d+\.\d+$/)
+    expect(pageViewCall.payload.clientId).not.toBe('legacy_base36_id_abc123')
   })
 })

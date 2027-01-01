@@ -31,6 +31,7 @@ export class AnalyticsService extends BaseREServiceEnhanced {
   }
 
   public onInit(): void {
+    if (!!this.gaWorker) return
     const gaId = import.meta.env.VITE_GA4_KEY as string | undefined
     const gaApiSecret = import.meta.env.VITE_GA4_API_SECRET as string | undefined
     const isEnabled = Boolean(import.meta.env.PROD) || import.meta.env.VITE_METRICS_ENABLED === '1'
@@ -80,10 +81,13 @@ export class AnalyticsService extends BaseREServiceEnhanced {
 
   private getBrowserPayload(path: string): BrowserMetricsPayload {
     const normalizedPath = path.startsWith('/') ? path : `/${path}`
+    const basePath = window.location.pathname.endsWith('/')
+      ? window.location.pathname
+      : `${window.location.pathname}/`
     const screenResolution = `${window.screen.width}x${window.screen.height}x${window.screen.colorDepth}`
     const userLanguage = (window.navigator.language || 'ru').toLowerCase().split('-')[0] || 'ru'
     return {
-      url: `${window.location.origin}/#${normalizedPath}`,
+      url: `${window.location.origin}${basePath}#${normalizedPath}`,
       title: `${this.gameId} | ${document.title}`,
       referrer: document.referrer,
       screenResolution,
