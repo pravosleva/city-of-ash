@@ -1,6 +1,6 @@
 {
   "name": "reactive-3d-engine",
-  "version": "0.0.3-alpha.17",
+  "version": "0.0.3-alpha.18",
   "packageManager": "yarn@4.9.2",
   "scripts": {
     "postinstall": "mkdir -p public/draco && cp -r node_modules/three/examples/jsm/libs/draco/gltf/* public/draco/",

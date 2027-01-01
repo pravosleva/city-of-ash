@@ -424,85 +424,85 @@ expect(sound.playAmbientMusic).toHaveBeenCalledWith('https://example.com', 0.3, 
 world.playerZone.value = 'quiet-zone'
 expect(sound.stopMusic).toHaveBeenCalled()
 })
-it('должен поддерживать повторяемые диалоги с NPC (once: false + сброс setEntityState в closed)', async () => {
-vi.useFakeTimers()
-try {
-const loop = engine.inject(LoopService)
-loop.isPaused.value = false
-scenarios.loadScenario({
-id: 'repeatable-npc-dialogue-test',
-previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
-title: 'Тест повторяемых диалогов',
-initialObjective: 'Поговорите с персонажем',
-entities: [
-{ id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 },
-{
-id: 'npc-talk-zone',
-kind: 'door',
-prefab: 'terminal',
-position: { x: 1, y: 0, z: 0 },
-meta: { hidden: true, interactable: true, hackable: true },
-},
-],
-rules: [
-{
-id: 'npc-repeatable-rule',
-name: 'Повторяемая реплика NPC',
-once: false,
-logic: 'AND',
-conditions: [
-{
-id: 'c-npc',
-source: 'entity.state',
-targetId: 'npc-talk-zone',
-operator: 'eq',
-value: 'hacked',
-},
-],
-actions: [
-{
-id: 'a-dlg',
-type: 'showDialog',
-speaker: 'Графиня Морозова',
-text: 'Около 23:15 мимо прошёл Полковник Вэнс.',
-},
-{ id: 'a-wait', type: 'wait', ms: 1000 },
-{ id: 'a-clear', type: 'clearDialog' },
-{
-id: 'a-reset',
-type: 'setEntityState',
-targetId: 'npc-talk-zone',
-state: 'closed',
-},
-],
-},
-],
-})
-const talkZone = world.getEntity('npc-talk-zone')!
-expect(talkZone.state.value).toBe('idle')
-expect(scenarios.dialog.value).toBeNull()
+  it('должен поддерживать повторяемые диалоги с NPC (once: false + сброс setEntityState в closed)', async () => {
+  vi.useFakeTimers()
+  try {
+  const loop = engine.inject(LoopService)
+  loop.isPaused.value = false
+  scenarios.loadScenario({
+  id: 'repeatable-npc-dialogue-test',
+  previewBannerUrl: 'https://pravosleva.pro/static/img/blog/reactive-engine.habr.721299f528d0fb2f883bfffc55288641.webp',
+  title: 'Тест повторяемых диалогов',
+  initialObjective: 'Поговорите с персонажем',
+  entities: [
+  { id: 'player', kind: 'player', position: { x: 0, y: 0, z: 0 }, hp: 100 },
+  {
+  id: 'npc-talk-zone',
+  kind: 'door',
+  prefab: 'terminal',
+  position: { x: 1, y: 0, z: 0 },
+  meta: { hidden: true, interactable: true, hackable: true },
+  },
+  ],
+  rules: [
+  {
+  id: 'npc-repeatable-rule',
+  name: 'Повторяемая реплика NPC',
+  once: false,
+  logic: 'AND',
+  conditions: [
+  {
+  id: 'c-npc',
+  source: 'entity.state',
+  targetId: 'npc-talk-zone',
+  operator: 'eq',
+  value: 'hacked',
+  },
+  ],
+  actions: [
+  {
+  id: 'a-dlg',
+  type: 'showDialog',
+  speaker: 'Графиня Морозова',
+  text: 'Около 23:15 мимо прошёл Полковник Вэнс.',
+  },
+  { id: 'a-wait', type: 'wait', ms: 1000 },
+  { id: 'a-clear', type: 'clearDialog' },
+  {
+  id: 'a-reset',
+  type: 'setEntityState',
+  targetId: 'npc-talk-zone',
+  state: 'closed',
+  },
+  ],
+  },
+  ],
+  })
+  const talkZone = world.getEntity('npc-talk-zone')!
+  expect(talkZone.state.value).toBe('idle')
+  expect(scenarios.dialog.value).toBeNull()
 
-// 1-й разговор с NPC
-talkZone.state.value = 'hacked'
-expect(scenarios.dialog.value?.speaker).toBe('Графиня Морозова')
-expect(scenarios.dialog.value?.text).toContain('23:15')
-// Ждём завершения диалога (минимальная пауза чтения реплики = 4200 мс)
-await vi.advanceTimersByTimeAsync(4250)
-await Promise.resolve()
-expect(scenarios.dialog.value).toBeNull()
-expect(talkZone.state.value).toBe('closed')
+  // 1-й разговор с NPC
+  talkZone.state.value = 'hacked'
+  expect(scenarios.dialog.value?.speaker).toBe('Графиня Морозова')
+  expect(scenarios.dialog.value?.text).toContain('23:15')
+  // Ждём завершения диалога (минимальная пауза чтения реплики = 4200 мс)
+  await vi.advanceTimersByTimeAsync(4550)
+  await Promise.resolve()
+  expect(scenarios.dialog.value).toBeNull()
+  expect(talkZone.state.value).toBe('closed')
 
-// 2-й разговор с тем же NPC -> диалог снова запускается
-talkZone.state.value = 'hacked'
-expect(scenarios.dialog.value?.speaker).toBe('Графиня Морозова')
+  // 2-й разговор с тем же NPC -> диалог снова запускается
+  talkZone.state.value = 'hacked'
+  expect(scenarios.dialog.value?.speaker).toBe('Графиня Морозова')
 
-await vi.advanceTimersByTimeAsync(4250)
-expect(scenarios.dialog.value).toBeNull()
-expect(talkZone.state.value).toBe('closed')
-} finally {
-vi.useRealTimers()
-}
-})
+  await vi.advanceTimersByTimeAsync(4550)
+  expect(scenarios.dialog.value).toBeNull()
+  expect(talkZone.state.value).toBe('closed')
+  } finally {
+  vi.useRealTimers()
+  }
+  })
 
   it('не должен закрывать новый диалог по истечении таймера от предыдущего диалога (защита по dialogToken)', async () => {
     vi.useFakeTimers()
@@ -559,8 +559,8 @@ vi.useRealTimers()
       expect(scenarios.dialog.value?.speaker).toBe('Свидетель 2')
       expect(scenarios.dialog.value?.text).toBe('Вторая важная реплика')
 
-      // 4. И только по истечении полных 4200 мс второго диалога окно закрывается
-      await vi.advanceTimersByTimeAsync(3500)
+      // 4. И только по истечении полных 4500 мс второго диалога окно закрывается
+      await vi.advanceTimersByTimeAsync(3800)
       expect(scenarios.dialog.value).toBeNull()
     } finally {
       vi.useRealTimers()

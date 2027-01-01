@@ -412,9 +412,12 @@ export const GameHud = () => {
               <button
                 type="button"
                 class="pixel-log-chip hud-dialog-next-btn"
-                onClick={(e: MouseEvent) => {
+                onPointerDown={(e: PointerEvent) => {
                   e.stopPropagation()
                   scenarios.skipActiveDialog()
+                }}
+                onClick={(e: MouseEvent) => {
+                  e.stopPropagation()
                 }}
               >
                 <span>{() => (isEn() ? 'Next [ Enter ]' : 'Далее [ Enter ]')}</span>
