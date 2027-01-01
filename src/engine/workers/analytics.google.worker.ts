@@ -80,11 +80,17 @@ function sendGA4Event(bodyObject: Record<string, unknown>): void {
   url.searchParams.set('measurement_id', currentGaId)
   url.searchParams.set('api_secret', gaApiSecret)
 
-  const blob = new Blob([JSON.stringify(bodyObject)], { type: 'text/plain;charset=UTF-8' })
+  const endpoint = url.toString();
+  const jsonBody = JSON.stringify(bodyObject);
 
-  fetch(url.toString(), {
+  // Используем Blob, чтобы гарантировать отправку чистого текста без искажений браузера
+  const blob = new Blob([jsonBody], { type: 'text/plain;charset=UTF-8' });
+
+  fetch(endpoint, {
     method: 'POST',
     mode: 'no-cors',
     body: blob,
-  }).catch(() => {})
+  })
+  .then(() => console.log('✅ Событие отправлено из воркера (статус скрыт no-cors)'))
+  .catch(err => console.error('❌ Ошибка отправки из воркера:', err));
 }
