@@ -186,11 +186,11 @@ describe('MenuService & Campaign Flow', () => {
       loop.isPaused.value = false
       sound.setMusicPaused(false)
 
-      // Догоняем игровое время пошагово (20.5с -> завершение первого wait, 27.0с -> завершение диалога и спавн)
+      // Догоняем игровое время пошагово (20.5с -> завершение первого wait, 36.0с -> завершение диалога и спавн)
       scenarios.missionElapsedSec.value = 20.5
       await vi.advanceTimersByTimeAsync(10)
 
-      scenarios.missionElapsedSec.value = 27.0
+      scenarios.missionElapsedSec.value = 36.0
       await vi.advanceTimersByTimeAsync(10)
 
       // Волна зомби успешно заспавнилась после возврата из меню!

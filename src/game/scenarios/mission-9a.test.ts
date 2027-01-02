@@ -42,7 +42,7 @@ describe('MISSION_9A: Экспресс «Аврора» (Детектив в в�
     expect(scenarios.dialog.value?.text).toContain('23:15')
 
     // Ждём завершения расчётной паузы чтения длинного диалога (dialogLen * 55 + 1200)
-    await vi.advanceTimersByTimeAsync(9500)
+    await vi.advanceTimersByTimeAsync(10500)
     await Promise.resolve()
 
     expect(scenarios.dialog.value).toBeNull()

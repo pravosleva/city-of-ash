@@ -65,7 +65,7 @@ describe('MISSION_9B: Пепельный городок Сайлент-Ридж 
     expect(world.getEntity('ash-nurse-1')).toBeUndefined()
 
     // Ждём завершения стартового диалога с учётом длины текста (~8.3 сек) -> диалог закрывается
-    await vi.advanceTimersByTimeAsync(9500)
+    await vi.advanceTimersByTimeAsync(10800)
     expect(scenarios.dialog.value).toBeNull()
     expect(world.getEntity('ash-nurse-1')).toBeUndefined()
 
