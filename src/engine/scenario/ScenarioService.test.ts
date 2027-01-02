@@ -929,7 +929,7 @@ expect(sound.stopMusic).toHaveBeenCalled()
       await vi.advanceTimersByTimeAsync(2600)
       expect(scenarios.dialog.value).toBeNull()
 
-      // 2. Длинное сообщение (80 символов -> 80 * 55 + 1200 = 5600 мс)
+      // 2. Длинное сообщение (80 символов -> 55 * 55 + 1200 + 25 * 78 = 6175 мс)
       const longMsg = 'Ворота загона заперты на амбарный замок! Найдите ключ на заправке к востоку.'
       scenarios.showTransientDialog('Система безопасности', longMsg)
 
@@ -937,8 +937,8 @@ expect(sound.stopMusic).toHaveBeenCalled()
       await vi.advanceTimersByTimeAsync(3000)
       expect(scenarios.dialog.value?.text).toBe(longMsg)
 
-      // По истечении полных 5600 мс — закрывается
-      await vi.advanceTimersByTimeAsync(2600)
+      // По истечении полных 6175 мс — закрывается
+      await vi.advanceTimersByTimeAsync(3250)
       expect(scenarios.dialog.value).toBeNull()
 
       // 3. Сюжетный диалог не затирается таймером старого уведомления

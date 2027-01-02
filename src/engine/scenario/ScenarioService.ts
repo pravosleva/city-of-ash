@@ -9,9 +9,14 @@ import { ModelCacheService } from '../render/ModelCacheService'
 
 export type ConditionOperator = 'eq' | 'neq' | 'gt' | 'lt' | 'gte' | 'lte'
 
-/** Единый расчёт времени чтения сообщения на основе длины текста (минимум 2600 мс для коротких уведомлений) */
+/** Единый расчёт времени чтения сообщения на основе длины текста */
 function computeReadDurationMs(textLength: number, minMs = 4200, baseMs = 0): number {
-  const byLengthMs = textLength > 0 ? textLength * 55 + 1200 : 0
+  const byLengthMs =
+    textLength > 0
+      ? textLength <= 55
+        ? textLength * 55 + 1200
+        : 55 * 55 + 1200 + (textLength - 55) * 78
+      : 0
   return Math.max(minMs, baseMs, byLengthMs)
 }
 
@@ -514,6 +519,7 @@ async function executeActions(actions: ScenarioAction[], ctx: ScenarioContext): 
         const effectiveMs = isDialogReadPause
           ? computeReadDurationMs(dialogLen, 4500, Math.round(action.ms * 1.5))
           : action.ms
+
         await ctx.wait(effectiveMs, isDialogReadPause)
         break
       }
@@ -1070,6 +1076,7 @@ public readonly atmosphereOverride = this.engine.signal<{
 
   /** Показать системное уведомление (например, отказ доступа у шлюза) с автоскрытием по длине текста */
   public showTransientDialog(speaker: string, text: string, minDurationMs = 2600): void {
+
     this.clearTransientDialogTimer()
     this.dialogToken += 1
     const token = this.dialogToken
